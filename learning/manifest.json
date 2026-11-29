@@ -103,9 +103,13 @@
         "tutorials/gluing-and-topologies/square-gluings/square-gluings.md",
         "tutorials/gluing-and-topologies/square-gluings/REBUILD.md"
       ],
-      "checks": [],
+      "checks": [
+        "tutorials/gluing-and-topologies/square-gluings/rebuild/test-gluing-playback.mjs",
+        "tutorials/gluing-and-topologies/square-gluings/rebuild/test-rp2-playback.mjs"
+      ],
       "run": [
-        "see tutorials/gluing-and-topologies/square-gluings/REBUILD.md (python rebuild/build.py ...)"
+        "see tutorials/gluing-and-topologies/square-gluings/REBUILD.md (python rebuild/build.py ...)",
+        "node --test learning/tutorials/gluing-and-topologies/square-gluings/rebuild/test-gluing-playback.mjs learning/tutorials/gluing-and-topologies/square-gluings/rebuild/test-rp2-playback.mjs"
       ],
       "origin": "commit 70a0ab9f; moved here from PRs #208 and #209 (removed there in 38896fad, 2696be2a)"
     },

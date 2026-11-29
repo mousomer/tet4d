@@ -81,6 +81,17 @@ def check_rebuild():
     print("  The committed offline edition matches a rebuild of its sources.")
 
 
+def node_checks():
+    # The components' Node tests (node:test files listed under checks in the manifest).
+    tests = [
+        f"learning/{check}"
+        for component in MANIFEST["components"]
+        for check in component["checks"]
+        if check.endswith(".mjs")
+    ]
+    subprocess.run(["node", "--test", *tests], cwd=ROOT, check=True)
+
+
 def run(*command, cwd=ROOT):
     return lambda: subprocess.run(list(command), cwd=cwd, check=True)
 
@@ -122,6 +133,7 @@ def main():
             ("Rebuild the offline edition", check_rebuild),
             ("Smoke-test the embed", run(sys.executable, "learning/smoke_embed.py")),
             ("Square gluing viewers", run(*viewers, cwd=VIEWERS)),
+            ("Node checks listed in the manifest", node_checks),
         ]
     for index, (label, step) in enumerate(steps, 1):
         bar = "#" * index + "-" * (len(steps) - index)

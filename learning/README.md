@@ -84,8 +84,9 @@ The learning branch does not touch the game, so the game's CI, packaging and ver
   (`learning/`, the two learning workflows, the pre-push hook, and the `AGENTS.md`/`CLAUDE.md` entry points),
   then runs the whitespace, manifest, index and secret checks. With `--full` it also checks Pandoc against
   `release.pandoc`, rebuilds the offline edition and requires it to match the committed one, and runs
-  `smoke_embed.py` and the square-gluing viewer checks. The full gate's tools are pinned in
-  [ci/requirements.txt](ci/requirements.txt).
+  `smoke_embed.py`, the square-gluing viewer checks and the Node tests (`.mjs`) that components list under
+  `checks` in the manifest (`node --test`; the CI runner provides Node). The full gate's Python tools are
+  pinned in [ci/requirements.txt](ci/requirements.txt).
 - **Pre-push.** On `learning` and its work branches the repository's pre-push hook (`core.hooksPath=.githooks`)
   refuses pushes to `learning` itself and runs the fast gate.
 - **CI.** `.github/workflows/learning.yml` runs the full gate on pull requests into `learning` and on pushes
