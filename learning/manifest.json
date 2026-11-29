@@ -3,12 +3,44 @@
   "branch": {
     "name": "learning",
     "locked": true,
-    "work_branches": [
-      "learning-surfaces"
-    ],
-    "policy": "The learning material lives on the learning branch, which is never merged into master. Changes arrive by pull request from a work branch (learning-surfaces); master keeps only what it already had (chapters 1 and 2, the interactive Earth).",
-    "protection": "GitHub branch protection on learning: changes only through pull requests that pass the CI required gate of learning.yml, no force pushes, no deletion. A tag ruleset keeps learning-v* tags from being moved or deleted.",
+    "work_branches": {
+      "patterns": [
+        "learning-*"
+      ],
+      "lifetime": "temporary",
+      "note": "One work branch per change, named learning-<topic>, cut from learning, merged back into learning by pull request with a merge commit, and deleted after the merge. learning is the only permanent learning branch; nothing is committed on it directly."
+    },
+    "policy": "The learning material lives on the learning branch, which is never merged into master; master holds none of it. Changes arrive by pull request from a temporary work branch (learning-<topic>) cut from learning.",
+    "protection": {
+      "branch": "learning: pull requests only, the CI required gate must pass, admins included (enforce_admins), no force pushes, no deletion.",
+      "tags": "Ruleset 'Protect learning release tags': learning-v* tags cannot be moved or deleted, admins included.",
+      "master": "On master, CI rejects pull requests that add or change files under learning/; removals are allowed."
+    },
     "base": "391ca2ae"
+  },
+  "flow": {
+    "owned_paths": [
+      "learning/",
+      ".github/workflows/learning.yml",
+      ".github/workflows/learning-release.yml",
+      ".githooks/pre-push",
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "owned_paths_note": "A change on this branch may only touch these paths: the material, the branch's own CI/CD workflows and pre-push hook, and the agent entry points that send agents here. The game's workflows, code and governance are master's; game changes go to master.",
+    "gate": "gate.py",
+    "pre_push": ".githooks/pre-push",
+    "ci": ".github/workflows/learning.yml",
+    "required_check": "CI required gate",
+    "cd": ".github/workflows/learning-release.yml",
+    "tag_pattern": "learning-v*",
+    "steps": [
+      "Cut a temporary work branch learning-<topic> from learning and commit the source changes on it; the pre-push hook runs the fast gate (gate.py) and refuses pushes to learning itself.",
+      "Run release_cycle.py --pandoc-dir <pandoc-3.9-directory> on the work branch: it rebuilds the offline edition, runs the checks and commits the rebuild at the new source_ref.",
+      "Push the work branch and open a pull request into learning; learning.yml checks the head branch name and runs gate.py --full, and reports the CI required gate.",
+      "Merge with a merge commit, never squash: the offline edition links to commits in this history. Delete the work branch after the merge.",
+      "Tag the merge commit learning-vN and push the tag; learning-release.yml verifies the edition and publishes the zip on a GitHub release that is never marked Latest (the game keeps Latest)."
+    ]
   },
   "release": {
     "output": "released",
@@ -19,7 +51,7 @@
       "minimum": "3.1",
       "note": "Pandoc 3.1 or newer builds the edition. Other versions write equivalent MathML with different markup (e.g. bracket fences), so rebuild with the reference version to avoid markup-only diffs; Pandoc 3.9 installs with pip install pypandoc_binary."
     },
-    "source_ref": "f50b8290c8e3179c606f105f39c0b5e2d77ba6d6",
+    "source_ref": "3e098dd45023b18c1b0ac9fb8ad8327b0f5c7c6b",
     "source_ref_note": "Commit on this branch that the offline edition links to for files it does not copy (zips, rebuild guides on GitHub). Set by build_release.py --lock to the commit being released from.",
     "include": [
       "tutorials",
@@ -71,9 +103,13 @@
         "tutorials/gluing-and-topologies/square-gluings/square-gluings.md",
         "tutorials/gluing-and-topologies/square-gluings/REBUILD.md"
       ],
-      "checks": [],
+      "checks": [
+        "tutorials/gluing-and-topologies/square-gluings/rebuild/test-gluing-playback.mjs",
+        "tutorials/gluing-and-topologies/square-gluings/rebuild/test-rp2-playback.mjs"
+      ],
       "run": [
-        "see tutorials/gluing-and-topologies/square-gluings/REBUILD.md (python rebuild/build.py ...)"
+        "see tutorials/gluing-and-topologies/square-gluings/REBUILD.md (python rebuild/build.py ...)",
+        "node --test learning/tutorials/gluing-and-topologies/square-gluings/rebuild/test-gluing-playback.mjs learning/tutorials/gluing-and-topologies/square-gluings/rebuild/test-rp2-playback.mjs"
       ],
       "origin": "commit 70a0ab9f; moved here from PRs #208 and #209 (removed there in 38896fad, 2696be2a)"
     },

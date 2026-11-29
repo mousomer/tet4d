@@ -1,5 +1,8 @@
 # Claude Guidance
 
+On the `learning` branch and its `learning-<topic>` work branches, read `learning/README.md` and
+`learning/manifest.json` first; the game governance below does not apply there.
+
 Read and follow `AGENTS.md` first; this compatibility pointer owns no governance.
 For Python use `./scripts/resolve_python_env.sh`, never a bare Python from `PATH`.
 `PYTHON_BIN` is output only; interpreter priority and source binding are owned by

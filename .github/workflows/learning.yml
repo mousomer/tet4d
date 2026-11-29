@@ -32,10 +32,13 @@ jobs:
           python -m pip install -r learning/ci/requirements.txt
           python -m playwright install --with-deps chromium
           echo "$(python -c 'import pypandoc, pathlib; print(pathlib.Path(pypandoc.get_pandoc_path()).parent)')" >> "$GITHUB_PATH"
+      # The checkout is detached, so the gate is told the branch: the pull request's head branch
+      # (which must be a temporary learning-<topic> work branch) or learning itself after a merge.
       - name: Run the full learning gate
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^1' }}
-        run: python learning/gate.py --full --any-branch --base "$BASE"
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+        run: python learning/gate.py --full --branch "$BRANCH" --base "$BASE"
 
   # Branch protection on learning requires a check with this name.
   required-gate:

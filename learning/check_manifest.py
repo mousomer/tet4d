@@ -1,7 +1,8 @@
 """Check learning/manifest.json against the branch, the docs and the offline edition.
 
 Checks:
-  branch     the current branch is the locked learning branch, and its base commit is an ancestor
+  branch     the current branch (or --branch NAME) is the locked learning branch or a temporary work
+             branch matching branch.work_branches.patterns, and the branch base commit is an ancestor
   components every path, entry page, generator, doc and check listed in the manifest exists; each
              component's entry page is linked from learning/README.md and from the release home page;
              INDEX.md is what build_index.py writes from the manifest
@@ -9,10 +10,14 @@ Checks:
   release    the offline edition holds exactly the files build_release.py would write; its local links
              resolve; its GitHub links point at files that exist at release.source_ref, an ancestor of HEAD
 
-Usage: python3 learning/check_manifest.py [--any-branch]
+Usage: python3 learning/check_manifest.py [--branch NAME | --any-branch]
+  --branch NAME  check NAME instead of the checked-out branch (CI passes the pull request's head branch)
+  --any-branch   skip the branch name check (release CD, which checks out a tag)
 Exit status 1 if any check fails.
 """
 
+import argparse
+import fnmatch
 import json
 import re
 import subprocess
@@ -21,6 +26,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 LEARNING = Path(__file__).resolve().parent
+ROOT = LEARNING.parent
 sys.path.insert(0, str(LEARNING))
 import build_release  # reads the same manifest
 
@@ -75,20 +81,83 @@ def local_target(page, ref):
     return (page.parent / unquote(u.path)).resolve()
 
 
-def check_branch(any_branch):
+def is_work_branch(name):
+    patterns = MANIFEST["branch"]["work_branches"]["patterns"]
+    return name != MANIFEST["branch"]["name"] and any(
+        fnmatch.fnmatchcase(name, pattern) for pattern in patterns
+    )
+
+
+def check_branch(branch, any_branch):
     b = MANIFEST["branch"]
-    current = git("branch", "--show-current").stdout.strip()
+    work = b["work_branches"]
+    current = branch or git("branch", "--show-current").stdout.strip()
     check("branch is locked", b.get("locked") is True, b["name"])
-    allowed = [b["name"], *b.get("work_branches", [])]
     check(
-        "on the learning branch or one of its work branches",
-        any_branch or current in allowed,
-        f"current {current or '(detached)'}, allowed {', '.join(allowed)}",
+        "work branches are temporary and named by pattern",
+        isinstance(work, dict)
+        and work.get("lifetime") == "temporary"
+        and bool(work.get("patterns")),
+    )
+    check(
+        "on the learning branch or a temporary work branch",
+        any_branch or current == b["name"] or is_work_branch(current),
+        f"current {current or '(detached)'}, allowed {b['name']} or "
+        + " ".join(work["patterns"]),
     )
     check(
         "branch base is an ancestor of HEAD",
         git("merge-base", "--is-ancestor", b["base"], "HEAD").returncode == 0,
         b["base"],
+    )
+
+
+def check_flow():
+    flow = MANIFEST["flow"]
+    protection = MANIFEST["branch"].get("protection", {})
+    check(
+        "branch protection is recorded for the branch, its tags and master",
+        isinstance(protection, dict)
+        and {"branch", "tags", "master"} <= set(protection),
+    )
+    paths = {key: ROOT / flow[key] for key in ("pre_push", "ci", "cd")}
+    paths["gate"] = LEARNING / flow["gate"]
+    missing = [str(p.relative_to(ROOT)) for p in paths.values() if not p.is_file()]
+    check(
+        "flow: gate, pre-push hook, CI and CD files exist",
+        not missing,
+        ", ".join(missing),
+    )
+    if missing:
+        return
+    text = {key: path.read_text(encoding="utf-8") for key, path in paths.items()}
+    check(
+        "flow: pre-push hook runs the gate",
+        f"learning/{flow['gate']}" in text["pre_push"],
+    )
+    check(
+        "flow: CI runs the full gate and reports the required check",
+        f"learning/{flow['gate']} --full" in text["ci"]
+        and f"name: {flow['required_check']}" in text["ci"],
+        flow["required_check"],
+    )
+    check(
+        "flow: CI checks the pull request's head branch, not any branch",
+        "--branch " in text["ci"] and "--any-branch" not in text["ci"],
+    )
+    check(
+        "flow: pre-push hook refuses pushes to the learning branch itself",
+        f"refs/heads/{MANIFEST['branch']['name']}" in text["pre_push"],
+    )
+    check(
+        "flow: CD runs on the release tags and never takes Latest",
+        f'"{flow["tag_pattern"]}"' in text["cd"] and "--latest=false" in text["cd"],
+        flow["tag_pattern"],
+    )
+    game_ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    check(
+        "flow: the game's CI skips pull requests into this branch",
+        f"branches-ignore:\n      - {MANIFEST['branch']['name']}" in game_ci,
     )
 
 
@@ -200,9 +269,14 @@ def check_release():
 
 
 def main():
-    any_branch = "--any-branch" in sys.argv[1:]
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--branch", help="branch name to check instead of the checkout")
+    group.add_argument("--any-branch", action="store_true", help="skip the name check")
+    args = parser.parse_args()
     parts = [
-        ("branch", lambda: check_branch(any_branch)),
+        ("branch", lambda: check_branch(args.branch, args.any_branch)),
+        ("flow", check_flow),
         ("components", check_components),
         ("docs", check_docs),
         ("release", check_release),
