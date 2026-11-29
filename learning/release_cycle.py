@@ -1,4 +1,4 @@
-"""Rebuild, verify, and commit the offline edition from learning-surfaces."""
+"""Rebuild, verify, and commit the offline edition on a temporary learning work branch."""
 
 import argparse
 import json
@@ -6,6 +6,9 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_manifest import is_work_branch  # same branch rule as the gate
 
 LEARNING = Path(__file__).resolve().parent
 ROOT = LEARNING.parent
@@ -24,8 +27,11 @@ def main():
     )
     args = parser.parse_args()
 
-    if git_output("branch", "--show-current") != "learning-surfaces":
-        raise SystemExit("Run this command on learning-surfaces.")
+    branch = git_output("branch", "--show-current")
+    if not is_work_branch(branch):
+        raise SystemExit(
+            f"Run this command on a temporary work branch (learning-<topic>) cut from learning, not {branch or 'a detached checkout'}."
+        )
 
     release = json.loads((LEARNING / "manifest.json").read_text())["release"]
     generated = [

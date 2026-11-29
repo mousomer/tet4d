@@ -3,10 +3,14 @@
   "branch": {
     "name": "learning",
     "locked": true,
-    "work_branches": [
-      "learning-surfaces"
-    ],
-    "policy": "The learning material lives on the learning branch, which is never merged into master; master holds none of it. Changes arrive by pull request from a work branch (learning-surfaces).",
+    "work_branches": {
+      "patterns": [
+        "learning-*"
+      ],
+      "lifetime": "temporary",
+      "note": "One work branch per change, named learning-<topic>, cut from learning, merged back into learning by pull request with a merge commit, and deleted after the merge. learning is the only permanent learning branch; nothing is committed on it directly."
+    },
+    "policy": "The learning material lives on the learning branch, which is never merged into master; master holds none of it. Changes arrive by pull request from a temporary work branch (learning-<topic>) cut from learning.",
     "protection": {
       "branch": "learning: pull requests only, the CI required gate must pass, admins included (enforce_admins), no force pushes, no deletion.",
       "tags": "Ruleset 'Protect learning release tags': learning-v* tags cannot be moved or deleted, admins included.",
@@ -17,10 +21,13 @@
   "flow": {
     "owned_paths": [
       "learning/",
-      ".github/",
-      ".githooks/"
+      ".github/workflows/learning.yml",
+      ".github/workflows/learning-release.yml",
+      ".githooks/pre-push",
+      "AGENTS.md",
+      "CLAUDE.md"
     ],
-    "owned_paths_note": "A change on this branch may only touch these folders: the material and the branch's own CI/CD and hooks. Game changes go to master.",
+    "owned_paths_note": "A change on this branch may only touch these paths: the material, the branch's own CI/CD workflows and pre-push hook, and the agent entry points that send agents here. The game's workflows, code and governance are master's; game changes go to master.",
     "gate": "gate.py",
     "pre_push": ".githooks/pre-push",
     "ci": ".github/workflows/learning.yml",
@@ -28,10 +35,10 @@
     "cd": ".github/workflows/learning-release.yml",
     "tag_pattern": "learning-v*",
     "steps": [
-      "Commit the source changes on learning-surfaces; the pre-push hook runs the fast gate (gate.py).",
-      "Run release_cycle.py --pandoc-dir <pandoc-3.9-directory>: it rebuilds the offline edition, runs the checks and commits the rebuild at the new source_ref.",
-      "Push learning-surfaces and open a pull request into learning; learning.yml runs gate.py --full and reports the CI required gate.",
-      "Merge with a merge commit, never squash: the offline edition links to commits in this history.",
+      "Cut a temporary work branch learning-<topic> from learning and commit the source changes on it; the pre-push hook runs the fast gate (gate.py) and refuses pushes to learning itself.",
+      "Run release_cycle.py --pandoc-dir <pandoc-3.9-directory> on the work branch: it rebuilds the offline edition, runs the checks and commits the rebuild at the new source_ref.",
+      "Push the work branch and open a pull request into learning; learning.yml checks the head branch name and runs gate.py --full, and reports the CI required gate.",
+      "Merge with a merge commit, never squash: the offline edition links to commits in this history. Delete the work branch after the merge.",
       "Tag the merge commit learning-vN and push the tag; learning-release.yml verifies the edition and publishes the zip on a GitHub release that is never marked Latest (the game keeps Latest)."
     ]
   },

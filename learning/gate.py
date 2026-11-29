@@ -1,13 +1,14 @@
-"""The learning branch's own gate. It replaces the game's verifier on learning and learning-surfaces.
+"""The learning branch's own gate. It replaces the game's verifier on learning and its work branches.
 
     python3 learning/gate.py                 # pre-push: scope, whitespace, manifest, index, secrets
     python3 learning/gate.py --full          # CI and CD: also rebuild the offline edition and run
                                              # the browser checks (needs ci/requirements.txt)
     python3 learning/gate.py --base REF      # compare against REF instead of origin/learning
-    python3 learning/gate.py --any-branch    # allow a detached checkout (CI)
+    python3 learning/gate.py --branch NAME   # check NAME as the branch (CI: the PR's head branch)
+    python3 learning/gate.py --any-branch    # skip the branch name check (CD on a tag checkout)
 
-The learning branch never touches the game: a change may only add or edit files under the
-folders in manifest.json flow.owned_paths. The game's CI, packaging and verifier do not run here.
+The learning branch never touches the game: a change may only add or edit the paths in
+manifest.json flow.owned_paths. The game's CI, packaging and verifier do not run here.
 """
 
 import argparse
@@ -25,6 +26,14 @@ MANIFEST = json.loads((LEARNING / "manifest.json").read_text(encoding="utf-8"))
 LEARNING_OWNED = tuple(MANIFEST["flow"]["owned_paths"])
 
 
+def owned(path):
+    # Entries ending in / own a folder; the others own exactly one file.
+    return any(
+        path.startswith(entry) if entry.endswith("/") else path == entry
+        for entry in LEARNING_OWNED
+    )
+
+
 def git(*args):
     return subprocess.run(
         ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False
@@ -37,7 +46,7 @@ def check_scope(base):
             f"Base {base} not found: fetch it (git fetch origin learning) or pass --base."
         )
     changed = git("diff", "--name-only", f"{base}...HEAD").stdout.split()
-    outside = [path for path in changed if not path.startswith(LEARNING_OWNED)]
+    outside = [path for path in changed if not owned(path)]
     if outside:
         print("\n".join(f"  {path}" for path in outside))
         raise SystemExit(
@@ -67,7 +76,7 @@ def check_rebuild():
         print(drift)
         raise SystemExit(
             "The committed offline edition differs from a rebuild of its sources: run "
-            "learning/release_cycle.py on learning-surfaces and commit the result."
+            "learning/release_cycle.py on the work branch and commit the result."
         )
     print("  The committed offline edition matches a rebuild of its sources.")
 
@@ -84,14 +93,18 @@ def main():
     parser.add_argument(
         "--base", default="origin/learning", help="ref the change is compared with"
     )
-    parser.add_argument(
-        "--any-branch", action="store_true", help="allow a detached checkout"
+    branch = parser.add_mutually_exclusive_group()
+    branch.add_argument("--branch", help="branch name to check instead of the checkout")
+    branch.add_argument(
+        "--any-branch", action="store_true", help="skip the branch name check"
     )
     parser.add_argument("--chrome", help="Chrome executable for the viewer checks")
     args = parser.parse_args()
 
     manifest = [sys.executable, "learning/check_manifest.py"]
-    if args.any_branch:
+    if args.branch:
+        manifest.extend(("--branch", args.branch))
+    elif args.any_branch:
         manifest.append("--any-branch")
     steps = [
         ("Scope: learning-owned files only", lambda: check_scope(args.base)),

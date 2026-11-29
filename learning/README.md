@@ -3,8 +3,8 @@
 Educational material accompanying Tet4D. These are learning resources, not engine or gameplay authorities.
 
 This material lives on the **`learning`** branch, which is never merged into master; master holds none of
-it. Changes arrive by pull request from a work branch
-(`learning-surfaces`). [manifest.json](manifest.json) locks the branch (see [the lock](#the-lock)) and lists every
+it. Changes arrive by pull request from a temporary work branch
+(`learning-<topic>`, cut from `learning` and deleted after the merge). [manifest.json](manifest.json) locks the branch (see [the lock](#the-lock)) and lists every
 component with its entry page, generator scripts, docs and checks; [INDEX.md](INDEX.md) is the index
 generated from it. `python3 learning/check_manifest.py` checks the manifest, the index, the links in the docs
 and the offline edition. [SECURITY.md](SECURITY.md) records the security review and how to repeat it.
@@ -37,7 +37,7 @@ and the offline edition. [SECURITY.md](SECURITY.md) records the security review 
 
 ## Offline edition
 
-After committing the sources on `learning-surfaces`, run `"$(./scripts/resolve_python_env.sh)" learning/release_cycle.py --pandoc-dir /path/to/pandoc-3.9` to rebuild, verify, and commit the offline edition.
+After committing the sources on your `learning-<topic>` work branch, run `"$(./scripts/resolve_python_env.sh)" learning/release_cycle.py --pandoc-dir /path/to/pandoc-3.9` to rebuild, verify, and commit the offline edition.
 
 - [Offline browser edition](released/index.html) — open this file in a browser, or copy the entire `released/`
   folder to another device. It carries the tutorials, the viewers and the sequences listed in the manifest.
@@ -55,11 +55,15 @@ The browser edition renders inline TeX, display math, and fenced `math` blocks a
 
 The learning material is kept off master by these working together:
 
-1. **The manifest.** [manifest.json](manifest.json) names `learning` as the locked branch, `learning-surfaces` as
-   its work branch, and the master commit both start from (`391ca2ae`). It is the written rule.
+1. **The manifest.** [manifest.json](manifest.json) names `learning` as the locked branch and only permanent
+   learning branch, its temporary work branches (`branch.work_branches`: named `learning-<topic>`, one per
+   change, deleted after the merge), and the master commit they all start from (`391ca2ae`). It is the
+   written rule.
 2. **The check.** `python3 learning/check_manifest.py` fails when run on any other branch (for example after
-   the material was copied to master), when the branch no longer starts from that master commit, when a
-   listed file is missing, and when the offline edition no longer matches its sources.
+   the material was copied to master, or on a work branch not named `learning-<topic>`), when the branch no
+   longer starts from that master commit, when a listed file is missing, and when the offline edition no
+   longer matches its sources. CI runs it with `--branch` set to the pull request's head branch, so a pull
+   request into `learning` from a branch with another name fails the `CI required gate`.
 3. **Branch protection on GitHub.** `learning` accepts changes only through pull requests that pass the
    `CI required gate` check, refuses force pushes and cannot be deleted, so its history (and every commit
    the offline edition links to) stays put. The rules bind admins too (`enforce_admins`), so nobody,
@@ -67,19 +71,23 @@ The learning material is kept off master by these working together:
 4. **The pinned release.** The offline edition links files it does not copy to GitHub at one commit
    (`release.source_ref`), and each released state is tagged (`learning-v1`, `learning-v1.1`, ...). A tag
    ruleset on GitHub keeps `learning-v*` tags from being moved or deleted, admins included.
-5. **The master guard.** On master, CI rejects any pull request that adds or changes files under `learning/`.
+5. **The master guard.** On master, CI rejects any pull request that adds or changes files under `learning/`;
+   removals are allowed.
+6. **The agent entry points.** On this branch `AGENTS.md` and `CLAUDE.md` open with a pointer here, so an
+   agent working from `learning` reads this lock before the game's governance, which does not apply here.
 
 ## CI and CD
 
 The learning branch does not touch the game, so the game's CI, packaging and verifier do not run here.
 
-- **Gate.** [gate.py](gate.py) checks that a change touches only the folders in `flow.owned_paths`
-  (`learning/`, `.github/`, `.githooks/`),
+- **Gate.** [gate.py](gate.py) checks that a change touches only the paths in `flow.owned_paths`
+  (`learning/`, the two learning workflows, the pre-push hook, and the `AGENTS.md`/`CLAUDE.md` entry points),
   then runs the whitespace, manifest, index and secret checks. With `--full` it also checks Pandoc against
   `release.pandoc`, rebuilds the offline edition and requires it to match the committed one, and runs
   `smoke_embed.py` and the square-gluing viewer checks. The full gate's tools are pinned in
   [ci/requirements.txt](ci/requirements.txt).
-- **Pre-push.** On `learning` and `learning-surfaces` the repository's pre-push hook runs the fast gate.
+- **Pre-push.** On `learning` and its work branches the repository's pre-push hook (`core.hooksPath=.githooks`)
+  refuses pushes to `learning` itself and runs the fast gate.
 - **CI.** `.github/workflows/learning.yml` runs the full gate on pull requests into `learning` and on pushes
   to it, and reports the `CI required gate` check that branch protection requires.
 - **CD.** `.github/workflows/learning-release.yml` runs when a `learning-vN` tag is pushed. It verifies the
@@ -91,9 +99,12 @@ The learning branch does not touch the game, so the game's CI, packaging and ver
 The flow from a source change to a release is recorded in [manifest.json](manifest.json) (`flow`), listed in
 [INDEX.md](INDEX.md), and checked by `check_manifest.py` against the hook and workflows:
 
-1. Commit the source changes on `learning-surfaces`; the pre-push hook runs the fast gate.
-2. Run `release_cycle.py --pandoc-dir <pandoc-3.9-directory>`: it rebuilds the offline edition, runs the
-   checks and commits the rebuild at the new `source_ref`.
-3. Push `learning-surfaces` and open a pull request into `learning`; `learning.yml` runs the full gate.
-4. Merge with a merge commit, never squash: the edition links to commits in this history.
+1. Cut a temporary work branch `learning-<topic>` from `learning` and commit the source changes on it; the
+   pre-push hook runs the fast gate.
+2. Run `release_cycle.py --pandoc-dir <pandoc-3.9-directory>` on the work branch: it rebuilds the offline
+   edition, runs the checks and commits the rebuild at the new `source_ref`.
+3. Push the work branch and open a pull request into `learning`; `learning.yml` checks the head branch name
+   and runs the full gate.
+4. Merge with a merge commit, never squash: the edition links to commits in this history. Delete the work
+   branch after the merge.
 5. Tag the merge commit `learning-vN` and push the tag; `learning-release.yml` publishes the edition.

@@ -2,6 +2,15 @@
 
 Tet4D uses the vendored `workspace-governance` pack to resolve bounded context without weakening existing authorities.
 
+## On the learning branch
+
+This tree is the `learning` branch (or a `learning-<topic>` work branch cut from it). It holds only the
+learning material, and the game's governance below does not apply to it: no `./gov` routes, no
+`scripts/verify.sh`, no game changes. Before any work, read `learning/README.md` (the lock, CI and CD) and
+`learning/manifest.json` (branch policy, owned paths, flow). Work on a temporary `learning-<topic>` branch
+cut from `learning`, run `learning/gate.py`, rebuild with `learning/release_cycle.py`, and open a pull
+request into `learning`. Game changes go to master.
+
 ## Start here
 
 - Workspace membership and pack lock: `.governance/workspace.json`
