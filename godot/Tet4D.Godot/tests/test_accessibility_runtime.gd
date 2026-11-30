@@ -34,7 +34,7 @@ func _test_policy_derivation(failures: Array) -> void:
 func _test_focus_and_contrast(failures: Array) -> void:
 	var style_manager = ShellStyleManagerScript.new()
 	var applier = ShellControlStyleApplierScript.new()
-	for theme_id in ["diagnostic", "plain", "tron", "luminous"]:
+	for theme_id in ["diagnostic", "luminous"]:
 		style_manager.set_theme(theme_id)
 		var standard_focus := style_manager.get_color("accent.focus")
 		style_manager.set_high_contrast_enabled(true)
@@ -99,10 +99,10 @@ func _test_live_propagation() -> Array:
 		failures.append("optional help and control hints should hide live without hiding required state")
 	if not state_hash_before.is_empty() and str(app._current_snapshot.get("state_hash", "")) != state_hash_before:
 		failures.append("accessibility presentation must not change gameplay or replay identity")
-	panel._on_control_value_changed("theme.name", "plain")
+	panel._on_control_value_changed("theme.name", "diagnostic")
 	panel.reset_accessibility_settings_to_defaults()
 	await tree.process_frame
-	if panel.setting_value("theme.name") != "plain":
+	if panel.setting_value("theme.name") != "diagnostic":
 		failures.append("Reset Accessibility Settings must preserve display theme")
 	if panel.setting_value("accessibility.high_contrast") != false or panel.setting_value("accessibility.reduced_motion") != false or panel.setting_value("accessibility.show_help_hints") != true or panel.setting_value("display.ui_scale") != "standard":
 		failures.append("Reset Accessibility Settings should reset accessibility preferences and UI scale")

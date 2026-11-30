@@ -53,7 +53,7 @@ static func key_first_row(operation: String, binding: String, role: String, key_
 	keys.name = "LegendKeys"
 	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	keys.custom_minimum_size.x = key_column_width
-	keys.add_theme_constant_override("separation", 0 if stacked else 4)
+	keys.add_theme_constant_override("separation", 0 if stacked else Tokens.SPACE_1)
 	var glyphs: Array[String] = []
 	var letters: Array[String] = []
 	for label in binding_labels(binding):

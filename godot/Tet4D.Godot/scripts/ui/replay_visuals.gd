@@ -3,22 +3,18 @@ extends RefCounted
 class_name ReplayVisuals
 
 const DIAGNOSTIC_THEME_PATH := "res://themes/replay_diagnostic_theme.tres"
-const TRON_THEME_PATH := "res://themes/replay_tron_theme.tres"
-const PLAIN_THEME_PATH := "res://themes/replay_theme.tres"
+# Luminous Control resource (it inherits the shared replay_tron_theme.tres base).
+const LUMINOUS_THEME_PATH := "res://themes/replay_theme.tres"
 const ShellStyleManagerScript = preload("res://scripts/ui/style/shell_style_manager.gd")
 const ShellStyleRolesScript = preload("res://scripts/ui/style/shell_style_roles.gd")
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const PresentationProfileScript = preload("res://scripts/presentation/presentation_profile.gd")
 
 const DISPLAY_MODE_DIAGNOSTIC := "diagnostic"
-const DISPLAY_MODE_TRON := "tron"
-const DISPLAY_MODE_PLAIN := "plain"
 # Owner graphical language (docs/design/graphical_language/README.md).
 const DISPLAY_MODE_LUMINOUS := "luminous"
 const DISPLAY_MODES := [
 	DISPLAY_MODE_DIAGNOSTIC,
-	DISPLAY_MODE_TRON,
-	DISPLAY_MODE_PLAIN,
 	DISPLAY_MODE_LUMINOUS,
 ]
 
@@ -196,10 +192,6 @@ static func display_mode_label(mode: String) -> String:
 	match normalize_display_mode(mode):
 		DISPLAY_MODE_DIAGNOSTIC:
 			return "Diagnostic"
-		DISPLAY_MODE_TRON:
-			return "Vector Arcade"
-		DISPLAY_MODE_PLAIN:
-			return "Instrument"
 		DISPLAY_MODE_LUMINOUS:
 			return "Luminous"
 		_:
@@ -210,7 +202,7 @@ static func authority_label(mode: String) -> String:
 	return "REPLAY · PYTHON ORACLE · %s DISPLAY" % display_mode_label(mode).to_upper()
 
 
-static func color_for_role(role: String, mode: String = DISPLAY_MODE_PLAIN) -> Color:
+static func color_for_role(role: String, mode: String = DISPLAY_MODE_LUMINOUS) -> Color:
 	var palette := _palette(normalize_display_mode(mode))
 	return palette.get(role, palette.get(ROLE_TEXT, Color.WHITE))
 
@@ -219,29 +211,26 @@ static func preview_piece_color(color_id: int) -> Color:
 	return _trace_color(color_id, false).lerp(Color.WHITE, 0.08)
 
 
-static func build_theme(mode: String = DISPLAY_MODE_PLAIN) -> Theme:
+static func build_theme(mode: String = DISPLAY_MODE_LUMINOUS) -> Theme:
 	var display_mode := normalize_display_mode(mode)
 	var theme_path := DIAGNOSTIC_THEME_PATH
 	match display_mode:
-		DISPLAY_MODE_TRON:
-			theme_path = TRON_THEME_PATH
-		# Luminous shares the Instrument Control resource until P2 gives it its own.
-		DISPLAY_MODE_PLAIN, DISPLAY_MODE_LUMINOUS:
-			theme_path = PLAIN_THEME_PATH
+		DISPLAY_MODE_LUMINOUS:
+			theme_path = LUMINOUS_THEME_PATH
 	var shell_theme := load(theme_path).duplicate() as Theme
 	shell_theme.default_font_size = ShellDesignTokensScript.FONT_BODY
 	return shell_theme
 
 
-static func active_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
+static func active_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
 	return _apply_opacity(_role_material(ROLE_ACTIVE_CELL, mode, _role_emission(ROLE_ACTIVE_CELL, mode)), opacity, "active_cells.opacity")
 
 
-static func gameplay_active_cell_material(mode: String = DISPLAY_MODE_PLAIN, opacity: float = -1.0) -> StandardMaterial3D:
+static func gameplay_active_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, opacity: float = -1.0) -> StandardMaterial3D:
 	return _apply_opacity(_role_material(ROLE_ACTIVE_CELL, mode, _role_emission(ROLE_ACTIVE_CELL, mode)), opacity, "active_cells.opacity")
 
 
-static func live_active_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
+static func live_active_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
 	if is_luminous(mode):
 		var glow_base := _trace_color(color_id, false).lerp(Color.WHITE, _lum("active.whiten"))
 		return _apply_opacity(_make_glow_material(glow_base, _lum("active.cell_emission"), false), opacity, "active_cells.opacity")
@@ -249,7 +238,7 @@ static func live_active_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_i
 	return _apply_opacity(_make_material(base, _role_emission(ROLE_ACTIVE_CELL, mode) + 0.1, false), opacity, "active_cells.opacity")
 
 
-static func ghost_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, high_contrast: bool = false, opacity_multiplier: float = -1.0) -> StandardMaterial3D:
+static func ghost_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, high_contrast: bool = false, opacity_multiplier: float = -1.0) -> StandardMaterial3D:
 	opacity_multiplier = _parameter_value_or_default("ghost.opacity", opacity_multiplier)
 	var role_color := color_for_role(ROLE_GHOST_CELL, mode)
 	if is_luminous(mode) and not high_contrast:
@@ -260,42 +249,42 @@ static func ghost_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_id: int
 		return ghost
 	var base := _trace_color(color_id, false).lerp(role_color, 0.42 if high_contrast else 0.52)
 	var material := _make_material(base.lightened(0.10 if high_contrast else 0.0), 0.16 if high_contrast else 0.09, true)
-	var baseline_alpha := (0.62 if normalize_display_mode(mode) != DISPLAY_MODE_TRON else 0.68) if high_contrast else (0.46 if normalize_display_mode(mode) != DISPLAY_MODE_TRON else 0.54)
+	var baseline_alpha := 0.62 if high_contrast else 0.46
 	var composed_multiplier := maxf(opacity_multiplier, 1.0) if high_contrast else opacity_multiplier
 	material.albedo_color.a = clampf(baseline_alpha * composed_multiplier, 0.0, 1.0)
 	material.emission_energy_multiplier = 0.16 if high_contrast else 0.09
 	return material
 
 
-static func ghost_cell_border_material(mode: String = DISPLAY_MODE_PLAIN, high_contrast: bool = false) -> StandardMaterial3D:
+static func ghost_cell_border_material(mode: String = DISPLAY_MODE_LUMINOUS, high_contrast: bool = false) -> StandardMaterial3D:
 	if is_luminous(mode) and not high_contrast:
 		var outline := _make_material(color_for_role(ROLE_GHOST_CELL, mode).lightened(_lum("ghost_form.outline_lighten")), _lum("ghost_form.outline_emission"), true)
 		outline.albedo_color.a = _lum("ghost_form.outline_alpha")
 		return outline
 	var material := _make_material(color_for_role(ROLE_GHOST_CELL, mode).lightened(0.16 if high_contrast else 0.0), 0.24 if high_contrast else 0.16, true)
-	material.albedo_color.a = (1.0 if normalize_display_mode(mode) != DISPLAY_MODE_TRON else 1.0) if high_contrast else (0.88 if normalize_display_mode(mode) != DISPLAY_MODE_TRON else 0.94)
+	material.albedo_color.a = 1.0 if high_contrast else 0.88
 	return material
 
 
-static func live_3d_active_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
+static func live_3d_active_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
 	var base := _trace_color(color_id, false).lerp(Color.WHITE, 0.14)
 	return _apply_opacity(_make_lit_material(base, _role_emission(ROLE_LIVE_3D_ACTIVE, mode), false), opacity, "active_cells.opacity")
 
 
 # Live 3D and 4D active pieces share one exterior material (Stage 58C).
-static func live_3d_active_face_materials(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, opacity: float = -1.0) -> Dictionary:
+static func live_3d_active_face_materials(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> Dictionary:
 	if is_luminous(mode):
 		return _luminous_face_materials(_trace_color(color_id, false).lerp(Color.WHITE, _lum("active.whiten")), true, opacity)
 	var base := _trace_color(color_id, false).lerp(Color.WHITE, 0.13)
 	return _live_3d_face_materials(base, mode, true, opacity)
 
 
-static func locked_cell_material(mode: String = DISPLAY_MODE_PLAIN, opacity: float = -1.0) -> StandardMaterial3D:
+static func locked_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, opacity: float = -1.0) -> StandardMaterial3D:
 	var material := _role_material(ROLE_LOCKED_CELL, mode, _role_emission(ROLE_LOCKED_CELL, mode))
 	return _apply_opacity(material, opacity)
 
 
-static func live_locked_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
+static func live_locked_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
 	if is_luminous(mode):
 		# Locked cells keep their piece hue: no darkening, no blend toward grey.
 		return _apply_opacity(_make_material(_trace_color(color_id, false), 0.0, false), opacity)
@@ -303,62 +292,54 @@ static func live_locked_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_i
 	return _apply_opacity(_make_material(base, _role_emission(ROLE_LOCKED_CELL, mode), false), opacity)
 
 
-static func live_3d_locked_cell_material(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
+static func live_3d_locked_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
 	var base := _trace_color(color_id, false).darkened(0.42).lerp(color_for_role(ROLE_LIVE_3D_LOCKED, mode), 0.28)
 	return _apply_opacity(_make_lit_material(base, _role_emission(ROLE_LIVE_3D_LOCKED, mode), false), opacity)
 
 
-static func live_3d_locked_face_materials(mode: String = DISPLAY_MODE_PLAIN, color_id: int = 1, opacity: float = -1.0) -> Dictionary:
+static func live_3d_locked_face_materials(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> Dictionary:
 	if is_luminous(mode):
 		return _luminous_face_materials(_trace_color(color_id, false), false, opacity)
 	var base := _trace_color(color_id, false).darkened(0.42).lerp(color_for_role(ROLE_LIVE_3D_LOCKED, mode), 0.28)
 	return _live_3d_face_materials(base, mode, false, opacity)
 
 
-static func live_active_cell_border_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func live_active_cell_border_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	if is_luminous(mode):
 		return _make_glow_material(color_for_role(ROLE_LIVE_CELL_ACTIVE_BORDER, mode), _lum("active.edge_emission"), false)
-	if normalize_display_mode(mode) == DISPLAY_MODE_PLAIN:
-		return _make_material(color_for_role(ROLE_TEXT, mode), 0.06, false)
 	return _role_material(ROLE_LIVE_CELL_ACTIVE_BORDER, mode, _role_emission(ROLE_LIVE_CELL_ACTIVE_BORDER, mode))
 
 
-static func live_locked_cell_border_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func live_locked_cell_border_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	if is_luminous(mode):
 		return _luminous_seam_material(mode)
-	if normalize_display_mode(mode) == DISPLAY_MODE_PLAIN:
-		return _make_material(color_for_role(ROLE_TEXT_SECONDARY, mode).darkened(0.18), 0.01, false)
 	return _role_material(ROLE_LIVE_CELL_LOCKED_BORDER, mode, _role_emission(ROLE_LIVE_CELL_LOCKED_BORDER, mode))
 
 
-static func live_3d_active_cell_border_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func live_3d_active_cell_border_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	if is_luminous(mode):
 		return _make_glow_material(color_for_role(ROLE_LIVE_CELL_ACTIVE_BORDER, mode), _lum("active.edge_emission"), false)
-	if normalize_display_mode(mode) == DISPLAY_MODE_PLAIN:
-		return _make_material(color_for_role(ROLE_TEXT, mode).darkened(0.12), 0.02, false)
 	return _role_material(ROLE_LIVE_3D_ACTIVE_OUTLINE, mode, _role_emission(ROLE_LIVE_3D_ACTIVE_OUTLINE, mode))
 
 
-static func live_3d_locked_cell_border_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func live_3d_locked_cell_border_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	if is_luminous(mode):
 		return _luminous_seam_material(mode)
-	if normalize_display_mode(mode) == DISPLAY_MODE_PLAIN:
-		return _make_material(color_for_role(ROLE_TEXT, mode).darkened(0.25), 0.01, false)
 	return _role_material(ROLE_LIVE_3D_LOCKED_OUTLINE, mode, _role_emission(ROLE_LIVE_3D_LOCKED_OUTLINE, mode))
 
 
-static func live_3d_origin_marker_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func live_3d_origin_marker_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	return _role_material(ROLE_LIVE_3D_ORIGIN_MARKER, mode, _role_emission(ROLE_LIVE_3D_ORIGIN_MARKER, mode))
 
 
-static func live_board_fill_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func live_board_fill_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	var material := _role_material(ROLE_LIVE_BOARD_FILL, mode, _role_emission(ROLE_LIVE_BOARD_FILL, mode))
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color = _with_alpha(material.albedo_color, 0.80)
 	return material
 
 
-static func live_board_grid_material(mode: String = DISPLAY_MODE_PLAIN, high_contrast: bool = false, opacity: float = -1.0) -> StandardMaterial3D:
+static func live_board_grid_material(mode: String = DISPLAY_MODE_LUMINOUS, high_contrast: bool = false, opacity: float = -1.0) -> StandardMaterial3D:
 	opacity = _parameter_value_or_default("board.grid_opacity", opacity)
 	var material := _role_material(ROLE_LIVE_BOARD_GRID, mode, _role_emission(ROLE_LIVE_BOARD_GRID, mode))
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -372,7 +353,7 @@ static func live_board_grid_material(mode: String = DISPLAY_MODE_PLAIN, high_con
 	return material
 
 
-static func axis_color(signed_axis: String, high_contrast: bool = false, mode: String = DISPLAY_MODE_PLAIN) -> Color:
+static func axis_color(signed_axis: String, high_contrast: bool = false, mode: String = DISPLAY_MODE_LUMINOUS) -> Color:
 	var axis := signed_axis.trim_prefix("+").trim_prefix("-").to_upper()
 	var role := ROLE_AXIS_X
 	match axis:
@@ -383,16 +364,16 @@ static func axis_color(signed_axis: String, high_contrast: bool = false, mode: S
 	return color.lightened(0.14) if high_contrast else color
 
 
-static func probe_before_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func probe_before_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	return _role_material(ROLE_PROBE_BEFORE, mode, _role_emission(ROLE_PROBE_BEFORE, mode))
 
 
-static func probe_after_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func probe_after_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	return _role_material(ROLE_PROBE_AFTER, mode, _role_emission(ROLE_PROBE_AFTER, mode))
 
 
 static func particle_material(
-	mode: String = DISPLAY_MODE_PLAIN,
+	mode: String = DISPLAY_MODE_LUMINOUS,
 	escaped: bool = false,
 	color_id: int = 0
 ) -> StandardMaterial3D:
@@ -404,7 +385,7 @@ static func particle_material(
 
 
 static func particle_core_material(
-	mode: String = DISPLAY_MODE_PLAIN,
+	mode: String = DISPLAY_MODE_LUMINOUS,
 	escaped: bool = false,
 	color_id: int = 0
 ) -> StandardMaterial3D:
@@ -417,7 +398,7 @@ static func particle_core_material(
 
 
 static func particle_trail_material(
-	mode: String = DISPLAY_MODE_PLAIN,
+	mode: String = DISPLAY_MODE_LUMINOUS,
 	escaped: bool = false,
 	color_id: int = 0
 ) -> StandardMaterial3D:
@@ -428,7 +409,7 @@ static func particle_trail_material(
 	return material
 
 
-static func board_outline_material(mode: String = DISPLAY_MODE_PLAIN, high_contrast: bool = false, opacity: float = -1.0) -> StandardMaterial3D:
+static func board_outline_material(mode: String = DISPLAY_MODE_LUMINOUS, high_contrast: bool = false, opacity: float = -1.0) -> StandardMaterial3D:
 	opacity = _parameter_value_or_default("board.boundary_opacity", opacity)
 	var material := _role_material(ROLE_BOARD_OUTLINE, mode, 0.18 if high_contrast else _role_emission(ROLE_BOARD_OUTLINE, mode))
 	if is_luminous(mode) and not high_contrast:
@@ -438,23 +419,23 @@ static func board_outline_material(mode: String = DISPLAY_MODE_PLAIN, high_contr
 	return material
 
 
-static func board_active_frame_material(mode: String = DISPLAY_MODE_PLAIN, high_contrast: bool = false) -> StandardMaterial3D:
+static func board_active_frame_material(mode: String = DISPLAY_MODE_LUMINOUS, high_contrast: bool = false) -> StandardMaterial3D:
 	return _role_material(ROLE_BOARD_FRAME_ACTIVE, mode, 0.25 if high_contrast else _role_emission(ROLE_BOARD_FRAME_ACTIVE, mode))
 
 
-static func slice_outline_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func slice_outline_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	return _role_material(ROLE_W_SLICE_OUTLINE, mode, _role_emission(ROLE_W_SLICE_OUTLINE, mode))
 
 
-static func event_marker_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func event_marker_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	return _role_material(ROLE_EVENT_MARKER, mode, _role_emission(ROLE_EVENT_MARKER, mode))
 
 
-static func slice_label_color(mode: String = DISPLAY_MODE_PLAIN) -> Color:
+static func slice_label_color(mode: String = DISPLAY_MODE_LUMINOUS) -> Color:
 	return color_for_role(ROLE_W_SLICE_LABEL, mode)
 
 
-static func live_board_floor_material(mode: String = DISPLAY_MODE_PLAIN) -> StandardMaterial3D:
+static func live_board_floor_material(mode: String = DISPLAY_MODE_LUMINOUS) -> StandardMaterial3D:
 	var floor_color := color_for_role(ROLE_LIVE_BOARD_FLOOR, mode)
 	# The plane is a depth cue only; its lattice is rendered separately from the
 	# governed grid role so it never reads as a solid platform.
@@ -464,7 +445,7 @@ static func live_board_floor_material(mode: String = DISPLAY_MODE_PLAIN) -> Stan
 	return material
 
 
-static func slice_outline_thickness(mode: String = DISPLAY_MODE_PLAIN) -> float:
+static func slice_outline_thickness(mode: String = DISPLAY_MODE_LUMINOUS) -> float:
 	return GRID_LINE_THICKNESS * 1.10
 
 
@@ -550,7 +531,7 @@ static func _role_material(role: String, mode: String, emission_strength: float)
 
 static func _role_emission(role: String, mode: String) -> float:
 	var normalized_mode := normalize_display_mode(mode)
-	var mode_boost := 0.22 if normalized_mode == DISPLAY_MODE_TRON else (0.06 if normalized_mode == DISPLAY_MODE_DIAGNOSTIC else 0.0)
+	var mode_boost := 0.06 if normalized_mode == DISPLAY_MODE_DIAGNOSTIC else 0.0
 	match role:
 		ROLE_ACTIVE_CELL:
 			return 0.18 + mode_boost

@@ -9,7 +9,9 @@ const SpatialReadability = preload("res://scripts/presentation/spatial_readabili
 const TraceSceneRendererScript = preload("res://scripts/rendering/trace_scene_renderer.gd")
 
 const FACES := ["top", "front", "right", "left", "back", "bottom"]
-const THEMES := ["plain", "diagnostic", "tron"]
+# Luminous active faces are emission-only, so this albedo check covers the
+# lit Diagnostic materials.
+const THEMES := ["diagnostic"]
 # Material lightness (OKHSL) the active face must keep over the same face of a
 # same-colour settled cell, for every palette colour, face and theme.
 const ACTIVE_OVER_SETTLED_MIN_MARGIN := 0.08

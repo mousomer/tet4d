@@ -25,6 +25,33 @@
       "dash_length": 22.0,
       "dash_width": 2.0
     },
+    "compass": {
+      "pad_x": 84.0,
+      "pad_y": 64.0,
+      "cap_gap": 6.0,
+      "hub_radius": 3.0,
+      "line_width": 2.5
+    },
+    "plane_glyph_line": {
+      "lit_width": 3.0,
+      "dim_width": 1.5,
+      "dim_alpha": 0.28
+    },
+    "arrow_head": {
+      "tip": 2.0,
+      "length": 8.0,
+      "half_width": 5.0
+    },
+    "legend_flash": {
+      "tint_r": 1.7,
+      "tint_g": 1.55,
+      "tint_b": 0.8,
+      "seconds": 0.7
+    },
+    "legend_margin": {
+      "tight": 2,
+      "standard": 6
+    },
     "stat_divider_thickness": 1.0,
     "board": {
       "frame_padding": 4.0,

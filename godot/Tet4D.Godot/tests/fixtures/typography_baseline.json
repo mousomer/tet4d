@@ -668,11 +668,7 @@
 			"default_font": "",
 			"default_font_size": 24
 		},
-		"plain": {
-			"default_font": "",
-			"default_font_size": 24
-		},
-		"tron": {
+		"luminous": {
 			"default_font": "",
 			"default_font_size": 24
 		}

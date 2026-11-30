@@ -368,7 +368,7 @@ func _test_opacity_authoring(failures: Array, renderer, registry) -> void:
 		failures.append("Designer save/load must preserve scaffold values and design state")
 	if saved.get("ok",false): library.delete_profile(saved.record.profile_id)
 	DirAccess.remove_absolute(path)
-	for material in [Visuals.board_enclosure_material("plain",0.005,0.1,true), Visuals.board_scaffold_material("plain",0.005,true), Visuals.board_internal_scaffold_material("plain",0.005,true)]:
+	for material in [Visuals.board_enclosure_material("diagnostic",0.005,0.1,true), Visuals.board_scaffold_material("diagnostic",0.005,true), Visuals.board_internal_scaffold_material("diagnostic",0.005,true)]:
 		if material.albedo_color.a <= 0.005: failures.append("High Contrast must compose after stored opacity")
 	designer.queue_free()
 	panel.queue_free()

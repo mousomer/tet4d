@@ -8,6 +8,7 @@ const LiveInputContractScript = preload("res://scripts/input/live_input_contract
 const PassiveControlComponentsScript = preload("res://scripts/ui/passive_control_components.gd")
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const ControlLegendGlyphScript = preload("res://scripts/ui/control_legend_glyph.gd")
+const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 
 # "deck" is the legacy horizontal strip; "rail" is the vertical key-first
 # legend beside a tall board (2D, 3D); "wide" lays the same legend sections
@@ -68,7 +69,7 @@ func _init() -> void:
 	for side in ["left", "right"]:
 		margin.add_theme_constant_override("margin_%s" % side, ShellDesignTokensScript.SPACE_1)
 	for side in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_%s" % side, 6)
+		margin.add_theme_constant_override("margin_%s" % side, GraphicalLanguageConfigScript.integer("cockpit.legend_margin.standard"))
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(margin)
 	var content := VBoxContainer.new()
@@ -348,7 +349,7 @@ func _set_layout(layout: String) -> void:
 	# sizing to a guess and the legend scrolling even when it had room.
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if _layout == LAYOUT_DECK else ScrollContainer.SCROLL_MODE_DISABLED
 	for side in ["top", "bottom"]:
-		_margin.add_theme_constant_override("margin_%s" % side, 2 if _layout in [LAYOUT_RAIL, LAYOUT_COMPACT] else 6)
+		_margin.add_theme_constant_override("margin_%s" % side, GraphicalLanguageConfigScript.integer("cockpit.legend_margin.tight" if _layout in [LAYOUT_RAIL, LAYOUT_COMPACT] else "cockpit.legend_margin.standard"))
 	var parent := _groups_box.get_parent()
 	parent.remove_child(_groups_box)
 	_groups_box.queue_free()

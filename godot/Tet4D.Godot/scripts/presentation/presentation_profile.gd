@@ -3,6 +3,7 @@ extends RefCounted
 class_name PresentationProfile
 
 const SettingsRegistryScript = preload("res://scripts/ui/settings/settings_registry.gd")
+const ShellStyleManagerScript = preload("res://scripts/ui/style/shell_style_manager.gd")
 const SCRIPT_PATH := "res://scripts/presentation/presentation_profile.gd"
 const SCHEMA_VERSION := 1
 # Independent working selections outside built-in appearance ownership.
@@ -59,6 +60,9 @@ func configure(registry, source_values: Dictionary) -> Array:
 		if not source_values.has("display.grid_mode"):
 			source_values["display.grid_mode"] = "full" if source_values["display.grid_visible"] == true else "none"
 		source_values.erase("display.grid_visible")
+	# Compatibility for named profiles saved with a theme P3 retired.
+	if ShellStyleManagerScript.is_retired_theme(source_values.get("theme.name")):
+		source_values["theme.name"] = ShellStyleManagerScript.replacement_for_retired_theme(source_values["theme.name"])
 	_registry = registry
 	_values.clear()
 	_failures.clear()

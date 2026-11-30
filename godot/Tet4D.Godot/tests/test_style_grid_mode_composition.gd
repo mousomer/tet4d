@@ -99,7 +99,13 @@ func _test_settings_theme(failures: Array, tree: SceneTree, app, hud) -> void:
 		return
 	for grid_mode in GRID_MODES:
 		await _select_grid(tree, hud, grid_mode)
-		for theme in ReplayVisuals.DISPLAY_MODES:
+		# Start from the theme the panel is not showing, so the first selection is
+		# a real change. With two themes, the saved value can otherwise equal the
+		# first one while Apply Live has put another on the board.
+		var themes: Array = ReplayVisuals.DISPLAY_MODES.duplicate()
+		if str(panel.setting_value("theme.name")) == str(themes[0]):
+			themes.reverse()
+		for theme in themes:
 			panel._on_control_value_changed("theme.name", theme)
 			await _frames(tree, 2)
 			var label := "Settings theme %s over %s" % [theme, grid_mode]

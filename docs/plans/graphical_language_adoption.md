@@ -173,6 +173,17 @@ describes the older "calm instrument" look.
   Smaller windows may scroll the helper deck.
 - Retire the `plain` and `tron` themes; keep `diagnostic` and High Contrast.
 
+**P3 review follow-up (2026-11-30):**
+- `plain` and `tron` are retired. The theme setting offers Diagnostic and
+  Luminous. Tet4D Balanced, Arcade Neon, Tron Grid Flow and High Contrast keep
+  their other values on `luminous` (owner decision 2026-11-30). A saved
+  settings file or presentation profile that names a retired theme loads as
+  `luminous` and the store reports it.
+- The remaining legend-glyph and legend-margin numbers live in
+  `config/graphical_language.json` (`cockpit.compass`, `cockpit.plane_glyph_line`,
+  `cockpit.arrow_head`, `cockpit.legend_flash`, `cockpit.legend_margin`).
+  Their values are unchanged.
+
 ### P4 — 4D views (deferred)
 Tesseract overlay and projection views, after P3, as their own stage.
 

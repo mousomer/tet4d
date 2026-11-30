@@ -542,7 +542,7 @@ func _assert_group_reset_baseline(designer, library, operation: String) -> Array
 	var baseline = designer.working_profile()
 	var reference_before: Dictionary = designer.reference_profile().snapshot()
 	var writes_before := int(library.deterministic_snapshot().get("write_count", -1))
-	var other_theme := "plain" if baseline.value("theme.name") == "tron" else "tron"
+	var other_theme := "luminous" if baseline.value("theme.name") == "diagnostic" else "diagnostic"
 	designer.set_parameter_value("theme.name", other_theme)
 	designer.set_parameter_value("ghost.enabled", not bool(baseline.value("ghost.enabled")))
 	designer.set_parameter_value("ghost.opacity", 1.1)
