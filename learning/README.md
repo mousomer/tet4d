@@ -81,7 +81,9 @@ The learning material is kept off master by these working together:
 The learning branch does not touch the game, so the game's CI, packaging and verifier do not run here.
 
 - **Gate.** [gate.py](gate.py) checks that a change touches only the paths in `flow.owned_paths`
-  (`learning/`, the two learning workflows, the pre-push hook, and the `AGENTS.md`/`CLAUDE.md` entry points),
+  (`learning/`, the two learning workflows, the pre-push hook, the `AGENTS.md`/`CLAUDE.md` entry points, and the
+  vendored governance pack with its lock and release pins, changed only by adopting a published canonical
+  release with `./gov sync`),
   then runs the whitespace, manifest, index and secret checks. With `--full` it also checks Pandoc against
   `release.pandoc`, rebuilds the offline edition and requires it to match the committed one, and runs
   `smoke_embed.py`, the square-gluing viewer checks and the Node tests (`.mjs`) that components list under
