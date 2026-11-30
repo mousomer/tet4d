@@ -40,6 +40,7 @@ func run() -> Array:
 	hud._settings_store._storage_path = "user://test_style_grid_settings_%s.json" % OS.get_process_id()
 	await _test_design_laboratory(failures, tree, app, hud, catalog, style_ids)
 	await _test_settings_theme(failures, tree, app, hud)
+	await _test_settings_theme_after_apply_live(failures, tree, app, hud)
 	for mode_name in ["live_2d", "live_3d", "live_4d"]:
 		await _enter(tree, app, mode_name)
 		await _test_mode_sequence(failures, tree, app, hud, mode_name)
@@ -99,13 +100,7 @@ func _test_settings_theme(failures: Array, tree: SceneTree, app, hud) -> void:
 		return
 	for grid_mode in GRID_MODES:
 		await _select_grid(tree, hud, grid_mode)
-		# Start from the theme the panel is not showing, so the first selection is
-		# a real change. With two themes, the saved value can otherwise equal the
-		# first one while Apply Live has put another on the board.
-		var themes: Array = ReplayVisuals.DISPLAY_MODES.duplicate()
-		if str(panel.setting_value("theme.name")) == str(themes[0]):
-			themes.reverse()
-		for theme in themes:
+		for theme in ReplayVisuals.DISPLAY_MODES:
 			panel._on_control_value_changed("theme.name", theme)
 			await _frames(tree, 2)
 			var label := "Settings theme %s over %s" % [theme, grid_mode]
@@ -118,6 +113,40 @@ func _test_settings_theme(failures: Array, tree: SceneTree, app, hud) -> void:
 				var expected := ReplayVisuals.board_scaffold_material(theme, ReplayVisuals.scaffold_alpha(float(profile.value("board.back_scaffold_opacity")), float(profile.value("board.grid_opacity")))).albedo_color
 				if not (lattice[0] as MultiMeshInstance3D).material_override.albedo_color.is_equal_approx(expected):
 					failures.append("%s: lattice must use the selected theme material" % label)
+
+
+# Apply Live shows a style's theme without saving it. Choosing the saved theme
+# in Settings afterwards must still put it on the board, not leave the board on
+# the style's theme while the dropdown names the saved one.
+func _test_settings_theme_after_apply_live(failures: Array, tree: SceneTree, app, hud) -> void:
+	var panel = hud._settings_panel
+	var saved := ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC
+	panel._on_control_value_changed("theme.name", saved)
+	await _frames(tree, 2)
+	var lab = hud._design_laboratory
+	lab.open()
+	await _frames(tree, 3)
+	var select: OptionButton = lab._catalog_select
+	var applied := false
+	for index in range(select.item_count):
+		var descriptor: Dictionary = select.get_item_metadata(index)
+		if str(descriptor.get("source_kind", "")) == "built_in" and str(descriptor.get("preset_id", "")) == "tet4d_luminous":
+			select.select(index)
+			lab._apply_selected()
+			applied = true
+			break
+	await _frames(tree, 2)
+	lab.close()
+	await _frames(tree, 3)
+	if not applied or app._renderer._display_mode != ReplayVisuals.DISPLAY_MODE_LUMINOUS:
+		failures.append("Apply Live desync setup: the Luminous style should be live, got %s" % app._renderer._display_mode)
+		return
+	if str(hud._settings_store.value("theme.name")) != saved:
+		failures.append("Apply Live desync setup: Apply Live must not save the style's theme")
+	panel._on_control_value_changed("theme.name", saved)
+	await _frames(tree, 2)
+	if app._renderer._display_mode != saved or str(hud.presentation_profile().value("theme.name")) != saved:
+		failures.append("Settings must apply the saved %s theme after Apply Live showed another, got renderer %s" % [saved, app._renderer._display_mode])
 
 
 func _test_designer_matrix(failures: Array, tree: SceneTree, app, hud, catalog, style_ids: Array, mode_name: String) -> void:

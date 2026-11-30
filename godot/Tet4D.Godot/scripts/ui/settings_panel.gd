@@ -280,11 +280,23 @@ func _setting_row(spec) -> Control:
 func _on_control_value_changed(setting_id: String, value) -> void:
 	if _updating_controls:
 		return
-	if store.set_value(setting_id, value):
-		var canonical_value = store.value(setting_id)
+	var changed: bool = store.set_value(setting_id, value)
+	var canonical_value = store.value(setting_id)
+	# Apply Live and the Designer can show a value without saving it, so the
+	# player may pick the value that is already saved. That choice must still
+	# reach the live presentation; only an invalid choice is dropped.
+	if changed or _is_saved_value(setting_id, value, canonical_value):
 		_update_control(setting_id, canonical_value)
 		_emit_setting(setting_id, canonical_value)
 	_update_status()
+
+
+func _is_saved_value(setting_id: String, value, saved_value) -> bool:
+	var spec = registry.get_spec(setting_id) if registry != null else null
+	if spec == null:
+		return false
+	var validated: Dictionary = spec.validated_value(value)
+	return bool(validated.get("ok", false)) and validated.get("value") == saved_value
 
 
 func _emit_setting(setting_id: String, value) -> void:

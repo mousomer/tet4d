@@ -783,7 +783,7 @@ func set_replay_mode_labels(is_playing: bool, speed: float, diagnostics_visible:
 	if _mode_hint_strip != null:
 		_update_control_hint_panel(_mode_hint_strip, "replay")
 	if _replay_note != null:
-		_replay_note.text = "Replay shell only. Instrument is the product display default; Godot does not implement gameplay."
+		_replay_note.text = "Replay shell only. Luminous is the product display default; Godot does not implement gameplay."
 	if _hint_label != null:
 		_update_control_hint_panel(_hint_label, "replay")
 	if _inspector_hint_panel != null:
@@ -1264,7 +1264,7 @@ func set_display_mode(mode: String) -> void:
 	if _authority_label != null:
 		_authority_label.text = ReplayVisuals.authority_label(_current_display_mode)
 	if _replay_note != null:
-		_replay_note.text = "Replay shell only. Instrument is the product display default; Godot does not implement gameplay."
+		_replay_note.text = "Replay shell only. Luminous is the product display default; Godot does not implement gameplay."
 	if _settings_panel != null:
 		_settings_panel.set_display_mode(_current_display_mode)
 	if _settings_screen_panel != null:
@@ -3038,7 +3038,7 @@ func _build_layout() -> void:
 	control_group.add_child(geometry_toggle)
 
 	_replay_note = Label.new()
-	_replay_note.text = "Replay shell only. Instrument is the product display default; Godot does not implement gameplay."
+	_replay_note.text = "Replay shell only. Luminous is the product display default; Godot does not implement gameplay."
 	_replay_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_replay_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_replay_note.theme_type_variation = "SecondaryLabel"
