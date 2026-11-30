@@ -1,6 +1,6 @@
 # CURRENT_STATE (Restart Handoff)
 
-Tet4D consumes distribution 1.8.2 / runtime 1.0.2. `gov op` provides
+Tet4D consumes distribution 1.8.4 / runtime 1.0.4. `gov op` provides
 profile-owned supervised completion with durable identity and budgets. The
 unchanged full verifier gates product acceptance. See `./gov explain
 execution.completion` and `docs/architecture/workspace_governance_v0_1.md`.
@@ -113,10 +113,10 @@ Top 8 live Python hotspots by real LOC:
 2. `tests/unit/render/test_locked_cell_explosion.py`: `3782` real LOC
 3. `src/tet4d/ui/pygame/locked_cell_explosion/surface.py`: `3194` real LOC
 4. `tools/governance/validate_project_contracts.py`: `2754` real LOC
-5. `src/tet4d/ui/pygame/front4d_render.py`: `2153` real LOC
-6. `tools/workspace_governance/validators/core.py`: `2122` real LOC
-7. `scripts/arch_metrics.py`: `1899` real LOC
-8. `src/tet4d/ui/pygame/locked_cell_explosion/board_view.py`: `1883` real LOC
+5. `tools/workspace_governance/operation_supervisor.py`: `2222` real LOC
+6. `src/tet4d/ui/pygame/front4d_render.py`: `2153` real LOC
+7. `tools/workspace_governance/validators/core.py`: `2122` real LOC
+8. `scripts/arch_metrics.py`: `1899` real LOC
 
 Thin-wrapper budgets:
 
