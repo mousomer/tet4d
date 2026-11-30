@@ -25,9 +25,13 @@
       ".github/workflows/learning-release.yml",
       ".githooks/pre-push",
       "AGENTS.md",
-      "CLAUDE.md"
+      "CLAUDE.md",
+      "tools/workspace_governance/",
+      ".governance/fleet.json",
+      "config/governance/project.json",
+      "config/governance/workspace.lock.json"
     ],
-    "owned_paths_note": "A change on this branch may only touch these paths: the material, the branch's own CI/CD workflows and pre-push hook, and the agent entry points that send agents here. The game's workflows, code and governance are master's; game changes go to master.",
+    "owned_paths_note": "A change on this branch may only touch these paths: the material, the branch's own CI/CD workflows and pre-push hook, the agent entry points that send agents here, and the vendored governance pack with its lock and release pins (whose no-polling hooks run for agents on this branch; change them only by adopting a published canonical release with gov sync). The game's workflows, code and governance are master's; game changes go to master.",
     "gate": "gate.py",
     "pre_push": ".githooks/pre-push",
     "ci": ".github/workflows/learning.yml",
