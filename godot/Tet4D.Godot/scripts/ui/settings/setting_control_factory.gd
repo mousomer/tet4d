@@ -61,6 +61,7 @@ func _slider(spec, current_value, changed_callback: Callable) -> Control:
 
 func _dropdown(spec, current_value, changed_callback: Callable) -> Control:
 	var control := OptionButton.new()
+	control.allow_reselect = true
 	control.name = _control_name(spec)
 	var selected_index := 0
 	var options: Array = spec.data.get("options", [])

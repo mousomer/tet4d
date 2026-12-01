@@ -119,9 +119,21 @@ func _test_settings_theme(failures: Array, tree: SceneTree, app, hud) -> void:
 # in Settings afterwards must still put it on the board, not leave the board on
 # the style's theme while the dropdown names the saved one.
 func _test_settings_theme_after_apply_live(failures: Array, tree: SceneTree, app, hud) -> void:
-	var panel = hud._settings_panel
+	var panel = hud._settings_screen_panel
 	var saved := ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC
-	panel._on_control_value_changed("theme.name", saved)
+	var dropdown := panel._controls_by_id.get("theme.name") as OptionButton
+	if dropdown == null:
+		failures.append("Settings must expose the theme dropdown")
+		return
+	var saved_index := -1
+	for index in range(dropdown.item_count):
+		if dropdown.get_item_metadata(index) == saved:
+			saved_index = index
+			break
+	if saved_index < 0:
+		failures.append("Settings must offer the Diagnostic theme")
+		return
+	dropdown.get_popup().index_pressed.emit(saved_index)
 	await _frames(tree, 2)
 	var lab = hud._design_laboratory
 	lab.open()
@@ -143,7 +155,12 @@ func _test_settings_theme_after_apply_live(failures: Array, tree: SceneTree, app
 		return
 	if str(hud._settings_store.value("theme.name")) != saved:
 		failures.append("Apply Live desync setup: Apply Live must not save the style's theme")
-	panel._on_control_value_changed("theme.name", saved)
+	# A Settings refresh can display the persisted value while the preview is live.
+	panel.refresh_setting_value("theme.name")
+	if dropdown.selected != saved_index:
+		failures.append("Apply Live must leave the saved theme selected in Settings")
+		return
+	dropdown.get_popup().index_pressed.emit(saved_index)
 	await _frames(tree, 2)
 	if app._renderer._display_mode != saved or str(hud.presentation_profile().value("theme.name")) != saved:
 		failures.append("Settings must apply the saved %s theme after Apply Live showed another, got renderer %s" % [saved, app._renderer._display_mode])

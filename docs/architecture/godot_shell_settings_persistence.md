@@ -85,6 +85,8 @@ persistence, reset, focus, and semantic whitelist coverage.
 - Stored values: validated JSON-safe booleans, strings, and numbers.
 - Ordering: persistent registry order, producing deterministic canonical JSON.
 - Save timing: validated save-on-change; unchanged values do not write.
+- Settings dropdowns accept reselection. Choosing the saved option reapplies it
+  to the current presentation after an unsaved Apply Live preview.
 - Save feedback: the Settings screen reports `Shell settings saved automatically.`
   after a successful write; no separate Save button is required.
 - Replacement: use the bounded persistent-file helper shared only at the file-
