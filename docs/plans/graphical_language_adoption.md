@@ -172,6 +172,17 @@ describes the older "calm instrument" look.
   allocation floor at 1280 × 720.
   Smaller windows may scroll the helper deck.
 - Retire the `plain` and `tron` themes; keep `diagnostic` and High Contrast.
+- Owner playtest, 2026-12-01: the View toggle moved out of the status footer and
+  into the header of the view-controls panel. It now appears wherever camera
+  controls exist: in 3D and 4D, during both Play and Explore. 2D has no camera
+  and no toggle. Play starts closed, Explore starts open, and each remembers
+  its own state. This supersedes the footer "View" entry in the accepted
+  status-footer image. The Designer keeps its always-open authoring deck.
+  The closed header reads like a section title to keep it short. Even so, the
+  Concept B 4D rail at 1440 × 900 no longer fits at full scale; by owner
+  choice it scales to fit (about 95%) rather than scroll. Every other locked
+  layout keeps the full scale. A finished helper fit now searches lower if
+  its wrapped labels reflow to a taller height after the search.
 
 ### P4 — 4D views (deferred)
 Tesseract overlay and projection views, after P3, as their own stage.

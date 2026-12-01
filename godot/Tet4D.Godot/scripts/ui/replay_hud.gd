@@ -148,7 +148,9 @@ var _cockpit_stat_labels: Array[Label] = []
 var _cockpit_clears_title: Label
 var _cockpit_mode_title: Label
 var _cockpit_stat_dividers: Array[ColorRect] = []
-var _cockpit_view: Button
+# The game's View panel remembers whether it is open separately for Play
+# (closed by default) and Explore (open by default).
+var _view_expanded := {"play": false, "explore": true}
 var _viewport_inner: MarginContainer
 var _viewer_nav: VBoxContainer
 var _viewer_nav_label: Label
@@ -823,6 +825,7 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
 		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
 		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
+		_refresh_view_disclosure()
 	_update_camera_guidance(mode)
 	if _inspector_hint_panel != null:
 		_inspector_hint_panel.set_meta("hint_cache_key", "")
@@ -960,7 +963,7 @@ func _set_live_4d_deck_active(active: bool) -> void:
 	_live_4d_piece_module.visible = true
 	_live_4d_view_module.visible = not _explorer_cockpit.active and (
 		(not side_rail or not _live_cockpit.designer_panels().is_empty()) if _design_affordances_enabled
-		else _active_live_mode == GameSetupSpecScript.MODE_4D and _cockpit_view.button_pressed
+		else _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
 	)
 	var placement := LiveCockpitScript.PLACEMENT_BELOW
 	if side_rail:
@@ -2928,6 +2931,8 @@ func _build_layout() -> void:
 	_right_column.add_child(_piece_control_strip)
 	_live_view_control_strip = LiveViewControlStripScript.new()
 	_live_view_control_strip.requested.connect(func(action: String) -> void: practice_requested.emit(action))
+	_live_view_control_strip.expanded_changed.connect(func(expanded: bool) -> void:
+		_view_expanded[_view_disclosure_context()] = expanded)
 	_right_column.add_child(_live_view_control_strip)
 	_basis_panel = _build_basis_panel()
 	_basis_panel.visible = false
@@ -3280,9 +3285,6 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 	footer.add_child(_cockpit_status)
 	_cockpit_actions = HBoxContainer.new()
 	footer.add_child(_cockpit_actions)
-	_cockpit_view = _cockpit_button(_cockpit_actions, "View", func() -> void:
-		_live_4d_view_module.visible = _cockpit_view.button_pressed)
-	_cockpit_view.toggle_mode = true
 
 
 func _cockpit_button(parent: Container, label: String, action: Callable) -> Button:
@@ -3369,11 +3371,26 @@ func _update_cockpit_navigation() -> void:
 		divider.color = _style_manager.get_color(ShellStyleRolesScript.GRID_MINOR)
 	_hold_piece_panel.set_show_empty_slot(_cockpit_nav.visible)
 	_cockpit_stats.visible = _cockpit_nav.visible and not _explorer_cockpit.active
-	_cockpit_view.visible = _cockpit_stats.visible and _active_live_mode == GameSetupSpecScript.MODE_4D
+	_refresh_view_disclosure()
 	_cockpit_play.set_pressed_no_signal(not _explorer_cockpit.active)
 	_cockpit_explore.set_pressed_no_signal(_explorer_cockpit.active)
 	for index in range(_cockpit_dimensions.size()):
 		_cockpit_dimensions[index].set_pressed_no_signal(_active_live_mode == "live_%dd" % (index + 2))
+
+
+# The game shows the View toggle in the view panel's header wherever camera
+# controls exist: 3D and 4D, in Play and Explore. The Designer keeps its
+# always-open authoring deck.
+func _refresh_view_disclosure() -> void:
+	if _live_view_control_strip == null:
+		return
+	var collapsible := not _design_affordances_enabled and _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+	_live_view_control_strip.set_collapsible(collapsible)
+	_live_view_control_strip.set_expanded(bool(_view_expanded[_view_disclosure_context()]) if collapsible else true)
+
+
+func _view_disclosure_context() -> String:
+	return "explore" if _explorer_cockpit != null and _explorer_cockpit.active else "play"
 
 
 func _build_main_menu_screen(screen: Control) -> void:

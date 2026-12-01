@@ -599,7 +599,12 @@ func _apply_side_policy() -> void:
 	_apply_row_assignment(packed, row_separation)
 	_row_assignment = packed
 	var rail_room := control_deck.size.y
-	_natural_deck_height = _fit_height("deck", [piece_state, piece_controls], func() -> float: return _natural_height_for_rows(packed, 0.0, row_separation), func(_relaxed: float) -> float: return rail_room, control_deck.size.x >= _rail_width() - 1.0)
+	# Every panel the rail shows is part of its fit: the game's View panel opens
+	# and closes in place, and a fit that ignored it would keep a stale scale.
+	var fitted: Array = [piece_state, piece_controls]
+	if view_controls.visible:
+		fitted.append(view_controls)
+	_natural_deck_height = _fit_height("deck", fitted, func() -> float: return _natural_height_for_rows(packed, 0.0, row_separation), func(_relaxed: float) -> float: return rail_room, control_deck.size.x >= _rail_width() - 1.0)
 	deck_row_host.custom_minimum_size.y = _natural_deck_height / deck_fit.fit_scale
 	_side_column_natural_height = 0.0
 	_side_column_scroll_required = false

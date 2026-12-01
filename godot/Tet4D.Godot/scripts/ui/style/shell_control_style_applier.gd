@@ -70,6 +70,11 @@ func _apply_control(control: Control, style_manager) -> void:
 			_apply_action_button(control as Button, style_manager)
 		elif semantic_role == "error_disclosure":
 			_apply_error_button(control as Button, style_manager)
+		elif semantic_role == "view_disclosure":
+			# The View panel's header reads like a section title so a closed
+			# panel costs the cockpit as little height as possible.
+			_apply_button(control as Button, style_manager, ShellDesignTokensScript.SPACE_1)
+			control.add_theme_font_size_override("font_size", ShellDesignTokensScript.FONT_SECTION)
 		else:
 			_apply_button(control as Button, style_manager)
 	elif control is HSlider:
@@ -158,7 +163,7 @@ func _apply_label(label: Label, style_manager) -> void:
 		label.add_theme_stylebox_override("normal", _badge_box(style_manager, badge_border))
 
 
-func _apply_button(button: Button, style_manager) -> void:
+func _apply_button(button: Button, style_manager, margin_override: int = -1) -> void:
 	button.add_theme_font_size_override("font_size", _font_size(button, ShellDesignTokensScript.FONT_BODY))
 	if button is OptionButton and _is_shell_chrome(button):
 		var popup := (button as OptionButton).get_popup()
@@ -170,6 +175,8 @@ func _apply_button(button: Button, style_manager) -> void:
 	button.add_theme_color_override("font_pressed_color", style_manager.get_color(_pressed_text_role(style_manager)))
 	button.add_theme_color_override("font_disabled_color", style_manager.get_color(ShellStyleRolesScript.TEXT_MUTED))
 	var margin := ShellDesignTokensScript.CHROME_CONTROL_PADDING if _is_shell_chrome(button) else ShellDesignTokensScript.CONTROL_PADDING
+	if margin_override >= 0:
+		margin = margin_override
 	button.add_theme_stylebox_override("normal", _button_box(style_manager, ShellStyleRolesScript.BACKGROUND_ELEVATED, ShellStyleRolesScript.GRID_MINOR, margin))
 	button.add_theme_stylebox_override("hover", _button_box(style_manager, ShellStyleRolesScript.ACCENT_SOFT, ShellStyleRolesScript.ACCENT_FOCUS, margin))
 	button.add_theme_stylebox_override("focus", _button_box(style_manager, ShellStyleRolesScript.BACKGROUND_ELEVATED, ShellStyleRolesScript.ACCENT_FOCUS, margin, _focus_border_width(style_manager)))

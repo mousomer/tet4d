@@ -16,6 +16,10 @@ const DirectionProbe = preload("res://tests/support/legend_direction_probe.gd")
 const Tokens = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const SIZES := [Vector2i(1440, 900), Vector2i(1280, 720)]
 const SMALL_4D := Vector2i(700, 480)
+# Owner decision 2026-12-01: the closed View header joins the Concept B 4D
+# rail, which may scale to fit it. Every other layout keeps the full scale.
+const FULL_SCALE := 0.99
+const CONCEPT_B_4D_RAIL_SCALE := 0.93
 const MENU_ORDER := [
 	"CommandCard__Play",
 	"CommandCard__Play_2D",
@@ -137,8 +141,11 @@ func _check_p3_game(tree: SceneTree) -> Array:
 					if outline_height < float(size.y) * float(minimums[mode]):
 						failures.append("%s projected well outline is too short: %.1f px" % [name, outline_height])
 					var deck: ScrollContainer = hud._live_cockpit.deck_scroll
-					if deck.get_v_scroll_bar().visible or deck.get_h_scroll_bar().visible or hud._live_cockpit.deck_fit.fit_scale < 0.99:
-						failures.append("%s must show the complete legend at its standard scale" % name)
+					var scale_floor := CONCEPT_B_4D_RAIL_SCALE if header_stats and mode == "live_4d" else FULL_SCALE
+					if deck.get_v_scroll_bar().visible or deck.get_h_scroll_bar().visible or hud._live_cockpit.deck_fit.fit_scale < scale_floor:
+						failures.append("%s must show the complete legend at scale %.2f or more, got %.3f" % [name, scale_floor, hud._live_cockpit.deck_fit.fit_scale])
+					if mode != "live_2d" and not hud._live_view_control_strip._toggle.is_visible_in_tree():
+						failures.append("%s must show the View toggle in its view panel" % name)
 					if header_stats and mode != "live_2d":
 						for caption: Label in [hud._next_piece_panel._status_label, hud._hold_piece_panel._status_label]:
 							var font := caption.get_theme_font("font")
