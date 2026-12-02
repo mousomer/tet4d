@@ -10,6 +10,11 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
+Compact Concept B keeps Claude's board-height floor and adds a taller 4D
+board, larger abbreviated slice labels, and a Details button for the full
+dimensions and objective. Both compact layouts are checked with the normal
+camera loop and five live slices. Captures at 440 × 330 points cover the
+smallest reviewed macOS window.
 The compact cockpit follow-up is merged into `graphical-design`. Both layouts
 reserve room for navigation and status actions. Concept A groups its
 small-window legend at full text scale. The board keeps its height floor at

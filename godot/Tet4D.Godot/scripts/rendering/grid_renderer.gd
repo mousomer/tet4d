@@ -8,6 +8,7 @@ const SpatialReadability = preload("res://scripts/presentation/spatial_readabili
 const PRESENTATION_ROLE_ACTIVE_FRAME := "board.frame_active"
 
 var _rear_faces: Array[Node3D] = []
+var _compact_label_scale := 1.0
 var _slice_labels: Array[Label3D] = []
 var _active_frames: Array[Node3D] = []
 var _structural_key: Array = []
@@ -281,13 +282,13 @@ func _add_slice_label(
 	var label := Label3D.new()
 	label.name = "SliceLabel_%d" % layer_index
 	var display_axis := "W" if axis_label == "+W" else axis_label
-	label.text = "%s slice %d" % [display_axis, semantic_coordinate + 1]
+	label.set_meta("display_axis", display_axis)
 	label.set_meta("display_mode", display_mode)
 	label.set_meta("slice_axis", axis_label)
 	label.set_meta("semantic_coordinate", semantic_coordinate)
 	label.set_meta("presentation_layer", layer_index)
 	label.font_size = ReplayVisuals.W_SLICE_LABEL_SELECTED_FONT_SIZE if selected else ReplayVisuals.W_SLICE_LABEL_FONT_SIZE
-	label.pixel_size = ReplayVisuals.W_SLICE_LABEL_PIXEL_SIZE
+	_apply_slice_label_format(label)
 	label.modulate = ReplayVisuals.color_for_role(ReplayVisuals.ROLE_TEXT, display_mode) if selected else ReplayVisuals.slice_label_color(display_mode)
 	label.outline_modulate = ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BACKGROUND, display_mode)
 	label.outline_size = ReplayVisuals.W_SLICE_LABEL_OUTLINE_SIZE + (2 if selected else 0)
@@ -298,6 +299,21 @@ func _add_slice_label(
 	label.set_meta("selected_slice", selected)
 	add_child(label)
 	_slice_labels.append(label)
+
+
+func set_compact_slice_label_scale(scale_factor: float) -> void:
+	if is_equal_approx(_compact_label_scale, scale_factor):
+		return
+	_compact_label_scale = scale_factor
+	for label in _slice_labels:
+		_apply_slice_label_format(label)
+
+
+func _apply_slice_label_format(label: Label3D) -> void:
+	var axis: String = label.get_meta("display_axis")
+	var number := int(label.get_meta("semantic_coordinate")) + 1
+	label.text = "%s%d" % [axis, number] if _compact_label_scale > 1.0 else "%s slice %d" % [axis, number]
+	label.pixel_size = ReplayVisuals.W_SLICE_LABEL_PIXEL_SIZE * _compact_label_scale
 
 
 func _update_slice_labels(camera_position: Vector3) -> void:

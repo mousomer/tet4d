@@ -31,6 +31,9 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
+- Review Concept B at 440 × 330 points with larger five-slice labels and the
+  keyboard-accessible board and objective details.
+
 - P3 compact cockpit: review the small-window grouped Concept A legend and
   verify navigation, status actions and helper scrolling on small displays.
   Include live camera fitting in flicker regression coverage.
