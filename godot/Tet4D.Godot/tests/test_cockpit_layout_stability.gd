@@ -14,7 +14,7 @@ extends RefCounted
 
 const LAYOUT_SETTING := "display.cockpit_layout"
 const STYLE_SETTINGS := ["theme.name", "display.ui_scale", "display.hud_density", "accessibility.high_contrast"]
-const SIZES := [Vector2i(1440, 900), Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(960, 600), Vector2i(800, 600), Vector2i(700, 480)]
+const SIZES := [Vector2i(1440, 900), Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(960, 600), Vector2i(800, 600), Vector2i(700, 480), Vector2i(640, 480), Vector2i(560, 420)]
 # [context, dimension index]. Play opens the View panel closed and Explore open,
 # so both panel states are covered.
 const CONTEXTS := [["Play", 0], ["Play", 1], ["Play", 2], ["Explore", 0], ["Explore", 1], ["Explore", 2]]
@@ -33,14 +33,13 @@ func run() -> Array:
 	var original_size := tree.root.size
 	var original_scale := tree.root.content_scale_size
 	var original_minimum := tree.root.min_size
-	var instance :=(load("res://scenes/game_bootstrap.tscn") as PackedScene).instantiate()
+	var instance := (load("res://scenes/game_bootstrap.tscn") as PackedScene).instantiate()
 	var app = instance.get_node("App")
 	var hud = instance.get_node("ReplayHud")
 	var settings_directory := DirAccess.create_temp("tet4d-layout-stability")
 	app._launch_view_path = settings_directory.get_current_dir().path_join("launch.cfg")
 	tree.root.add_child(instance)
 	await _frames(tree, 10)
-	app.set_process(false)
 	hud._settings_store._storage_path = settings_directory.get_current_dir().path_join("settings.json")
 	hud._set_onboarding_visible(false)
 	tree.root.min_size = Vector2i.ZERO
@@ -66,8 +65,9 @@ func run() -> Array:
 					tree.root.size = size
 					tree.root.content_scale_size = size
 					var name := "%s %s %s %dD at %s" % [layout, style, context[0], int(context[1]) + 2, size]
-					if not await _comes_to_rest(tree, hud, camera):
+					if not await _comes_to_rest(tree, app, hud, camera):
 						failures.append("%s must come to rest instead of redrawing every frame (fit scale %.2f, settled %s)" % [name, hud._live_cockpit.deck_fit.fit_scale, hud._live_cockpit.fit_settled()])
+					_check_viewport(tree, hud, failures, name)
 					checked += 1
 	var expected := _choices(registry, LAYOUT_SETTING).size() * _variants(registry, defaults).size() * CONTEXTS.size() * SIZES.size()
 	if checked != expected or checked == 0:
@@ -110,16 +110,17 @@ func _describe(variant: Dictionary) -> String:
 
 
 func _enter(tree: SceneTree, app, hud, context: String, dimension: int) -> void:
-	app._start_configured_live_game(hud.configured_live_setup("live_4d"))
+	var setup: Dictionary = hud.configured_live_setup("live_%dd" % (dimension + 2))
+	app._start_configured_live_game(setup)
+	app._set_live_pause_states()
 	await _frames(tree, 3)
 	if context == "Explore":
 		hud._cockpit_explore.pressed.emit()
 		await _frames(tree, 3)
-	hud._cockpit_dimensions[dimension].pressed.emit()
 	await _frames(tree, 3)
 
 
-func _comes_to_rest(tree: SceneTree, hud, camera: Camera3D) -> bool:
+func _comes_to_rest(tree: SceneTree, app, hud, camera: Camera3D) -> bool:
 	var previous := 0
 	var same := 0
 	for _frame in range(SETTLE_LIMIT):
@@ -127,7 +128,7 @@ func _comes_to_rest(tree: SceneTree, hud, camera: Camera3D) -> bool:
 		var signature := _signature(hud, camera)
 		same = same + 1 if signature == previous else 0
 		previous = signature
-		if same >= STABLE_FRAMES and hud._live_cockpit.fit_settled():
+		if same >= STABLE_FRAMES and hud._live_cockpit.fit_settled() and (not app._pending_fit_view or hud.board_viewport_size().x < 240.0 or hud.board_viewport_size().y < 120.0):
 			return true
 	return false
 
@@ -141,8 +142,21 @@ func _signature(hud, camera: Camera3D) -> int:
 			var rect := control.get_global_rect()
 			values.append_array([rect.position.x, rect.position.y, rect.size.x, rect.size.y])
 	var origin := camera.global_transform.origin
+	var basis := camera.global_transform.basis
 	values.append_array([origin.x, origin.y, origin.z, camera.size, camera.fov])
+	for axis: Vector3 in [basis.x, basis.y, basis.z]:
+		values.append_array([axis.x, axis.y, axis.z])
 	return hash(values)
+
+
+func _check_viewport(tree: SceneTree, hud, failures: Array, name: String) -> void:
+	var viewport := tree.root.get_visible_rect().grow(1.0)
+	var controls := [hud._cockpit_nav, hud._cockpit_footer, hud._game_area, hud._live_cockpit.deck_scroll]
+	for chrome: Control in [hud._cockpit_nav, hud._cockpit_footer]:
+		controls.append_array(chrome.find_children("*", "Button", true, false))
+	for control: Control in controls:
+		if control.is_visible_in_tree() and not viewport.encloses(control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)):
+			failures.append("%s clips %s outside %s" % [name, control.name, viewport])
 
 
 func _frames(tree: SceneTree, count: int) -> void:

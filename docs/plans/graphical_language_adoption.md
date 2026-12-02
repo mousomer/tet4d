@@ -196,6 +196,14 @@ describes the older "calm instrument" look.
   1440 × 900 down to 700 × 480. Every case must come to rest: no control and no
   board-camera value may change between frames.
 
+- Small-window cockpit follow-up: reserve the measured status footer and keep
+  navigation and actions within the canvas. A rail that cannot share the
+  available width with the board moves below it. Concept A's below-board
+  fallback uses grouped controls at full text size, paired previews and a
+  horizontal score row. The helper deck scrolls when the window is too short.
+  The reference desktop compositions remain the approved targets. Exercise
+  both layouts through small-canvas Play and Explore with live camera fitting.
+
 ### P4 — 4D views (deferred)
 Tesseract overlay and projection views, after P3, as their own stage.
 

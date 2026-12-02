@@ -198,7 +198,10 @@ func _check_p3_game(tree: SceneTree) -> Array:
 					var lowest_point := lowest * logical_height / float(hud._game_viewport.size.y)
 					if lowest_point > logical_height - 1.0:
 						failures.append("%s well touches the frame's lower edge: %.1f of %.1f" % [name, lowest_point, logical_height])
-				var preview_columns := 2 if header_stats and mode != "live_2d" else 1
+				var compact_a: bool = not header_stats and size.x < hud._live_cockpit.STANDARD_MIN_WIDTH
+				var preview_columns := 2 if compact_a or (header_stats and mode != "live_2d") else 1
+				if compact_a and (hud._live_cockpit.deck_fit.fit_scale != 1.0 or hud._cockpit_stat_row.vertical):
+					failures.append("%s must keep full-size helper text and put the scores on one row" % name)
 				if hud._piece_preview_row.columns != preview_columns or not hud._piece_preview_row.is_visible_in_tree():
 					failures.append("%s must keep NEXT and HOLD reachable in the preview row" % name)
 				var controls: Control = hud._piece_control_strip
@@ -206,12 +209,12 @@ func _check_p3_game(tree: SceneTree) -> Array:
 					failures.append("%s must prioritize board, helper, previews and chrome in order" % name)
 				var compass := controls.find_child("LegendCompass", true, false)
 				var expected_planes := 6 if mode == "live_4d" else 3
-				if header_stats and mode != "live_2d":
+				if (header_stats or compact_a) and mode != "live_2d":
 					if compass == null or controls.find_children("ControlSectionTitle", "Label", true, false).size() != 3:
 						failures.append("%s must show the MOVE compass and all three group headings" % name)
-					if controls.find_children("LegendPlaneGlyph__*", "Control", true, false).size() != expected_planes or controls.find_children("LegendTag", "Label", true, false).size() != expected_planes:
+					if controls.find_children("LegendPlaneGlyph__*", "Control", true, false).size() != expected_planes or (header_stats and controls.find_children("LegendTag", "Label", true, false).size() != expected_planes):
 						failures.append("%s must show a glyph and plane label for every rotation pair" % name)
-				elif not header_stats:
+				elif not header_stats and not compact_a:
 					if compass != null:
 						failures.append("%s must retain the compact footer legend" % name)
 					if mode != "live_2d":

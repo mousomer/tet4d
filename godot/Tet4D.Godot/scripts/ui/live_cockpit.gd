@@ -109,6 +109,11 @@ var _scroll_required := false
 var _side_column_natural_height := 0.0
 var _side_column_scroll_required := false
 var _last_stage_height := -1.0
+var _last_available_stage_height := -1.0
+var _game_footer: Control
+var _game_board_body: Control
+var _game_board_height_floor := 0.0
+var _readable_below_deck := false
 var _last_host_widths := Vector2(-1.0, -1.0)
 var _split_full_height := false
 var _board_aspect := 0.0
@@ -235,6 +240,7 @@ func _init() -> void:
 	deck_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	deck_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	deck_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	deck_scroll.follow_focus = true
 	control_deck.add_child(deck_scroll)
 	deck_row_host = VBoxContainer.new()
 	deck_row_host.name = "DeckRows"
@@ -299,6 +305,11 @@ func set_deck_placement(placement: String, full_width_deck: bool = false) -> voi
 # A split column costs width a narrow window cannot spare, so narrow and small
 # shells fall back to the reflowing deck below the board.
 func _effective_placement() -> String:
+	if _has_game_chrome() and _requested_placement == PLACEMENT_SIDE:
+		var board_minimum := primary_board_surface.get_combined_minimum_size().x
+		var rail_minimum := maxf(SIDE_RAIL_MIN_WIDTH, _rail_minimum_width())
+		if board_minimum + rail_minimum + SIDE_RAIL_GAP > _layout_size.x - DECK_HORIZONTAL_INSET:
+			return PLACEMENT_BELOW
 	return LayoutPolicy.placement(_requested_placement, _responsive_profile)
 
 func _relocate(next_placement: String) -> void:
@@ -343,9 +354,23 @@ func set_control_deck_visible(enabled: bool, density: String = "standard") -> vo
 	_apply_responsive_policy()
 
 
+func set_game_chrome(board_body: Control, footer: Control) -> void:
+	_game_board_body = board_body
+	_game_footer = footer
+	footer.minimum_size_changed.connect(_queue_deck_metrics_check)
+
+
+func _has_game_chrome() -> bool:
+	return _game_footer != null and _game_footer.visible
+
+
 # layout_size is the cockpit's own logical extent and drives row packing.
 # apparent_size is what the player actually sees and drives the breakpoint.
-func set_available_size(layout_size: Vector2, apparent_size: Vector2, density: String = "standard") -> void:
+func set_available_size(layout_size: Vector2, apparent_size: Vector2, density: String = "standard", readable_below_deck := false, game_board_height_floor := 0.0) -> void:
+	_game_board_height_floor = game_board_height_floor
+	if readable_below_deck != _readable_below_deck:
+		_readable_below_deck = readable_below_deck
+		_reset_fit()
 	_layout_size = layout_size
 	_apparent_size = apparent_size
 	_density = density
@@ -404,7 +429,7 @@ func _on_deck_metrics_changed() -> void:
 		return
 	var width := _packing_width()
 	var minimums := _module_minimums()
-	if is_equal_approx(width, _last_packing_width) and minimums.is_equal_approx(_last_module_minimums) and _module_heights().is_equal_approx(_last_module_heights) and is_equal_approx(_header_height(), _last_header_height) and is_equal_approx(_stage_constraint(), _last_stage_height) and _host_widths().is_equal_approx(_last_host_widths):
+	if is_equal_approx(width, _last_packing_width) and minimums.is_equal_approx(_last_module_minimums) and _module_heights().is_equal_approx(_last_module_heights) and is_equal_approx(_header_height(), _last_header_height) and is_equal_approx(_stage_constraint(), _last_stage_height) and is_equal_approx(_stage_height(), _last_available_stage_height) and _host_widths().is_equal_approx(_last_host_widths):
 		if _placement == PLACEMENT_SIDE:
 			_update_side_scroll_state()
 		elif _placement == PLACEMENT_SPLIT:
@@ -441,11 +466,16 @@ func _apply_layout() -> void:
 	if _designer_session.active():
 		constrain_designer_panels()
 		return
+	if _has_game_chrome():
+		# Reserve usable space for the helpers after the chrome has wrapped.
+		var board_room := _stage_height() * 0.6
+		_game_board_body.custom_minimum_size.y = minf(_game_board_height_floor, board_room)
 	_responsive_profile = responsive_profile_for_size(_apparent_size) if _apparent_size.x > 0.0 else PROFILE_STANDARD
 	_relocate(_effective_placement())
 	if not control_deck.visible:
 		_reset_fit()
 		return
+	deck_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if _has_game_chrome() and _placement == PLACEMENT_BELOW else ScrollContainer.SCROLL_MODE_DISABLED
 	if _placement == PLACEMENT_SIDE:
 		_apply_side_policy()
 		_layout_coordinator.request_metrics()
@@ -487,8 +517,10 @@ func _apply_layout() -> void:
 		var height_cap := _layout_size.y * MAX_DECK_HEIGHT_SHARE if _layout_size.y > 1.0 else INF
 		var left := _stage_height() - primary_board_surface.get_combined_minimum_size().y - float(get_theme_constant("separation"))
 		var room := LayoutPolicy.below_deck_room(height_cap, row_height, _board_spare_height(), left, _layout_size.y > 1.0, FIT_SCALE_FLOOR)
+		if _has_game_chrome():
+			room = minf(room, maxf(left, 0.0))
 		_deck_room = room
-		natural_height = _fit_height("deck", [piece_controls, view_controls, piece_state], measure, func(_relaxed: float) -> float: return room, _deck_settled())
+		natural_height = measure.call() if _readable_below_deck else _fit_height("deck", [piece_controls, view_controls, piece_state], measure, func(_relaxed: float) -> float: return room, _deck_settled())
 		deck_height = minf(natural_height, room)
 	# The rows lay out unscaled inside the fit box.
 	deck_row_host.custom_minimum_size.y = natural_height / deck_fit.fit_scale
@@ -503,6 +535,7 @@ func _apply_layout() -> void:
 		_side_column_natural_height = 0.0
 		_side_column_scroll_required = false
 	_last_stage_height = _stage_constraint()
+	_last_available_stage_height = _stage_height()
 	_last_host_widths = _host_widths()
 	_last_packing_width = available
 	_last_module_minimums = _module_minimums()
@@ -623,6 +656,7 @@ func _apply_side_policy() -> void:
 	_side_column_natural_height = 0.0
 	_side_column_scroll_required = false
 	_last_stage_height = _stage_constraint()
+	_last_available_stage_height = _stage_height()
 	_last_host_widths = _host_widths()
 	_last_packing_width = _packing_width()
 	_last_module_minimums = _module_minimums()
@@ -795,7 +829,10 @@ func _deck_settled() -> bool:
 func _stage_height() -> float:
 	if _layout_size.y <= 1.0:
 		return 0.0
-	return LayoutPolicy.stage_height(_layout_size.y, _header_height(), DECK_VERTICAL_INSET, float(get_theme_constant("separation")))
+	var footer_height := 0.0
+	if _has_game_chrome():
+		footer_height = _game_footer.get_combined_minimum_size().y + get_theme_constant("separation")
+	return LayoutPolicy.stage_height(_layout_size.y, _header_height(), DECK_VERTICAL_INSET + footer_height, float(get_theme_constant("separation")))
 
 
 func _board_spare_height() -> float:
@@ -829,6 +866,9 @@ func _host_widths() -> Vector2:
 
 func _pack_rows(available: float, row_separation: int) -> Array:
 	var sources := [piece_controls] if _placement == PLACEMENT_SPLIT else [piece_state, piece_controls, view_controls]
+	if _has_game_chrome() and _placement == PLACEMENT_BELOW and available < NARROW_MIN_WIDTH:
+		var order := [piece_controls, piece_state, view_controls] if _readable_below_deck else sources
+		return order.filter(func(module: Control) -> bool: return module.visible).map(func(module: Control) -> Array: return [str(module.name)])
 	var measurements: Array = []
 	for module in sources:
 		measurements.append({"name": str(module.name), "width": module.get_combined_minimum_size().x})

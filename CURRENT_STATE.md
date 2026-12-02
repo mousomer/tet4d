@@ -10,6 +10,11 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
+Compact cockpit follow-up is isolated on `codex/compact-cockpit-readability`.
+Both layouts reserve room for navigation and status actions. Concept A
+groups its small-window legend at full text scale. The stability suite now
+runs the live camera callback and checks viewport bounds. Keep the compact
+captures and focused regressions with the P3 review.
 Graphical language P3 launch is owner-approved: fresh Play · 2D, last Play or
 Explore view and dimension on return, and explicit Start in Play. The launch
 slice is implemented on `codex/graphical-language-p3` from `graphical-design`.

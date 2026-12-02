@@ -14,6 +14,7 @@ var _margin: MarginContainer
 var _header: HFlowContainer
 var _body_content: VBoxContainer
 var _content: VBoxContainer
+var _header_constraint := Vector2(INF, INF)
 
 func _init() -> void:
 	name = "LiveOnboardingPanel"
@@ -71,6 +72,17 @@ func _init() -> void:
 	_body_content.add_child(_progress)
 
 
+func set_header_constraint(extent: Vector2) -> void:
+	if _header_constraint == extent:
+		return
+	_header_constraint = extent
+	# Keep the guide title on one line in the bounded header. Wrapping a
+	# short title at the flow container's minimum can consume the whole cap.
+	var compact := is_finite(extent.y)
+	_title.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if compact else TextServer.OVERRUN_NO_TRIMMING
+
+
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
@@ -84,8 +96,8 @@ func _process(_delta: float) -> void:
 	chrome += _margin.get_theme_constant("margin_top") + _margin.get_theme_constant("margin_bottom")
 	chrome += _header.get_combined_minimum_size().y + _content.get_theme_constant("separation")
 	var natural := maxf(ShellDesignTokensScript.GUIDANCE_MIN_HEIGHT, chrome + _body_content.get_combined_minimum_size().y)
-	var wanted := minf(natural, available)
-	var minimum := Vector2(available_width, wanted)
+	var wanted := minf(natural, minf(available, maxf(chrome, _header_constraint.y)))
+	var minimum := Vector2(minf(available_width, _header_constraint.x), wanted)
 	if not custom_minimum_size.is_equal_approx(minimum):
 		custom_minimum_size = minimum
 

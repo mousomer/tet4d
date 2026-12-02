@@ -31,6 +31,10 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
+- P3 compact cockpit: review the small-window grouped Concept A legend and
+  verify navigation, status actions and helper scrolling on small displays.
+  Include live camera fitting in flicker regression coverage.
+
 - P3 review: recover board height, lock standard-window legend visibility,
   highlight Start and retain full-size Ready and seeded midgame evidence for
   both layouts, with vertical spatial key pairs and inline glyphs in A, board-first brightness, and the
