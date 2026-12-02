@@ -946,18 +946,26 @@ func _piece_legend_layout() -> String:
 	return LivePieceControlStripScript.LAYOUT_DECK
 
 
+# NEXT/HOLD put their captions beside the piece name only in the game's side
+# rail, with the previews paired, in a window wide enough for both. Called on
+# mode entry and on every resize, so it depends on the current window alone.
+func _refresh_preview_details(side_rail: bool) -> void:
+	var inline_details := side_rail and not _design_affordances_enabled and _piece_preview_row.columns == 2 \
+		and apparent_layout_size().x >= GraphicalLanguageConfigScript.number("cockpit.previews.inline_caption_min_width")
+	_next_piece_panel.set_status_inline(inline_details)
+	_hold_piece_panel.set_status_inline(inline_details)
+	if inline_details != _inline_preview_details:
+		_inline_preview_details = inline_details
+		_style_applier.apply_to_tree(_piece_preview_row, _style_manager)
+
+
 func _set_live_4d_deck_active(active: bool) -> void:
 	var side_rail := active and _uses_side_rail()
 	var split := active and not side_rail and (not _design_affordances_enabled or _active_live_mode == GameSetupSpecScript.MODE_4D)
 	if _piece_preview_row != null:
 		var stack_previews := not _compact_cockpit_legend and (split or (not _design_affordances_enabled and _active_live_mode == GameSetupSpecScript.MODE_2D))
 		_piece_preview_row.columns = 1 if stack_previews else 2
-		var inline_details := side_rail and not _design_affordances_enabled and not stack_previews and apparent_layout_size().x >= 700.0
-		_next_piece_panel.set_status_inline(inline_details)
-		_hold_piece_panel.set_status_inline(inline_details)
-		if inline_details != _inline_preview_details:
-			_inline_preview_details = inline_details
-			_style_applier.apply_to_tree(_piece_preview_row, _style_manager)
+		_refresh_preview_details(side_rail)
 	_apply_shell_minimums(active, side_rail or split)
 	if _live_4d_deck == null:
 		return
@@ -2905,6 +2913,7 @@ func _build_layout() -> void:
 	_right_column.add_child(_inspector_hint_panel)
 	_onboarding_panel = LiveOnboardingPanelScript.new()
 	_onboarding_panel.visible = false
+	_live_cockpit.set_game_guide(_onboarding_panel)
 	_onboarding_panel.dismiss_requested.connect(func() -> void:
 		_set_persistent_setting("interface.show_onboarding", false)
 	)
@@ -4048,17 +4057,18 @@ func _apply_game_cockpit_constraints(apparent: Vector2) -> void:
 		_refresh_piece_control_strip()
 	_cockpit_stat_row.vertical = _cockpit_layout == "concept_a" and not compact_a
 	_piece_preview_row.columns = 2 if compact_a or (_uses_side_rail() and _active_live_mode != "live_2d") else 1
+	_refresh_preview_details(_uses_side_rail() and not _active_live_mode.is_empty())
 
 	var minimum := ReplayVisuals.supported_live_shell_minimum_size()
 	var board_floor := ReplayVisuals.LIVE_4D_BODY_MIN_HEIGHT if _active_live_mode == "live_4d" else ReplayVisuals.LIVE_BODY_MIN_HEIGHT
 	var width := minf(minimum.x, size.x) - ReplayVisuals.OUTER_MARGIN * 2.0
 	# Board allocation depends on the window constraint, never on a fitted
 	# rail's current width. Leave room for an unscaled legend at the floor.
-	width = minf(width - LiveCockpitScript.SIDE_RAIL_MIN_WIDTH - LiveCockpitScript.SIDE_RAIL_GAP, size.x * 0.42)
+	width = minf(width - LiveCockpitScript.SIDE_RAIL_MIN_WIDTH - LiveCockpitScript.SIDE_RAIL_GAP, size.x * GraphicalLanguageConfigScript.number("cockpit.small_window.board_min_width_share"))
 	_body_container.custom_minimum_size.x = maxf(width, 0.0)
-	var guide_width := size.x - ReplayVisuals.OUTER_MARGIN * 2.0
-	var guide_height := size.y * 0.23 if size.y < ReplayVisuals.LIVE_SHELL_MIN_HEIGHT else INF
-	_onboarding_panel.set_header_constraint(Vector2(guide_width, guide_height))
+	# The guide's height cap comes from the cockpit, which knows the board's
+	# floor; only its width is bounded here.
+	_onboarding_panel.set_header_constraint(Vector2(size.x - ReplayVisuals.OUTER_MARGIN * 2.0, INF))
 	_live_cockpit.set_available_size(size, apparent, _hud_density, compact_a, board_floor)
 
 

@@ -112,6 +112,7 @@ var _last_stage_height := -1.0
 var _last_available_stage_height := -1.0
 var _game_footer: Control
 var _game_board_body: Control
+var _game_guide: Control
 var _game_board_height_floor := 0.0
 var _readable_below_deck := false
 var _last_host_widths := Vector2(-1.0, -1.0)
@@ -360,6 +361,11 @@ func set_game_chrome(board_body: Control, footer: Control) -> void:
 	footer.minimum_size_changed.connect(_queue_deck_metrics_check)
 
 
+# A header panel (the onboarding guide) that shrinks to keep the board's floor.
+func set_game_guide(guide: Control) -> void:
+	_game_guide = guide
+
+
 func _has_game_chrome() -> bool:
 	return _game_footer != null and _game_footer.visible
 
@@ -467,9 +473,16 @@ func _apply_layout() -> void:
 		constrain_designer_panels()
 		return
 	if _has_game_chrome():
-		# Reserve usable space for the helpers after the chrome has wrapped.
-		var board_room := _stage_height() * 0.6
-		_game_board_body.custom_minimum_size.y = minf(_game_board_height_floor, board_room)
+		# The board keeps its floor first; helpers take what is left and scroll.
+		# Only a stage shorter than the floor (a window below the supported
+		# minimum) shrinks the board, and then only to the stage, so the
+		# navigation and status chrome stay on screen.
+		_game_board_body.custom_minimum_size.y = minf(_game_board_height_floor, maxf(_stage_height(), 0.0))
+		# The guide in the header yields before the board: it may keep what the
+		# stage has beyond the floor. Its height plus the stage's is fixed for a
+		# given window, so this settles in one pass instead of trading back.
+		if _game_guide != null and _game_guide.is_visible_in_tree():
+			_game_guide.set_room_cap(_game_guide.size.y + _stage_height() - _game_board_height_floor)
 	_responsive_profile = responsive_profile_for_size(_apparent_size) if _apparent_size.x > 0.0 else PROFILE_STANDARD
 	_relocate(_effective_placement())
 	if not control_deck.visible:

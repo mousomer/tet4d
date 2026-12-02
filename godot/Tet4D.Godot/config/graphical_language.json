@@ -32,6 +32,12 @@
       "fit_margin_3d": 1.01,
       "slice_gutter_scale": 0.5,
       "slice_label_side_pad": 0.8
+    },
+    "small_window": {
+      "board_min_width_share": 0.42
+    },
+    "previews": {
+      "inline_caption_min_width": 700.0
     }
   },
   "luminous": {

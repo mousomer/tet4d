@@ -15,6 +15,12 @@ var _header: HFlowContainer
 var _body_content: VBoxContainer
 var _content: VBoxContainer
 var _header_constraint := Vector2(INF, INF)
+# Height the cockpit can spare once the board has its floor. The guide gives
+# way before the board does: below this it keeps its title line and scrolls.
+var _room_cap := INF
+# Below even its title line the guide steps aside entirely. It stays visible so
+# the cockpit keeps measuring it, and returns when the window grows.
+var _yielded := false
 
 func _init() -> void:
 	name = "LiveOnboardingPanel"
@@ -76,9 +82,20 @@ func set_header_constraint(extent: Vector2) -> void:
 	if _header_constraint == extent:
 		return
 	_header_constraint = extent
+	_apply_title_mode()
+
+
+func set_room_cap(cap: float) -> void:
+	if is_equal_approx(cap, _room_cap):
+		return
+	_room_cap = cap
+	_apply_title_mode()
+
+
+func _apply_title_mode() -> void:
 	# Keep the guide title on one line in the bounded header. Wrapping a
 	# short title at the flow container's minimum can consume the whole cap.
-	var compact := is_finite(extent.y)
+	var compact := is_finite(_header_constraint.y) or is_finite(_room_cap)
 	_title.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if compact else TextServer.OVERRUN_NO_TRIMMING
 
@@ -96,7 +113,12 @@ func _process(_delta: float) -> void:
 	chrome += _margin.get_theme_constant("margin_top") + _margin.get_theme_constant("margin_bottom")
 	chrome += _header.get_combined_minimum_size().y + _content.get_theme_constant("separation")
 	var natural := maxf(ShellDesignTokensScript.GUIDANCE_MIN_HEIGHT, chrome + _body_content.get_combined_minimum_size().y)
-	var wanted := minf(natural, minf(available, maxf(chrome, _header_constraint.y)))
+	var yielded := _room_cap < chrome
+	if yielded != _yielded:
+		_yielded = yielded
+		_margin.visible = not yielded
+		self_modulate.a = 0.0 if yielded else 1.0
+	var wanted := 0.0 if yielded else minf(natural, minf(available, maxf(chrome, minf(_header_constraint.y, _room_cap))))
 	var minimum := Vector2(minf(available_width, _header_constraint.x), wanted)
 	if not custom_minimum_size.is_equal_approx(minimum):
 		custom_minimum_size = minimum
