@@ -203,6 +203,19 @@ describes the older "calm instrument" look.
   horizontal score row. The helper deck scrolls when the window is too short.
   The reference desktop compositions remain the approved targets. Exercise
   both layouts through small-canvas Play and Explore with live camera fitting.
+- Board-first review fix, 2026-12-02: the follow-up capped the board's height
+  floor at 60% of the stage, so at Large and Extra Large UI scales the board
+  shrank to as little as 57 px at the supported minimum window. The board now
+  keeps its floor whenever the logical canvas (window size divided by UI
+  scale) is at least the supported minimum. The onboarding guide gives way
+  first: it shrinks to its title line and scrolls, and steps aside entirely
+  when even that would cost the board its floor. Only below the supported
+  canvas does the board shrink, to the stage left by the chrome. NEXT/HOLD
+  caption placement is recomputed on every resize instead of only on mode
+  entry. The width share and caption threshold live in
+  `config/graphical_language.json`. The stability sweep requires a finished
+  camera fit in every case, the board floor at supported canvases, and
+  captions that match the current width.
 
 ### P4 — 4D views (deferred)
 Tesseract overlay and projection views, after P3, as their own stage.

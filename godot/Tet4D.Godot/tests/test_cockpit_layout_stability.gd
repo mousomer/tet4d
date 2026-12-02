@@ -12,6 +12,7 @@ extends RefCounted
 # defaults, under each cockpit layout; window sizes run from the standard
 # capture window down to the small-window fallback.
 
+const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 const LAYOUT_SETTING := "display.cockpit_layout"
 const STYLE_SETTINGS := ["theme.name", "display.ui_scale", "display.hud_density", "accessibility.high_contrast"]
 const SIZES := [Vector2i(1440, 900), Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(960, 600), Vector2i(800, 600), Vector2i(700, 480), Vector2i(640, 480), Vector2i(560, 420)]
@@ -68,6 +69,8 @@ func run() -> Array:
 					if not await _comes_to_rest(tree, app, hud, camera):
 						failures.append("%s must come to rest instead of redrawing every frame (fit scale %.2f, settled %s)" % [name, hud._live_cockpit.deck_fit.fit_scale, hud._live_cockpit.fit_settled()])
 					_check_viewport(tree, hud, failures, name)
+					_check_board(hud, int(context[1]), failures, name)
+					_check_preview_captions(hud, failures, name)
 					checked += 1
 	var expected := _choices(registry, LAYOUT_SETTING).size() * _variants(registry, defaults).size() * CONTEXTS.size() * SIZES.size()
 	if checked != expected or checked == 0:
@@ -128,7 +131,9 @@ func _comes_to_rest(tree: SceneTree, app, hud, camera: Camera3D) -> bool:
 		var signature := _signature(hud, camera)
 		same = same + 1 if signature == previous else 0
 		previous = signature
-		if same >= STABLE_FRAMES and hud._live_cockpit.fit_settled() and (not app._pending_fit_view or hud.board_viewport_size().x < 240.0 or hud.board_viewport_size().y < 120.0):
+		# A camera fit still pending means the board never got a size it could
+		# frame; that is a collapsed board, not a settled one.
+		if same >= STABLE_FRAMES and hud._live_cockpit.fit_settled() and not app._pending_fit_view:
 			return true
 	return false
 
@@ -147,6 +152,31 @@ func _signature(hud, camera: Camera3D) -> int:
 	for axis: Vector3 in [basis.x, basis.y, basis.z]:
 		values.append_array([axis.x, axis.y, axis.z])
 	return hash(values)
+
+
+# The board comes first: whenever the logical canvas (the window divided by the
+# UI scale) is at least the supported minimum, the board keeps its height
+# floor, and helpers or the guide give way instead. Below that minimum the
+# board may shrink to fit the chrome, but never to nothing.
+func _check_board(hud, dimension: int, failures: Array, name: String) -> void:
+	var floor_height := ReplayVisuals.LIVE_4D_BODY_MIN_HEIGHT if dimension == 2 else ReplayVisuals.LIVE_BODY_MIN_HEIGHT
+	var logical: Vector2 = hud.size
+	var supported := ReplayVisuals.supported_live_shell_minimum_size()
+	var board: Vector2 = hud._body_container.size
+	if logical.x >= supported.x and logical.y >= supported.y and board.y + 0.5 < floor_height:
+		failures.append("%s must keep the board's %d px floor at a supported canvas %s, got %.0f px" % [name, floor_height, logical.round(), board.y])
+	if hud.board_viewport_size().y <= 0.0:
+		failures.append("%s collapses the board to nothing" % name)
+
+
+# Captions follow the window, not the size it had when the mode was entered.
+# Each context is entered at the previous context's smallest size and then
+# resized upward, so a decision taken only on entry fails here.
+func _check_preview_captions(hud, failures: Array, name: String) -> void:
+	var wide: bool = hud.apparent_layout_size().x >= GraphicalLanguageConfigScript.number("cockpit.previews.inline_caption_min_width")
+	var expected: bool = hud._uses_side_rail() and hud._piece_preview_row.columns == 2 and wide
+	if hud._next_piece_panel._status_inline != expected or hud._hold_piece_panel._status_inline != expected:
+		failures.append("%s must %s the NEXT/HOLD captions for its current width" % [name, "inline" if expected else "stack"])
 
 
 func _check_viewport(tree: SceneTree, hud, failures: Array, name: String) -> void:
