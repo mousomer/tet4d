@@ -109,7 +109,10 @@ resolved size (SubViewport stretch matching its container) owns layout and fit
 invalidation through size/visibility signals. Hidden or invalid dimensions
 leave canonical-entry fitting pending; no forced container sorting establishes
 correctness. The repair changes presentation geometry only and
-does not alter slice identity, activity, gameplay, or deterministic state.
+does not alter slice identity, activity, gameplay, or deterministic state. The runtime regression
+waits for the displayed viewport and pending fit to settle before dropping a
+piece. It checks that the viewport and tiling snapshot remain unchanged after
+the drop, including when earlier tests have resized the shell.
 The measured candidate table and required A/B captures are recorded in
 `docs/design/stage_56b_slice_tiling_evidence.md`. Stage 56C is now eligible;
 Stages 56D–56I remain gated.
