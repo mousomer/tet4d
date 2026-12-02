@@ -16,6 +16,9 @@ const DirectionProbe = preload("res://tests/support/legend_direction_probe.gd")
 const Tokens = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const SIZES := [Vector2i(1440, 900), Vector2i(1280, 720)]
 const SMALL_4D := Vector2i(700, 480)
+# The Concept B rail sits at its minimum width here, and the unscaled 4D legend
+# is wider than that minimum.
+const RAIL_FLOOR := Vector2i(1024, 768)
 # Owner decision 2026-12-01: the closed View header joins the Concept B 4D
 # rail, which may scale to fit it. Every other layout keeps the full scale.
 const FULL_SCALE := 0.99
@@ -101,7 +104,7 @@ func _check_p3_game(tree: SceneTree) -> Array:
 	hud._set_onboarding_visible(false)
 	hud._apply_ui_scale("standard")
 	var nav_tops := {}
-	for size in SIZES + [SMALL_4D]:
+	for size in SIZES + [RAIL_FLOOR, SMALL_4D]:
 		tree.root.size = size
 		tree.root.content_scale_size = size
 		for layout in ["concept_a", "concept_b"]:
@@ -111,6 +114,13 @@ func _check_p3_game(tree: SceneTree) -> Array:
 				await _frames(tree, 10)
 				await _settle_cockpit(tree, hud._live_cockpit)
 				var name := "%s %s at %s" % [layout, mode, size]
+				# A fit that never settles redraws the helpers and the board every
+				# frame; the player sees it as flicker.
+				var settled_legend: Rect2 = hud._live_cockpit.control_deck.get_global_rect()
+				var settled_board: Rect2 = hud._game_area.get_global_rect()
+				await _frames(tree, 3)
+				if not hud._live_cockpit.fit_settled() or hud._live_cockpit.control_deck.get_global_rect() != settled_legend or hud._game_area.get_global_rect() != settled_board:
+					failures.append("%s must settle its helpers and board instead of oscillating (scale %.2f)" % [name, hud._live_cockpit.deck_fit.fit_scale])
 				var board: Rect2 = hud._game_area.get_global_rect()
 				var header: Rect2 = hud._cockpit_nav.get_global_rect()
 				var footer: Rect2 = hud._cockpit_footer.get_global_rect()

@@ -183,6 +183,18 @@ describes the older "calm instrument" look.
   choice it scales to fit (about 95%) rather than scroll. Every other locked
   layout keeps the full scale. A finished helper fit now searches lower if
   its wrapped labels reflow to a taller height after the search.
+- Owner playtest, 2026-12-02: in small windows the Concept B 4D rail and the
+  board flickered (already on `graphical-design`). The unscaled legend was
+  wider than the rail's minimum and pushed it wider, so each scale change also
+  changed the rail's width and restarted the fit. The rail is now never
+  narrower than its unscaled panels. The locked-layout test checks that every
+  layout settles, including at 1024 × 768.
+  `test_cockpit_layout_stability.gd` guards this for every style. It reads each
+  cockpit layout, theme, UI scale, HUD density and High Contrast value from
+  the settings registry and varies one at a time from the defaults. Each
+  variant runs through Play and Explore in 2D, 3D and 4D, at window sizes from
+  1440 × 900 down to 700 × 480. Every case must come to rest: no control and no
+  board-camera value may change between frames.
 
 ### P4 — 4D views (deferred)
 Tesseract overlay and projection views, after P3, as their own stage.

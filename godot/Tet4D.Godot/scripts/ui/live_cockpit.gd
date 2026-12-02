@@ -521,7 +521,7 @@ func _rail_width() -> float:
 	if _layout_size.x <= 1.0:
 		return SIDE_RAIL_MIN_WIDTH
 	var share := SIDE_RAIL_NARROW_WIDTH_SHARE if _responsive_profile in [PROFILE_NARROW, PROFILE_SMALL] else SIDE_RAIL_WIDTH_SHARE
-	var base := clampf(_layout_size.x * share, SIDE_RAIL_MIN_WIDTH, SIDE_RAIL_MAX_WIDTH)
+	var base := maxf(clampf(_layout_size.x * share, SIDE_RAIL_MIN_WIDTH, SIDE_RAIL_MAX_WIDTH), _rail_minimum_width())
 	var preferred := _rail_preferred_width()
 	if preferred <= base:
 		return base
@@ -535,6 +535,20 @@ func _rail_preferred_width() -> float:
 	for module in [piece_state, piece_controls]:
 		if (module as Control).visible:
 			widest = maxf(widest, _module_preferred_width(module))
+	if widest <= 0.0:
+		return 0.0
+	return widest + deck_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+
+
+# The width the rail's unscaled modules force on it, scrollbar included. The
+# fit box reports its content's minimum times its scale, so below this width a
+# full-scale rail is pushed wider than a scaled one. The fit would then see its
+# own scale move the host width, restart, and alternate every frame.
+func _rail_minimum_width() -> float:
+	var widest := 0.0
+	for module in [piece_state, piece_controls, view_controls]:
+		if (module as Control).visible:
+			widest = maxf(widest, (module as Control).get_combined_minimum_size().x)
 	if widest <= 0.0:
 		return 0.0
 	return widest + deck_scroll.get_v_scroll_bar().get_combined_minimum_size().x
