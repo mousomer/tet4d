@@ -72,6 +72,9 @@ func run() -> Array:
 					_check_board(hud, int(context[1]), failures, name)
 					_check_preview_captions(hud, failures, name)
 					checked += 1
+	for setting_id in STYLE_SETTINGS:
+		panel._on_control_value_changed(setting_id, defaults[setting_id])
+	await _check_compact_five_slice(tree, app, hud, panel, camera, failures)
 	var expected := _choices(registry, LAYOUT_SETTING).size() * _variants(registry, defaults).size() * CONTEXTS.size() * SIZES.size()
 	if checked != expected or checked == 0:
 		failures.append("the stability sweep must check every case: %d of %d" % [checked, expected])
@@ -121,6 +124,55 @@ func _enter(tree: SceneTree, app, hud, context: String, dimension: int) -> void:
 		hud._cockpit_explore.pressed.emit()
 		await _frames(tree, 3)
 	await _frames(tree, 3)
+
+
+# macOS retains this logical canvas at a 440 × 330 point client size.
+func _check_compact_five_slice(tree: SceneTree, app, hud, panel, camera: Camera3D, failures: Array) -> void:
+	tree.root.size = Vector2i(640, 480)
+	tree.root.content_scale_size = tree.root.size
+	panel._on_control_value_changed("interface.show_onboarding", false)
+	for layout in ["concept_a", "concept_b"]:
+		panel._on_control_value_changed(LAYOUT_SETTING, layout)
+		var setup: Dictionary = hud.configured_live_setup("live_4d")
+		var shape := [8, 16, 5, 5]
+		setup["board_shape"] = shape
+		setup["topology_profile"] = {"contract_version": 1, "rank": 4, "dimensions": shape, "seams": []}
+		if not app._start_configured_live_game(setup):
+			failures.append("%s must start the compact five-slice board" % layout)
+			continue
+		app._set_live_pause_states()
+		var name := "%s compact five-slice Play" % layout
+		if not await _comes_to_rest(tree, app, hud, camera):
+			failures.append("%s must settle with the normal camera loop running" % name)
+		_check_viewport(tree, hud, failures, name)
+		var labels: Array[Label3D] = app._renderer._grid._slice_labels
+		var expected := ["W1", "W2", "W3", "W4", "W5"] if layout == "concept_b" else ["W slice 1", "W slice 2", "W slice 3", "W slice 4", "W slice 5"]
+		if labels.map(func(label: Label3D) -> String: return label.text) != expected:
+			failures.append("%s must show all five slice identities" % name)
+		if layout == "concept_b":
+			if hud.board_viewport_size().y < 195.0 or labels.any(func(label: Label3D) -> bool: return label.pixel_size <= 0.025):
+				failures.append("%s must retain more board height and larger slice labels" % name)
+			if not hud._cockpit_details_button.is_visible_in_tree() or hud._cockpit_details_button.focus_mode == Control.FOCUS_NONE:
+				failures.append("%s must offer a focusable Details button" % name)
+			var tab := InputEventKey.new()
+			tab.keycode = KEY_TAB
+			tab.pressed = true
+			tree.root.push_input(tab)
+			await tree.process_frame
+			if not hud._cockpit_details_button.has_focus():
+				failures.append("%s keyboard Tab must reach Details" % name)
+			var accept := InputEventKey.new()
+			accept.keycode = KEY_ENTER
+			accept.pressed = true
+			tree.root.push_input(accept)
+			accept = InputEventKey.new()
+			accept.keycode = KEY_ENTER
+			tree.root.push_input(accept)
+			await tree.process_frame
+			var details: String = hud._cockpit_details_dialog.dialog_text
+			if not hud._cockpit_details_dialog.visible or not details.contains("8 × 16 × 5 × 5") or not details.contains("Objective: Clear hyperplanes"):
+				failures.append("%s must disclose the complete dimensions and objective" % name)
+			hud._cockpit_details_dialog.hide()
 
 
 func _comes_to_rest(tree: SceneTree, app, hud, camera: Camera3D) -> bool:

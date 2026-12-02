@@ -1159,6 +1159,9 @@ func _fit_view() -> void:
 		return
 	if _route_layout_viewport_size(viewport_size) and _mode == MODE_LIVE_4D:
 		_refresh_live_4d_presentation(true)
+	var compact_labels := _mode == MODE_LIVE_4D and _hud != null and _hud.uses_compact_slice_labels()
+	var label_scale := GraphicalLanguageConfigScript.number("cockpit.small_window.slice_label_scale") if compact_labels else 1.0
+	_renderer.set_compact_slice_label_scale(label_scale)
 	var bounds := _renderer.current_bounds()
 	if not bounds.get("ok", false):
 		_pending_fit_view = true

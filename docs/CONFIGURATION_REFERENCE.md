@@ -2784,6 +2784,8 @@ Parameters:
 - `cockpit.plane_w_marker.top`: `6.0` (`float`)
 - `cockpit.previews.inline_caption_min_width`: `700.0` (`float`)
 - `cockpit.small_window.board_min_width_share`: `0.42` (`float`)
+- `cockpit.small_window.concept_b_4d_board_height_share`: `0.43` (`float`)
+- `cockpit.small_window.slice_label_scale`: `1.8` (`float`)
 - `cockpit.stat_divider_thickness`: `1.0` (`float`)
 - `description`: `"Tuning values for the owner graphical language (docs/design/graphica...` (`string`)
 - `luminous.board.active.cell_emission`: `0.85` (`float`)

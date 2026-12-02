@@ -34,7 +34,9 @@
       "slice_label_side_pad": 0.8
     },
     "small_window": {
-      "board_min_width_share": 0.42
+      "board_min_width_share": 0.42,
+      "slice_label_scale": 1.8,
+      "concept_b_4d_board_height_share": 0.43
     },
     "previews": {
       "inline_caption_min_width": 700.0

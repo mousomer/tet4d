@@ -165,6 +165,11 @@ func live_4d_basis_snapshot() -> Dictionary:
 
 
 # The game cockpit draws 4D slices closer together than the canonical spacing.
+func set_compact_slice_label_scale(scale_factor: float) -> void:
+	if is_instance_valid(_grid):
+		_grid.set_compact_slice_label_scale(scale_factor)
+
+
 func set_slice_spacing(gutter_scale: float, label_side_pad: float) -> void:
 	_slice_gutter_scale = gutter_scale
 	_slice_label_side_pad = label_side_pad

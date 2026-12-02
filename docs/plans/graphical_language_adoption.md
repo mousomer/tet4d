@@ -217,6 +217,11 @@ describes the older "calm instrument" look.
   camera fit in every case, the board floor at supported canvases, and
   captions that match the current width.
 
+- At narrow 4D Play sizes, Concept B puts each stat caption and value on
+  one line to give the board more height. Larger, abbreviated slice labels
+  retain the signed axis and semantic slice number. The Details button opens
+  the full board dimensions and current objective with mouse, touch or keyboard.
+
 ### P4 — 4D views (deferred)
 Tesseract overlay and projection views, after P3, as their own stage.
 

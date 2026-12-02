@@ -38,6 +38,8 @@ const REQUIRED_NUMBERS := [
 	"cockpit.board.slice_gutter_scale",
 	"cockpit.board.slice_label_side_pad",
 	"cockpit.small_window.board_min_width_share",
+	"cockpit.small_window.slice_label_scale",
+	"cockpit.small_window.concept_b_4d_board_height_share",
 	"cockpit.previews.inline_caption_min_width",
 	"luminous.board.active.whiten",
 	"luminous.board.active.cell_emission",
