@@ -1,5 +1,8 @@
 extends RefCounted
 
+const SETTLE_LIMIT := 120
+const STABLE_FRAMES := 4
+
 
 func run() -> Array:
 	var failures: Array = []
@@ -22,9 +25,14 @@ func run() -> Array:
 
 	var counts := [5, 6, 7, 8]
 	for count in counts:
-		app._start_configured_live_game(_setup(count))
-		await tree.process_frame
-		await tree.process_frame
+		if not app._start_configured_live_game(_setup(count)):
+			failures.append("%d-slice runtime setup must start" % count)
+			continue
+		# Freeze gravity while leaving the app's camera and layout loop active.
+		app._set_live_pause_states()
+		if not await _wait_for_viewport(tree, app, hud):
+			failures.append("%d-slice board viewport must settle before the drop" % count)
+			continue
 		var layout = app._renderer._presentation.projection.mapper.layer_layout
 		var viewport_size: Vector2 = hud.board_viewport_size()
 		if layout.viewport_size.distance_to(viewport_size) > 0.1:
@@ -33,15 +41,38 @@ func run() -> Array:
 			if layout.projected_board_scale + 0.0001 < float(layout.candidate_snapshot(columns).get("projected_board_scale", 0.0)):
 				failures.append("%d-slice runtime must maximize cell scale at %s" % [count, viewport_size])
 		var before: Dictionary = layout.snapshot()
-		app._refresh_live_snapshot("live_4d")
-		await tree.process_frame
-		if app._renderer._presentation.projection.mapper.layer_layout.snapshot() != before:
+		var state_hash: String = app._live_bridge.live_state_hash(4)
+		app._live_command("live_4d", "hard_drop")
+		if app._live_bridge.live_state_hash(4) == state_hash:
+			failures.append("%d-slice hard drop must change the live board state" % count)
+		if not await _wait_for_viewport(tree, app, hud):
+			failures.append("%d-slice board viewport must settle after the drop" % count)
+			continue
+		if hud.board_viewport_size() != viewport_size or app._renderer._presentation.projection.mapper.layer_layout.snapshot() != before:
 			failures.append("%d-slice runtime layout must not depend on active-piece activity" % count)
 
 	root.queue_free()
 	await tree.process_frame
 	tree.root.size = original_size
 	return failures
+
+
+# Earlier UI tests can leave a resize in flight. A single matching pair can
+# occur while the final container and camera updates are still queued.
+func _wait_for_viewport(tree: SceneTree, app, hud) -> bool:
+	var previous := Vector2.ZERO
+	var stable_frames := 0
+	for _frame in range(SETTLE_LIMIT):
+		await tree.process_frame
+		var viewport_size: Vector2 = hud.board_viewport_size()
+		if viewport_size == previous and not app._pending_fit_view and hud._live_cockpit.fit_settled():
+			stable_frames += 1
+			if stable_frames >= STABLE_FRAMES:
+				return true
+		else:
+			stable_frames = 0
+		previous = viewport_size
+	return false
 
 
 func _setup(slice_count: int) -> Dictionary:

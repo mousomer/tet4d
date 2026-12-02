@@ -515,7 +515,8 @@ Complete the accepted cockpit direction through serial green stages. Stage
 existing `B + L + ControlFrameMapping` presentation snapshot. Stage 56B now
 provides deterministic viewport-aware, activity-independent slice tiling and
 records bounded repair 56B-R for settled HUD viewport ownership and manual-fit
-preservation. Stage 56C now renders PIECE and VIEW as shared passive semantic
+preservation. The 56B regression now waits for viewport settlement before
+checking that a real piece drop leaves tiling unchanged. Stage 56C now renders PIECE and VIEW as shared passive semantic
 rows whose labels are injected from `LiveInputContract` across all densities.
 Stage 56D extracts the Header, PrimaryBoardSurface, and three-module
 ControlDeck allocation into the authority-free `LiveCockpit` shell. Stage 56E
