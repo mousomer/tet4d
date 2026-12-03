@@ -8,6 +8,9 @@ Git branch/worktree cleanup follows the sanitation exemption in
 pushes; accompanying content changes retain their normal gate. Recovery copies
 preserve unfinished work and agent logs outside tracked source.
 
+Replay-spacing acceptance compares each host with canonical geometry for its
+own board extents, while retaining the live/replay/live restoration checks.
+
 Completed chronology is recoverable from Git, merged PRs, CI, and
 `docs/history/`. Programme sequencing and long-horizon intent live under
 `docs/plans/`; this file does not duplicate either layer. Earlier detail is in

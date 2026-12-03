@@ -4,6 +4,7 @@ const GAME_SCENE := preload("res://scenes/game_bootstrap.tscn")
 const DESIGNER_SCENE := preload("res://scenes/designer_bootstrap.tscn")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
+const TraceCoordinateMapperScript = preload("res://scripts/rendering/trace_coordinate_mapper.gd")
 
 
 func run() -> Array:
@@ -62,11 +63,19 @@ func run() -> Array:
 	game_hud._cockpit_dimensions[2].pressed.emit()
 	_assert_p3_cockpit(game_hud, 4, failures)
 	var live_gap: float = game_app._renderer._presentation.projection.mapper.layer_layout.horizontal_gap
+	var canonical_live_mapper := TraceCoordinateMapperScript.new()
+	canonical_live_mapper.configure(game_app._renderer.presented_board_shape())
+	var gutter_scale := GraphicalLanguageConfigScript.number("cockpit.board.slice_gutter_scale")
+	if not is_equal_approx(live_gap, canonical_live_mapper.layer_layout.horizontal_gap * gutter_scale):
+		failures.append("live 4D must apply its tighter gutter to its own board geometry")
 	game_app._enter_replay_mode()
 	var replay_gap: float = game_app._renderer._presentation.projection.mapper.layer_layout.horizontal_gap
-	var gutter_scale := GraphicalLanguageConfigScript.number("cockpit.board.slice_gutter_scale")
+	# Replay and live Play can have different board extents. A fresh mapper is
+	# the canonical baseline for each host; their raw gaps need not match.
+	var canonical_replay_mapper := TraceCoordinateMapperScript.new()
+	canonical_replay_mapper.configure(game_app._renderer.presented_board_shape())
 	var replay_side_pad: float = game_app._renderer._presentation.projection.mapper.label_side_pad
-	if game_app._renderer.presented_board_shape().size() != 4 or not is_equal_approx(live_gap, replay_gap * gutter_scale):
+	if game_app._renderer.presented_board_shape().size() != 4 or not is_equal_approx(replay_gap, canonical_replay_mapper.layer_layout.horizontal_gap):
 		failures.append("4D replay must restore the canonical slice gutter after live Play")
 	if not is_equal_approx(replay_side_pad, ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD):
 		failures.append("4D replay must restore canonical fit clearance beside the slices")
