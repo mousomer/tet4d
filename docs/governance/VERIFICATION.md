@@ -107,6 +107,13 @@ the fallback.
 
 ## Commands and escalation
 
+Branch-note guards use real-Git regression coverage for ref creation, push,
+duplicate purposes, atomic multi-ref transactions, linked worktrees and preserved
+content-gate failures. Install with `scripts/install_git_hooks.sh`; the installed
+snapshot is shared by this repository's worktrees and must be refreshed after
+hook changes. `check_branch_reasons.py --all` audits local metadata offline;
+normal CI clones do not inherit Git descriptions and do not claim that audit.
+
 ### Git cleanup
 
 Branch and worktree cleanup does not require sanitation checks or the full

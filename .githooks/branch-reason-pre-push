@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+updates="$(cat)"
+count=0
+only_deletions=1
+if [[ -n "$updates" ]]; then
+  while read -r local_ref local_sha remote_ref remote_sha extra; do
+    count=$((count + 1))
+    if [[ "$local_ref" != "(delete)" || ! "$local_sha" =~ ^0+$ ||
+          "$remote_ref" != refs/heads/* || ! "$remote_sha" =~ ^[0-9a-f]+$ || -n "$extra" ]]; then
+      only_deletions=0
+    fi
+  done <<< "$updates"
+fi
+if [[ "$count" -gt 0 && "$only_deletions" -eq 1 ]]; then
+  echo "[tet4d pre-push] Branch cleanup only; no sanitation or content gate required."
+  exit 0
+fi
+
+hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ ! -f "$hook_dir/runtime.sh" ]]; then
+  echo "branch-reasons: run ./scripts/install_git_hooks.sh before pushing branches" >&2
+  exit 1
+fi
+source "$hook_dir/runtime.sh"
+printf '%s\n' "$updates" | "$BRANCH_REASON_PYTHON" "$hook_dir/check_branch_reasons.py" --pre-push
+repo_root="$(git rev-parse --show-toplevel)"
+content_hook="$repo_root/.githooks/pre-push"
+if [[ ! -x "$content_hook" ]]; then
+  echo "branch-reasons: checkout content hook is missing or not executable" >&2
+  exit 1
+fi
+printf '%s\n' "$updates" | "$content_hook" "$@"
