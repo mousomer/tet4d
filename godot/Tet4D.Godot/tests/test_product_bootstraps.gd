@@ -79,6 +79,9 @@ func run() -> Array:
 		failures.append("Explorer must reuse cockpit navigation and replace the Play stats")
 	if not game_hud._cockpit_status.text.begins_with("Active: Explore 4D"):
 		failures.append("Explorer must report the active view in the shared status footer")
+	_assert_view_toggle(game_hud, 4, "Explore", game_hud._explorer_cockpit.panel.view_controls_host, failures)
+	if not game_hud._live_view_control_strip.is_expanded():
+		failures.append("Explore must open its View controls by default, separately from Play")
 	game_root.queue_free()
 	await tree.process_frame
 
@@ -122,6 +125,29 @@ func _assert_p3_cockpit(hud, dimension: int, failures: Array) -> void:
 		failures.append("%dD Play must share stacked previews and stats" % dimension)
 	if not hud._cockpit_footer.visible or not hud._cockpit_status.text.begins_with("Active: Play %dD" % dimension):
 		failures.append("%dD Play must publish status in the shared footer" % dimension)
+	_assert_view_toggle(hud, dimension, "Play", hud._live_4d_view_module, failures)
+
+
+# The View toggle heads the panel whose camera controls it shows, in 3D and 4D
+# Play and Explore. 2D has no camera, so it has no toggle.
+func _assert_view_toggle(hud, dimension: int, context: String, host: Control, failures: Array) -> void:
+	var strip = hud._live_view_control_strip
+	var toggle: Button = strip._toggle
+	var name := "%dD %s" % [dimension, context]
+	if hud._cockpit_footer.find_child("ViewControlToggle", true, false) != null or hud._cockpit_actions.get_children().any(func(child) -> bool: return child is Button and (child as Button).text == "View"):
+		failures.append("%s must not keep a View button in the status footer" % name)
+	if dimension == 2:
+		if toggle.is_visible_in_tree():
+			failures.append("%s has no camera and must not show a View toggle" % name)
+		return
+	if not toggle.is_visible_in_tree() or not host.is_ancestor_of(toggle) or not strip.is_ancestor_of(toggle):
+		failures.append("%s must show the View toggle inside the view-controls panel" % name)
+	var before: bool = strip.is_expanded()
+	toggle.button_pressed = not before
+	var body: Control = strip._wide_box if strip._layout == strip.LAYOUT_WIDE else strip._groups_box
+	if strip.is_expanded() == before or body.visible != strip.is_expanded():
+		failures.append("%s View toggle must show and hide its camera controls" % name)
+	toggle.button_pressed = before
 
 
 # Stage 56H-R3.3: the game product exposes only connected player actions. Its

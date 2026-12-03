@@ -136,7 +136,11 @@ var _top_bar: BoxContainer
 var _cockpit_nav: PanelContainer
 var _cockpit_footer: PanelContainer
 var _cockpit_status: Label
-var _cockpit_actions: HBoxContainer
+var _cockpit_details_button: Button
+var _cockpit_details_dialog: AcceptDialog
+var _cockpit_stat_cells: Array[BoxContainer] = []
+var _cockpit_actions: HFlowContainer
+var _compact_cockpit_legend := false
 var _legacy_actions: HFlowContainer
 var _cockpit_play: Button
 var _cockpit_explore: Button
@@ -148,7 +152,9 @@ var _cockpit_stat_labels: Array[Label] = []
 var _cockpit_clears_title: Label
 var _cockpit_mode_title: Label
 var _cockpit_stat_dividers: Array[ColorRect] = []
-var _cockpit_view: Button
+# The game's View panel remembers whether it is open separately for Play
+# (closed by default) and Explore (open by default).
+var _view_expanded := {"play": false, "explore": true}
 var _viewport_inner: MarginContainer
 var _viewer_nav: VBoxContainer
 var _viewer_nav_label: Label
@@ -823,6 +829,7 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
 		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
 		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
+		_refresh_view_disclosure()
 	_update_camera_guidance(mode)
 	if _inspector_hint_panel != null:
 		_inspector_hint_panel.set_meta("hint_cache_key", "")
@@ -934,7 +941,7 @@ func _piece_legend_layout() -> String:
 	if _uses_side_rail():
 		return LivePieceControlStripScript.LAYOUT_RAIL
 	if not _design_affordances_enabled and not _explorer_cockpit.active:
-		return LivePieceControlStripScript.LAYOUT_COMPACT
+		return LivePieceControlStripScript.LAYOUT_WIDE if _compact_cockpit_legend else LivePieceControlStripScript.LAYOUT_COMPACT
 	if not _design_affordances_enabled:
 		return LivePieceControlStripScript.LAYOUT_WIDE
 	if _active_live_mode == GameSetupSpecScript.MODE_4D:
@@ -942,25 +949,33 @@ func _piece_legend_layout() -> String:
 	return LivePieceControlStripScript.LAYOUT_DECK
 
 
+# NEXT/HOLD put their captions beside the piece name only in the game's side
+# rail, with the previews paired, in a window wide enough for both. Called on
+# mode entry and on every resize, so it depends on the current window alone.
+func _refresh_preview_details(side_rail: bool) -> void:
+	var inline_details := side_rail and not _design_affordances_enabled and _piece_preview_row.columns == 2 \
+		and apparent_layout_size().x >= GraphicalLanguageConfigScript.number("cockpit.previews.inline_caption_min_width")
+	_next_piece_panel.set_status_inline(inline_details)
+	_hold_piece_panel.set_status_inline(inline_details)
+	if inline_details != _inline_preview_details:
+		_inline_preview_details = inline_details
+		_style_applier.apply_to_tree(_piece_preview_row, _style_manager)
+
+
 func _set_live_4d_deck_active(active: bool) -> void:
 	var side_rail := active and _uses_side_rail()
 	var split := active and not side_rail and (not _design_affordances_enabled or _active_live_mode == GameSetupSpecScript.MODE_4D)
 	if _piece_preview_row != null:
-		var stack_previews := split or (not _design_affordances_enabled and _active_live_mode == GameSetupSpecScript.MODE_2D)
+		var stack_previews := not _compact_cockpit_legend and (split or (not _design_affordances_enabled and _active_live_mode == GameSetupSpecScript.MODE_2D))
 		_piece_preview_row.columns = 1 if stack_previews else 2
-		var inline_details := side_rail and not _design_affordances_enabled and not stack_previews
-		_next_piece_panel.set_status_inline(inline_details)
-		_hold_piece_panel.set_status_inline(inline_details)
-		if inline_details != _inline_preview_details:
-			_inline_preview_details = inline_details
-			_style_applier.apply_to_tree(_piece_preview_row, _style_manager)
+		_refresh_preview_details(side_rail)
 	_apply_shell_minimums(active, side_rail or split)
 	if _live_4d_deck == null:
 		return
 	_live_4d_piece_module.visible = true
 	_live_4d_view_module.visible = not _explorer_cockpit.active and (
 		(not side_rail or not _live_cockpit.designer_panels().is_empty()) if _design_affordances_enabled
-		else _active_live_mode == GameSetupSpecScript.MODE_4D and _cockpit_view.button_pressed
+		else _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
 	)
 	var placement := LiveCockpitScript.PLACEMENT_BELOW
 	if side_rail:
@@ -980,6 +995,8 @@ func _set_live_4d_deck_active(active: bool) -> void:
 			_onboarding_panel.reparent(_live_cockpit.header_slot, false)
 		_right_scroll.visible = false
 		_live_cockpit.set_control_deck_visible(true, _hud_density)
+		if _cockpit_details_button.visible != uses_compact_slice_labels():
+			call_deferred("_apply_responsive_layout")
 		return
 	if _piece_control_strip.get_parent() != _right_column:
 		_piece_control_strip.reparent(_right_column, false)
@@ -1571,6 +1588,10 @@ func game_viewport_global_rect() -> Rect2:
 
 func set_live_keyboard_capture(enabled: bool) -> void:
 	_set_focus_mode_recursive(_viewer_screen, Control.FOCUS_NONE if enabled else Control.FOCUS_ALL)
+	# The compact disclosure is the only keyboard route to the full details
+	# while gameplay owns the other cockpit controls.
+	if _cockpit_details_button != null:
+		_cockpit_details_button.focus_mode = Control.FOCUS_ALL
 	var viewport := get_viewport()
 	if enabled and viewport != null:
 		var focus_owner := viewport.gui_get_focus_owner()
@@ -2722,6 +2743,7 @@ func _build_layout() -> void:
 
 	var body := HBoxContainer.new()
 	_body_container = body
+	_live_cockpit.set_game_chrome(body, _cockpit_footer)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.custom_minimum_size = Vector2(ReplayVisuals.BODY_MIN_WIDTH, ReplayVisuals.BODY_MIN_HEIGHT)
@@ -2900,6 +2922,7 @@ func _build_layout() -> void:
 	_right_column.add_child(_inspector_hint_panel)
 	_onboarding_panel = LiveOnboardingPanelScript.new()
 	_onboarding_panel.visible = false
+	_live_cockpit.set_game_guide(_onboarding_panel)
 	_onboarding_panel.dismiss_requested.connect(func() -> void:
 		_set_persistent_setting("interface.show_onboarding", false)
 	)
@@ -2928,6 +2951,8 @@ func _build_layout() -> void:
 	_right_column.add_child(_piece_control_strip)
 	_live_view_control_strip = LiveViewControlStripScript.new()
 	_live_view_control_strip.requested.connect(func(action: String) -> void: practice_requested.emit(action))
+	_live_view_control_strip.expanded_changed.connect(func(expanded: bool) -> void:
+		_view_expanded[_view_disclosure_context()] = expanded)
 	_right_column.add_child(_live_view_control_strip)
 	_basis_panel = _build_basis_panel()
 	_basis_panel.visible = false
@@ -3223,6 +3248,7 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 		var button := _cockpit_button(dimensions, "%dD" % dimension, func() -> void:
 			_request_cockpit_dimension(dimension, _explorer_cockpit.active))
 		_cockpit_dimensions.append(button)
+	dimensions.size_flags_horizontal = Control.SIZE_SHRINK_END
 	for button in [_cockpit_play, _cockpit_explore] + _cockpit_dimensions:
 		button.toggle_mode = true
 
@@ -3237,6 +3263,7 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 	_cockpit_mode_title = Label.new()
 	_cockpit_mode_title.name = "CockpitModeTitle"
 	_cockpit_mode_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cockpit_mode_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_cockpit_mode_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_cockpit_mode_title.hide()
 	stats.add_child(_cockpit_mode_title)
@@ -3248,19 +3275,23 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			stats.add_child(divider)
 			_cockpit_stat_dividers.append(divider)
-		var stat := VBoxContainer.new()
+		var stat := BoxContainer.new()
+		stat.vertical = true
+		_cockpit_stat_cells.append(stat)
 		stat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		stat.add_theme_constant_override("separation", 0)
 		stats.add_child(stat)
 		var caption := Label.new()
 		caption.text = title
 		caption.theme_type_variation = "SecondaryLabel"
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		stat.add_child(caption)
 		if title == "Lines":
 			_cockpit_clears_title = caption
 		var value := Label.new()
 		value.name = "CockpitStatTitle"
 		value.text = "0"
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		stat.add_child(value)
 		_cockpit_stat_labels.append(value)
 	_live_cockpit.piece_state.add_child(_cockpit_stats)
@@ -3278,11 +3309,23 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 	_cockpit_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cockpit_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	footer.add_child(_cockpit_status)
-	_cockpit_actions = HBoxContainer.new()
-	footer.add_child(_cockpit_actions)
-	_cockpit_view = _cockpit_button(_cockpit_actions, "View", func() -> void:
-		_live_4d_view_module.visible = _cockpit_view.button_pressed)
-	_cockpit_view.toggle_mode = true
+	_cockpit_details_dialog = AcceptDialog.new()
+	_cockpit_details_dialog.title = "Game Details"
+	add_child(_cockpit_details_dialog)
+	_cockpit_details_button = _cockpit_button(footer, "Details", _show_cockpit_details)
+	_cockpit_details_button.hide()
+	_cockpit_actions = footer
+
+
+func _show_cockpit_details() -> void:
+	_cockpit_details_dialog.dialog_text = "%s\n%s" % [_cockpit_mode_title.text, _cockpit_status.text]
+	_cockpit_details_dialog.popup_centered()
+
+
+func uses_compact_slice_labels() -> bool:
+	return _cockpit_nav != null and _cockpit_nav.visible and _cockpit_layout == "concept_b" \
+		and _active_live_mode == GameSetupSpecScript.MODE_4D and not _explorer_cockpit.active \
+		and apparent_layout_size().x < LiveCockpitScript.NARROW_MIN_WIDTH
 
 
 func _cockpit_button(parent: Container, label: String, action: Callable) -> Button:
@@ -3356,7 +3399,7 @@ func _apply_cockpit_layout(layout: String) -> void:
 		_cockpit_stats.reparent(target, false)
 		if header_stats:
 			target.move_child(_cockpit_stats, _cockpit_nav.get_index() + 1)
-	_cockpit_stat_row.vertical = not header_stats
+	_cockpit_stat_row.vertical = not header_stats and not _compact_cockpit_legend
 	_cockpit_mode_title.visible = header_stats
 	if not _active_live_mode.is_empty():
 		_refresh_piece_control_strip()
@@ -3369,11 +3412,26 @@ func _update_cockpit_navigation() -> void:
 		divider.color = _style_manager.get_color(ShellStyleRolesScript.GRID_MINOR)
 	_hold_piece_panel.set_show_empty_slot(_cockpit_nav.visible)
 	_cockpit_stats.visible = _cockpit_nav.visible and not _explorer_cockpit.active
-	_cockpit_view.visible = _cockpit_stats.visible and _active_live_mode == GameSetupSpecScript.MODE_4D
+	_refresh_view_disclosure()
 	_cockpit_play.set_pressed_no_signal(not _explorer_cockpit.active)
 	_cockpit_explore.set_pressed_no_signal(_explorer_cockpit.active)
 	for index in range(_cockpit_dimensions.size()):
 		_cockpit_dimensions[index].set_pressed_no_signal(_active_live_mode == "live_%dd" % (index + 2))
+
+
+# The game shows the View toggle in the view panel's header wherever camera
+# controls exist: 3D and 4D, in Play and Explore. The Designer keeps its
+# always-open authoring deck.
+func _refresh_view_disclosure() -> void:
+	if _live_view_control_strip == null:
+		return
+	var collapsible := not _design_affordances_enabled and _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+	_live_view_control_strip.set_collapsible(collapsible)
+	_live_view_control_strip.set_expanded(bool(_view_expanded[_view_disclosure_context()]) if collapsible else true)
+
+
+func _view_disclosure_context() -> String:
+	return "explore" if _explorer_cockpit != null and _explorer_cockpit.active else "play"
 
 
 func _build_main_menu_screen(screen: Control) -> void:
@@ -4006,7 +4064,12 @@ func _apply_responsive_layout() -> void:
 		_top_bar.custom_minimum_size.x = available_width
 		ResponsivePanelPolicy.reflow_row(_top_bar, available_width)
 	if _live_cockpit != null:
-		_live_cockpit.set_available_size(size, apparent_layout_size(), _hud_density)
+		var apparent := apparent_layout_size()
+		if _cockpit_nav.visible:
+			_apply_game_cockpit_constraints(apparent)
+		else:
+			_onboarding_panel.set_header_constraint(Vector2(INF, INF))
+			_live_cockpit.set_available_size(size, apparent, _hud_density)
 	_layout_presentation_designer()
 	_layout_design_laboratory()
 	# Container allocation settles after this callback. Re-apply once against
@@ -4014,6 +4077,37 @@ func _apply_responsive_layout() -> void:
 	# instead of retaining the previous viewport's height for one layout epoch.
 	call_deferred("_layout_presentation_designer")
 	_log_geometry_diagnostics("responsive-compat")
+
+
+func _apply_game_cockpit_constraints(apparent: Vector2) -> void:
+	var compact_a := _cockpit_layout == "concept_a" and apparent.x < LiveCockpitScript.STANDARD_MIN_WIDTH
+	if compact_a != _compact_cockpit_legend:
+		_compact_cockpit_legend = compact_a
+		_refresh_piece_control_strip()
+	var compact_details := uses_compact_slice_labels()
+	_cockpit_details_button.visible = compact_details
+	_cockpit_status.visible = not compact_details
+	for stat in _cockpit_stat_cells:
+		if stat.vertical == compact_details:
+			stat.vertical = not compact_details
+			stat.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_2 if compact_details else 0)
+	_cockpit_stat_row.vertical = _cockpit_layout == "concept_a" and not compact_a
+	_piece_preview_row.columns = 2 if compact_a or (_uses_side_rail() and _active_live_mode != "live_2d") else 1
+	_refresh_preview_details(_uses_side_rail() and not _active_live_mode.is_empty())
+
+	var minimum := ReplayVisuals.supported_live_shell_minimum_size()
+	var board_floor := ReplayVisuals.LIVE_4D_BODY_MIN_HEIGHT if _active_live_mode == "live_4d" else ReplayVisuals.LIVE_BODY_MIN_HEIGHT
+	if compact_details:
+		board_floor = maxi(board_floor, roundi(size.y * GraphicalLanguageConfigScript.number("cockpit.small_window.concept_b_4d_board_height_share")))
+	var width := minf(minimum.x, size.x) - ReplayVisuals.OUTER_MARGIN * 2.0
+	# Board allocation depends on the window constraint, never on a fitted
+	# rail's current width. Leave room for an unscaled legend at the floor.
+	width = minf(width - LiveCockpitScript.SIDE_RAIL_MIN_WIDTH - LiveCockpitScript.SIDE_RAIL_GAP, size.x * GraphicalLanguageConfigScript.number("cockpit.small_window.board_min_width_share"))
+	_body_container.custom_minimum_size.x = maxf(width, 0.0)
+	# The guide's height cap comes from the cockpit, which knows the board's
+	# floor; only its width is bounded here.
+	_onboarding_panel.set_header_constraint(Vector2(size.x - ReplayVisuals.OUTER_MARGIN * 2.0, INF))
+	_live_cockpit.set_available_size(size, apparent, _hud_density, compact_a, board_floor)
 
 
 # Shows the main menu at the largest scale that fits the window, never above

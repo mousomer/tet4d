@@ -16,6 +16,13 @@ const DirectionProbe = preload("res://tests/support/legend_direction_probe.gd")
 const Tokens = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const SIZES := [Vector2i(1440, 900), Vector2i(1280, 720)]
 const SMALL_4D := Vector2i(700, 480)
+# The Concept B rail sits at its minimum width here, and the unscaled 4D legend
+# is wider than that minimum.
+const RAIL_FLOOR := Vector2i(1024, 768)
+# Owner decision 2026-12-01: the closed View header joins the Concept B 4D
+# rail, which may scale to fit it. Every other layout keeps the full scale.
+const FULL_SCALE := 0.99
+const CONCEPT_B_4D_RAIL_SCALE := 0.93
 const MENU_ORDER := [
 	"CommandCard__Play",
 	"CommandCard__Play_2D",
@@ -97,7 +104,7 @@ func _check_p3_game(tree: SceneTree) -> Array:
 	hud._set_onboarding_visible(false)
 	hud._apply_ui_scale("standard")
 	var nav_tops := {}
-	for size in SIZES + [SMALL_4D]:
+	for size in SIZES + [RAIL_FLOOR, SMALL_4D]:
 		tree.root.size = size
 		tree.root.content_scale_size = size
 		for layout in ["concept_a", "concept_b"]:
@@ -107,6 +114,13 @@ func _check_p3_game(tree: SceneTree) -> Array:
 				await _frames(tree, 10)
 				await _settle_cockpit(tree, hud._live_cockpit)
 				var name := "%s %s at %s" % [layout, mode, size]
+				# A fit that never settles redraws the helpers and the board every
+				# frame; the player sees it as flicker.
+				var settled_legend: Rect2 = hud._live_cockpit.control_deck.get_global_rect()
+				var settled_board: Rect2 = hud._game_area.get_global_rect()
+				await _frames(tree, 3)
+				if not hud._live_cockpit.fit_settled() or hud._live_cockpit.control_deck.get_global_rect() != settled_legend or hud._game_area.get_global_rect() != settled_board:
+					failures.append("%s must settle its helpers and board instead of oscillating (scale %.2f)" % [name, hud._live_cockpit.deck_fit.fit_scale])
 				var board: Rect2 = hud._game_area.get_global_rect()
 				var header: Rect2 = hud._cockpit_nav.get_global_rect()
 				var footer: Rect2 = hud._cockpit_footer.get_global_rect()
@@ -137,8 +151,11 @@ func _check_p3_game(tree: SceneTree) -> Array:
 					if outline_height < float(size.y) * float(minimums[mode]):
 						failures.append("%s projected well outline is too short: %.1f px" % [name, outline_height])
 					var deck: ScrollContainer = hud._live_cockpit.deck_scroll
-					if deck.get_v_scroll_bar().visible or deck.get_h_scroll_bar().visible or hud._live_cockpit.deck_fit.fit_scale < 0.99:
-						failures.append("%s must show the complete legend at its standard scale" % name)
+					var scale_floor := CONCEPT_B_4D_RAIL_SCALE if header_stats and mode == "live_4d" else FULL_SCALE
+					if deck.get_v_scroll_bar().visible or deck.get_h_scroll_bar().visible or hud._live_cockpit.deck_fit.fit_scale < scale_floor:
+						failures.append("%s must show the complete legend at scale %.2f or more, got %.3f" % [name, scale_floor, hud._live_cockpit.deck_fit.fit_scale])
+					if mode != "live_2d" and not hud._live_view_control_strip._toggle.is_visible_in_tree():
+						failures.append("%s must show the View toggle in its view panel" % name)
 					if header_stats and mode != "live_2d":
 						for caption: Label in [hud._next_piece_panel._status_label, hud._hold_piece_panel._status_label]:
 							var font := caption.get_theme_font("font")
@@ -181,7 +198,10 @@ func _check_p3_game(tree: SceneTree) -> Array:
 					var lowest_point := lowest * logical_height / float(hud._game_viewport.size.y)
 					if lowest_point > logical_height - 1.0:
 						failures.append("%s well touches the frame's lower edge: %.1f of %.1f" % [name, lowest_point, logical_height])
-				var preview_columns := 2 if header_stats and mode != "live_2d" else 1
+				var compact_a: bool = not header_stats and size.x < hud._live_cockpit.STANDARD_MIN_WIDTH
+				var preview_columns := 2 if compact_a or (header_stats and mode != "live_2d") else 1
+				if compact_a and (hud._live_cockpit.deck_fit.fit_scale != 1.0 or hud._cockpit_stat_row.vertical):
+					failures.append("%s must keep full-size helper text and put the scores on one row" % name)
 				if hud._piece_preview_row.columns != preview_columns or not hud._piece_preview_row.is_visible_in_tree():
 					failures.append("%s must keep NEXT and HOLD reachable in the preview row" % name)
 				var controls: Control = hud._piece_control_strip
@@ -189,12 +209,12 @@ func _check_p3_game(tree: SceneTree) -> Array:
 					failures.append("%s must prioritize board, helper, previews and chrome in order" % name)
 				var compass := controls.find_child("LegendCompass", true, false)
 				var expected_planes := 6 if mode == "live_4d" else 3
-				if header_stats and mode != "live_2d":
+				if (header_stats or compact_a) and mode != "live_2d":
 					if compass == null or controls.find_children("ControlSectionTitle", "Label", true, false).size() != 3:
 						failures.append("%s must show the MOVE compass and all three group headings" % name)
-					if controls.find_children("LegendPlaneGlyph__*", "Control", true, false).size() != expected_planes or controls.find_children("LegendTag", "Label", true, false).size() != expected_planes:
+					if controls.find_children("LegendPlaneGlyph__*", "Control", true, false).size() != expected_planes or (header_stats and controls.find_children("LegendTag", "Label", true, false).size() != expected_planes):
 						failures.append("%s must show a glyph and plane label for every rotation pair" % name)
-				elif not header_stats:
+				elif not header_stats and not compact_a:
 					if compass != null:
 						failures.append("%s must retain the compact footer legend" % name)
 					if mode != "live_2d":

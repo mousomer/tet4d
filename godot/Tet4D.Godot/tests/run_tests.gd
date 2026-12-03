@@ -26,6 +26,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_menu_responsive_layout.gd",
 	"res://tests/test_panel_responsiveness.gd",
 	"res://tests/test_locked_shell_layouts.gd",
+	"res://tests/test_cockpit_layout_stability.gd",
 	"res://tests/test_typography_lock.gd",
 	"res://tests/test_settings_setup_responsiveness.gd",
 	"res://tests/test_designer_responsiveness.gd",

@@ -172,6 +172,55 @@ describes the older "calm instrument" look.
   allocation floor at 1280 × 720.
   Smaller windows may scroll the helper deck.
 - Retire the `plain` and `tron` themes; keep `diagnostic` and High Contrast.
+- Owner playtest, 2026-12-01: the View toggle moved out of the status footer and
+  into the header of the view-controls panel. It now appears wherever camera
+  controls exist: in 3D and 4D, during both Play and Explore. 2D has no camera
+  and no toggle. Play starts closed, Explore starts open, and each remembers
+  its own state. This supersedes the footer "View" entry in the accepted
+  status-footer image. The Designer keeps its always-open authoring deck.
+  The closed header reads like a section title to keep it short. Even so, the
+  Concept B 4D rail at 1440 × 900 no longer fits at full scale; by owner
+  choice it scales to fit (about 95%) rather than scroll. Every other locked
+  layout keeps the full scale. A finished helper fit now searches lower if
+  its wrapped labels reflow to a taller height after the search.
+- Owner playtest, 2026-12-02: in small windows the Concept B 4D rail and the
+  board flickered (already on `graphical-design`). The unscaled legend was
+  wider than the rail's minimum and pushed it wider, so each scale change also
+  changed the rail's width and restarted the fit. The rail is now never
+  narrower than its unscaled panels. The locked-layout test checks that every
+  layout settles, including at 1024 × 768.
+  `test_cockpit_layout_stability.gd` guards this for every style. It reads each
+  cockpit layout, theme, UI scale, HUD density and High Contrast value from
+  the settings registry and varies one at a time from the defaults. Each
+  variant runs through Play and Explore in 2D, 3D and 4D, at window sizes from
+  1440 × 900 down to 700 × 480. Every case must come to rest: no control and no
+  board-camera value may change between frames.
+
+- Small-window cockpit follow-up: reserve the measured status footer and keep
+  navigation and actions within the canvas. A rail that cannot share the
+  available width with the board moves below it. Concept A's below-board
+  fallback uses grouped controls at full text size, paired previews and a
+  horizontal score row. The helper deck scrolls when the window is too short.
+  The reference desktop compositions remain the approved targets. Exercise
+  both layouts through small-canvas Play and Explore with live camera fitting.
+- Board-first review fix, 2026-12-02: the follow-up capped the board's height
+  floor at 60% of the stage, so at Large and Extra Large UI scales the board
+  shrank to as little as 57 px at the supported minimum window. The board now
+  keeps its floor whenever the logical canvas (window size divided by UI
+  scale) is at least the supported minimum. The onboarding guide gives way
+  first: it shrinks to its title line and scrolls, and steps aside entirely
+  when even that would cost the board its floor. Only below the supported
+  canvas does the board shrink, to the stage left by the chrome. NEXT/HOLD
+  caption placement is recomputed on every resize instead of only on mode
+  entry. The width share and caption threshold live in
+  `config/graphical_language.json`. The stability sweep requires a finished
+  camera fit in every case, the board floor at supported canvases, and
+  captions that match the current width.
+
+- At narrow 4D Play sizes, Concept B puts each stat caption and value on
+  one line to give the board more height. Larger, abbreviated slice labels
+  retain the signed axis and semantic slice number. The Details button opens
+  the full board dimensions and current objective with mouse, touch or keyboard.
 
 **P3 review follow-up (2026-11-30):**
 - `plain` and `tron` are retired. The theme setting offers Diagnostic and

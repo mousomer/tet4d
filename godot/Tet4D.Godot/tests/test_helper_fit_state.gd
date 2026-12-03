@@ -40,6 +40,13 @@ func run() -> Array:
 		failures.append("a height-neutral edit must keep a settled fit, not replay its search")
 	if not is_equal_approx(_solve(renamed, 350.0, "new", 101), settled_scale):
 		failures.append("a height-neutral edit must stay at the settled scale")
+	# Wrapped labels can finish reflowing after a search accepts a scale. A
+	# finished fit that two frames agree still overflows must search lower.
+	var reflowed = FitState.new()
+	var first_scale := _solve(reflowed, 230.0, "legend", 0)
+	var refit := _solve(reflowed, 240.0, "legend", 100)
+	if first_scale <= 0.0 or refit <= 0.0 or refit >= first_scale or 240.0 * refit > 200.0 or not reflowed.settled():
+		failures.append("a settled fit that later overflows must search below its scale: %.2f then %.2f" % [first_scale, refit])
 	for frame in range(200, 210):
 		var repeated: Dictionary = renamed.observe(350.0, func(_h: float) -> float: return 200.0, 400.0, true, frame, 0.0, false, ["new"])
 		if not renamed.settled() or bool(repeated["remeasure"]) or not is_equal_approx(float(repeated["scale"]), settled_scale):
