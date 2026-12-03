@@ -86,6 +86,14 @@ GODOT_BIN=/path/to/Godot packaging/godot/build_macos.sh
 See `docs/RELEASE_INSTALLERS.md` for the product families, artifact checks,
 outside-tree smoke procedures, and current platform evidence.
 
+## Repository branches
+
+The three long-lived branches are `master` for the product, `design` for
+visual-design integration, and `learning` for educational material. `design`
+was previously named `graphical-design`. Keep each local branch synchronized
+with its matching remote. Temporary work branches are removed after delivery;
+`learning` stays separate and is never merged into `master`.
+
 ## Learning and tutorials
 
 The learning material lives on the [`learning` branch](https://github.com/mousomer/tet4d/tree/learning/learning): Chapter 1 (gluing edges and recognizing topological surfaces), Chapter 2 (curvature, seam traversal and Mercator maps), Chapter 3 (seam comparisons), the square-gluing viewers and the surface sequences. Each `learning-vN` release on the [releases page](https://github.com/mousomer/tet4d/releases) carries its offline browser edition. Learning changes go to that branch, never to master.
@@ -266,7 +274,7 @@ CODEX_MODE=1 ./scripts/verify.sh
 ## Setting Up Godot From Scratch
 
 These steps take a machine with nothing installed to the running game on the
-`graphical-design` branch. Every platform needs the same pieces: git and a C++
+`design` branch. Every platform needs the same pieces: git and a C++
 compiler, Python 3.11 or newer, the exact pinned Godot 4.7.2, a Python
 environment with the pinned SCons, the native `tet4d_core` library built for
 your machine, and one Godot import of the project.
@@ -322,7 +330,7 @@ The last line must print `4.7.2.stable.official.ed1daf0bf`.
 
 ```bash
 mkdir -p ~/workspace && cd ~/workspace
-git clone --branch graphical-design https://github.com/mousomer/tet4d.git
+git clone --branch design https://github.com/mousomer/tet4d.git
 cd tet4d
 ```
 
@@ -410,7 +418,7 @@ It must print `4.7.2.stable.official.ed1daf0bf`.
 
 ```bash
 mkdir -p ~/workspace && cd ~/workspace
-git clone --branch graphical-design https://github.com/mousomer/tet4d.git
+git clone --branch design https://github.com/mousomer/tet4d.git
 cd tet4d
 ```
 
@@ -484,7 +492,7 @@ GODOT=~/Godot/Godot_v4.7.2-stable_win64_console.exe
 
 ```bash
 mkdir -p ~/workspace && cd ~/workspace
-git clone --branch graphical-design https://github.com/mousomer/tet4d.git
+git clone --branch design https://github.com/mousomer/tet4d.git
 cd tet4d
 ```
 

@@ -143,6 +143,15 @@ contextual help and baseline assessment
 -> delayed retention assessment
 ```
 
+An optional deferred teaching view may show one authoritative 3D game as
+labelled 2D slices, using the same paused state in volume and slice views to
+explain the later 4D-to-3D-slice presentation. A slice is a cross-section; a
+whole-board projection can contain overlapping cells. Preserve native gameplay
+and full-board clearing rules. Axis/navigation choices, product contracts and
+human acceptance must be established before implementation; this concept does
+not block the initial study or authorize runtime changes. Whole-box projection
+work stays with the current graphical-language adoption plan on `design`.
+
 ### Simulation path
 
 ```text
