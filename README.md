@@ -94,6 +94,19 @@ was previously named `graphical-design`. Keep each local branch synchronized
 with its matching remote. Temporary work branches are removed after delivery;
 `learning` stays separate and is never merged into `master`.
 
+Each branch requires a unique reason note. These are the durable notes for the
+permanent branches; preserve them as local Git descriptions after cloning.
+
+| Branch | Reason for a separate branch | Base/target and lifetime |
+| --- | --- | --- |
+| `master` | Accepted product and release baseline, separate from design experiments and independently released learning material. | Default product integration target; retained while the product is maintained. |
+| `design` | Integrate and playtest visual design changes before product acceptance, keeping experimental cockpit and board presentation work separate from `master`. | Visual-design integration target; reviewed product deliveries may target `master`; retained while this integration lane is needed. |
+| `learning` | Independently versioned tutorials and offline educational releases with their own gate, separate from game implementation. | Learning-only integration target; never merged into `master`; retained while educational material is maintained. |
+
+Temporary branches record their specific scope, base/target, need for isolation
+and removal condition in a local Git description and a durable PR/task note.
+See [change governance](docs/governance/CHANGE_GOVERNANCE.md#branch-reason-notes).
+
 ## Learning and tutorials
 
 The [learning tutorials](learning/tutorials/README.md) include [Chapter 1: Gluing Edges and Recognizing Topological Surfaces](learning/tutorials/gluing-and-topologies/chapter_01_gluing_and_topologies.md) and [Chapter 2: Curvature, Seam Traversal, and Mercator Maps](learning/tutorials/curvature-seams-and-mercator/chapter_02_curvature_seams_and_mercator.md), each with executable Python examples and regression tests.

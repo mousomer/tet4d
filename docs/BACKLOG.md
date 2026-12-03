@@ -11,6 +11,12 @@ preserve unfinished work and agent logs outside tracked source.
 Replay-spacing acceptance compares each host with canonical geometry for its
 own board extents, while retaining the live/replay/live restoration checks.
 
+Branch creation/reuse and publication require a distinct purpose note under
+`docs/governance/CHANGE_GOVERNANCE.md`. Permanent reasons live in the README;
+temporary reasons stay in PR/task records after branch deletion. Review reason
+notes alongside scope and closure conditions instead of inferring purpose from
+branch names, routes or work types.
+
 Completed chronology is recoverable from Git, merged PRs, CI, and
 `docs/history/`. Programme sequencing and long-horizon intent live under
 `docs/plans/`; this file does not duplicate either layer. Earlier detail is in
