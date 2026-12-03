@@ -4,6 +4,33 @@ Role: current authority for Godot product-shell visual design
 
 ## Direction
 
+### Owner direction and branch reconciliation (2026-12-03)
+
+Preserve elements of Tron as a future graphical language. Retirement of the
+legacy `tron` theme ID on `design` does not retire that visual direction.
+The current `master` implementation still has `plain`, `diagnostic`, and
+`tron`; the accepted design-branch direction uses Luminous, selectable
+Concept A/B cockpits, and Diagnostic/High Contrast support. Integrating that
+baseline must retain the Tron source references and record their disposition.
+Tron Grid Flow also remains a style on `design`, mapped to Luminous; it is
+distinct from both the old theme ID and the future graphical language.
+
+The owner's retention decision does not select a final palette, material,
+background, motion treatment, or theme identifier. Candidate elements include
+cyan accents, luminous edges, grid flow, and geometric framing. Review those
+candidates against real Play captures before adopting them. Board readability,
+slice identity, accessible state cues, and deterministic gameplay remain
+acceptance constraints. New visual languages use the shared presentation
+system rather than duplicating gameplay or cockpit layout ownership.
+
+The earlier direction and theme inventory below describe the current master
+baseline. The design branch's `docs/plans/graphical_language_adoption.md` and
+`docs/design/graphical_language/README.md` govern its Luminous adoption. Reconcile
+those documents with this newer retention decision during integration; do not
+restore the old theme ID or undo its migration merely to preserve Tron ideas.
+The bounded delivery sequence is in
+`docs/plans/visual_cleanup_completion.md`.
+
 Tet4D should read as a calm geometry instrument: geometric, restrained,
 precise, readable, and slightly futuristic. The Python/Pygame interface is the
 strongest internal reference for hierarchy, negative space, quiet board
