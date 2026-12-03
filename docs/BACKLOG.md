@@ -3,6 +3,11 @@
 Updated: 2026-11-25
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 
+Git branch/worktree cleanup follows the sanitation exemption in
+`docs/governance/VERIFICATION.md`. The pre-push hook exempts branch-deletion-only
+pushes; accompanying content changes retain their normal gate. Recovery copies
+preserve unfinished work and agent logs outside tracked source.
+
 Completed chronology is recoverable from Git, merged PRs, CI, and
 `docs/history/`. Programme sequencing and long-horizon intent live under
 `docs/plans/`; this file does not duplicate either layer. Earlier detail is in
@@ -226,6 +231,14 @@ documentation/priority decision, not approval to deploy a study or backend.
   it, then full challenges, first-class topology **games**, additional advanced lab capabilities,
   Android tablets, physics integration, commercialization, macOS public
   distribution and iPadOS, in programme order.
+
+- [ ] Deferred learning display: prototype one authoritative 3D game as labelled
+  2D slices, then teach the analogy to 4D gameplay shown as 3D slices. Compare
+  the same paused state in volume and slice views; distinguish cross-sections
+  from whole-board projections and preserve full-board gameplay/clearing rules.
+  Axis/navigation choices, owning RDS updates and human acceptance precede
+  implementation. This does not block the first study. Programme owner:
+  `docs/plans/professional_godot_game_programme.md`, spatial-learning path.
 
 P3 can overlap P1/P2; P4 implementation depends on a measurement contract.
 The bounded MVP remains the learning-acceptance baseline. The integrated T2B

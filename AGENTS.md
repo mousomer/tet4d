@@ -42,6 +42,10 @@ Behaviour evidence and impact-driven authority, documentation, and
 The resolved full gate is `CODEX_MODE=1 ./scripts/verify.sh`; `--verbose` changes
 logging only.
 
+Git branch/worktree cleanup alone does not require sanitation checks or the full
+gate. Preserve work and agent logs and follow the cleanup boundary in
+`docs/governance/VERIFICATION.md`; accompanying content changes keep their checks.
+
 <!-- BEGIN workspace-governance managed dispatch -->
 Use `./gov check` before work and `./gov resolve` for governed context.
 Pinned in `.governance/fleet.json`; local instructions and stronger duties apply.

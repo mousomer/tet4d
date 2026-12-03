@@ -4,6 +4,23 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 cd "${repo_root}"
 
+# Git passes one four-field record per ref update on stdin. Branch deletion
+# publishes no new content, so housekeeping does not run content checks.
+updates=0
+only_branch_deletions=1
+while read -r local_ref local_sha remote_ref remote_sha extra; do
+  updates=$((updates + 1))
+  if [[ "$local_ref" != "(delete)" || ! "$local_sha" =~ ^0+$ ||
+        "$remote_ref" != refs/heads/* || ! "$remote_sha" =~ ^[0-9a-f]+$ ||
+        -n "$extra" ]]; then
+    only_branch_deletions=0
+  fi
+done
+if [[ "$updates" -gt 0 && "$only_branch_deletions" -eq 1 ]]; then
+  echo "[tet4d pre-push] Branch cleanup only; no sanitation or content gate required."
+  exit 0
+fi
+
 echo "[tet4d pre-push] Running local gate: CODEX_MODE=${CODEX_MODE:-1} ./scripts/ci_check.sh"
 CODEX_MODE="${CODEX_MODE:-1}" ./scripts/ci_check.sh
 

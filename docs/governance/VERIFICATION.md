@@ -107,6 +107,19 @@ the fallback.
 
 ## Commands and escalation
 
+### Git cleanup
+
+Branch and worktree cleanup does not require sanitation checks or the full
+repository gate when it only removes or renames Git references, removes approved
+worktrees, or preserves recovery archives outside tracked source. Verify the
+targets, preserve recoverable work and agent logs, respect workspace ownership
+and locks, and confirm the resulting refs and retained checkout state.
+
+A push containing only branch deletions follows this exemption. Mixed pushes,
+new or updated commits, and code, documentation or policy edits made alongside
+cleanup retain their normal verification requirements. A requested game smoke
+test is separate product evidence; cleanup alone does not require it.
+
 Run focused checks first. Use the repository-managed environment when
 available and quiet output by default. Never run the full verification and CI
 wrappers in parallel.
