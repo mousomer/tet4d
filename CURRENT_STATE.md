@@ -53,7 +53,7 @@ No active handoff.
 
 ## Next Acceptance Boundary
 
-Next: land cockpit Phases 0–2, then extract the Phase 3 cockpit owner under the plan.
+Cockpit Phases 0–2 are integrated; the Phase 3 cockpit-owner extraction remains under the plan.
 Bounded MVP novice acceptance and T2 acceptance/authority transfer remain separate open gates.
 Designer text-size review and replay toolbar assessment remain separate; 58B scale stays frozen.
 Stage 58C.7 is owner-accepted with documented tradeoffs; see
