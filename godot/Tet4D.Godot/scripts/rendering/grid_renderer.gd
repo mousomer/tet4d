@@ -36,7 +36,7 @@ func rebuild(
 	var geometry = projection.mapper.local_geometry()
 	if geometry == null or not geometry.is_configured():
 		return
-	var w_size: int = int(projection.mapper.current_layer_count()) if dimension >= 4 else 1
+	var w_size: int = projection.rendered_layer_count()
 	var anchors: Array = []
 	var slice_coordinates: Array = []
 	for layer in range(w_size):

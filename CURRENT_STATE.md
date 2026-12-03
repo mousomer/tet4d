@@ -22,6 +22,12 @@ every supported canvas; the onboarding guide and helpers give way first. The
 stability suite runs the live camera callback and checks viewport bounds, the
 board floor and preview captions. Keep the compact captures and focused
 regressions with the P3 review.
+
+P4 is available as an opt-in live 4D Play prototype. A fixed-seed overlap
+drill exercises the tesseract and 3D projection against the W-slice
+baseline. Exact slice and role inspection is implemented. Owner timing
+and playability acceptance remain open under
+`docs/plans/graphical_language_adoption.md`.
 Graphical language P3 launch is owner-approved: fresh Play · 2D, last Play or
 Explore view and dimension on return, and explicit Start in Play. P3 merged
 into `graphical-design` as PR #208; the `plain` and `tron` themes are retired.

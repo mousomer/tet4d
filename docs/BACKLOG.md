@@ -41,6 +41,12 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 - P3 Settings: cover saved-theme reselection through the real dropdown after
   Apply Live changes the presentation.
 
+- P4 experimental build, pending owner playtest: test whether exact slice
+  identification during live 4D Play works in the tesseract and 3D
+  projection views, including occluded and overlapping cells. Keep W
+  slices as the default and evaluate each candidate independently against
+  the pass and stop rules in `docs/plans/graphical_language_adoption.md`.
+
 - P3 review: recover board height, lock standard-window legend visibility,
   highlight Start and retain full-size Ready and seeded midgame evidence for
   both layouts, with vertical spatial key pairs and inline glyphs in A, board-first brightness, and the

@@ -234,7 +234,92 @@ describes the older "calm instrument" look.
   Their values are unchanged.
 
 ### P4 — 4D views (deferred)
-Tesseract overlay and projection views, after P3, as their own stage.
+Status: experimental implementation for owner playtesting. P3 is the baseline.
+Concept C supplies
+the 4D view selector and the stacked glass volumes. Concepts A and B
+continue to own the cockpit layout.
+
+#### P4.1 — Prove exact slice inspection in a playable test build
+
+- Prototype inside the current 4D Play cockpit, with real movement,
+  rotation, gravity, ghost, and lock. Keep the A/B layout and board viewport.
+  Put the experimental **4D View** selector by the board's axis indicator.
+  W slices remain the default and the comparison baseline. Scope the first
+  build to Play. Carry a successful interaction into Explore after review.
+- Have the existing coordinate mapper supply each rendered contribution's
+  exact board coordinate, signed slice index and label, and role (active,
+  ghost, or locked). Keep those contributions through occlusion, draw
+  sorting, and grouping. Reuse the same data for marking and inspection.
+  Match the labels and order in W slices, including signed non-W bases.
+- Give active cells individual slice tags. Put a compact ordered slice strip
+  next to the board, with text labels and shape cues. Highlight the selected
+  cell and its corresponding slice in both places. Keep inspection cues
+  readable without relying on hue, movement, or one frame showing through
+  another. Group coincident tags into one marker with a breakdown.
+- Let players point at a cell or move a keyboard inspection cursor to a
+  local cell position. The probe lists every matching contribution by
+  exact slice and role, including cells behind the frontmost hit. Pointer
+  picking follows the rendered depth order and retains occluded hits.
+  Keyboard inspection can reach occluded positions independently of
+  pointer picking. Focus a result or select a slice in the strip to
+  isolate it momentarily within the current view, then return to all
+  slices. Show the focused slice directly on the board. Keep piece input
+  available and keep gravity running. The opt-in build uses F7/F8 to
+  step through occupied contributions, Alt+F7/F8 to isolate a slice,
+  and F9 to return to pointer inspection. F6 cycles the three views.
+- **Tesseract candidate.** Draw the glass volumes staggered along the
+  visible fourth-axis direction. Test exact screen-space overlaps from
+  distinct local positions as well as cells with identical local
+  coordinates. Compare two frame separations with the same seeded board.
+- **3D projection candidate.** Collapse the current slice axis into one
+  volume. At a merged position, show the contributing slice labels on
+  inspection, including separate entries for active and ghost. An
+  occupancy count can flag a stack but carries no slice identity. Keep
+  slice isolation available in the projection itself.
+
+#### P4.2 — Playtest and decide per view
+
+- Supply one test build with all three views and repeatable starts for a
+  sparse board, a dense stack, and a signed non-W basis with asymmetric
+  extents. Include deliberate active/ghost/locked overlaps, an occupied
+  slice behind another slice, and an active piece spanning slices.
+  Use a QA sheet with the correct answers derived from fixture coordinates.
+- Run the same tasks first in W slices to establish a baseline, then in
+  each candidate while gravity runs. Ask the player to identify each
+  marked cell's exact slice, list all slices and roles at a marked
+  overlap, and move or rotate the piece into a named slice then land it.
+  Include keyboard-only inspection and a dense-board round at 1280×720.
+- **Proposed pass bar per view.** All 12 marked identification targets
+  correct, including the full overlap lists. Median identification time
+  within two seconds of the W-slices baseline. Three prompted placements
+  completed before the piece locks, with gravity at the same speed as
+  the baseline. Tasks must be completed in the candidate view. Compare
+  both layouts, supported compact sizing, High Contrast and Reduced
+  Motion before approving a view for ordinary Play.
+- **Stop rule.** A single image position can represent multiple cells,
+  so transparency and colour alone cannot guarantee exact identity.
+  If the markings plus one inspection or isolation action still make a
+  candidate too slow, ambiguous, or disruptive during play, drop it from
+  Play and keep W slices. Consider an Explore-only view only if it
+  passes exact identification there and the owner approves that scope.
+  Either candidate can fail independently. Record where it failed.
+
+#### Implementation and verification
+
+- Keep selection and inspection in Godot presentation state. Feed each
+  view the same exported snapshot, exact `SliceBasis4D`, and local
+  orientation. Reuse the board presentation and renderer boundaries.
+  Keep the current camera-relative control frame and the live command
+  path. Replay and Designer keep their existing views.
+- Test exact contribution sets against fixture coordinates under
+  coincident projections, ray occlusion, reversed slice order, a
+  changed slice axis, and exterior spawn cells. Verify inspection refresh
+  after movement, lock and basis changes, keyboard reachability, and
+  normal piece actions while inspection is open. Assert identical native
+  state and replay hashes for a seeded input stream with view switches.
+- Run the focused Godot suites and full repository gate before publishing
+  the test build. Capture the same states in all three views and record
+  the owner's playtest result before promoting either candidate.
 
 ## Invariants for every phase
 

@@ -48,6 +48,47 @@ var _live_4d_fit_reference_layer_count := 1
 var _basis_fit_scale := 1.0
 var _basis_fit_position := Vector3.ZERO
 var _settled_weight_view := Vector3.ZERO
+var experimental_4d_view: int = TraceCoordinateMapper.View4D.W_SLICES
+var inspection_cells: Array[Dictionary] = []
+var isolated_slice := -1
+
+
+func inspection_slice_labels() -> PackedStringArray:
+	var labels := PackedStringArray()
+	var mapper = _presentation.projection.mapper
+	var axis: String = mapper.slice_axis_label()
+	for layer in range(mapper.current_layer_count()):
+		labels.append("%s slice %d" % ["W" if axis == "+W" else axis, mapper.semantic_slice_coordinate(layer) + 1])
+	return labels
+
+
+func set_isolated_slice(layer: int) -> void:
+	isolated_slice = layer
+	var drawn := {}
+	# In a collapsed volume draw one cell at a position, giving active and
+	# ghost cells priority. Inspection retains the hidden contributions.
+	for index in range(inspection_cells.size() - 1, -1, -1):
+		var entry := inspection_cells[index]
+		var node: Node3D = entry.node
+		var selected: bool = layer < 0 or int(entry.layer) == layer
+		var key: Vector3 = node.position
+		node.visible = selected and (experimental_4d_view != TraceCoordinateMapper.View4D.PROJECTION or not drawn.has(key))
+		if node.visible:
+			drawn[key] = true
+
+
+func _add_inspection_cell(node: Node3D, cell: Dictionary, role: String, edge: float) -> void:
+	var mapper = _presentation.projection.mapper
+	if mapper.experimental_4d_view == TraceCoordinateMapper.View4D.W_SLICES:
+		return
+	var coordinate: Array = cell.get("position", [])
+	var mapped: Dictionary = mapper.presentation_coordinate(coordinate, role == "active")
+	if not mapped.get("ok", false):
+		return
+	inspection_cells.append({
+		"node": node, "coordinate": coordinate.duplicate(), "role": role,
+		"layer": int(mapped.layer_index), "local_cell": mapped.visible_cell_3d, "edge": edge,
+	})
 
 var _annotation_root: Node3D
 var _seam_annotations: Node3D
@@ -142,6 +183,7 @@ func reset_live_4d_fit_envelope() -> void:
 # Shell preferences intentionally survive; B/L are restored by the app-owned
 # lifecycle seam immediately after this teardown.
 func clear_presentation() -> void:
+	inspection_cells.clear()
 	_clear_root(_grid_root)
 	_clear_root(_annotation_root)
 	_seam_annotations = null
@@ -191,6 +233,8 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 
 	var is_live_4d := str(snapshot.get("trace_type", "")) == "live_4d"
 	var presentation_basis = _live_4d_basis if is_live_4d else null
+	inspection_cells.clear()
+	_presentation.projection.mapper.experimental_4d_view = experimental_4d_view if is_live_4d else TraceCoordinateMapper.View4D.W_SLICES
 	_presentation.set_slice_spacing(
 		_slice_gutter_scale if is_live_4d else 1.0,
 		_slice_label_side_pad if is_live_4d else ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
@@ -270,6 +314,7 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 				ReplayVisuals.live_cell_bevel_materials(_display_mode, locked_color_id, false, _locked_cell_opacity) if _presentation.is_live else {}
 			)
 		node.basis = _presentation.local_render_basis()
+		_add_inspection_cell(node, cell, "locked", locked_size + ReplayVisuals.LIVE_3D_LOCKED_CELL_BORDER_DELTA * _edge_weight())
 
 	for cell in _presentation.ghost_cells():
 		var ghost_node := CellRendererScript.new()
@@ -287,6 +332,7 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 			ghost_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight()
 		)
 		ghost_node.basis = _presentation.local_render_basis()
+		_add_inspection_cell(ghost_node, cell, "ghost", ghost_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight())
 
 	var active_cells := _presentation.active_cells()
 	for active_index in range(active_cells.size()):
@@ -326,6 +372,8 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 		if _presentation.is_live:
 			node.add_halo(ReplayVisuals.live_active_halo_material(_display_mode, active_color_id), active_size * ReplayVisuals.luminous_halo_scale())
 		node.basis = _presentation.local_render_basis()
+		_add_inspection_cell(node, cell, "active", active_size + ReplayVisuals.LIVE_3D_ACTIVE_CELL_BORDER_DELTA * _edge_weight())
+	set_isolated_slice(isolated_slice)
 	_refresh_settled_weights(true)
 
 	for marker in _presentation.probe_markers():
@@ -597,8 +645,8 @@ func _rebuild_chart_grid(grid, model) -> void:
 		model.projection,
 		_display_mode,
 		model.is_live,
-		_show_w_labels,
-		model.active_layer_indices(),
+		_show_w_labels and model.projection.mapper.experimental_4d_view != TraceCoordinateMapper.View4D.PROJECTION,
+		[0] if model.projection.mapper.experimental_4d_view == TraceCoordinateMapper.View4D.PROJECTION else model.active_layer_indices(),
 		_board_detail,
 		_high_contrast,
 		_grid_mode,

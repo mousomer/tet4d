@@ -11,6 +11,7 @@ const STARTUP_CASE_CANDIDATES := [
 	"endgame_4d_no_collision",
 ]
 const REPLAY_BASE_FPS := 4.0
+const P4SliceInspectorScript = preload("res://scripts/ui/p4_slice_inspector.gd")
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 const TraceSceneRendererScript = preload("res://scripts/rendering/trace_scene_renderer.gd")
@@ -198,6 +199,7 @@ var _presentation_profile = PresentationProfileScript.canonical_defaults()
 
 var _world_root: Node3D
 var _live_4d_presentation_root: Node3D
+var _p4_inspector: P4SliceInspectorScript
 var _renderer: TraceSceneRenderer
 var _camera_rig: CameraRig
 var _world_environment: WorldEnvironment
@@ -222,6 +224,8 @@ func _deferred_ready() -> void:
 	_wire_hud()
 	_hud.set_design_affordances_enabled(_is_designer_product())
 	_build_world_in_game_viewport()
+	if not _is_designer_product() and "--p4-prototype" in OS.get_cmdline_user_args():
+		_install_p4_inspector()
 	if _is_designer_product() and not _hud.configure_design_laboratory({
 		"load_scenario": Callable(self, "_load_design_laboratory_scenario"),
 		"apply_profile": Callable(self, "restore_presentation_design"),
@@ -240,7 +244,33 @@ func _deferred_ready() -> void:
 	_hud.apply_shell_settings()
 	_load_bundle()
 	if not _is_designer_product():
-		_open_launch_view()
+		if _p4_inspector == null or "--p4-overlap-drill" not in OS.get_cmdline_user_args() or not _start_p4_overlap_drill():
+			_open_launch_view()
+
+
+func _install_p4_inspector() -> void:
+	_p4_inspector = P4SliceInspectorScript.new()
+	_hud.install_p4_slice_inspector(_p4_inspector, _renderer, _camera_rig.get_node("Camera3D"))
+	_p4_inspector.view_changed.connect(_set_p4_view)
+
+
+func _start_p4_overlap_drill() -> bool:
+	var shape := BoardExtentContractV1.canonical_default_shape(MODE_LIVE_4D)
+	var setup := {
+		"schema_version": 2, "contract_version": 1, "mode": MODE_LIVE_4D,
+		"board_preset_id": "p4_overlap_drill", "board_shape": shape,
+		"piece_set_id": "standard_4d_5", "random_mode": "fixed_seed", "seed": 1337,
+		"initial_speed_level": 1,
+		"topology_profile": {"contract_version": 1, "rank": 4, "dimensions": shape, "seams": []},
+	}
+	if not _start_configured_live_game(setup, false, true):
+		return false
+	# Prepare a real native board using the same legal commands as ordinary
+	# Play. The final spawn waits at Ready until the player presses Start.
+	for command in ["move_w_neg", "hard_drop", "move_w_pos", "hard_drop", "hard_drop"]:
+		_live_command(MODE_LIVE_4D, command)
+	_hud._set_onboarding_visible(false)
+	return true
 
 
 func _open_launch_view() -> void:
@@ -276,7 +306,25 @@ func _is_designer_product() -> bool:
 	return product_id == "godot_designer"
 
 
+func _set_p4_view(view: int) -> void:
+	_renderer.experimental_4d_view = view
+	_refresh_live_4d_presentation(true)
+	_fit_view()
+
+
+func _update_p4_visibility() -> void:
+	if _p4_inspector == null:
+		return
+	var show_prototype := _mode == MODE_LIVE_4D and _practice == null and _is_live_viewer_active()
+	if not show_prototype and _p4_inspector.visible:
+		_p4_inspector.reset()
+		_renderer.experimental_4d_view = TraceCoordinateMapper.View4D.W_SLICES
+		_renderer.reset_live_4d_fit_envelope()
+	_p4_inspector.visible = show_prototype
+
+
 func _process(delta: float) -> void:
+	_update_p4_visibility()
 	if _pending_fit_view:
 		_fit_view()
 	if _mode in [MODE_LIVE_2D, MODE_LIVE_3D, MODE_LIVE_4D]:
@@ -322,6 +370,9 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _p4_inspector != null and _is_live_viewer_active() and _p4_inspector.handle_key(event):
+		get_viewport().set_input_as_handled()
+		return
 	if _hud != null and _hud.handle_window_mode_shortcut(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -1792,6 +1843,9 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 	_waiting_to_start = false
 	_clear_retained_live_navigation_state()
 	if not preserve_current_view or _mode != mode_name:
+		if _p4_inspector != null and _renderer.experimental_4d_view != TraceCoordinateMapper.View4D.W_SLICES:
+			_p4_inspector.reset()
+			_renderer.experimental_4d_view = TraceCoordinateMapper.View4D.W_SLICES
 		if _mode == MODE_LIVE_4D:
 			_clear_live_4d_presentation_state(false)
 		elif _camera_rig != null:

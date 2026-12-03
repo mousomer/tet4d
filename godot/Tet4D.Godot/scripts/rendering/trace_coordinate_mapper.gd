@@ -7,6 +7,9 @@ const AdaptiveLayerLayoutScript = preload("res://scripts/presentation/adaptive_l
 const LocalBoardPresentationGeometryScript = preload("res://scripts/presentation/local_board_presentation_geometry.gd")
 const SliceBasis4DScript = preload("res://scripts/presentation/slice_basis_4d.gd")
 
+enum View4D { W_SLICES, TESSERACT, PROJECTION }
+
+var experimental_4d_view: int = View4D.W_SLICES
 var slice_stride := 6.0
 var _board_shape: Array = []
 var _visible_board_shape: Array = []
@@ -122,6 +125,13 @@ func compose_anchored_point(centered_local_point_value: Vector3, anchor: Vector3
 
 
 func slice_anchor(layer_index: int) -> Vector3:
+	match experimental_4d_view:
+		View4D.TESSERACT:
+			# Keep neighbouring slice volumes close enough to overlap.
+			var offset := float(layer_index) - (float(current_layer_count()) - 1.0) * 0.5
+			return offset * Vector3(0.8, 0.45, -0.65)
+		View4D.PROJECTION:
+			return Vector3.ZERO
 	return layer_layout.anchor_for_layer(layer_index)
 
 
