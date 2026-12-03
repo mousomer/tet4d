@@ -10,8 +10,12 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Explorer cockpit Phases 0–2 (lock, descriptor and independent input dispatch) are implemented and verified. CI work remains isolated in PR #185. 2D keyboard movement uses the shared mapper; tests pin camera-relative defaults and rear-view relative/absolute dispatch. Manual screen review remains pending.
-Owner debug reconnection uses compact 2D shell chrome and shared projected helper directions, omits the duplicate vertical row, and adds no functions; focused checks pass. Phases 3–6 and human visual acceptance remain open under `docs/plans/explorer_cockpit_unification.md`.
+Shared Claude/Codex cleanup: `docs/plans/visual_cleanup_completion.md` records
+the owner's 2026-12-03 decision to preserve a future Tron graphical language.
+Implementation, board publication and human acceptance remain pending.
+P4 is experimental; it does not close the baseline W-label issue.
+Explorer cockpit Phases 0–2 and the CI repair in PR #185 are integrated. The debug reconnection shipped in PR #184. 2D keyboard movement uses the shared mapper; tests pin camera-relative defaults and rear-view relative/absolute dispatch. Manual screen review remains pending.
+Further Explorer work and human acceptance follow `docs/plans/explorer_cockpit_unification.md` and the current backlog; do not treat completed reconnection or CI repairs as active work.
 Explorer T2A implements the native bounded/cylinder/torus translation candidate and permanent preservation suite described in `docs/architecture/explorer_topology_t2a_native_transport.md`. T1 PRs #172–#176 are the accepted baseline; remaining Correction 4B P2 findings stay deferred. T2B is integrated; the owner-authorized 2D surface candidate adds Möbius/Klein/projective, coherent rotations/Undo and compatibility two-chart S² under `docs/architecture/explorer_surface_runtime.md`. The topology-first amendment selects single-square `sphere_adjacent_positive` and probe semantics for Klein/RP²/S² (RDS §2.5); physical inverse recovery and geometric coherence do not gate translation; destination injectivity remains mandatory. Complete T2/T6 acceptance remains open. Runtime authority has not transferred. See `docs/BACKLOG.md` and `docs/architecture/explorer_topology_t2_transfer_preparation.md`.
 Bounded practice now exposes 2D through the flat live renderer and existing
 native geometry/pose queries; T2 topology transport and transfer remain open.

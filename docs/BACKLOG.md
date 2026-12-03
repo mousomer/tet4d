@@ -1,6 +1,6 @@
 # Tet4D Open Work
 
-Updated: 2026-11-18
+Updated: 2026-12-03
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 
 Git branch/worktree cleanup follows the sanitation exemption in
@@ -21,12 +21,6 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Current Authority
 
-- CI repair: observe settled Designer geometry and retry interrupted macOS
-  asset transfers; full Godot and macOS packaging evidence remain merge gates.
-- T2A CI repair: enable extension exception support to preserve allocation-failure
-  handling; native, parity and platform evidence must pass before merge.
-
-
 - Product programme: `docs/plans/professional_godot_game_programme.md`
 - Spatial-learning study plan: `docs/plans/spatial_intuition_research_plan.md`
 - Product behaviour: relevant `docs/rds/*`
@@ -42,10 +36,13 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
-- Explorer 2D relative movement: reconnect horizontal keyboard intents and
-  their helper directions to the existing shared control-frame mapper. Preserve
-  native board-coordinate transport and explicit absolute-frame preferences. Pin
-  camera-relative defaults in all dimensions and rear-view 2D input with regression tests.
+- Visual cleanup and branch reconciliation: follow
+  `docs/plans/visual_cleanup_completion.md` for record correction, master-to-design
+  integration, Stage 59 and remaining baseline defects, human acceptance and
+  delivery. P4 is experimental implementation pending owner playtest, not an
+  accepted replacement for W-slice identity. Preserve Tron elements as a future
+  graphical language (owner direction 2026-12-03); Luminous integration and
+  retirement of the old `tron` theme ID do not retire that direction.
 
 - [x] Adopt canonical distribution 1.8.4 / runtime 1.0.4 (release manifest
   `356b35d2`), the reviewed successor to 1.8.2: durable operation identity and
@@ -64,25 +61,10 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   enforcement as separate acceptance duties; repository installation and tests
   do not establish these claims.
 
-- CI latency (PR #185): focused Explorer first, cached native dependencies and
-  four required Godot partitions. Preserve full acceptance; reconcile against
-  the accepted governance baseline without including adoption changes in its diff.
-
 - [x] Adopt no-autonomous-polling completion policy (distribution 1.6.2 / runtime 0.9.2): `synchronous-completion-v2`, pack-managed Claude/Codex PreToolUse guard, `gov ci-status`, local vs remote evidence separation.
 - [ ] Owner: trust the Codex project hook (`/hooks`) so Codex enforces the guard; untrusted hooks are skipped.
 
 - [x] Adopt shared completion policy (distribution 1.5.0 / runtime 0.8.0): manifest binding, resolver provenance, canonical skills and regression protection; preserve fleet exclusions and deferred telemetry.
-- Explorer Linux CI: reconnect binding signatures to the existing shared label
-  formatter; require remote Godot acceptance before merging PR #184.
-
-- Explorer debug reconnection: compact 2D editors through existing shell chrome,
-  publish actual-dimension camera projections to shared helper glyphs, and omit
-  the duplicate 2D Up/Down row. Verify existing Explorer and typography locks.
-
-- Explorer PR #184 CI repair: reacquire helper-deck controls after dimension
-  transitions in the 2D access regression; full Godot/parity acceptance is
-  required before merge.
-
 
 - [x] Correct the aggregate input-map regression to validate declared Shift modifiers and reject plain-key aliases for Explorer view actions.
 - [x] Repair Windows release interpreter binding: explicit Bash environment export and setup-python `PYTHON_BIN` for the initial native build, covered by the packaging contract test.
@@ -273,7 +255,8 @@ engineering, oracle and fidelity register do not apply.
   in the default Vector Arcade palette. `tools/artifact-board/items.json` lists
   the cards (slices, owner tasks, artifacts); `sync.cjs` turns it into the
   board's database writes. Card statuses and owner notes belong to the owner.
-- [ ] Phase 2: Stage 58C decisions worksheet over captures of today's board.
+- [x] Phase 2: dropped. Stage 58C closed without a worksheet: the owner
+  accepted it in PR #154 on 2026-11-02.
 - [ ] Phase 3: QA sheet for the Stage 56H playability checkpoint. P1 panels are
   already owner-accepted and locked on macOS.
 - Text editor only when the owner asks to edit copy.
@@ -331,7 +314,11 @@ opacity, colour, scale, camera and depth tuning belong to later stages.
   floor is 35% so the whole gameplay legend fits at 1280×720.
 - [x] Live 4D legend deck: the whole measured legend shows unscrolled at 1280×720 and
   above; shorter windows or an open guide compact the deck, which then scrolls.
-- [ ] 58B follow-up: the narrowed Live 3D side rail scrolls at 1440×900.
+- The historical 1440×900 Live 3D rail-scroll follow-up was implemented by
+  `574f8900` on 2026-10-25. Master guards no scrolling at 1440×900 and 1280×720;
+  design's A/B test asserts no scrolling at 1440×900. Close the stale board card
+  after this record-cleanup delivery passes verification; review the 1280×720
+  design fallback separately under `docs/plans/visual_cleanup_completion.md`.
 
 - [x] 58A audit (2026-10-12): production shell renders of canonical 3D
   `[6,10,6]` and 4D `[5,10,4,4]`/`[5,10,4,7]` boards across fresh defaults and
@@ -357,10 +344,14 @@ opacity, colour, scale, camera and depth tuning belong to later stages.
 - P2 (58C residual): dark active hues (blue, then red and purple) keep the
   smallest lightness margin over same-colour settled cells; a uniform active
   lift trades chroma for lightness and was not adopted.
-- P3: rotated 4D views detach and clip W labels up to 20 pt (Stage 59 slice
-  identity); Tron Grid Flow background shows through the board (58C residual,
-  style-owned); catalog `display.grid_mode` values are inert because grid mode
-  is style-independent.
+- P3: historical rotated 4D views detached and clipped W labels up to 20 pt
+  (Stage 59 slice identity). Reproduce on the integrated design build; existing
+  anchor/identity tests do not establish projected-text clipping acceptance.
+  Review Tron Grid Flow's background through the board separately from retaining
+  Tron as a future graphical language. Catalog `display.grid_mode` values are
+  inert because grid mode is style-independent; reconcile those declarations
+  without silently making styles control grid choice. Work and acceptance:
+  `docs/plans/visual_cleanup_completion.md`.
 - Acceptable: no board-geometry clipping in any case; deterministic 4D slice
   placement independent of the active piece; Border lattice subordinate to cells;
   style does not change grid mode; orbit/zoom recover through Fit View.
