@@ -53,6 +53,9 @@ a documented reason and focused tests.
 
 ## Repository and publication hygiene
 
+- Git branch/worktree cleanup alone does not require sanitation checks; use the
+  bounded exemption and preservation duties in `VERIFICATION.md`. Changes to
+  tracked content made alongside cleanup retain their normal checks.
 - Advisory path exceptions follow the exact, counted source-line review contract
   in `docs/architecture/sanitation_reference_review.md`; strict checks stay independent.
 - Preserve unrelated user changes; stage only intentional paths and review the
