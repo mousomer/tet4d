@@ -12,7 +12,7 @@ stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
 Shared Claude/Codex cleanup: `docs/plans/visual_cleanup_completion.md` records
 the owner's 2026-12-03 decision to preserve a future Tron graphical language.
-Implementation, board publication and human acceptance remain pending.
+The live board is synchronized; branch integration and human acceptance remain pending.
 P4 is experimental; it does not close the baseline W-label issue.
 Explorer cockpit Phases 0–2 and the CI repair in PR #185 are integrated. The debug reconnection shipped in PR #184. 2D keyboard movement uses the shared mapper; tests pin camera-relative defaults and rear-view relative/absolute dispatch. Manual screen review remains pending.
 Further Explorer work and human acceptance follow `docs/plans/explorer_cockpit_unification.md` and the current backlog; do not treat completed reconnection or CI repairs as active work.
@@ -98,11 +98,11 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 5.95` (`low`)
+- `tech_debt.score = 5.96` (`low`)
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.16`
+1. `delivery_size_pressure = 3.17`
 2. `code_balance = 1.79`
 <!-- END GENERATED:current_state_metric_snapshot -->
 

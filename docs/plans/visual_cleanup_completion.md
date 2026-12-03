@@ -1,7 +1,7 @@
 # Visual cleanup completion
 
 Role: planning
-Status: ready for execution; implementation and human acceptance pending
+Status: stage 0 records reconciled and board synchronized; integration and human acceptance pending
 Source of truth: this file for the bounded cleanup sequence and delivery gates
 Last updated: 2026-12-03
 
@@ -25,6 +25,11 @@ or closes. Product implementation requires its own applicable branch reason and
 normal verification; this plan does not authorize an unverified merge or release.
 
 ## 0. Reconcile the records
+
+Claude synchronized the live board on 2026-12-03: six version-pinned writes
+were accepted and read back, producing 12 cards. The original 58B card is Done;
+Stage 59, P4, future Tron and overall visual cleanup remain open. Owner notes
+and unrelated statuses were preserved. Repository definitions mirror that result.
 
 - Correct the 58B card: `574f8900` fixed the original 1440x900 Live 3D rail
   scrolling defect. Master tests no scrolling at 1440x900 and 1280x720.
