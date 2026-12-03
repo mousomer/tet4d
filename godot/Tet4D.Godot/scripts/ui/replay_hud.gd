@@ -1569,6 +1569,10 @@ func capture_layout_observation() -> Dictionary:
 	}
 
 
+func install_p4_slice_inspector(inspector: Control, renderer: TraceSceneRenderer, camera: Camera3D) -> void:
+	inspector.attach(_game_viewport_container, renderer, camera)
+
+
 func game_viewport_render_delta(root_delta: Vector2) -> Vector2:
 	if _game_viewport_container == null:
 		return Vector2.ZERO

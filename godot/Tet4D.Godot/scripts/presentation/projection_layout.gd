@@ -15,6 +15,10 @@ var bounds: Dictionary = {"ok": false}
 var applies_local_orientation := false
 
 
+func rendered_layer_count() -> int:
+	return mapper.current_layer_count() if dimension >= 4 and mapper.experimental_4d_view != TraceCoordinateMapper.View4D.PROJECTION else 1
+
+
 func configure(
 	snapshot: Dictionary,
 	basis = null,
@@ -145,7 +149,7 @@ func slice_corners(layer_index: int) -> Array:
 func content_slice_boxes(include_fit_padding: bool = true) -> Array:
 	if board_shape.is_empty():
 		return []
-	var layer_count := mapper.current_layer_count() if dimension >= 4 else 1
+	var layer_count := rendered_layer_count()
 	var boxes: Array = []
 	for layer_index in range(layer_count):
 		var layer_bounds := oriented_slice_bounds(layer_index)
@@ -175,7 +179,7 @@ func content_slice_boxes(include_fit_padding: bool = true) -> Array:
 func _collection_bounds() -> Dictionary:
 	if board_shape.is_empty():
 		return {"ok": false}
-	var layer_count := mapper.current_layer_count() if dimension >= 4 else 1
+	var layer_count := rendered_layer_count()
 	var first_bounds := oriented_slice_bounds(0)
 	if not bool(first_bounds.get("ok", false)):
 		return {"ok": false}

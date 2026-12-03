@@ -37,6 +37,33 @@ The executable must report
 SHA-256 checksums, and executable paths are pinned in
 `config/project/policy_pack.json`.
 
+### P4 live 4D prototype
+
+Launch the game product from the repository root:
+
+```bash
+godot --path godot/Tet4D.Godot res://scenes/game_bootstrap.tscn -- --p4-prototype
+```
+
+Choose **Play · 4D**, dismiss the onboarding guide if shown, then press
+**Start**. The **4D View** picker starts on **W slices**. Choose **Tesseract**
+or **3D projection**, or cycle with F6. Hover a cell to list every
+contribution along that sightline, including occluded cells, with its
+exact slice, role, and zero-based local coordinates in the current basis. F7/F8 steps
+through occupied cells independently of the pointer. F9 returns to
+pointer inspection. Use the slice picker or Alt+F7/F8 to isolate cells
+by slice. Choose **All slices** to restore them. Gravity and normal play
+continue during inspection.
+
+Add `--p4-overlap-drill` after `--p4-prototype` to open at Ready on a
+fixed-seed 4D board with an overlapping stack built by legal native
+moves. Confirm the occupied slice labels in W slices, then inspect the
+same stack in each candidate while the next piece falls.
+Repeat with a ghost or active cell on the same sightline. Check the full
+list, then isolate each contributing slice in turn. The
+[P4 plan](../../docs/plans/graphical_language_adoption.md#p42--playtest-and-decide-per-view)
+defines the timed comparison and failure criteria.
+
 Canonical headless verification:
 
 ```bash
