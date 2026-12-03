@@ -1,6 +1,6 @@
 # Tet4D Open Work
 
-Updated: 2026-11-25
+Updated: 2026-12-03
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 
 Git branch/worktree cleanup follows the sanitation exemption in
@@ -17,18 +17,18 @@ temporary reasons stay in PR/task records after branch deletion. Review reason
 notes alongside scope and closure conditions instead of inferring purpose from
 branch names, routes or work types.
 
+Branch-note enforcement uses shared Git creation/push hooks installed by
+`scripts/install_git_hooks.sh`. Missing/incomplete notes and normalized duplicate
+scope/reason pairs block the affected creation or push; deletion stays exempt.
+Keep the installed snapshot current after hook changes. Semantic paraphrases
+and GitHub web/API branch creation remain outside this client-side check.
+
 Completed chronology is recoverable from Git, merged PRs, CI, and
 `docs/history/`. Programme sequencing and long-horizon intent live under
 `docs/plans/`; this file does not duplicate either layer. Earlier detail is in
 `docs/history/backlog_archive_2026-07-30.md`.
 
 ## Current Authority
-
-- CI repair: observe settled Designer geometry and retry interrupted macOS
-  asset transfers; full Godot and macOS packaging evidence remain merge gates.
-- T2A CI repair: enable extension exception support to preserve allocation-failure
-  handling; native, parity and platform evidence must pass before merge.
-
 
 - Product programme: `docs/plans/professional_godot_game_programme.md`
 - Spatial-learning study plan: `docs/plans/spatial_intuition_research_plan.md`
@@ -68,17 +68,24 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   Preserve live-only tighter W spacing and the 1280 × 720 3D allocation
   floor when integrating the reviewed cockpit refinements.
 
-- Graphical language P3: implement direct cockpit launch with Play · 2D
-  defaults, last Play/Explore view and dimension, and explicit Start in Play.
-  Lock the approved Concept A cockpit and cover the selectable Concept B
-  layout, with separate W slices in both. Adoption and remaining scope are defined in
-  `docs/plans/graphical_language_adoption.md`.
+- Graphical language P3 is implemented on design: review direct cockpit launch,
+  fresh Play · 2D, restored Play/Explore mode and dimension, explicit Start,
+  and both Concept A/B layouts against the real captures and adoption plan.
+  Explorer 2D shared-mapper reconnection is integrated; manual review remains.
 
-- Explorer 2D relative movement: reconnect horizontal keyboard intents and
-  their helper directions to the existing shared control-frame mapper. Preserve
-  native board-coordinate transport and explicit absolute-frame preferences. Pin
-  camera-relative defaults in all dimensions and rear-view 2D input with regression tests.
+- Visual cleanup and branch reconciliation: follow
+  `docs/plans/visual_cleanup_completion.md`: records are reconciled and master is
+  integrated into design. Stage 59 and remaining baseline defects, human acceptance and
+  delivery. P4 is experimental implementation pending owner playtest, not an
+  accepted replacement for W-slice identity. Preserve Tron elements as a future
+  graphical language (owner direction 2026-12-03); Luminous integration and
+  retirement of the old `tron` theme ID do not retire that direction.
 
+- [x] Adopt canonical distribution 1.8.4 / runtime 1.0.4 (release manifest
+  `356b35d2`), the reviewed successor to 1.8.2: durable operation identity and
+  start receipts, scoped run accounting across entry points, conservative recovery
+  from damaged records. Governance-only bytes; the unchanged full product gate
+  still applies.
 - [x] Adopt canonical distribution 1.8.2 / runtime 1.0.2 as the reviewed successor
   to 1.8.1: wrapped/Glob probes, cross-profile duplicate identity, argument-role
   run matching and mandatory remote head binding. Publish governance-only bytes;
@@ -103,10 +110,6 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   enforcement as separate acceptance duties; repository installation and tests
   do not establish these claims.
 
-- CI latency (PR #185): focused Explorer first, cached native dependencies and
-  four required Godot partitions. Preserve full acceptance; reconcile against
-  the accepted governance baseline without including adoption changes in its diff.
-
 - [x] Adopt no-autonomous-polling completion policy (distribution 1.6.2 / runtime 0.9.2): `synchronous-completion-v2`, pack-managed Claude/Codex PreToolUse guard, `gov ci-status`, local vs remote evidence separation.
 - [ ] Owner: trust the Codex project hook (`/hooks`) so Codex enforces the guard; untrusted hooks are skipped.
 - [x] Align shared MOVE projections and signed ROTATE helper axes with camera-relative dispatch in every Explorer dimension; mapped-vector, signed-axis and per-input flash regressions plus full repository verification pass.
@@ -120,17 +123,6 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 - [x] Repair Explorer 2D using shared compact menu sizing and camera-projected MOVE/ROTATE helpers; remove duplicate Up/Down guidance while retaining Z/X keyboard aliases. Automated Explorer fit, cockpit lock and full Godot verification pass; owner visual acceptance remains pending.
 
 - [x] Adopt shared completion policy (distribution 1.5.0 / runtime 0.8.0): manifest binding, resolver provenance, canonical skills and regression protection; preserve fleet exclusions and deferred telemetry.
-- Explorer Linux CI: reconnect binding signatures to the existing shared label
-  formatter; require remote Godot acceptance before merging PR #184.
-
-- Explorer debug reconnection: compact 2D editors through existing shell chrome,
-  publish actual-dimension camera projections to shared helper glyphs, and omit
-  the duplicate 2D Up/Down row. Verify existing Explorer and typography locks.
-
-- Explorer PR #184 CI repair: reacquire helper-deck controls after dimension
-  transitions in the 2D access regression; full Godot/parity acceptance is
-  required before merge.
-
 
 - [x] Correct the aggregate input-map regression to validate declared Shift modifiers and reject plain-key aliases for Explorer view actions.
 - [x] Repair Windows release interpreter binding: explicit Bash environment export and setup-python `PYTHON_BIN` for the initial native build, covered by the packaging contract test.
@@ -203,7 +195,7 @@ documentation/priority decision, not approval to deploy a study or backend.
 - [x] P1T / T1 Session 3 design: `docs/architecture/explorer_topology_catalog_certification_contract.md` owns identities, catalog/status schema and independent quotient evidence; `tests/fixtures/explorer_topology/` owns the representative data and transport specifications; `docs/architecture/explorer_topology_t2_transfer_preparation.md` owns the nonterminal bounded transfer package. No runtime or certification promotion.
 - [x] P1T / T1 Correction 4A: owner accepted PR #176's stable-ID pivot correction and authorized integration of #172 → #173 → #174 → #175 → #176 on 2026-11-06. Independent adversarial review findings are reconciled for this merge: P1 resolved; remaining P2 issues explicitly deferred as nonblocking. No new schema refactor or review cycle is required for this integration. T1 mathematical regression evidence only; runtime conformance remains unrun.
 - [ ] P1T / T1 Correction 4B — deferred, nonblocking P2: legacy sphere-like catalog label/status, reachable L-tromino collision evidence, enumeration evidence claims and bounded schema/data duplication findings from PR #175 review. Owner accepted these deferrals for stack integration; no profile-meaning or historical-golden changes implied.
-- [ ] Explorer cockpit unification: Phases 0–2 are implemented and verified in this Explorer delivery (behavior lock, shared descriptor, Explorer-owned actions, unified dispatch and independent held-key lifecycle). Focused key/rebinding/repeat/GUI/Play-isolation evidence passes against the reviewed baseline fixture. Phases 3–4 complete the cockpit owner and shared View, Piece and Space structure. Follow `docs/plans/explorer_cockpit_unification.md` for the remaining visible changes and human acceptance.
+- [ ] Explorer cockpit unification: Phases 0–3 are implemented on design (behavior lock, shared descriptor, Explorer-owned actions, unified dispatch and independent held-key lifecycle). Focused key/rebinding/repeat/GUI/Play-isolation evidence passes against the reviewed baseline fixture. Phase 3 extracts the cockpit owner; remaining phases complete shared View, Piece and Space structure. Follow `docs/plans/explorer_cockpit_unification.md` for the remaining visible changes and human acceptance.
 - [x] 2D Explorer interaction follow-up: shared 3D-subset X/Y bindings and R/T rotation; piece-only refresh; primary topology selector with candidate native cylinder/torus translation and the then-unavailable twisted seams/non-bounded rotation. The successor surface slice implements those capabilities; terminal transfer remains open.
 - [x] Bounded Explorer dimension access: expose 2D alongside 3D/4D using the existing flat renderer, native classic catalogue and bounded geometry queries; retain gravity-free input and Retry/Play isolation. T2 topology presets and authority transfer remain separate open work.
 - [ ] P1T / T2 implementation acceptance: T2A/T2B translation remains the baseline. The owner-authorized 2D surface slice (`docs/architecture/explorer_surface_runtime.md`) adds native Möbius/Klein and experimental projective transport, coherent rotations, recorded Undo, native neighbors and the compatibility two-chart S² preset. RDS §2.5 brings the single-square positive adjacent-edge Sphere into normal selection and removes rigidity/physical-inverse traversal gates while retaining destination injectivity. Full T2B/T2C acceptance, external state serialization, mathematical certification review, human acceptance and terminal scoped transfer remain open. AE-0056 establishes only the new closed disk-double mechanics; inherited transfer remains open. General multi-domain T6 and S³/S⁴ remain separate. Historical Python comparisons and legacy sphere IDs are preserved.
@@ -321,7 +313,8 @@ engineering, oracle and fidelity register do not apply.
   in the default Vector Arcade palette. `tools/artifact-board/items.json` lists
   the cards (slices, owner tasks, artifacts); `sync.cjs` turns it into the
   board's database writes. Card statuses and owner notes belong to the owner.
-- [ ] Phase 2: Stage 58C decisions worksheet over captures of today's board.
+- [x] Phase 2: dropped. Stage 58C closed without a worksheet: the owner
+  accepted it in PR #154 on 2026-11-02.
 - [ ] Phase 3: QA sheet for the Stage 56H playability checkpoint. P1 panels are
   already owner-accepted and locked on macOS.
 - Text editor only when the owner asks to edit copy.
@@ -382,7 +375,11 @@ and screenshot write failures. Owner visual acceptance remains open.
   floor is 35% so the whole gameplay legend fits at 1280×720.
 - [x] Live 4D legend deck: the whole measured legend shows unscrolled at 1280×720 and
   above; shorter windows or an open guide compact the deck, which then scrolls.
-- [ ] 58B follow-up: the narrowed Live 3D side rail scrolls at 1440×900.
+- The historical 1440×900 Live 3D rail-scroll follow-up was implemented by
+  `574f8900` on 2026-10-25. Master guards no scrolling at 1440×900 and 1280×720;
+  design's A/B test asserts no scrolling at 1440×900. Close the stale board card
+  after the verified record cleanup; review the 1280×720
+  design fallback separately under `docs/plans/visual_cleanup_completion.md`.
 
 - [x] 58A audit (2026-10-12): production shell renders of canonical 3D
   `[6,10,6]` and 4D `[5,10,4,4]`/`[5,10,4,7]` boards across fresh defaults and
@@ -408,10 +405,14 @@ and screenshot write failures. Owner visual acceptance remains open.
 - P2 (58C residual): dark active hues (blue, then red and purple) keep the
   smallest lightness margin over same-colour settled cells; a uniform active
   lift trades chroma for lightness and was not adopted.
-- P3: rotated 4D views detach and clip W labels up to 20 pt (Stage 59 slice
-  identity); Tron Grid Flow background shows through the board (58C residual,
-  style-owned); catalog `display.grid_mode` values are inert because grid mode
-  is style-independent.
+- P3: historical rotated 4D views detached and clipped W labels up to 20 pt
+  (Stage 59 slice identity). Reproduce on the integrated design build; existing
+  anchor/identity tests do not establish projected-text clipping acceptance.
+  Review Tron Grid Flow's background through the board separately from retaining
+  Tron as a future graphical language. Catalog `display.grid_mode` values are
+  inert because grid mode is style-independent; reconcile those declarations
+  without silently making styles control grid choice. Work and acceptance:
+  `docs/plans/visual_cleanup_completion.md`.
 - Acceptable: no board-geometry clipping in any case; deterministic 4D slice
   placement independent of the active piece; Border lattice subordinate to cells;
   style does not change grid mode; orbit/zoom recover through Fit View.

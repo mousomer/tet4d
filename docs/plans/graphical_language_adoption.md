@@ -13,7 +13,8 @@ Prepared: 2026-11-24
 - Active piece a bit more luminous than the images; locked cells keep full
   hue at higher transparency; overall closer to the images than to the
   current game.
-- 4D stays a W-slice matrix. The tesseract and projection views are deferred.
+- 4D keeps the W-slice matrix as its default. Tesseract and projection views
+  are opt-in P4 experiments pending owner playtest, not accepted replacements.
 - Layout: Concept A is the default (right column and controls footer).
   Concept B is selectable (header stats and side controls). Both use the
   status footer and the separate W-slice matrix. The layout preference is
@@ -25,6 +26,14 @@ Prepared: 2026-11-24
   styles). P3 is a **structural redesign** (the Control tree and layout
   policy). Layout never depends on the theme: one cockpit serves every
   theme.
+
+## Future Tron language (owner, 2026-12-03)
+
+Preserve elements of Tron independently of the retired theme ID. Luminous and
+Concepts A/B remain the integration baseline. Follow-up B in
+`docs/plans/visual_cleanup_completion.md` owns the inventory and proposed
+keep/adapt/drop comparisons; specific visual choices and runtime identity remain
+undecided. This planned work does not reopen P3 theme migration.
 
 ## Phases
 
@@ -235,7 +244,7 @@ describes the older "calm instrument" look.
   `cockpit.arrow_head`, `cockpit.legend_flash`, `cockpit.legend_margin`).
   Their values are unchanged.
 
-### P4 — 4D views (deferred)
+### P4 — 4D views (experimental; acceptance pending)
 Status: experimental implementation for owner playtesting. P3 is the baseline.
 Concept C supplies
 the 4D view selector and the stacked glass volumes. Concepts A and B

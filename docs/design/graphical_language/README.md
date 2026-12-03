@@ -4,6 +4,14 @@ Role: authority for the target look of the Godot board, cockpit and menus
 Status: active (owner decision 2026-11-24)
 Plan: `docs/plans/graphical_language_adoption.md`
 
+## Future Tron direction (owner, 2026-12-03)
+
+Preserve Tron elements for a future graphical language. Luminous and Concept
+A/B remain the current target. Retiring the old `tron` theme ID does not close
+this direction or select its palette, effects or identity. Inventory the legacy
+theme, Tron Grid Flow and historical captures, then review keep/adapt/drop
+comparisons under `docs/plans/visual_cleanup_completion.md`, Follow-up B.
+
 ## The target is the images
 
 The three concept images in this folder are the target. Real captures are

@@ -4,14 +4,35 @@ Role: current authority for Godot product-shell visual design
 
 ## Direction
 
-> **Superseded target (2026-11-24).** The owner's graphical language in
-> `docs/design/graphical_language/README.md` is now the target look:
-> saturated per-piece colour, bevelled cells, a glowing active piece, glass
-> board volumes, amber selection. The paragraphs below describe the older
-> "calm instrument" direction and apply to the existing `plain`, `tron` and
-> `diagnostic` themes until `docs/plans/graphical_language_adoption.md` P3
-> retires `plain` and `tron`. The semantic roles, typography, spacing and
-> accessibility rules in this file still apply.
+Luminous and the Concept A/B cockpit are the integrated design baseline under
+`docs/design/graphical_language/README.md`. The earlier calm-instrument prose
+below is historical direction; semantic roles, typography, spacing and
+accessibility remain applicable.
+
+### Owner direction and branch reconciliation (2026-12-03)
+
+Preserve elements of Tron as a future graphical language. Retirement of the
+legacy `tron` theme ID on `design` does not retire that visual direction.
+The current `master` implementation still has `plain`, `diagnostic`, and
+`tron`; the accepted design-branch direction uses Luminous, selectable
+Concept A/B cockpits, and Diagnostic/High Contrast support. Integrating that
+baseline must retain the Tron source references and record their disposition.
+Tron Grid Flow also remains a style on `design`, mapped to Luminous; it is
+distinct from both the old theme ID and the future graphical language.
+
+The owner's retention decision does not select a final palette, material,
+background, motion treatment, or theme identifier. Candidate elements include
+cyan accents, luminous edges, grid flow, and geometric framing. Review those
+candidates against real Play captures before adopting them. Board readability,
+slice identity, accessible state cues, and deterministic gameplay remain
+acceptance constraints. New visual languages use the shared presentation
+system rather than duplicating gameplay or cockpit layout ownership.
+
+The graphical-language specification and adoption plan retain the newer Tron
+retention decision. Do not restore the retired theme ID or undo its migration
+merely to preserve Tron ideas.
+The bounded delivery sequence is in
+`docs/plans/visual_cleanup_completion.md`.
 
 Tet4D should read as a calm geometry instrument: geometric, restrained,
 precise, readable, and slightly futuristic. The Python/Pygame interface is the
@@ -27,17 +48,16 @@ default grammar.
 
 ## Theme purposes
 
-The persisted theme IDs are `plain`, `diagnostic`, `tron` and `luminous`.
+The current persisted theme IDs are `luminous` and `diagnostic`. P3 retires
+`plain` and `tron`; saved values migrate through the existing settings owner.
+Tron Grid Flow is a separate style mapped to Luminous.
 
 | ID | Display purpose |
 | --- | --- |
-| `plain` | Instrument presentation: calm, dark, and generally usable |
+| `luminous` | Default owner graphical language: translucent cells, active-piece halo, navy board |
 | `diagnostic` | High-clarity inspection with stronger structural separation |
-| `tron` | Optional Vector Arcade presentation with more energy and colour |
-| `luminous` | Default. Owner graphical language (`docs/design/graphical_language/`): saturated translucent cells, haloed active piece, navy board |
 
-High Contrast composes with all three identities. It is an accessibility
-override, not a replacement theme.
+High Contrast composes with both identities as an accessibility override.
 
 ## Semantic roles
 

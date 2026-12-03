@@ -1,6 +1,6 @@
 # CURRENT_STATE (Restart Handoff)
 
-Tet4D consumes distribution 1.8.2 / runtime 1.0.2. `gov op` provides
+Tet4D consumes distribution 1.8.4 / runtime 1.0.4. `gov op` provides
 profile-owned supervised completion with durable identity and budgets. The
 unchanged full verifier gates product acceptance. See `./gov explain
 execution.completion` and `docs/architecture/workspace_governance_v0_1.md`.
@@ -10,39 +10,16 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Compact Concept B keeps Claude's board-height floor and adds a taller 4D
-board, larger abbreviated slice labels, and a Details button for the full
-dimensions and objective. Both compact layouts are checked with the normal
-camera loop and five live slices. Captures at 440 × 330 points cover the
-smallest reviewed macOS window.
-The compact cockpit follow-up is merged into `graphical-design`. Both layouts
-reserve room for navigation and status actions. Concept A groups its
-small-window legend at full text scale. The board keeps its height floor at
-every supported canvas; the onboarding guide and helpers give way first. The
-stability suite runs the live camera callback and checks viewport bounds, the
-board floor and preview captions. Keep the compact captures and focused
-regressions with the P3 review.
-
-P4 is available as an opt-in live 4D Play prototype. A fixed-seed overlap
-drill exercises the tesseract and 3D projection against the W-slice
-baseline. Exact slice and role inspection is implemented. Owner timing
-and playability acceptance remain open under
-`docs/plans/graphical_language_adoption.md`.
-Graphical language P3 launch is owner-approved: fresh Play · 2D, last Play or
-Explore view and dimension on return, and explicit Start in Play. P3 merged
-into `graphical-design` as PR #208; the `plain` and `tron` themes are retired.
-P3 keeps the approved Concept A cockpit as the default and offers Concept B
-with header stats and side controls. Both keep separate W slices. P3 review follow-up covers board allocation,
-legend visibility and full-size capture evidence. The layout lock measures
-well outlines separately from camera-fit padding. The owner directed
-compact footer controls with inline movement arrows and rotation-plane
-glyphs for A, vertical spatial key pairs, board-first Play brightness and grouped
-spatial controls for B. Follow-up covers preview captions, compact-footer
-spacing and player-facing W-slice labels. The latest review integrates the
-larger wells, empty HOLD slot and Concept B stats header. Tighter W gutters
-apply to live 4D and preserve canonical replay spacing.
-Explorer cockpit Phases 0–2 (lock, descriptor and independent input dispatch) are implemented and verified. CI work remains isolated in PR #185. 2D keyboard movement uses the shared mapper; tests pin camera-relative defaults and rear-view relative/absolute dispatch. Manual screen review remains pending.
-Owner debug reconnection uses compact 2D shell chrome and shared projected helper directions, omits the duplicate vertical row, and adds no functions; focused checks pass. Phases 3–6 and human visual acceptance remain open under `docs/plans/explorer_cockpit_unification.md`.
+Master is integrated into design. Remaining shared Claude/Codex visual cleanup
+follows `docs/plans/visual_cleanup_completion.md`. Records mirror the board; integrated
+native lifecycle, serialization helpers and dimension-dispatched API are retained.
+Design keeps Luminous and Concept A/B, direct cockpit launch and compact-window
+refinements. P4 remains opt-in experimental work pending owner playtest; Stage 59
+W-label identity and human visual acceptance remain open. Future Tron language
+is planned independently of the retired theme ID.
+Explorer cockpit Phases 0–3, PR #185 CI repair, PR #184 debug reconnection and
+2D shared-mapper keyboard movement are integrated. Remaining phases and human
+acceptance follow `docs/plans/explorer_cockpit_unification.md` and the backlog.
 Explorer T2A implements the native bounded/cylinder/torus translation candidate and permanent preservation suite described in `docs/architecture/explorer_topology_t2a_native_transport.md`. T1 PRs #172–#176 are the accepted baseline; remaining Correction 4B P2 findings stay deferred. T2B is integrated; the owner-authorized 2D surface candidate adds Möbius/Klein/projective, coherent rotations/Undo and compatibility two-chart S² under `docs/architecture/explorer_surface_runtime.md`. The topology-first amendment selects single-square `sphere_adjacent_positive` and probe semantics for Klein/RP²/S² (RDS §2.5); physical inverse recovery and geometric coherence do not gate translation; destination injectivity remains mandatory. Complete T2/T6 acceptance remains open. Runtime authority has not transferred. See `docs/BACKLOG.md` and `docs/architecture/explorer_topology_t2_transfer_preparation.md`.
 Bounded practice now exposes 2D through the flat live renderer and existing
 native geometry/pose queries; T2 topology transport and transfer remain open.
@@ -80,7 +57,7 @@ No active handoff.
 
 ## Next Acceptance Boundary
 
-Next: land cockpit Phases 0–2, then extract the Phase 3 cockpit owner under the plan.
+Cockpit Phases 0–3 are integrated on design; remaining acceptance follows the plan.
 Bounded MVP novice acceptance and T2 acceptance/authority transfer remain separate open gates.
 Designer text-size review and replay toolbar assessment remain separate; 58B scale stays frozen.
 Stage 58C.7 is owner-accepted with documented tradeoffs; see
@@ -125,7 +102,7 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 5.93` (`low`)
+- `tech_debt.score = 5.94` (`low`)
 
 Dominant remaining pressure:
 
@@ -163,8 +140,6 @@ Tutorial wording drift guard:
 1. Lesson copy must not start with `Goal:` or `Action:`.
 2. Tutorial overlay must keep `Do this:`, `Tip:`, and `USE:` tokens.
 <!-- END GENERATED:current_state_drift_watch -->
-
-Explorer topology-switch repair (2026-11-16): seam-crossed Mobius/other poses now recover the Retry baseline atomically when a different space is chosen, with visible feedback. Compatible poses stay in place. Explorer regressions, cockpit/typography locks and full repository gate pass; prior integration and cellwise authority retained.
 
 ## Restart Checklist
 
