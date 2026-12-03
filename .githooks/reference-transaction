@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ "${1:-}" == "prepared" ]] || exit 0
+created=()
+retiring=()
+while read -r old new ref extra; do
+  if [[ "$ref" == refs/heads/* && "$new" =~ ^0+$ ]]; then
+    retiring+=("${ref#refs/heads/}")
+  fi
+  if [[ "$ref" == refs/heads/* && "$old" =~ ^0+$ && ! "$new" =~ ^0+$ ]]; then
+    # A forced update can also report an all-zero old value; it is not creation.
+    if ! git show-ref --verify --quiet "$ref"; then
+      created+=("${ref#refs/heads/}")
+    fi
+  fi
+done
+[[ "${#created[@]}" -gt 0 ]] || exit 0
+
+hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ ! -f "$hook_dir/runtime.sh" ]]; then
+  echo "branch-reasons: run ./scripts/install_git_hooks.sh before creating branches" >&2
+  exit 1
+fi
+source "$hook_dir/runtime.sh"
+args=(--branch "${created[@]}")
+if [[ "${#retiring[@]}" -gt 0 ]]; then
+  args+=(--retiring "${retiring[@]}")
+fi
+exec "$BRANCH_REASON_PYTHON" "$hook_dir/check_branch_reasons.py" "${args[@]}"

@@ -49,6 +49,9 @@ gate. Preserve work and agent logs and follow the cleanup boundary in
 Every branch requires a unique reason note before creation or reuse: record its
 purpose, base/target, scope, need for separation and removal condition. Follow
 `docs/governance/CHANGE_GOVERNANCE.md` for local and durable note storage.
+Run `./scripts/install_git_hooks.sh` to enforce notes before local ref creation
+and push, including across branch switches and linked worktrees. Semantic
+paraphrases still require review; exact normalized scope/reason copies fail.
 
 <!-- BEGIN workspace-governance managed dispatch -->
 Use `./gov check` before work and `./gov resolve` for governed context.

@@ -14,6 +14,12 @@ temporary reasons stay in PR/task records after branch deletion. Review reason
 notes alongside scope and closure conditions instead of inferring purpose from
 branch names, routes or work types.
 
+Branch-note enforcement uses shared Git creation/push hooks installed by
+`scripts/install_git_hooks.sh`. Missing/incomplete notes and normalized duplicate
+scope/reason pairs block the affected creation or push; deletion stays exempt.
+Keep the installed snapshot current after hook changes. Semantic paraphrases
+and GitHub web/API branch creation remain outside this client-side check.
+
 Completed chronology is recoverable from Git, merged PRs, CI, and
 `docs/history/`. Programme sequencing and long-horizon intent live under
 `docs/plans/`; this file does not duplicate either layer. Earlier detail is in

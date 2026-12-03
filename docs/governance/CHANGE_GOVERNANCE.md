@@ -77,6 +77,33 @@ Coding or Manifest as the work changes. A branch name, prefix or purpose does
 not determine those classifications. This requirement does not add sanitation
 checks to Git cleanup.
 
+Install automatic local enforcement with `./scripts/install_git_hooks.sh`.
+The shared Git hook installation survives branch switches and serves linked
+worktrees. Its `reference-transaction` prepared hook rejects creation of a local
+branch without a complete note; its pre-push guard checks every source and
+destination branch being published before delegating to that checkout's normal
+content gate. Deletions require neither a note nor a content/sanitation gate.
+
+Notes use one non-empty field per labelled line: `Branch:`, `Base/target:`,
+`Scope:`, `Why separate:` and `Completion/removal:`. The branch field must match
+the Git config key. Identical scope/reason pairs after Unicode, case, punctuation
+and whitespace normalization are rejected, even when names, targets or removal
+conditions differ. Explain distinct isolation in the scope/reason rather than
+copying a purpose. Semantic paraphrases still require reviewer judgment.
+
+These are installed client hooks, not GitHub server rules. A fresh clone needs
+installation and restored notes; web/API creation and deliberately disabled hooks
+are outside this local enforcement boundary. Installation preserves the existing
+content hook and refuses unknown hook-path configurations rather than replacing
+them silently.
+
+Git copy/rename paths do not reliably expose the new ref to the transaction
+hook. Set the destination note first, then use the checker CLI's `--copy SOURCE
+DESTINATION` or `--rename SOURCE DESTINATION` instead of raw `git branch -c/-m`.
+These commands reject invalid destinations before invoking Git and preserve the
+destination note after Git migrates config. A direct raw copy/rename can bypass
+the creation check, but its resulting branch remains subject to the push guard.
+
 The product-family/platform support matrix is a controlled product-plan
 contract owned structurally by `product_platform_contract` in
 `config/project/policy_pack.json`. Packaging, CI, build, export, platform, or
