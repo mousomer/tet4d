@@ -3,11 +3,10 @@
 ## Current post-Stage-54 state
 
 The guarded writer is at schema 4. Schema 4 (2026-11-24) made `luminous` the
-default theme. Older files stored the old default `plain` whether or not the
-player chose it, so a schema-1/2/3 `theme.name: plain` loads as `luminous`
-(a pinned target, not whatever the default is later).
-Other saved themes are kept. A `plain` saved at schema 4 is a real choice and
-is kept. The migration happens in memory; the file is rewritten at schema 4 on
+default theme, and graphical-language P3 retired the `plain` and `tron`
+themes. A saved `theme.name` of `plain` or `tron`, from any schema, loads as
+`luminous` and is reported in the store diagnostics. A saved `diagnostic` is
+kept. The migration happens in memory; the file is rewritten at schema 4 on
 the next save. The registry currently declares 26
 presentation parameters: 24 `local_shell` values are serialized, while
 `diagnostics.show_layout_bounds` and the quick-control
@@ -86,6 +85,8 @@ persistence, reset, focus, and semantic whitelist coverage.
 - Stored values: validated JSON-safe booleans, strings, and numbers.
 - Ordering: persistent registry order, producing deterministic canonical JSON.
 - Save timing: validated save-on-change; unchanged values do not write.
+- Settings dropdowns accept reselection. Choosing the saved option reapplies it
+  to the current presentation after an unsaved Apply Live preview.
 - Save feedback: the Settings screen reports `Shell settings saved automatically.`
   after a successful write; no separate Save button is required.
 - Replacement: use the bounded persistent-file helper shared only at the file-

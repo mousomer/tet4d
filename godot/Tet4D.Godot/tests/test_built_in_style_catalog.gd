@@ -347,7 +347,7 @@ func _test_animated_background_component(registry) -> Array:
 	if bool(background.deterministic_snapshot().get("animated", true)):
 		failures.append("zero strength must fall back to the static background")
 
-	for display_mode in ["plain", "tron", "diagnostic"]:
+	for display_mode in ["luminous", "diagnostic"]:
 		background.set_display_mode(display_mode)
 		var themed: Dictionary = background.deterministic_snapshot()
 		if themed.get("line_color") == null or str(themed.get("display_mode", "")) != display_mode:

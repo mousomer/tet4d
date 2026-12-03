@@ -66,18 +66,18 @@ func run() -> Array:
 		failures.append("missing settings file should load canonical defaults")
 	if store.value("theme.name") != "luminous" or store.value("interface.show_onboarding") != true:
 		failures.append("registry defaults should seed a missing settings file")
-	store.set_value("theme.name", "plain")
+	store.set_value("theme.name", "diagnostic")
 	store.set_value("accessibility.show_help_hints", false)
 	store.set_value("replay.playback_speed", 1.5)
 	store.set_value("board.grid_opacity", 0.55)
 	store.set_value("slice_set.spacing", 1.4)
 	store.set_value("diagnostics.show_layout_bounds", true)
 	var save_count := int(store.deterministic_snapshot().get("save_count", 0))
-	store.set_value("theme.name", "plain")
+	store.set_value("theme.name", "diagnostic")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != save_count:
 		failures.append("unchanged values should not rewrite settings")
 	var fresh = StoreScript.new(registry, TEST_PATH)
-	if fresh.value("theme.name") != "plain" or fresh.value("accessibility.show_help_hints") != false or absf(float(fresh.value("replay.playback_speed")) - 1.5) > 0.001 or absf(float(fresh.value("board.grid_opacity")) - 0.55) > 0.001 or absf(float(fresh.value("slice_set.spacing")) - 1.4) > 0.001:
+	if fresh.value("theme.name") != "diagnostic" or fresh.value("accessibility.show_help_hints") != false or absf(float(fresh.value("replay.playback_speed")) - 1.5) > 0.001 or absf(float(fresh.value("board.grid_opacity")) - 0.55) > 0.001 or absf(float(fresh.value("slice_set.spacing")) - 1.4) > 0.001:
 		failures.append("persistent enum, bool, and numeric values should round-trip")
 	if fresh.value("diagnostics.show_layout_bounds") != false:
 		failures.append("session-only diagnostics should not round-trip")
@@ -95,7 +95,7 @@ func run() -> Array:
 				failures.append("settings file must retain established preference %s" % persistent_preference)
 	_test_invalid_inputs(failures, registry)
 	_test_schema_representations(failures, registry)
-	_test_luminous_default_migration(failures, registry)
+	_test_retired_theme_migration(failures, registry)
 	_test_failure_safe_replacement(failures, registry)
 	_write_file(JSON.stringify({"schema_version": 1, "settings": {"theme.name": "diagnostic", "interface.show_onboarding": false, "controls_help.show_keyboard_hints": false}}))
 	var migrated = StoreScript.new(registry, TEST_PATH)
@@ -137,49 +137,30 @@ func _test_invalid_inputs(failures: Array, registry) -> void:
 			failures.append("recovery should not rewrite malformed or unsupported input automatically")
 
 
-# Schema 4 made Luminous the default. Older files stored the old default
-# "plain" whether or not the player chose it, so it loads as Luminous; other
-# saved themes are kept, and plain saved at schema 4 is a real choice.
-func _test_luminous_default_migration(failures: Array, registry) -> void:
-	for old_schema in [1, 2, 3]:
-		_write_file(JSON.stringify({"schema_version": old_schema, "settings": {"theme.name": "plain", "board.grid_opacity": 0.31}}))
-		var original := _read_file()
-		var store = StoreScript.new(registry, TEST_PATH)
-		if store.value("theme.name") != "luminous":
-			failures.append("schema %d saved plain should load as the Luminous default, got %s" % [old_schema, store.value("theme.name")])
-		if absf(float(store.value("board.grid_opacity")) - 0.31) > 0.001:
-			failures.append("schema %d theme migration must keep the other saved settings" % old_schema)
-		if not _diagnostics_contain(store, "Luminous theme"):
-			failures.append("schema %d theme migration should be reported" % old_schema)
-		if _read_file() != original:
-			failures.append("schema %d theme migration should not rewrite the file on load" % old_schema)
-	for kept in ["tron", "diagnostic"]:
-		_write_file(JSON.stringify({"schema_version": 3, "settings": {"theme.name": kept}}))
-		if StoreScript.new(registry, TEST_PATH).value("theme.name") != kept:
-			failures.append("schema 3 saved %s is a real choice and must be kept" % kept)
-	# The target is pinned to luminous: a registry whose default moved on (here
-	# to tron) must still upgrade a schema 1-3 plain to luminous.
-	var registry_text := FileAccess.get_file_as_string(RegistryScript.REGISTRY_PATH)
-	var registry_data: Dictionary = JSON.parse_string(registry_text)
-	for spec_data in registry_data.get("settings", []):
-		if str(spec_data.get("id", "")) == "theme.name":
-			spec_data["default"] = "tron"
-	var moved_path := "user://stage48_moved_default_registry.json"
-	_write_file_at(moved_path, JSON.stringify(registry_data))
-	var moved_registry = RegistryScript.new()
-	moved_registry.load_from_path(moved_path)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(moved_path))
-	if str(moved_registry.get_spec("theme.name").default_value()) != "tron":
-		failures.append("moved-default registry fixture should default to tron")
-	_write_file(JSON.stringify({"schema_version": 3, "settings": {"theme.name": "plain"}}))
-	if StoreScript.new(moved_registry, TEST_PATH).value("theme.name") != "luminous":
-		failures.append("schema 3 plain must migrate to the pinned luminous target, not the current default")
-	_write_file(JSON.stringify({"schema_version": 3, "settings": {"theme.name": "plain"}}))
-	var migrated = StoreScript.new(registry, TEST_PATH)
-	migrated.set_value("theme.name", "plain")
-	var reopened = StoreScript.new(registry, TEST_PATH)
-	if reopened.value("theme.name") != "plain" or reopened.deterministic_snapshot().get("load_state") != "loaded":
-		failures.append("choosing Instrument after the migration should persist at schema 4")
+# P3 retired the "plain" (Instrument) and "tron" (Vector Arcade) themes. A
+# saved retired theme loads as Luminous from any schema, keeps the other saved
+# settings, is reported, and is not written back until the player saves.
+func _test_retired_theme_migration(failures: Array, registry) -> void:
+	for retired in ["plain", "tron"]:
+		for schema in [1, 2, 3, StoreScript.SCHEMA_VERSION]:
+			_write_file(JSON.stringify({"schema_version": schema, "settings": {"theme.name": retired, "board.grid_opacity": 0.31}}))
+			var original := _read_file()
+			var store = StoreScript.new(registry, TEST_PATH)
+			if store.value("theme.name") != "luminous":
+				failures.append("schema %d saved %s should load as Luminous, got %s" % [schema, retired, store.value("theme.name")])
+			if absf(float(store.value("board.grid_opacity")) - 0.31) > 0.001:
+				failures.append("schema %d %s migration must keep the other saved settings" % [schema, retired])
+			if not _diagnostics_contain(store, "retired"):
+				failures.append("schema %d %s migration should be reported" % [schema, retired])
+			if _read_file() != original:
+				failures.append("schema %d %s migration should not rewrite the file on load" % [schema, retired])
+	_write_file(JSON.stringify({"schema_version": 3, "settings": {"theme.name": "diagnostic"}}))
+	var chooser = StoreScript.new(registry, TEST_PATH)
+	if chooser.value("theme.name") != "diagnostic":
+		failures.append("a saved diagnostic theme is a real choice and must be kept")
+	for retired in ["plain", "tron"]:
+		if chooser.set_value("theme.name", retired) or chooser.value("theme.name") != "diagnostic":
+			failures.append("the retired %s theme must no longer be selectable" % retired)
 
 
 func _test_schema_representations(failures: Array, registry) -> void:
@@ -209,7 +190,7 @@ func _test_schema_representations(failures: Array, registry) -> void:
 		{"label": "array", "value": [3]},
 		{"label": "object", "value": {"value": 3}},
 	]:
-		_write_file(JSON.stringify({"schema_version": case.get("value"), "settings": {"theme.name": "plain"}}))
+		_write_file(JSON.stringify({"schema_version": case.get("value"), "settings": {"theme.name": "luminous"}}))
 		var original := _read_file()
 		var store = StoreScript.new(registry, TEST_PATH)
 		if store.deterministic_snapshot().get("load_state") != "recovered_defaults" or store.value("theme.name") != "luminous":
@@ -235,7 +216,7 @@ func _test_absent_destination_install_failure(failures: Array, registry) -> void
 	var ops := InjectedReplacementOps.new()
 	ops.rename_failures = {1: ERR_CANT_CREATE}
 	var store = StoreScript.new(registry, TEST_PATH, ops)
-	store.set_value("theme.name", "tron")
+	store.set_value("theme.name", "diagnostic")
 	if _path_exists(TEST_PATH) or _path_exists("%s.tmp" % TEST_PATH):
 		failures.append("absent settings destination install failure must leave no destination or temporary phantom")
 	if _read_file_at("%s.bak" % TEST_PATH) != "unrelated sibling backup sentinel":
@@ -248,12 +229,12 @@ func _test_absent_destination_install_failure(failures: Array, registry) -> void
 
 
 func _test_incomplete_write_preserves_existing_file(failures: Array, registry) -> void:
-	_write_valid_settings("tron")
+	_write_valid_settings("diagnostic")
 	var original := _read_file()
 	var ops := InjectedReplacementOps.new()
 	ops.write_failures = {1: ERR_FILE_CANT_WRITE}
 	var store = StoreScript.new(registry, TEST_PATH, ops)
-	store.set_value("theme.name", "plain")
+	store.set_value("theme.name", "luminous")
 	if _read_file() != original:
 		failures.append("incomplete settings write must preserve the exact existing settings file")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != 0:
@@ -263,17 +244,17 @@ func _test_incomplete_write_preserves_existing_file(failures: Array, registry) -
 	if _path_exists("%s.tmp" % TEST_PATH) or _path_exists("%s.bak" % TEST_PATH):
 		failures.append("incomplete settings write should remove its invalid temporary artifact without creating a backup")
 	var reopened = StoreScript.new(registry, TEST_PATH)
-	if reopened.value("theme.name") != "tron":
+	if reopened.value("theme.name") != "diagnostic":
 		failures.append("settings should reopen from the prior valid artifact after an incomplete write")
 
 
 func _test_successful_existing_replacement(failures: Array, registry) -> void:
-	_write_valid_settings("tron")
+	_write_valid_settings("diagnostic")
 	_write_file_at("%s.bak" % TEST_PATH, "stale backup")
 	var store = StoreScript.new(registry, TEST_PATH)
-	if not store.set_value("theme.name", "plain"):
+	if not store.set_value("theme.name", "luminous"):
 		failures.append("existing settings file replacement should report a changed setting")
-	if _saved_theme() != "plain":
+	if _saved_theme() != "luminous":
 		failures.append("successful replacement should install the new settings file")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != 1:
 		failures.append("successful replacement should increment save count exactly once")
@@ -282,12 +263,12 @@ func _test_successful_existing_replacement(failures: Array, registry) -> void:
 
 
 func _test_backup_then_install_success(failures: Array, registry) -> void:
-	_write_valid_settings("tron")
+	_write_valid_settings("diagnostic")
 	var ops := InjectedReplacementOps.new()
 	ops.rename_failures = {1: ERR_CANT_CREATE}
 	var store = StoreScript.new(registry, TEST_PATH, ops)
-	store.set_value("theme.name", "plain")
-	if _saved_theme() != "plain":
+	store.set_value("theme.name", "luminous")
+	if _saved_theme() != "luminous":
 		failures.append("backup-then-install fallback should install the new settings file")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != 1:
 		failures.append("backup-then-install fallback should increment settings save count exactly once")
@@ -300,13 +281,13 @@ func _test_backup_then_install_success(failures: Array, registry) -> void:
 
 
 func _test_stale_backup_cleanup_warning(failures: Array, registry) -> void:
-	_write_valid_settings("tron")
+	_write_valid_settings("diagnostic")
 	_write_file_at("%s.bak" % TEST_PATH, "managed stale settings backup")
 	var ops := InjectedReplacementOps.new()
 	ops.remove_failures = {1: ERR_CANT_CREATE}
 	var store = StoreScript.new(registry, TEST_PATH, ops)
-	store.set_value("theme.name", "plain")
-	if _saved_theme() != "plain" or _read_file_at("%s.bak" % TEST_PATH) != "managed stale settings backup":
+	store.set_value("theme.name", "luminous")
+	if _saved_theme() != "luminous" or _read_file_at("%s.bak" % TEST_PATH) != "managed stale settings backup":
 		failures.append("settings cleanup warning should preserve the new destination and retained backup")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != 1:
 		failures.append("settings cleanup warning should still increment save count exactly once")
@@ -319,12 +300,12 @@ func _test_stale_backup_cleanup_warning(failures: Array, registry) -> void:
 
 
 func _test_failure_before_existing_file_changes(failures: Array, registry) -> void:
-	_write_valid_settings("tron")
+	_write_valid_settings("diagnostic")
 	var original := _read_file()
 	var ops := InjectedReplacementOps.new()
 	ops.rename_failures = {1: ERR_CANT_CREATE, 2: ERR_CANT_CREATE}
 	var store = StoreScript.new(registry, TEST_PATH, ops)
-	store.set_value("theme.name", "plain")
+	store.set_value("theme.name", "luminous")
 	if _read_file() != original:
 		failures.append("failure before backup should leave the existing settings file unchanged")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != 0:
@@ -336,12 +317,12 @@ func _test_failure_before_existing_file_changes(failures: Array, registry) -> vo
 
 
 func _test_failure_after_backup_restores_previous_file(failures: Array, registry) -> void:
-	_write_valid_settings("tron")
+	_write_valid_settings("diagnostic")
 	var original := _read_file()
 	var ops := InjectedReplacementOps.new()
 	ops.rename_failures = {1: ERR_CANT_CREATE, 3: ERR_CANT_CREATE}
 	var store = StoreScript.new(registry, TEST_PATH, ops)
-	store.set_value("theme.name", "plain")
+	store.set_value("theme.name", "luminous")
 	if _read_file() != original:
 		failures.append("failed installation after backup should restore the previous settings file")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != 0:
@@ -353,12 +334,12 @@ func _test_failure_after_backup_restores_previous_file(failures: Array, registry
 
 
 func _test_restore_copy_fallback(failures: Array, registry) -> void:
-	_write_valid_settings("tron")
+	_write_valid_settings("diagnostic")
 	var original := _read_file()
 	var ops := InjectedReplacementOps.new()
 	ops.rename_failures = {1: ERR_CANT_CREATE, 3: ERR_CANT_CREATE, 4: ERR_CANT_CREATE}
 	var store = StoreScript.new(registry, TEST_PATH, ops)
-	store.set_value("theme.name", "plain")
+	store.set_value("theme.name", "luminous")
 	if ops.copy_count != 1 or _read_file() != original:
 		failures.append("copy fallback should restore previous settings when restore rename fails")
 	if int(store.deterministic_snapshot().get("save_count", 0)) != 0:

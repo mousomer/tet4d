@@ -142,7 +142,7 @@ func run() -> Array:
 		var expected := Vector2(ceil(logical.x), ceil(logical.y))
 		if not Vector2(tree.root.content_scale_size).is_equal_approx(expected):
 			failures.append("returning to live/replay must restore its taller responsive reference canvas")
-	for mode in ["plain", "tron", "diagnostic"]:
+	for mode in ["luminous", "diagnostic"]:
 		hud.set_display_mode(mode)
 		if hud.theme.default_font_size < 24:
 			failures.append("%s theme must use readable default body text" % mode)

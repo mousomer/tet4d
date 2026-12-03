@@ -212,13 +212,17 @@ enter a deterministic comparison.
 
 ## 9. Shipped styles
 
+Graphical-language P3 retired the Instrument (`plain`) and Vector Arcade
+(`tron`) themes. The styles that used them now use `luminous`, and keep
+their other values. The `tron_grid_flow` animation ID is unchanged.
+
 | Style | Category | Purpose | Notable choices |
 | --- | --- | --- | --- |
 | Tet4D Luminous | baseline | Owner graphical language (`docs/design/graphical_language/`) | Luminous palette, grid `0.28`, enclosure `0.12`, settled `0.90`, haloed active piece |
-| Tet4D Balanced | baseline | Restrained shipped baseline | Instrument palette, grid `0.35`, background `0.95`, static |
+| Tet4D Balanced | baseline | Restrained shipped baseline | Luminous palette, grid `0.35`, background `0.95`, static |
 | Python Reference | heritage | Flat homage to the Python build | Diagnostic palette, fine grid `0.22`, hard boundary `1.00`, subdued Ghost `0.75`, background `0.55` |
 | Arcade Neon | vivid | Bright cabinet look | Grid `0.55`, full board detail, Ghost `1.30`, background `1.25` |
-| Tron Grid Flow | animated | The one animated style | Vector Arcade palette, `tron_grid_flow` at strength `0.55` / speed `0.85`, dark background `0.45` |
+| Tron Grid Flow | animated | The one animated style | Luminous palette, `tron_grid_flow` at strength `0.55` / speed `0.85`, dark background `0.45` |
 | Blueprint Technical | technical | Schematic reading | Grid `0.72`, translucent fills `0.88`/`0.78`, canonical slice spacing, detailed HUD preference |
 | High Contrast | accessibility | Maximum separation, no motion | High Contrast invariant, Ghost `1.35`, background `0.30`, reduced motion |
 

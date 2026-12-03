@@ -9,7 +9,19 @@ signal theme_changed(theme_id: String)
 
 const PALETTE_PATH := "res://config/shell_theme_palettes.json"
 const DEFAULT_THEME_ID := "luminous"
-const REQUIRED_THEME_IDS := ["diagnostic", "plain", "tron", "luminous"]
+const REQUIRED_THEME_IDS := ["diagnostic", "luminous"]
+# Graphical-language P3 retired the Instrument ("plain") and Vector Arcade
+# ("tron") themes. Saved settings and presentation profiles that still name
+# them load as the default theme instead of failing validation.
+const RETIRED_THEME_IDS := ["plain", "tron"]
+
+
+static func is_retired_theme(theme_id) -> bool:
+	return typeof(theme_id) == TYPE_STRING and RETIRED_THEME_IDS.has(theme_id)
+
+
+static func replacement_for_retired_theme(theme_id):
+	return DEFAULT_THEME_ID if is_retired_theme(theme_id) else theme_id
 
 var _palettes: Dictionary = {}
 var _active_theme_id := DEFAULT_THEME_ID

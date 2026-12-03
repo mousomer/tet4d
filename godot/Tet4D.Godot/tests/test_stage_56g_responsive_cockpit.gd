@@ -64,12 +64,12 @@ func _check_resize_history(tree: SceneTree, scene: PackedScene) -> Array:
 	var catalog = CatalogScript.new(registry)
 	var looks: Array = []
 	for record in catalog.list_styles():
-		looks.append({"style": str(record.get("style_id", "")), "theme": ReplayVisuals.DISPLAY_MODE_PLAIN})
+		looks.append({"style": str(record.get("style_id", "")), "theme": ReplayVisuals.DISPLAY_MODE_LUMINOUS})
 	if looks.size() < 4 or not catalog.diagnostics().is_empty():
 		return ["resize-history acceptance requires a healthy built-in style catalog"]
 	# Display themes change shell fonts and padding independently of the style.
 	for theme in ReplayVisuals.DISPLAY_MODES:
-		if theme != ReplayVisuals.DISPLAY_MODE_PLAIN:
+		if theme != ReplayVisuals.DISPLAY_MODE_LUMINOUS:
 			looks.append({"style": str(looks[0]["style"]), "theme": theme})
 	for look in looks:
 		var label := "Live 4D %s/%s" % [look["style"], look["theme"]]

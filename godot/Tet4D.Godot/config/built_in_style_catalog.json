@@ -44,12 +44,12 @@
       "category": "baseline",
       "ordering": 10,
       "animated": false,
-      "accent_summary": "Instrument palette, moderate grid, calm world background",
+      "accent_summary": "Luminous palette, moderate grid, calm world background",
       "recommended_modes": ["live_2d", "live_3d", "live_4d"],
       "presentation_profile": {
         "schema_version": 1,
         "values": {
-          "theme.name": "plain",
+          "theme.name": "luminous",
           "display.hud_density": "standard",
           "display.board_detail": "standard",
           "display.grid_mode": "full",
@@ -114,12 +114,12 @@
       "category": "vivid",
       "ordering": 30,
       "animated": false,
-      "accent_summary": "Instrument palette pushed bright, strong grid and Ghost separation",
+      "accent_summary": "Luminous palette pushed bright, strong grid and Ghost separation",
       "recommended_modes": ["live_2d", "live_3d", "live_4d"],
       "presentation_profile": {
         "schema_version": 1,
         "values": {
-          "theme.name": "plain",
+          "theme.name": "luminous",
           "display.hud_density": "standard",
           "display.board_detail": "full",
           "display.grid_mode": "full",
@@ -149,12 +149,12 @@
       "category": "animated",
       "ordering": 40,
       "animated": true,
-      "accent_summary": "Vector Arcade palette, luminous grid flow behind a dark board field",
+      "accent_summary": "Luminous palette, glowing grid flow behind a dark board field",
       "recommended_modes": ["live_3d", "live_4d"],
       "presentation_profile": {
         "schema_version": 1,
         "values": {
-          "theme.name": "tron",
+          "theme.name": "luminous",
           "display.hud_density": "standard",
           "display.board_detail": "full",
           "display.grid_mode": "full",
@@ -225,7 +225,7 @@
       "presentation_profile": {
         "schema_version": 1,
         "values": {
-          "theme.name": "plain",
+          "theme.name": "luminous",
           "display.hud_density": "standard",
           "display.board_detail": "full",
           "display.grid_mode": "full",

@@ -115,7 +115,7 @@ func _test_shell_preferences() -> Array:
 		var variant = profile_before.with_overrides({
 			"replay.playback_speed": 0.5,
 			"replay.loop_enabled": false,
-			"theme.name": "tron",
+			"theme.name": "diagnostic",
 			"display.ui_scale": "large",
 			"display.hud_density": "detailed",
 			"accessibility.high_contrast": true,
@@ -152,10 +152,10 @@ func _test_shell_preferences() -> Array:
 			if camera_after.get(pose_key) != camera_before.get(pose_key):
 				failures.append("profile switching must preserve runtime camera pose field %s" % pose_key)
 		app.apply_presentation_profile(profile_before)
-	hud.set_display_mode("plain")
+	hud.set_display_mode("diagnostic")
 	hud.show_screen("settings")
 	await tree.process_frame
-	if hud._style_manager.get_theme_id() != "plain":
+	if hud._style_manager.get_theme_id() != "diagnostic":
 		failures.append("runtime theme changes should reach the central shell style owner")
 	var scroll := panel.get_node_or_null("SettingsScroll") as ScrollContainer
 	if scroll == null or scroll.size.y <= 0 or not scroll.is_visible_in_tree() or scroll.get_v_scroll_bar() == null:

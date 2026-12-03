@@ -23,8 +23,8 @@ stability suite runs the live camera callback and checks viewport bounds, the
 board floor and preview captions. Keep the compact captures and focused
 regressions with the P3 review.
 Graphical language P3 launch is owner-approved: fresh Play · 2D, last Play or
-Explore view and dimension on return, and explicit Start in Play. The launch
-slice is implemented on `codex/graphical-language-p3` from `graphical-design`.
+Explore view and dimension on return, and explicit Start in Play. P3 merged
+into `graphical-design` as PR #208; the `plain` and `tron` themes are retired.
 P3 keeps the approved Concept A cockpit as the default and offers Concept B
 with header stats and side controls. Both keep separate W slices. P3 review follow-up covers board allocation,
 legend visibility and full-size capture evidence. The layout lock measures

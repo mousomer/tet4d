@@ -93,7 +93,7 @@ func run() -> Array:
 		failures.append("field recovery must preserve the separate onboarding preference")
 	if partial.value("accessibility.high_contrast") != true:
 		failures.append("valid accessibility fields should survive invalid display fields")
-	partial.set_value("theme.name", "plain")
+	partial.set_value("theme.name", "diagnostic")
 	partial.set_value("display.ui_scale", "extra_large")
 	partial.set_value("accessibility.show_help_hints", false)
 	partial.set_value("replay.playback_speed", 2.0)

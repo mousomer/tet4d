@@ -72,33 +72,31 @@ func run() -> Array:
 		failures.append("playback speed value label should be generated")
 	elif speed_value_label.get_theme_color("font_color") != manager.get_color(ShellStyleRolesScript.DIAGNOSTIC_METADATA):
 		failures.append("numeric value labels should use diagnostic.metadata")
-	panel.set_setting_value("theme.name", "tron")
-	panel.set_display_mode("tron")
+	panel.set_setting_value("theme.name", "diagnostic")
+	panel.set_display_mode("diagnostic")
 	await tree.process_frame
-	if panel.style_manager().get_theme_id() != "tron":
+	if panel.style_manager().get_theme_id() != "diagnostic":
 		failures.append("changing theme.name should update settings panel style manager")
 	if title != null and title.get_theme_color("font_color") != panel.style_manager().get_color(ShellStyleRolesScript.ACCENT_PRIMARY):
 		failures.append("settings title should refresh when theme changes")
-	panel.set_setting_value("theme.name", "plain")
-	panel.set_display_mode("plain")
 	await tree.process_frame
-	var instrument_button := Button.new()
-	instrument_button.name = "CommandCard__Instrument_Focus_Check"
-	ShellControlStyleApplierScript.new().apply_to_tree(instrument_button, panel.style_manager())
-	var instrument_normal := instrument_button.get_theme_stylebox("normal") as StyleBoxFlat
-	var instrument_focus := instrument_button.get_theme_stylebox("focus") as StyleBoxFlat
-	if instrument_normal == null or instrument_focus == null:
-		failures.append("Instrument menu cards should define normal and focused surfaces")
+	var unskinned_button := Button.new()
+	unskinned_button.name = "CommandCard__Unskinned_Focus_Check"
+	ShellControlStyleApplierScript.new().apply_to_tree(unskinned_button, panel.style_manager())
+	var unskinned_normal := unskinned_button.get_theme_stylebox("normal") as StyleBoxFlat
+	var unskinned_focus := unskinned_button.get_theme_stylebox("focus") as StyleBoxFlat
+	if unskinned_normal == null or unskinned_focus == null:
+		failures.append("Unskinned menu cards should define normal and focused surfaces")
 	else:
-		if instrument_focus.bg_color != panel.style_manager().get_color(ShellStyleRolesScript.BACKGROUND_ELEVATED):
-			failures.append("Instrument focus should preserve the calm elevated surface")
-		if instrument_focus.border_color != panel.style_manager().get_color(ShellStyleRolesScript.ACCENT_FOCUS):
-			failures.append("Instrument focus should use accent.focus for colour-independent keyboard visibility")
-		if instrument_focus.border_width_left < ShellDesignTokensScript.BORDER_FOCUS:
-			failures.append("Instrument focus should use the strong focus border token")
-		if instrument_normal.border_color != panel.style_manager().get_color(ShellStyleRolesScript.GRID_MINOR):
-			failures.append("unselected Instrument cards should use a quiet structural border")
-	instrument_button.free()
+		if unskinned_focus.bg_color != panel.style_manager().get_color(ShellStyleRolesScript.BACKGROUND_ELEVATED):
+			failures.append("Unskinned focus should preserve the calm elevated surface")
+		if unskinned_focus.border_color != panel.style_manager().get_color(ShellStyleRolesScript.ACCENT_FOCUS):
+			failures.append("Unskinned focus should use accent.focus for colour-independent keyboard visibility")
+		if unskinned_focus.border_width_left < ShellDesignTokensScript.BORDER_FOCUS:
+			failures.append("Unskinned focus should use the strong focus border token")
+		if unskinned_normal.border_color != panel.style_manager().get_color(ShellStyleRolesScript.GRID_MINOR):
+			failures.append("unselected unskinned cards should use a quiet structural border")
+	unskinned_button.free()
 	panel.queue_free()
 	await tree.process_frame
 	failures.append_array(await _check_compact_editors(tree, manager))
@@ -212,13 +210,13 @@ func _check_settings_registry() -> Array:
 	var values: Array = []
 	for option in spec.data.get("options", []):
 		values.append(str(option.get("value", "")))
-	if values != ["diagnostic", "plain", "tron", "luminous"]:
-		failures.append("theme.name options should be diagnostic/plain/tron/luminous, got %s" % [values])
+	if values != ["diagnostic", "luminous"]:
+		failures.append("theme.name options should be diagnostic/luminous after P3 retired plain and tron, got %s" % [values])
 	var labels: Array = []
 	for option in spec.data.get("options", []):
 		labels.append(str(option.get("label", "")))
-	if labels != ["Diagnostic", "Instrument", "Vector Arcade", "Luminous"]:
-		failures.append("theme.name labels should present the four distinct visual purposes, got %s" % [labels])
+	if labels != ["Diagnostic", "Luminous"]:
+		failures.append("theme.name labels should present the two distinct visual purposes, got %s" % [labels])
 	if spec.control_type() != "dropdown":
 		failures.append("theme.name should remain a dropdown")
 	var manager = ShellStyleManagerScript.new()
@@ -231,20 +229,20 @@ func _check_settings_registry() -> Array:
 func _check_replay_visual_roles() -> Array: # tet4d-semantic-boundary: allow test-fixture
 	var failures: Array = []
 	var manager = ShellStyleManagerScript.new()
-	manager.set_theme("tron")
-	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_LIVE_BOARD_FILL, "tron") != manager.get_color(ShellStyleRolesScript.BACKGROUND_BOARD):
+	manager.set_theme("luminous")
+	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_LIVE_BOARD_FILL, "luminous") != manager.get_color(ShellStyleRolesScript.BACKGROUND_BOARD):
 		failures.append("board fill should use background.board")
-	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_LIVE_BOARD_GRID, "tron") != manager.get_color(ShellStyleRolesScript.GRID_MAJOR):
+	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_LIVE_BOARD_GRID, "luminous") != manager.get_color(ShellStyleRolesScript.GRID_MAJOR):
 		failures.append("board grid should use the visible grid.major role")
-	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BOARD_WIREFRAME, "tron") != manager.get_color(ShellStyleRolesScript.GRID_MINOR):
+	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BOARD_WIREFRAME, "luminous") != manager.get_color(ShellStyleRolesScript.GRID_MINOR):
 		failures.append("board wireframe should use the quieter grid.minor role")
-	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BOARD_GRID, "tron") == ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BOARD_WIREFRAME, "tron"):
+	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BOARD_GRID, "luminous") == ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BOARD_WIREFRAME, "luminous"):
 		failures.append("grid and wireframe must remain distinct governed roles")
-	if ReplayVisuals.slice_label_color("tron") != manager.get_color(ShellStyleRolesScript.LABEL_W_LAYER):
+	if ReplayVisuals.slice_label_color("luminous") != manager.get_color(ShellStyleRolesScript.LABEL_W_LAYER):
 		failures.append("W/layer labels should use config-owned label.w_layer")
-	if ReplayVisuals.event_marker_material("tron").albedo_color != manager.get_color(ShellStyleRolesScript.DIAGNOSTIC_BOUNDS):
+	if ReplayVisuals.event_marker_material("luminous").albedo_color != manager.get_color(ShellStyleRolesScript.DIAGNOSTIC_BOUNDS):
 		failures.append("event markers should use diagnostic.bounds")
-	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_ACCENT_SOFT, "tron") != manager.get_color(ShellStyleRolesScript.ACCENT_SOFT):
+	if ReplayVisuals.color_for_role(ReplayVisuals.ROLE_ACCENT_SOFT, "luminous") != manager.get_color(ShellStyleRolesScript.ACCENT_SOFT):
 		failures.append("soft accent should use config-owned accent.soft")
 	return failures
 
@@ -270,7 +268,7 @@ func _check_compact_editors(tree: SceneTree, manager) -> Array:
 	if content.get_combined_minimum_size().y <= compact_height:
 		failures.append("compact Settings must fit more rows than the large menu typography at the same width")
 	settings.set_meta("shell_chrome", true)
-	settings.set_display_mode("plain")
+	settings.set_display_mode("diagnostic")
 	if dropdown.get_theme_font_size("font_size") != ShellDesignTokensScript.FONT_CHROME_BODY:
 		failures.append("theme changes must retain compact Settings sizing")
 	var designer = load("res://scripts/ui/presentation_designer.gd").new()
@@ -301,11 +299,11 @@ func _check_compact_editors(tree: SceneTree, manager) -> Array:
 
 # Graphical language P2: the Luminous shell skin changes corners, borders,
 # fills and selection colour only. Content margins (and so layout) match every
-# other theme; Instrument is untouched; High Contrast bypasses the skin.
+# other theme; Diagnostic is untouched; High Contrast bypasses the skin.
 func _check_luminous_shell_skin() -> Array:
 	var failures: Array = []
 	var applier = ShellControlStyleApplierScript.new()
-	for case in [["luminous", false], ["plain", false], ["luminous", true]]:
+	for case in [["luminous", false], ["diagnostic", false], ["luminous", true]]:
 		var manager = ShellStyleManagerScript.new()
 		manager.set_theme(str(case[0]))
 		manager.set_high_contrast_enabled(bool(case[1]))

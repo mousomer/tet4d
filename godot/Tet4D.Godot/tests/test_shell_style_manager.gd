@@ -15,10 +15,11 @@ func run() -> Array:
 	manager.theme_changed.connect(func(theme_id: String) -> void:
 		emissions.append(theme_id)
 	)
-	manager.set_theme("tron")
-	_assert_equal(failures, manager.get_theme_id(), "tron", "set_theme tron")
-	if emissions != ["tron"]:
-		failures.append("theme_changed should emit once for valid change, got %s" % emissions)
+	manager.set_theme("luminous")
+	manager.set_theme("luminous")
+	_assert_equal(failures, manager.get_theme_id(), "luminous", "set_theme luminous")
+	if emissions != ["luminous"]:
+		failures.append("theme_changed should emit once for valid change, got %s" % [emissions])
 	manager.set_theme("missing")
 	_assert_equal(failures, manager.get_theme_id(), "luminous", "unknown theme should fall back to Luminous")
 	_assert_color(failures, manager.get_color("not.a.role"), "unknown role fallback")

@@ -22,7 +22,7 @@ func _test_registry_driven_component() -> Array:
 		"values": registry.default_values(),
 	}).with_overrides({
 		"ghost.opacity": 0.75,
-		"theme.name": "tron",
+		"theme.name": "diagnostic",
 	})
 	var designer = DesignerScript.new()
 	designer.size = Vector2(400, 650)
