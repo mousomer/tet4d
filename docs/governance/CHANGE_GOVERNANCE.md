@@ -53,6 +53,30 @@ Workflow modifiers are `review_only`, `staged_handoff`, `cross_layer`, and
 `verification_failure`; they describe execution context, not subsystem
 ownership.
 
+## Branch reason notes
+
+Every branch, permanent or temporary, must have a unique reason note before
+creation, first edit, push or reuse. Record the exact branch name, intended
+base/target, task or accepted scope, why an existing branch cannot serve that
+purpose, and the completion/removal condition. Reuse an existing branch when
+its purpose already fits; different names or wording alone do not justify
+duplicate work. Explain any necessary isolation of otherwise overlapping work.
+
+Store the local note in `branch.<name>.description` with `git config`. Keep a
+durable copy in the README's branch table for permanent branches, or the PR
+description/linked task record for temporary ones. Git descriptions are local
+metadata and do not survive a clone or push: restore them from the durable
+record before work, and retain that record after branch deletion. Branch
+creation must not wait until a PR is opened to record its initial local note.
+
+Review notes for missing, stale or duplicate purposes before creating or
+reusing a branch and before publishing its work. A branch reason is independent
+of handoff state and of the work taxonomy: select the execution mode and all
+matching routes for each task, and classify substantive segments as Planning,
+Coding or Manifest as the work changes. A branch name, prefix or purpose does
+not determine those classifications. This requirement does not add sanitation
+checks to Git cleanup.
+
 The product-family/platform support matrix is a controlled product-plan
 contract owned structurally by `product_platform_contract` in
 `config/project/policy_pack.json`. Packaging, CI, build, export, platform, or

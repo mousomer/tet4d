@@ -4,6 +4,17 @@
 
 <!-- State one semantic objective. -->
 
+## Branch reason
+
+<!-- Required: a distinct reason for this branch, retained after deletion. -->
+
+- Branch and base/target:
+- Task and accepted scope:
+- Why existing branches cannot serve this purpose:
+- Completion/removal condition:
+- [ ] The local Git description and this durable note agree; the purpose is
+      distinct from other active branches, or necessary isolation is explained.
+
 ## Scope
 
 Allowed systems/paths:
