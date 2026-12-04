@@ -1362,6 +1362,18 @@ func open_game_setup(mode: String) -> void:
 
 
 func _focus_current_screen() -> void:
+	var screen_node := _screens.get(_current_screen) as Control
+	var viewport := get_viewport()
+	var current_owner := viewport.gui_get_focus_owner() if viewport != null else null
+	if screen_node != null and current_owner != null and screen_node.is_ancestor_of(current_owner) and _valid_focus_target(current_owner):
+		# A restyle or rescale re-runs this on the same screen (every Settings
+		# change re-applies the profile). The player's control keeps focus and
+		# stays in view; jumping to the screen's default target scrolled the
+		# list away from the option just changed.
+		var owner_scroll := _menu_scroll_for_current_screen()
+		if owner_scroll != null:
+			call_deferred("_ensure_menu_focus_visible", owner_scroll)
+		return
 	var target = _screen_last_focus.get(_current_screen)
 	if not _valid_focus_target(target):
 		target = _screen_focus_targets.get(_current_screen)

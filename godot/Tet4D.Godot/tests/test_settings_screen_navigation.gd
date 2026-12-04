@@ -51,6 +51,7 @@ func run() -> Array:
 	await tree.process_frame
 	if first != null and tree.root.gui_get_focus_owner() == first:
 		failures.append("Down arrow should move focus to the next setting")
+	await _assert_change_keeps_place(failures, tree, panel, scroll)
 	hud.show_screen("main_menu")
 	await tree.process_frame
 	if str(hud.layout_contract_snapshot().get("current_screen", "")) != "main_menu":
@@ -61,3 +62,27 @@ func run() -> Array:
 	await tree.process_frame
 	tree.root.size = original_viewport_size
 	return failures
+
+
+# Every Settings change re-applies the presentation profile, which restyles the
+# shell. The option the player just changed must keep focus and its scroll
+# position; jumping to the screen's first preference moved the list mid-click.
+func _assert_change_keeps_place(failures: Array, tree: SceneTree, panel, scroll: ScrollContainer) -> void:
+	var option := panel.generated_control("environment.background_animation_mode") as OptionButton
+	if option == null or scroll == null or option.item_count < 2:
+		failures.append("Settings should offer a World Background Animation choice")
+		return
+	scroll.ensure_control_visible(option)
+	option.grab_focus()
+	for _frame in range(3):
+		await tree.process_frame
+	var scroll_before := scroll.scroll_vertical
+	var next_index := (option.selected + 1) % option.item_count
+	option.select(next_index)
+	option.item_selected.emit(next_index)
+	for _frame in range(3):
+		await tree.process_frame
+	if tree.root.gui_get_focus_owner() != option:
+		failures.append("changing a setting must keep focus on that setting, not jump to the first preference")
+	if scroll.scroll_vertical != scroll_before:
+		failures.append("changing a setting must not scroll the Settings list (%d -> %d)" % [scroll_before, scroll.scroll_vertical])
