@@ -3,6 +3,7 @@ extends RefCounted
 const ReplayHudScript = preload("res://scripts/ui/replay_hud.gd")
 const TraceReplayAppScript = preload("res://scripts/app/trace_replay_app.gd")
 const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
+const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 
 
 func run() -> Array:
@@ -26,6 +27,8 @@ func run() -> Array:
 	await _assert_restart_preserves_setup(failures, app, TraceReplayAppScript.MODE_LIVE_3D, [4, 8, 4])
 	await _assert_restart_preserves_setup(failures, app, TraceReplayAppScript.MODE_LIVE_4D, [4, 8, 3, 3])
 	await _assert_game_over_play_again(failures, app)
+	for mode in [TraceReplayAppScript.MODE_LIVE_2D, TraceReplayAppScript.MODE_LIVE_3D, TraceReplayAppScript.MODE_LIVE_4D]:
+		await _assert_game_over_banner(failures, app, mode)
 
 	root.queue_free()
 	await tree.process_frame
@@ -213,3 +216,45 @@ func _snapshot_shape(app) -> Array:
 	for extent in (app._current_snapshot.get("board_shape", []) as Array):
 		shape.append(int(extent))
 	return shape
+
+
+# The Play Again button alone is easy to miss: the header badge that says GAME
+# OVER is hidden by the cockpit layout, and the owner's 56H playtest saw a
+# board that only froze. A banner over the board must say it, give the reason
+# and name the mode's restart key, then leave once a new game starts.
+func _assert_game_over_banner(failures: Array, app, mode: String) -> void:
+	var setup: Dictionary = app._hud.configured_live_setup(mode)
+	app._start_configured_live_game(setup)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var banner = app._hud._game_over_banner
+	if banner == null:
+		failures.append("%s must have a GAME OVER banner on the board" % mode)
+		return
+	if banner.is_visible_in_tree():
+		failures.append("%s GAME OVER banner must stay hidden during play" % mode)
+	app._current_snapshot["game_over"] = true
+	app._current_snapshot["game_over_reason"] = "spawn_blocked"
+	app._refresh_hud()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var board := app._hud._game_viewport_container as Control
+	if not banner.is_visible_in_tree():
+		failures.append("%s GAME OVER must show a banner over the board" % mode)
+		return
+	if board == null or not board.is_ancestor_of(banner) or not board.get_global_rect().encloses(banner.get_global_rect()):
+		failures.append("%s GAME OVER banner must sit inside the board" % mode)
+	if banner.title_text() != "GAME OVER":
+		failures.append("%s banner must read GAME OVER, not %s" % [mode, banner.title_text()])
+	if banner.reason_text() != ReplayHudScript._game_over_reason_label("spawn_blocked"):
+		failures.append("%s banner must give the reason, not '%s'" % [mode, banner.reason_text()])
+	var reset_action := str({
+		TraceReplayAppScript.MODE_LIVE_2D: "live_reset",
+		TraceReplayAppScript.MODE_LIVE_3D: "live_3d_reset",
+		TraceReplayAppScript.MODE_LIVE_4D: "live_4d_reset",
+	}.get(mode, "live_reset"))
+	var reset_key := LiveInputContractScript.display_key(reset_action)
+	if not banner.action_text().begins_with(reset_key) or not banner.action_text().contains("Play Again"):
+		failures.append("%s banner must name %s and Play Again, not '%s'" % [mode, reset_key, banner.action_text()])
+	(app._hud._restart_game_button as Button).pressed.emit()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	if banner.is_visible_in_tree():
+		failures.append("%s GAME OVER banner must leave when Play Again starts a new game" % mode)

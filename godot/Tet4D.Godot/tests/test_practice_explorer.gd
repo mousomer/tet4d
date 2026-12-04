@@ -575,7 +575,7 @@ func _check_unified_view_controls(tree: SceneTree, app, hud, dimension: int) -> 
 				var action: String = metadata[prefix + "action"]
 				var buttons: Array = panel.find_children("*", "Button", true, false)
 				var button = buttons.filter(func(candidate): return candidate.get_meta("practice_action", "") == command)[0]
-				_check(button.get_meta("binding_action") == action and button.text == str(metadata[prefix + "binding"]).replace("Shift+", "⇧"), "%s keycap displays its authoritative keyboard binding" % command)
+				_check(button.get_meta("binding_action") == action and button.text == str(metadata[prefix + "binding"]).replace("Shift+", "⇧").replace("Alt+", "⌥"), "%s keycap displays its authoritative keyboard binding" % command)
 				button.pressed.emit()
 				var clicked: Array = app._live_4d_basis.slots()
 				app._practice_action("view_reset")
@@ -611,11 +611,11 @@ func _check_unified_view_controls(tree: SceneTree, app, hud, dimension: int) -> 
 		_check(app._live_4d_basis.is_identity(), "cleared shortcut stops dispatching")
 		var cleared_default := InputEventKey.new()
 		cleared_default.keycode = KEY_1
-		cleared_default.shift_pressed = true
+		cleared_default.alt_pressed = true
 		cleared_default.pressed = true
 		app._input(cleared_default)
 		app._unhandled_input(cleared_default)
-		_check(app._live_4d_basis.is_identity(), "cleared Shift+1 never falls through to the plain XZ shortcut")
+		_check(app._live_4d_basis.is_identity(), "cleared Option+1 never falls through to the plain XZ shortcut")
 		for event in saved:
 			InputMap.action_add_event(action, event)
 		hud._refresh_configured_control_reference()
