@@ -420,7 +420,9 @@ disabled control emits no activation.
    rotation, drop, Hold, Pause and Restart; 4D-only actions stay out of 2D.
    Restart remains directly available by its configured action and gameplay
    button from playing, paused and game-over states, returning directly to play
-   with the same native session setup and effective seed. New Game is also
+   with the same native session setup. A fixed-seed game restarts with the same
+   effective seed; a true-random game deals a new order on every Restart (a
+   fresh native effective seed, owner decision at the Stage 56H playtest). New Game is also
    directly available for every mode: fixed-seed setup reproduces its seed;
    true-random setup obtains a fresh native effective seed. Both preserve the
    detached presentation design and bypass menus. Change Setup remains explicit.
