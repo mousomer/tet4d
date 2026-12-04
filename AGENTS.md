@@ -39,8 +39,8 @@ Authority establishment or transfer follows
 Behaviour evidence and impact-driven authority, documentation, and
 `docs/BACKLOG.md` duties are defined canonically in
 `docs/governance/CHANGE_GOVERNANCE.md`.
-The resolved full gate is `CODEX_MODE=1 ./scripts/verify.sh`; `--verbose` changes
-logging only.
+The resolved full gate is `CODEX_MODE=1 ./scripts/verify.sh` (`--verbose`: logging only).
+Outgoing checks and reusable success follow `docs/governance/VERIFICATION.md`.
 
 Git branch/worktree cleanup alone does not require sanitation checks or the full
 gate. Preserve work and agent logs and follow the cleanup boundary in

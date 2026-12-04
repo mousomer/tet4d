@@ -3,13 +3,19 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# outgoing-verification: publication-v1
+PUBLICATION=0
+if [[ "${1:-}" == "--publication" ]]; then
+  PUBLICATION=1
+  shift
+fi
 VERBOSE=0
 if [[ "${1:-}" == "--verbose" ]]; then
   VERBOSE=1
   shift
 fi
 if [[ "$#" -ne 0 ]]; then
-  echo "Usage: ./scripts/verify.sh [--verbose]" >&2
+  echo "Usage: ./scripts/verify.sh [--publication] [--verbose]" >&2
   exit 2
 fi
 
@@ -46,7 +52,9 @@ else
 fi
 eval "$GOVERNED_ENV"
 
+VERIFY_CUSTOM_STATE="${TET4D_STATE_ROOT:-}"
 VERIFY_LOCK_DIR="state/.verify.lock"
+VERIFY_LOCK_OWNED=0
 VERIFY_STATE_ROOT_OWNED=0
 VERIFY_STATE_ROOT_VALUE=""
 VERIFY_LOG_DIR=""
@@ -54,7 +62,10 @@ VERIFY_RUN_ID=""
 
 cleanup_verify_runtime() {
   local status=$?
-  if [[ -d "$VERIFY_LOCK_DIR" ]]; then
+  if [[ "$status" != "0" && "${RECEIPT_STARTED:-0}" == "1" ]]; then
+    "$PYTHON_BIN" tools/governance/verify_outgoing.py fail || true
+  fi
+  if [[ "$VERIFY_LOCK_OWNED" == "1" && -d "$VERIFY_LOCK_DIR" ]]; then
     rm -rf "$VERIFY_LOCK_DIR"
   fi
   if [[ "$VERIFY_STATE_ROOT_OWNED" == "1" && -n "$VERIFY_STATE_ROOT_VALUE" && -d "$VERIFY_STATE_ROOT_VALUE" ]]; then
@@ -74,6 +85,7 @@ prepare_verify_runtime() {
     echo "Lock path: $VERIFY_LOCK_DIR" >&2
     exit 1
   fi
+  VERIFY_LOCK_OWNED=1
   printf '%s\n' "$$" > "$VERIFY_LOCK_DIR/pid"
   VERIFY_RUN_ID="$(date +%Y%m%dT%H%M%S)_$$"
   if [[ -z "${TET4D_STATE_ROOT:-}" ]]; then
@@ -88,6 +100,15 @@ prepare_verify_runtime() {
 
 trap cleanup_verify_runtime EXIT INT TERM
 prepare_verify_runtime
+RECEIPT_STARTED=0
+if [[ "$PUBLICATION" == "0" ]]; then
+  if [[ -n "$VERIFY_CUSTOM_STATE" ]]; then
+    "$PYTHON_BIN" tools/governance/verify_outgoing.py fail
+  else
+    "$PYTHON_BIN" tools/governance/verify_outgoing.py start
+  fi
+  RECEIPT_STARTED=1
+fi
 
 require_module() {
   local module="$1"
@@ -196,6 +217,11 @@ run_step "arch_metrics"   "$PYTHON_BIN" scripts/arch_metrics.py
 run_governance_step "arch_metrics_soft_gate" ./scripts/check_architecture_metrics_soft_gate.sh
 run_governance_step "arch_metrics_budgets" ./scripts/check_architecture_metric_budgets.sh
 
+if [[ "$PUBLICATION" == "1" ]]; then
+  echo "publication checks: OK"
+  exit 0
+fi
+
 # Keep pytest quiet and bounded in interactive mode
 PYTEST_ARGS=(-q --maxfail=1 --disable-warnings)
 if [[ "$CODEX_MODE" == "1" ]]; then
@@ -209,4 +235,5 @@ run_step "playbot_stability" "$PYTHON_BIN" tools/stability/check_playbot_stabili
 run_step "compileall"     "$PYTHON_BIN" -m compileall -q front.py cli/__init__.py cli/front.py cli/front2d.py cli/front3d.py cli/front4d.py src/tet4d src/tet4d/engine
 run_step "bench_playbot"  "$PYTHON_BIN" tools/benchmarks/bench_playbot.py --assert --record-trend
 
+"$PYTHON_BIN" tools/governance/verify_outgoing.py finish
 echo "verify: OK"

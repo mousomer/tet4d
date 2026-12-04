@@ -77,12 +77,10 @@ Coding or Manifest as the work changes. A branch name, prefix or purpose does
 not determine those classifications. This requirement does not add sanitation
 checks to Git cleanup.
 
-Install automatic local enforcement with `./scripts/install_git_hooks.sh`.
-The shared Git hook installation survives branch switches and serves linked
-worktrees. Its `reference-transaction` prepared hook rejects creation of a local
-branch without a complete note; its pre-push guard checks every source and
-destination branch being published before delegating to that checkout's normal
-content gate. Deletions require neither a note nor a content/sanitation gate.
+Install with `./scripts/install_git_hooks.sh`; shared hooks survive branch switches
+and linked worktrees. `reference-transaction` prepared rejects creation without a
+complete note. Every push checks source/destination notes and outgoing content
+under `VERIFICATION.md`. Branch-only deletions skip note and content gates.
 
 Notes use one non-empty field per labelled line: `Branch:`, `Base/target:`,
 `Scope:`, `Why separate:` and `Completion/removal:`. The branch field must match

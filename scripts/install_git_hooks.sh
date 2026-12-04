@@ -39,11 +39,13 @@ mkdir -p "$installed_hooks"
 chmod +x .githooks/pre-push
 install -m 755 .githooks/reference-transaction "$installed_hooks/reference-transaction"
 install -m 755 .githooks/branch-reason-pre-push "$installed_hooks/pre-push"
+install -m 755 .githooks/pre-push "$installed_hooks/content-pre-push"
+install -m 644 tools/governance/verify_outgoing.py "$installed_hooks/verify_outgoing.py"
 install -m 644 tools/governance/check_branch_reasons.py "$installed_hooks/check_branch_reasons.py"
 printf 'BRANCH_REASON_PYTHON=%q\n' "$bootstrap_python" > "$installed_hooks/runtime.sh"
 chmod 600 "$installed_hooks/runtime.sh"
 git config --local core.hooksPath "$installed_hooks"
 
 echo "Installed shared branch-creation and pre-push guards."
-echo "Content checks still delegate to the current checkout's .githooks/pre-push."
+echo "Outgoing checks use the installed guard and the matching checkout's verifier."
 

@@ -615,7 +615,11 @@
       },
       {
         "file": ".githooks/pre-push",
-        "must_contain": ["./scripts/ci_check.sh", "CODEX_MODE"]
+        "must_contain": ["verify_outgoing.py", "CODEX_MODE"]
+      },
+      {
+        "file": "tools/governance/verify_outgoing.py",
+        "must_contain": ["scripts/ci_check.sh", "--publication", "verification-success.json"]
       },
       {
         "file": ".github/workflows/ci.yml",
