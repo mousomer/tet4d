@@ -75,6 +75,7 @@ def repo(tmp_path: Path, env: dict[str, str]) -> Path:
         "scripts/install_git_hooks.sh",
         "scripts/resolve_bootstrap_python.sh",
         "tools/governance/check_branch_reasons.py",
+        "tools/governance/verify_outgoing.py",
     ]:
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -4,23 +4,30 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 cd "${repo_root}"
 
-# Git passes one four-field record per ref update on stdin. Branch deletion
-# publishes no new content, so housekeeping does not run content checks.
-updates=0
-only_branch_deletions=1
-while read -r local_ref local_sha remote_ref remote_sha extra; do
-  updates=$((updates + 1))
-  if [[ "$local_ref" != "(delete)" || ! "$local_sha" =~ ^0+$ ||
-        "$remote_ref" != refs/heads/* || ! "$remote_sha" =~ ^[0-9a-f]+$ ||
-        -n "$extra" ]]; then
-    only_branch_deletions=0
-  fi
-done
-if [[ "$updates" -gt 0 && "$only_branch_deletions" -eq 1 ]]; then
-  echo "[tet4d pre-push] Branch cleanup only; no sanitation or content gate required."
+# Retain the deletion-only fast path without requiring an interpreter.
+updates="$(cat)"
+if [[ -z "$updates" ]]; then
+  echo "[tet4d pre-push] No changed refs; no verification required."
   exit 0
 fi
-
-echo "[tet4d pre-push] Running local gate: CODEX_MODE=${CODEX_MODE:-1} ./scripts/ci_check.sh"
-CODEX_MODE="${CODEX_MODE:-1}" ./scripts/ci_check.sh
-
+if [[ -n "$updates" ]] && awk '
+  NF != 4 || $1 != "(delete)" || $2 !~ /^0+$/ || $3 !~ /^refs\/heads\// || $4 !~ /^[0-9a-f]+$/ { bad=1 }
+  END { exit bad }
+' <<< "$updates"; then
+  echo "[tet4d pre-push] Branch cleanup only; no content gate required."
+  exit 0
+fi
+# Git prepends its internal command directory in hooks. Restore the caller's
+# PATH so manual verification and publication use the same execution inputs.
+git_exec_path="$(git --exec-path)"
+if [[ "$PATH" == "$git_exec_path:"* ]]; then
+  export PATH="${PATH#"$git_exec_path":}"
+fi
+hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+helper="$repo_root/tools/governance/verify_outgoing.py"
+if [[ -f "$hook_dir/verify_outgoing.py" ]]; then
+  helper="$hook_dir/verify_outgoing.py"
+fi
+eval "$(./gov env)"
+export CODEX_MODE="${CODEX_MODE:-1}"
+printf '%s\n' "$updates" | "$PYTHON_BIN" "$helper" pre-push
