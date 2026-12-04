@@ -44,6 +44,9 @@ var _controls_by_id: Dictionary = {}
 var _rows_by_id: Dictionary = {}
 var _category_headers_by_id: Dictionary = {}
 var _updating_controls := false
+var _anchor_control: Control = null
+var _anchor_offset := 0.0
+var _anchor_serial := 0
 var _focus_controls: Array[Control] = []
 var _focus_specs: Dictionary = {}
 var _status_label: Label
@@ -286,6 +289,7 @@ func _on_control_value_changed(setting_id: String, value) -> void:
 	# player may pick the value that is already saved. That choice must still
 	# reach the live presentation; only an invalid choice is dropped.
 	if changed or _is_saved_value(setting_id, value, canonical_value):
+		_hold_focus_anchor()
 		_update_control(setting_id, canonical_value)
 		_emit_setting(setting_id, canonical_value)
 	_update_status()
@@ -478,6 +482,46 @@ func _ensure_focus_visible(control: Control) -> void:
 		return
 	if _scroll.is_ancestor_of(control):
 		_scroll.ensure_control_visible(control)
+
+
+# A change (a theme above all) can resize every row above the control the
+# player just used. This remembers where that control sits on screen, then
+# scrolls the list so it stays there until the layout settles: a frame that
+# needs no correction, or a list that cannot scroll further. A slider drag
+# sends many changes; the position from the first one is kept until then.
+func _hold_focus_anchor() -> void:
+	if _scroll == null or not is_inside_tree():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused == null or not _scroll.is_ancestor_of(focused):
+		return
+	if focused != _anchor_control:
+		_anchor_control = focused
+		_anchor_offset = focused.global_position.y - _scroll.global_position.y
+	_anchor_serial += 1
+	_restore_focus_anchor(_anchor_serial)
+
+
+func _restore_focus_anchor(serial: int) -> void:
+	while true:
+		await get_tree().process_frame
+		if serial != _anchor_serial:
+			return
+		if _scroll == null or not is_instance_valid(_anchor_control) or not _anchor_control.is_visible_in_tree():
+			break
+		var scale_y := _scroll.get_global_transform().get_scale().y
+		if scale_y <= 0.0:
+			break
+		var drift := _anchor_control.global_position.y - _scroll.global_position.y - _anchor_offset
+		var steps := int(round(drift / scale_y))
+		if steps == 0:
+			break
+		var scroll_before := _scroll.scroll_vertical
+		_scroll.scroll_vertical += steps
+		if _scroll.scroll_vertical == scroll_before:
+			break
+	if serial == _anchor_serial:
+		_anchor_control = null
 
 
 func _update_status() -> void:

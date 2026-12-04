@@ -553,6 +553,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _handle_camera_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var camera_control := LiveInputContractScript.camera_control_for_button(event.button_index)
+		if event.pressed and camera_control in ["camera_orbit", "camera_pan", "camera_zoom"]:
+			_note_guide_action(camera_control)
 		if camera_control == "camera_orbit":
 			if event.pressed and event.double_click:
 				_mouse_orbiting = false
@@ -634,6 +636,7 @@ func _handle_live_input(event: InputEvent) -> bool:
 			_fit_view()
 			return true
 		if _event_action_pressed_once(event, ["reset"]):
+			_note_guide_action("reset_view")
 			_reset_view()
 			return true
 		if event.is_action_pressed("replay_toggle_help"):
@@ -808,9 +811,15 @@ func _wire_hud() -> void:
 		_state.diagnostics_visible = visible
 		_refresh_hud()
 	)
-	_hud.fit_view_requested.connect(_fit_view)
+	_hud.fit_view_requested.connect(func() -> void:
+		_note_guide_action("fit_view")
+		_fit_view()
+	)
 	_hud.game_viewport_geometry_changed.connect(_on_game_viewport_geometry_changed)
-	_hud.reset_view_requested.connect(_reset_view)
+	_hud.reset_view_requested.connect(func() -> void:
+		_note_guide_action("reset_view")
+		_reset_view()
+	)
 	_hud.quit_requested.connect(_quit_application)
 	_hud.main_menu_requested.connect(_return_to_main_menu)
 	_hud.live_2d_requested.connect(_select_play_dimension.bind(MODE_LIVE_2D))
@@ -1863,6 +1872,7 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 
 
 func _return_to_main_menu() -> void:
+	_note_guide_action("main_menu")
 	if _is_live_mode():
 		_retained_live_navigation_mode = _mode
 		_retained_live_navigation_paused = _live_mode_paused()
@@ -1984,6 +1994,13 @@ func _dispatch_live_rotation_intent(mode_name: String, intent: String) -> bool:
 	_flash_legend_plane(intent.get_slice("_", 1), false)
 	var mapping = _control_frame_mapping(_live_dimension(mode_name))
 	return _dispatch_live_command(mode_name, mapping.rotation_command(intent, _rotation_frame))
+
+
+# Player-initiated shell actions that a guide step may teach. Only live play
+# shows the guide; replay and explorer actions never advance it.
+func _note_guide_action(action: String) -> void:
+	if _hud != null and _is_live_mode() and _practice == null:
+		_hud.note_onboarding_action(action)
 
 
 func _live_dimension(mode_name: String) -> int:
@@ -2133,6 +2150,7 @@ func _reset_native_live_session(mode_name: String) -> void:
 func _reset_live(mode_name: String) -> void:
 	if _waiting_to_start:
 		return
+	_note_guide_action("restart")
 	var live: LiveModeState = _live_modes[mode_name]
 	live.last_rotation_label = "none"
 	live.last_rotation_status = "none"
@@ -2162,6 +2180,7 @@ func _restart_deals_new_order(mode_name: String) -> bool:
 func _toggle_live_pause(mode_name: String) -> void:
 	if _waiting_to_start:
 		return
+	_note_guide_action("pause")
 	var live: LiveModeState = _live_modes[mode_name]
 	live.paused = not live.paused
 	_reset_live_repeat_state()

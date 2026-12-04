@@ -91,7 +91,7 @@ the panel, the helper deck and the keyboard dispatcher all consume.
 | Reset view | 0 | 0 | 0 |
 | Zoom | −/= | −/= | −/= |
 | Look yaw/pitch | — | O/L, I/K | O/L, I/K |
-| View turns | — | **none** | 1–6 (XZ/XW/ZW), Shift+1–6 (XY/YZ/YW) |
+| View turns | — | **none** | 1–6 (XZ/XW/ZW), Option+1–6 (XY/YZ/YW) |
 | Slice inspect | — | — | [ / ] |
 | Z and X keys | swallowed (Live 2D rotate) | move Y | move Y |
 
@@ -199,7 +199,7 @@ Phase 5.
 | --- | --- | --- | --- |
 | Move Y up / down | Z / X, W / S, ↑ / ↓ | Z / X | Z / X |
 | Fit view | 9, double-click | 9, double-click | 9, double-click |
-| View turns | — | Shift+1/2 XY, 1/2 XZ, Shift+3/4 YZ | as 3D, plus 3/4 XW, 5/6 ZW, Shift+5/6 YW |
+| View turns | — | Option+1/2 XY, 1/2 XZ, Option+3/4 YZ | as 3D, plus 3/4 XW, 5/6 ZW, Option+5/6 YW |
 
 PageUp/PageDown are retired from Explorer in every dimension, including
 legacy aliases. Z/X replace them as the common Y movement pair; 2D retains
@@ -358,8 +358,8 @@ Exit: Phase 0 matrix and all rectangles unchanged at 1280×800, 1280×720,
    list in Explorer, while ordinary Live 2D Z/X still rotate.
 2. Fit (K2, Q3): `explorer_fit_view` on `9` in every dimension, with the
    keycap in each VIEW helper; double-click stays; 2D F→Fit is removed.
-3. 3D view turns (K3, Q4): XY/XZ/YZ quarter turns on Shift+1/2, 1/2 and
-   Shift+3/4, through the 4D exact-turn path with a 3D basis. Test identity,
+3. 3D view turns (K3, Q4): XY/XZ/YZ quarter turns on Option+1/2, 1/2 and
+   Option+3/4, through the 4D exact-turn path with a 3D basis. Test identity,
    inverse and four-turn return, object coordinates unchanged, Reset View
    restoring identity, and that ordinary Live 3D gains no view turns.
    Before implementation, extend the owning architecture contract,
@@ -412,8 +412,8 @@ and phase-specific test migrations. It supersedes the former Q2 alias text.
   to Reset on `0` and is unbound today. 2D Explorer's F→Fit is retired so F
   means nothing in 2D and rotate XZ− in 3D/4D.
 - **Q4 3D view turns — added.** 3D Explorer gains XY/XZ/YZ quarter turns on the
-  4D keys for the same planes: Shift+1/2 XY, plain 1/2 XZ, Shift+3/4 YZ.
-  Plain 3–6 and Shift+5/6 stay W-only and do nothing in 3D. The turns are
+  4D keys for the same planes: Option+1/2 XY, plain 1/2 XZ, Option+3/4 YZ.
+  Plain 3–6 and Option+5/6 stay W-only and do nothing in 3D. The turns are
   presentation-only, with the 4D inverse/four-turn identity rules.
 - **Q5 Topology tab — shown in every dimension.** A Space tab holds the
   topology selector in 2D, 3D and 4D. 3D/4D list Bounded as selectable and
