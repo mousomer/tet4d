@@ -1,5 +1,9 @@
 # Tet4D Open Work
 
+- Outgoing verification: validate the actual pushed tree, reuse a matching local
+  full-gate success while refreshing publication checks, and reject mismatched
+  checkouts. Contract and proof limits: `docs/governance/VERIFICATION.md`.
+
 Updated: 2026-12-03
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 

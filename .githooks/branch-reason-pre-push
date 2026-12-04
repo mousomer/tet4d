@@ -13,7 +13,10 @@ if [[ -n "$updates" ]]; then
     fi
   done <<< "$updates"
 fi
-if [[ "$count" -gt 0 && "$only_deletions" -eq 1 ]]; then
+if [[ "$count" -eq 0 ]]; then
+  exit 0
+fi
+if [[ "$only_deletions" -eq 1 ]]; then
   echo "[tet4d pre-push] Branch cleanup only; no sanitation or content gate required."
   exit 0
 fi
@@ -26,7 +29,7 @@ fi
 source "$hook_dir/runtime.sh"
 printf '%s\n' "$updates" | "$BRANCH_REASON_PYTHON" "$hook_dir/check_branch_reasons.py" --pre-push
 repo_root="$(git rev-parse --show-toplevel)"
-content_hook="$repo_root/.githooks/pre-push"
+content_hook="$hook_dir/content-pre-push"
 if [[ ! -x "$content_hook" ]]; then
   echo "branch-reasons: checkout content hook is missing or not executable" >&2
   exit 1

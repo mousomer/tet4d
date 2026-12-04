@@ -9,12 +9,10 @@ Workspace-governance task modes bound discovery cost but never evidence. Use
 `./gov resolve` or `./gov explain --task "..."`; final requirements continue to
 come from task, authority, actual diff, claims, and risk.
 
-Verification is a set, not a ladder. Start from every selected route's default
-evidence, then union requirements from the actual diff, behavioural claims,
-affected layers, compatibility contracts, authority boundaries, and workflow
-modifiers. Remove a route default only when it is demonstrably inapplicable and
-record the reason. A repository-changing task must never resolve to an empty
-set.
+Union every selected route's default evidence with requirements from the diff,
+behavioural claims, affected layers, compatibility, authority and workflow.
+Remove a default only with a recorded reason proving it inapplicable; repository
+changes must never resolve to an empty evidence set.
 
 The stable evidence vocabulary is:
 
@@ -114,6 +112,19 @@ snapshot is shared by this repository's worktrees and must be refreshed after
 hook changes. `check_branch_reasons.py --all` audits local metadata offline;
 normal CI clones do not inherit Git descriptions and do not claim that audit.
 
+### Outgoing revision verification
+
+Push from the outgoing HEAD with matching index/files; dirty, untracked or hidden
+inputs fail closed. No-op pushes need no checks; hooks never switch checkouts.
+The ignored `state/verification-success.json` receipt is same-user local evidence,
+not authentication. Reuse expires after 24 hours and requires matching tree/file
+bytes, verifier, Python/dependencies, execution environment/tools (excluding transport IDs), local governance and
+submodules; failed, interrupted, unreadable or changed inputs do not qualify.
+Every push refreshes branch notes and destination handoff. Reuse runs
+`verify.sh --publication`: governance, sanitation, secret, static and architecture
+checks stay fresh; only pytest/stability/compile/benchmark reuse the full result.
+Legacy verifiers and custom state roots run fully; protected-branch CI remains required.
+
 ### Git cleanup
 
 Branch and worktree cleanup does not require sanitation checks or the full
@@ -145,14 +156,11 @@ CODEX_MODE=1 ./scripts/verify.sh
 ./scripts/ci_preflight.sh
 ```
 
-Governed project checks consume `gov env` once, receiving the resolver-selected
-interpreter, execution mode, and source binding when source mode is active.
-Priority is the explicit `TET4D_PYTHON`
-override, then the ignored workspace-local interpreter, then `.venv`; no valid
-candidate is `ENVIRONMENT_INVALID`. `PYTHON_BIN` only carries the resolved
-output to child processes. `./scripts/verify.sh` and
-`./scripts/verify.sh --verbose` execute identical checks with identical
-environment and pass/fail semantics; verbose mode changes logging only.
+Consume `gov env` once for interpreter, mode and source binding: priority is
+`TET4D_PYTHON`, the ignored workspace-local interpreter, then `.venv`; no valid
+candidate is `ENVIRONMENT_INVALID`. `PYTHON_BIN` carries the resolved interpreter.
+`./scripts/verify.sh` and `--verbose` run identical checks with identical pass/fail
+semantics; verbosity changes logging only.
 
 The full gate's named steps retain the owning checker's actionable failure output
 and exit status through `run_step`. Only `git_sanitation_baseline`,
@@ -174,16 +182,12 @@ manual evidence separately from automated evidence, warnings, remaining risks,
 and unverified areas. Never claim a check passed unless it ran successfully on
 the reported tree.
 
-The canonical full gate invokes `scripts/check_policy_compliance_extensions_repo.sh`
-under the existing `policy_compliance_repo` provenance family. This leaf preserves
-required/tracked policy sources, package certification, engine-purity and architecture
-boundaries, and the removed-import guard. The aggregate governance validator owns
-project contracts; the named `secret_scan` phase owns repository secret scanning.
-Each shared leaf executes once within that invocation. The standalone
-`scripts/check_policy_compliance_repo.sh` wrapper sources the same extensions and
-then executes both shared leaves, preserving its complete always-on CI contract.
-This factoring uses explicit call ownership, without skip flags or cached proof.
-Separate CI jobs retain their own required evidence and checkout scope.
+The `policy_compliance_repo` phase runs `scripts/check_policy_compliance_extensions_repo.sh`:
+policy sources, package certification, engine purity, architecture and removed imports.
+The aggregate governance validator owns project contracts; `secret_scan` owns secrets.
+The standalone `scripts/check_policy_compliance_repo.sh` runs both shared leaves.
+Each leaf executes once per invocation without caching or skipping; separate CI
+jobs retain their required evidence and checkout scope.
 
 The Godot wrapper bounds individual steps at 900 seconds and its full replay/style
 suite at 1800 (`GODOT_REPLAY_TEST_TIMEOUT_SECONDS`), retaining all tests. Hosted

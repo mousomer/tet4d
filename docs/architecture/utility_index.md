@@ -9,6 +9,7 @@ Before adding a helper, search the repo for an existing implementation.
 
 | Utility | Location | Purpose | Owner | Reuse rule | Migration relevance |
 |---|---|---|---|---|---|
+| Outgoing verification | `tools/governance/verify_outgoing.py` | Binds local full-gate success to content and environment; verifies actual pushed revisions with fresh publication checks. | Verification governance | Use through the existing full verifier and pre-push hook; never certify an unrelated checkout. | Preserves required CI and failed-check semantics. |
 | Governance validator | `tools/governance/validate_project_contracts.py` | Validates project contracts and manifest-backed governance. | Governance tooling | Reuse for project contract checks instead of adding ad hoc governance validation. | Keeps migration governance mechanically checked. |
 | Secret scanner | `tools/governance/scan_secrets.py` | Prunes configured excluded directories (names at any depth, or exact repo-relative paths) before descent and samples binary headers without reading whole files; size/glob/pattern/allowlist rules are unchanged. | Security and Sanitation | Use the configured scanner; a timeout is a failure. | Keeps nested worktrees out of this checkout's scan. |
 | Unified governance runner | `tools/governance/validate_governance.py` | Runs the governance validation suite. | Governance tooling | Wire new governance validators through this runner instead of bypassing the existing gate. | Keeps migration-specific governance in the canonical verification path. |

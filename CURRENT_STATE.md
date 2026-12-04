@@ -10,6 +10,7 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
+Outgoing verification and reusable evidence follow `docs/governance/VERIFICATION.md`.
 Master is integrated into design. Remaining shared Claude/Codex visual cleanup
 follows `docs/plans/visual_cleanup_completion.md`. Records mirror the board; integrated
 native lifecycle, serialization helpers and dimension-dispatched API are retained.
