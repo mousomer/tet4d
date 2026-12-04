@@ -87,6 +87,8 @@ const SCREEN_DIAGNOSTICS := "diagnostics"
 const SCREEN_ABOUT := "about"
 const SCREEN_ADVANCED := "advanced"
 const SCREEN_GAME_SETUP := "game_setup"
+const CONTROLS_HELP_TITLE := "Controls / Keyboard Hints"
+const CONTROLS_HELP_MODE_NAMES := {"live_2d": "Play 2D", "live_3d": "Play 3D", "live_4d": "Play 4D"}
 const REPLAY_HELP_TEXT := "Replay controls only: Space toggles replay playback, arrows browse exported frames/cases, 1/2/3 switch trace families, F fits the current trace bounds, Q quits the replay shell. These controls do not move gameplay pieces."
 const LIVE_2D_HELP_TEXT := "Move, rotate, and drop the piece with the controls shown here. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
 const LIVE_3D_HELP_TEXT := "Move on X and Z, drop separately, and rotate in the XY, XZ, or YZ plane. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
@@ -299,6 +301,13 @@ var _screen_focus_targets := {}
 var _screen_last_focus := {}
 var _main_menu_scroll: ScrollContainer
 var _controls_scroll: ScrollContainer
+var _controls_grid: GridContainer
+var _controls_title: Label
+var _control_mode_cards := {}
+# Help opened from a game lists that game's dimension only; set just before
+# the screen shows and consumed by it, so every other way in shows them all.
+var _controls_help_scope_next := ""
+var _controls_help_scope := ""
 var _about_scroll: ScrollContainer
 var _settings_registry = SettingsRegistryScript.new()
 var _settings_store
@@ -1301,6 +1310,9 @@ func show_screen(screen_name: String) -> void:
 	):
 		_screen_last_focus[_current_screen] = focus_owner
 	_current_screen = screen_name if _screens.has(screen_name) else SCREEN_MAIN_MENU
+	if _current_screen == SCREEN_CONTROLS:
+		_apply_controls_help_scope(_controls_help_scope_next)
+	_controls_help_scope_next = ""
 	_apply_safe_area_insets()
 	for key in _screens.keys():
 		var screen := _screens.get(key) as Control
@@ -3341,7 +3353,11 @@ func _cockpit_button(parent: Container, label: String, action: Callable) -> Butt
 
 
 func _open_cockpit_screen(screen: String) -> void:
+	# Read the game before main_menu_requested lets the app leave it.
+	var game_mode := _active_live_mode if _current_screen == SCREEN_VIEWER and not _explorer_cockpit.active else ""
 	main_menu_requested.emit()
+	if screen == SCREEN_CONTROLS:
+		_controls_help_scope_next = game_mode
 	show_screen(screen)
 
 
@@ -3660,7 +3676,9 @@ func _build_controls_screen(screen: Control) -> void:
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", ReplayVisuals.PANEL_GAP)
 	screen.add_child(layout)
-	layout.add_child(_screen_nav("Controls / Keyboard Hints"))
+	var nav := _screen_nav(CONTROLS_HELP_TITLE)
+	_controls_title = nav.get_child(0) as Label
+	layout.add_child(nav)
 	_controls_scroll = ScrollContainer.new()
 	_controls_scroll.name = "ControlsHelpScroll"
 	_controls_scroll.focus_mode = Control.FOCUS_ALL
@@ -3673,13 +3691,42 @@ func _build_controls_screen(screen: Control) -> void:
 	grid.add_theme_constant_override("h_separation", ReplayVisuals.PANEL_GAP)
 	grid.add_theme_constant_override("v_separation", ReplayVisuals.PANEL_GAP)
 	_controls_scroll.add_child(grid)
+	_controls_grid = grid
 	_controls_scroll.follow_focus = true
-	_controls_scroll.resized.connect(func() -> void: grid.columns = 1 if _controls_scroll.size.x < ShellDesignTokensScript.MENU_MIN_WIDTH else 2)
+	_controls_scroll.resized.connect(_fit_controls_help_columns)
 	grid.add_child(_control_mode_card("Replay", "Inspect exported traces frame by frame without moving pieces.", "replay"))
 	grid.add_child(_control_mode_card("Live Plain 2D", "Best first play mode with classic movement, rotation, and drop.", "live_2d"))
 	grid.add_child(_control_mode_card("Live Plain 3D", "Playable plain 3D with direct XY, XZ, and YZ plane rotations.", "live_3d"))
 	grid.add_child(_control_mode_card("Live Plain 4D", "Playable plain 4D with W movement, six rotation planes, and camera recovery.", "live_4d"))
 	_screen_focus_targets[SCREEN_CONTROLS] = _controls_scroll
+
+
+# One card fills the width when Help shows a single dimension; the full list
+# keeps two columns when the screen is wide enough.
+func _fit_controls_help_columns() -> void:
+	if _controls_grid == null or _controls_scroll == null:
+		return
+	var narrow := _controls_scroll.size.x < ShellDesignTokensScript.MENU_MIN_WIDTH
+	_controls_grid.columns = 1 if narrow or not _controls_help_scope.is_empty() else 2
+
+
+func _apply_controls_help_scope(game_mode: String) -> void:
+	_controls_help_scope = game_mode if _control_mode_cards.has(game_mode) else ""
+	for mode in _control_mode_cards:
+		(_control_mode_cards[mode] as Control).visible = _controls_help_scope.is_empty() or mode == _controls_help_scope
+	if _controls_title != null:
+		_controls_title.text = CONTROLS_HELP_TITLE if _controls_help_scope.is_empty() else "%s · %s" % [CONTROLS_HELP_TITLE, CONTROLS_HELP_MODE_NAMES.get(_controls_help_scope, _controls_help_scope)]
+	_fit_controls_help_columns()
+	if _controls_scroll != null:
+		_controls_scroll.scroll_vertical = 0
+
+
+func controls_help_visible_modes() -> Array:
+	var visible_modes: Array = []
+	for mode in _control_mode_cards:
+		if (_control_mode_cards[mode] as Control).visible:
+			visible_modes.append(mode)
+	return visible_modes
 
 
 func _build_diagnostics_screen(screen: Control) -> void:
@@ -3898,16 +3945,18 @@ func _control_mode_card(title_text: String, subtitle: String, mode: String) -> P
 	description.theme_type_variation = "SecondaryLabel"
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(description)
-	content.add_child(_make_control_hint_panel(mode, false))
+	content.add_child(_make_control_hint_panel(mode, false, true))
+	_control_mode_cards[mode] = panel
 	return panel
 
 
-func _make_control_hint_panel(mode: String, compact: bool = false) -> VBoxContainer:
+func _make_control_hint_panel(mode: String, compact: bool = false, full_help: bool = false) -> VBoxContainer:
 	var panel := VBoxContainer.new()
 	panel.name = "ControlHintPanel__%s" % mode
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_constant_override("separation", ReplayVisuals.SPEED_GROUP_GAP)
 	panel.set_meta("hint_compact", compact)
+	panel.set_meta("hint_full_help", full_help)
 	_update_control_hint_panel(panel, mode, false, "", compact)
 	return panel
 
@@ -3941,10 +3990,25 @@ func _update_control_hint_panel(
 		warning_label.theme_type_variation = "WarningLabel"
 		panel.add_child(warning_label)
 	var groups := quick_control_hint_groups(mode) if compact else _control_hint_groups_for_mode(mode)
+	if bool(panel.get_meta("hint_full_help", false)):
+		groups = _full_control_hint_groups(mode)
 	for group in groups:
 		panel.add_child(_control_hint_group(group, compact))
 	if is_inside_tree():
 		_style_applier.apply_to_tree(panel, _style_manager)
+
+
+# How to Play lists every control of a mode: the cockpit's passive help drops
+# Fit/Reset View, Restart, navigation and the exact 4D view turns because
+# buttons own them there, but the Help screen is where a player looks them up.
+func _full_control_hint_groups(mode: String) -> Array:
+	match mode:
+		"live_2d", "live_3d":
+			return LiveInputContractScript.control_hint_groups(mode, {}, _control_frame_snapshot)
+		"live_4d":
+			return LiveInputContractScript.control_hint_groups(mode, _live_4d_basis_snapshot, _control_frame_snapshot)
+		_:
+			return replay_control_hint_groups()
 
 
 func _control_hint_groups_for_mode(mode: String) -> Array:
