@@ -28,6 +28,7 @@ func run() -> Array:
 			var event := InputEventKey.new()
 			event.keycode = key
 			event.shift_pressed = spec.get("shift", false)
+			event.alt_pressed = spec.get("alt", false)
 			InputMap.action_add_event(action, event)
 		for key in spec.get("alt_keys", []):
 			var event := InputEventKey.new()
@@ -66,15 +67,16 @@ func run() -> Array:
 				if code not in candidates: candidates.append(code)
 		candidates.sort()
 		for code in candidates:
-			for shifted in [false, true]:
+			for modifier in ["", "Shift+", "Alt+"]:
 				var event := InputEventKey.new()
 				event.keycode = code
-				event.shift_pressed = shifted
+				event.shift_pressed = modifier == "Shift+"
+				event.alt_pressed = modifier == "Alt+"
 				event.pressed = true
 				app.observed.clear()
 				app._input(event)
 				if app.observed.is_empty(): app._unhandled_input(event)
-				keys[("Shift+" if shifted else "") + OS.get_keycode_string(code)] = app.observed.duplicate()
+				keys[modifier + OS.get_keycode_string(code)] = app.observed.duplicate()
 				app._reset_live_repeat_state()
 		var tabs := {}
 		var panel = hud._explorer_cockpit.panel

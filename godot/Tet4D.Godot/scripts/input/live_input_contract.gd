@@ -57,12 +57,12 @@ const ACTION_SPECS := {
 	"explorer_move_up": {"keys": [KEY_Z], "display_key": KEY_Z, "context": "explorer"},
 	"explorer_move_down": {"keys": [KEY_X], "display_key": KEY_X, "context": "explorer"},
 	"explorer_replace_piece": {"keys": [KEY_SPACE, KEY_P], "display_key": KEY_SPACE, "context": "explorer"},
-	"explorer_view_xy_neg": {"keys": [KEY_1], "shift": true, "display_key": KEY_1, "context": "explorer"},
-	"explorer_view_xy_pos": {"keys": [KEY_2], "shift": true, "display_key": KEY_2, "context": "explorer"},
-	"explorer_view_yz_neg": {"keys": [KEY_3], "shift": true, "display_key": KEY_3, "context": "explorer"},
-	"explorer_view_yz_pos": {"keys": [KEY_4], "shift": true, "display_key": KEY_4, "context": "explorer"},
-	"explorer_view_yw_neg": {"keys": [KEY_5], "shift": true, "display_key": KEY_5, "context": "explorer"},
-	"explorer_view_yw_pos": {"keys": [KEY_6], "shift": true, "display_key": KEY_6, "context": "explorer"},
+	"explorer_view_xy_neg": {"keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer"},
+	"explorer_view_xy_pos": {"keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer"},
+	"explorer_view_yz_neg": {"keys": [KEY_3], "alt": true, "display_key": KEY_3, "context": "explorer"},
+	"explorer_view_yz_pos": {"keys": [KEY_4], "alt": true, "display_key": KEY_4, "context": "explorer"},
+	"explorer_view_yw_neg": {"keys": [KEY_5], "alt": true, "display_key": KEY_5, "context": "explorer"},
+	"explorer_view_yw_pos": {"keys": [KEY_6], "alt": true, "display_key": KEY_6, "context": "explorer"},
 	"explorer_slice_neg": {"keys": [KEY_BRACKETLEFT], "display_key": KEY_BRACKETLEFT, "context": "explorer"},
 	"explorer_slice_pos": {"keys": [KEY_BRACKETRIGHT], "display_key": KEY_BRACKETRIGHT, "context": "explorer"},
 	"shell_toggle_fullscreen": {"keys": [KEY_F11], "alt_keys": [KEY_ENTER], "display_key": KEY_F11},
@@ -564,6 +564,7 @@ static func binding_events(action_name: String) -> Array:
 		var event := InputEventKey.new()
 		event.keycode = int(keycode)
 		event.shift_pressed = bool(ACTION_SPECS.get(action_name, {}).get("shift", false))
+		event.alt_pressed = bool(ACTION_SPECS.get(action_name, {}).get("alt", false))
 		events.append(event)
 	for keycode in ACTION_SPECS.get(action_name, {}).get("alt_keys", []):
 		var event := InputEventKey.new()
