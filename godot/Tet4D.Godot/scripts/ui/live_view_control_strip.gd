@@ -265,7 +265,7 @@ func _rebuild_practice() -> void:
 
 func _action_button(parent: Node, binding: String, command: String, action: String, operation: String) -> void:
 	var button := Button.new()
-	button.text = binding.replace("Shift+", "⇧")
+	button.text = binding.replace("Shift+", "⇧").replace("Alt+", "⌥")
 	var description := operation
 	if command.begins_with("basis_"):
 		description = "Rotate view %s %s90°" % [operation, "−" if command.ends_with("neg") else "+"]

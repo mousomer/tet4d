@@ -110,9 +110,10 @@ all six exact planes, look, zoom, framing and slice inspection. Its semantic
 action descriptors also drive keyboard dispatch, so the printed help and
 buttons cannot choose different commands. The lower object helper remains
 visible with Explorer translations, object rotations, Z/X and Retry; there is
-no separate lower VIEW copy. Explorer-only Shift+1/2, Shift+3/4 and Shift+5/6
+no separate lower VIEW copy. Explorer-only Option (Alt)+1/2, +3/4 and +5/6
 rotate XY, YZ and YW respectively. Plain 1–6 keep XZ/XW/ZW; exact modifier
-matching prevents shifted shortcuts from also invoking the plain pair. Controls never take
+matching prevents Option shortcuts from also invoking the plain pair. Shift is
+reserved for soft drop. Controls never take
 gameplay keyboard focus. No gravity/drop, hold or pause actions are shown.
 Ordinary practice actions update only changed readouts. They do not run Live
 HUD initialization, restyle the panel, reparent its controls, or reset its tab

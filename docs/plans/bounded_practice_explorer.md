@@ -83,8 +83,8 @@ replacement. Use the piece selector for direct native-catalog choice or
 Replace piece (Space; P alias) for the next catalogue entry; Retry restores that choice.
 Test Space after clicking a control, and switch 3D/4D from the Piece or View tab;
 the Explorer tab/control instances must survive dimension changes.
-Verify every VIEW keycap against its shortcut, including Shift+1/2 (XY),
-Shift+3/4 (YZ), Shift+5/6 (YW), plain 1–6 (XZ/XW/ZW), O/L, I/K, zoom,
+Verify every VIEW keycap against its shortcut, including Option+1/2 (XY),
+Option+3/4 (YZ), Option+5/6 (YW), plain 1–6 (XZ/XW/ZW), O/L, I/K, zoom,
 reset and [/] slice inspection. Rebind and clear a Y-plane action: the same
 keycap must reflect the current binding without resurrecting its default.
 Space, moves, rotations, rejected moves, Retry, camera/basis/slice changes and
