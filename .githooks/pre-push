@@ -17,6 +17,12 @@ if [[ -n "$updates" ]] && awk '
   echo "[tet4d pre-push] Branch cleanup only; no content gate required."
   exit 0
 fi
+# Git prepends its internal command directory in hooks. Restore the caller's
+# PATH so manual verification and publication use the same execution inputs.
+git_exec_path="$(git --exec-path)"
+if [[ "$PATH" == "$git_exec_path:"* ]]; then
+  export PATH="${PATH#"$git_exec_path":}"
+fi
 hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 helper="$repo_root/tools/governance/verify_outgoing.py"
 if [[ -f "$hook_dir/verify_outgoing.py" ]]; then

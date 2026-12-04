@@ -314,11 +314,24 @@ def test_up_to_date_real_push_does_not_run_verification(checkout):
         command(root, env, "git", "config", "core.hooksPath", ".githooks").returncode
         == 0
     )
+    manual = command(
+        root, env | {"PYTHON_BIN": sys.executable}, "bash", "scripts/verify.sh"
+    )
+    assert manual.returncode == 0, manual.stderr
     first = command(root, env, "git", "push", str(remote), "work")
     assert first.returncode == 0, first.stderr
+    assert calls(root) == ["full", "publication"]
+    assert (
+        command(
+            root, env, "git", "commit", "--allow-empty", "-qm", "history"
+        ).returncode
+        == 0
+    )
+    history = command(root, env, "git", "push", str(remote), "work")
+    assert history.returncode == 0, history.stderr
     again = command(root, env, "git", "push", str(remote), "work")
     assert again.returncode == 0, again.stderr
-    assert calls(root) == ["full"]
+    assert calls(root) == ["full", "publication", "publication"]
 
 
 def test_custom_state_cannot_reuse_or_issue_success(checkout):
