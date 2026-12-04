@@ -5,9 +5,9 @@ class_name LiveOnboardingModel
 const MODE_STEPS := {
 	"live_2d": [
 		{"id": "move", "title": "Move the piece", "body": "Move with A/D or Left/Right.", "accepted_commands": ["move_left", "move_right"]},
-		{"id": "rotate", "title": "Rotate", "body": "Rotate with W, Up, or X. Use Z for the opposite direction.", "accepted_commands": ["rotate_cw", "rotate_ccw"]},
-		{"id": "drop", "title": "Drop", "body": "Use S/Down for Soft Drop. Space locks the piece immediately.", "accepted_commands": ["soft_drop", "hard_drop"]},
-		{"id": "system", "title": "System controls", "body": "P pauses. R restarts. Esc returns to the Main Menu.", "accepted_commands": []},
+		{"id": "rotate", "title": "Rotate", "body": "Rotate with T (clockwise) or R (counter-clockwise), the same XY keys as 3D and 4D.", "accepted_commands": ["rotate_cw", "rotate_ccw"]},
+		{"id": "drop", "title": "Drop", "body": "Hold Shift for Soft Drop. Space locks the piece immediately.", "accepted_commands": ["soft_drop", "hard_drop"]},
+		{"id": "system", "title": "System controls", "body": "P pauses. Backspace restarts. Esc returns to the Main Menu.", "accepted_commands": []},
 	],
 	"live_3d": [
 		{"id": "move", "title": "Move across the board", "body": "Movement uses X and Z; falling is separate. Rotations happen in the XY, XZ, and YZ planes.", "accepted_commands": ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos"]},

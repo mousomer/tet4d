@@ -629,9 +629,7 @@ func _handle_live_input(event: InputEvent) -> bool:
 			_return_to_main_menu()
 			return true
 	else:
-		if _mode == MODE_LIVE_2D and event.is_action_pressed("replay_fit_view"):
-			_fit_view()
-			return true
+		# F rotates XZ in 3D/4D, so 2D fits the view by double-click like them.
 		if _event_action_pressed_once(event, ["reset"]):
 			_reset_view()
 			return true

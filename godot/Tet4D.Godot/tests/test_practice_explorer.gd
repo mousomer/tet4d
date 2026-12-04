@@ -407,7 +407,7 @@ func _check_view_and_replacement(tree: SceneTree, app, hud, dimension: int) -> v
 	replace_key.echo = false
 	replace_key.keycode = KEY_P
 	app._unhandled_input(replace_key)
-	_check(model.selected_piece == posmod(choice + 2, model.piece_names().size()), "%dD P remains a replacement alias" % dimension)
+	_check(model.selected_piece == posmod(choice + 1, model.piece_names().size()), "%dD P never replaces: it means Pause in every mode" % dimension)
 	var valid_piece: int = model.selected_piece
 	var valid_cells: Array = model.cells.duplicate(true)
 	app._practice_action("piece_unknown")
