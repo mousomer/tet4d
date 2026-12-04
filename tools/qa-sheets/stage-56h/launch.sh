@@ -42,9 +42,13 @@ if [[ ! -f "$project/project.godot" ]]; then
   exit 1
 fi
 
-qa_home="${TMPDIR:-/tmp}/tet4d-56h-qa-profile"
+# Resolve the temp root: macOS $TMPDIR runs through the /var symlink and ends in
+# "/". Godot's renderer then rejects user:// at start-up ("Can't create shader
+# cache folder") although ordinary file writes still work.
+tmp_root="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+qa_home="$tmp_root/tet4d-56h-qa-profile"
 case "$profile" in
-  fresh) run_home="$(mktemp -d "${TMPDIR:-/tmp}/tet4d-56h-fresh.XXXXXX")" ;;
+  fresh) run_home="$(mktemp -d "$tmp_root/tet4d-56h-fresh.XXXXXX")" ;;
   qa) run_home="$qa_home" ;;
   qa-reset) rm -rf "$qa_home"; run_home="$qa_home" ;;
   saved) run_home="$HOME" ;;
