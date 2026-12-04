@@ -482,10 +482,12 @@ Q4 (3D view turns) remains open.
 `explorer_replace_piece` uses Space (with P as an alias) to choose the next native catalogue piece in
 practice; Space and Explorer movement bindings are claimed before GUI activation/navigation. Arrow keys move the piece even when a cockpit tab or control has focus; releases and OS echo cannot navigate menus. Modal UI retains input ownership. Other Explorer keyboard actions use the unified unhandled-input path. P retains its ordinary Pause behavior outside Explorer.
 The unified VIEW helper/control panel exposes all six 4D view planes. Its
-keycaps display current bindings and are clickable: Shift+1/2 selects XY−/+,
-Shift+3/4 selects YZ−/+, and Shift+5/6 selects YW−/+. Plain 1–6 retain
-XZ/XW/ZW. Explorer matches modifiers exactly, so one keypress invokes one
-plane. O/L yaw, I/K pitch, −/= zoom, 0 reset and [/] slice inspection share
+keycaps display current bindings and are clickable: Option (Alt)+1/2 selects
+XY−/+, Option+3/4 selects YZ−/+, and Option+5/6 selects YW−/+ (keycaps ⌥1–⌥6).
+Plain 1–6 retain XZ/XW/ZW. Explorer matches modifiers exactly, so one keypress
+invokes one plane. Shift is not used for view turns because Shift is soft drop
+in Live 3D/4D, and a Shift chord would also drop the piece (owner decision,
+Stage 56H round 1, 2026-12-04). O/L yaw, I/K pitch, −/= zoom, 0 reset and [/] slice inspection share
 the same helper/action descriptors; double-click and the Fit keycap fit the
 view. These Explorer-only commands do not expand ordinary Play's Y-fixed
 view contract. Piece controls remain secondary. These Y actions are consumed only in practice; they do

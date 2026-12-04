@@ -35,8 +35,9 @@ func run() -> Array:
 		for direction in ["neg", "pos"]:
 			var action := "explorer_view_%s_%s" % [plane, direction]
 			var defaults := LiveInputContractScript.binding_events(action)
-			if defaults.size() != 1 or not defaults[0].shift_pressed:
-				failures.append("%s must register and display a shifted Explorer-only binding" % action)
+			# Shift is soft drop in 3D/4D; a Shift chord would also drop the piece.
+			if defaults.size() != 1 or not defaults[0].alt_pressed or defaults[0].shift_pressed:
+				failures.append("%s must register and display an Option (Alt) Explorer-only binding without Shift" % action)
 	var camera_specs := LiveInputContractScript.camera_control_specs()
 	for control_id in ["camera_orbit", "camera_pan", "camera_zoom"]:
 		if not camera_specs.has(control_id) or not bool(camera_specs[control_id].get("public", false)):

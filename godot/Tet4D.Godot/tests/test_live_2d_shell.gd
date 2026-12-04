@@ -1011,13 +1011,14 @@ func run() -> Array:
 			var expected_event := InputEventKey.new()
 			expected_event.keycode = int(required_key)
 			expected_event.shift_pressed = bool(spec.get("shift", false))
+			expected_event.alt_pressed = bool(spec.get("alt", false))
 			if not InputMap.action_has_event(str(action_name), expected_event):
 				failures.append("InputMap %s should consume the shared contract binding %s" % [action_name, str(required_key)])
-			if expected_event.shift_pressed:
+			if expected_event.shift_pressed or expected_event.alt_pressed:
 				var unmodified_event := InputEventKey.new()
 				unmodified_event.keycode = int(required_key)
 				if InputMap.action_has_event(str(action_name), unmodified_event):
-					failures.append("InputMap %s must keep its shifted binding distinct from the plain key" % action_name)
+					failures.append("InputMap %s must keep its modified binding distinct from the plain key" % action_name)
 	if app != null and app._hud != null:
 		app._hud._settings_store.set_value("display.ui_scale", "standard")
 		_assert_configured_snapshot_fallback(failures, app)
