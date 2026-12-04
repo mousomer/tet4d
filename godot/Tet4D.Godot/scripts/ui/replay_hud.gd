@@ -2108,6 +2108,13 @@ func onboarding_snapshot() -> Dictionary:
 	return _onboarding_model.snapshot()
 
 
+# The app reports player-initiated shell actions here; a guide step that
+# teaches them advances, and finishing the last step releases suspended play.
+func note_onboarding_action(action: String) -> void:
+	if _onboarding_model.consume_action(action):
+		_render_onboarding()
+
+
 func onboarding_suspends_live_gameplay() -> bool:
 	# The guide continues to observe accepted tutorial commands and presentation
 	# actions, but elapsed time cannot advance a live session while it is visible.
