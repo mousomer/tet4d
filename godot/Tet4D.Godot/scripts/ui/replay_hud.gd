@@ -14,6 +14,7 @@ const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_
 const ShellStyleRolesScript = preload("res://scripts/ui/style/shell_style_roles.gd")
 const LiveOnboardingModelScript = preload("res://scripts/ui/onboarding/live_onboarding_model.gd")
 const LiveOnboardingPanelScript = preload("res://scripts/ui/onboarding/live_onboarding_panel.gd")
+const LiveGameOverBannerScript = preload("res://scripts/ui/live_game_over_banner.gd")
 const NextPiecePanelScript = preload("res://scripts/ui/pieces/next_piece_panel.gd")
 const HoldPiecePanelScript = preload("res://scripts/ui/pieces/hold_piece_panel.gd")
 const LivePieceControlStripScript = preload("res://scripts/ui/live_piece_control_strip.gd")
@@ -193,6 +194,7 @@ var _left_panel: PanelContainer
 var _viewer_case_browser: CaseBrowser
 var _game_area: PanelContainer
 var _game_viewport_container: TextureRect
+var _game_over_banner: PanelContainer
 var _game_viewport: SubViewport
 var _right_scroll: ScrollContainer
 var _right_column: VBoxContainer
@@ -1831,6 +1833,7 @@ func _live_state_label(game_over: bool, paused: bool) -> String:
 
 
 func _apply_live_state_badge(state_label: String, reason: String) -> void:
+	_update_game_over_banner(state_label, reason)
 	if _top_state_badge_label == null:
 		return
 	_top_state_badge_label.text = _status_badge_text(state_label, reason)
@@ -1842,6 +1845,22 @@ func _apply_live_state_badge(state_label: String, reason: String) -> void:
 		_:
 			_top_state_badge_label.theme_type_variation = "StatusAccentLabel"
 	_style_applier.apply_to_tree(_top_state_badge_label, _style_manager)
+
+
+func _update_game_over_banner(state_label: String, reason: String) -> void:
+	if _game_over_banner == null:
+		return
+	if state_label != "Game Over" or _active_live_mode.is_empty():
+		_game_over_banner.hide_banner()
+		return
+	var reset_action := "live_reset"
+	if _active_live_mode == GameSetupSpecScript.MODE_3D:
+		reset_action = "live_3d_reset"
+	elif _active_live_mode == GameSetupSpecScript.MODE_4D:
+		reset_action = "live_4d_reset"
+	_game_over_banner.show_game_over(
+		_game_over_reason_label(reason),
+		"%s or Play Again starts a new game" % LiveInputContractScript.display_key(reset_action))
 
 
 # Showing or hiding the guide changes whether gravity advances without any
@@ -2081,6 +2100,8 @@ func _set_live_declutter_mode(live_mode: bool) -> void:
 	if not live_mode:
 		_active_live_mode = ""
 		_live_interaction_owns_input = false
+		if _game_over_banner != null:
+			_game_over_banner.hide_banner()
 
 
 func set_next_piece_preview(preview: Dictionary) -> bool:
@@ -2838,6 +2859,8 @@ func _build_layout() -> void:
 	_game_viewport.size = Vector2i(ReplayVisuals.GAME_AREA_MIN_WIDTH, 240)
 	_game_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_game_viewport_container.attach(_game_viewport)
+	_game_over_banner = LiveGameOverBannerScript.new()
+	_game_viewport_container.add_child(_game_over_banner)
 	_game_viewport.size_changed.connect(_publish_game_viewport_geometry, CONNECT_DEFERRED)
 	_game_viewport_container.visibility_changed.connect(_publish_game_viewport_geometry, CONNECT_DEFERRED)
 
