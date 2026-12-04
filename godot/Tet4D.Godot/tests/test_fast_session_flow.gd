@@ -26,6 +26,8 @@ func run() -> Array:
 	await _assert_restart_preserves_setup(failures, app, TraceReplayAppScript.MODE_LIVE_3D, [4, 8, 4])
 	await _assert_restart_preserves_setup(failures, app, TraceReplayAppScript.MODE_LIVE_4D, [4, 8, 3, 3])
 	await _assert_game_over_play_again(failures, app)
+	for mode in [TraceReplayAppScript.MODE_LIVE_2D, TraceReplayAppScript.MODE_LIVE_3D, TraceReplayAppScript.MODE_LIVE_4D]:
+		await _assert_restart_seed_policy(failures, app, mode)
 
 	root.queue_free()
 	await tree.process_frame
@@ -213,3 +215,29 @@ func _snapshot_shape(app) -> Array:
 	for extent in (app._current_snapshot.get("board_shape", []) as Array):
 		shape.append(int(extent))
 	return shape
+
+
+# Owner, Stage 56H: Restart in a random game deals a new order; a fixed-seed
+# game keeps its order. Both keep the frozen setup and skip Setup/Main Menu.
+func _assert_restart_seed_policy(failures: Array, app, mode: String) -> void:
+	for random_mode in [GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM, GameSetupSpecScript.RANDOM_MODE_FIXED_SEED]:
+		var setup: Dictionary = app._hud.configured_live_setup(mode)
+		setup["random_mode"] = random_mode
+		if not app._start_configured_live_game(setup):
+			failures.append("%s %s setup must start" % [mode, random_mode])
+			continue
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		var frozen_setup: Dictionary = app._active_live_setup.duplicate(true)
+		var seeds: Array = [int(app._current_snapshot.get("effective_seed", -1))]
+		for restart in range(2):
+			app._hud.reset_requested.emit()
+			await (Engine.get_main_loop() as SceneTree).process_frame
+			seeds.append(int(app._current_snapshot.get("effective_seed", -1)))
+		if random_mode == GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM:
+			if seeds[0] == seeds[1] or seeds[1] == seeds[2]:
+				failures.append("%s Restart in a random game must deal a new order (seeds %s)" % [mode, str(seeds)])
+		elif seeds[0] != seeds[1] or seeds[1] != seeds[2]:
+			failures.append("%s Restart in a fixed-seed game must keep its order (seeds %s)" % [mode, str(seeds)])
+		_assert_frozen_setup(failures, app, frozen_setup, "%s %s Restart" % [mode, random_mode])
+		if app._hud.current_screen() != ReplayHudScript.SCREEN_VIEWER:
+			failures.append("%s %s Restart must stay in the game" % [mode, random_mode])
