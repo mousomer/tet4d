@@ -19,6 +19,15 @@ RECEIPT = Path("state/verification-success.json")
 SUPPORT = "# outgoing-verification: publication-v1"
 TTL = 24 * 60 * 60
 OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
+# Execution-control identities do not affect the verifier. CODEX_MODE is added
+# explicitly below because it selects the declared test profile.
+CONTROL_PREFIXES = (
+    "GIT_",
+    "CODEX_",
+    "BROWSER_USE_",
+    "NODE_REPL_",
+    "MACH_PORT_RENDEZVOUS_",
+)
 VOLATILE = {
     "PWD",
     "OLDPWD",
@@ -105,7 +114,7 @@ def inputs() -> dict:
     environment = {
         k: v
         for k, v in os.environ.items()
-        if k not in VOLATILE and not k.startswith("GIT_")
+        if k not in VOLATILE and not k.startswith(CONTROL_PREFIXES)
     }
     mode = os.environ.get("CODEX_MODE", "0")
     environment.update(

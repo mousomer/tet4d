@@ -344,3 +344,16 @@ def test_custom_state_cannot_reuse_or_issue_success(checkout):
     assert receipt["status"] == "not-reusable"
     assert push(root, env).returncode == 0
     assert calls(root) == ["full"] * 4
+
+
+def test_transport_ids_do_not_invalidate_but_execution_mode_does(checkout):
+    root, env = checkout
+    assert push(root, env).returncode == 0
+    transport = env | {
+        "CODEX_TOOL_CALL_ID": "another-call",
+        "BROWSER_USE_ACCESS_EXECUTOR_ID": "another-executor",
+    }
+    reused = push(root, transport)
+    assert reused.returncode == 0 and "Reusing" in reused.stdout
+    assert push(root, transport | {"CODEX_MODE": "0"}).returncode == 0
+    assert calls(root) == ["full", "publication", "full"]

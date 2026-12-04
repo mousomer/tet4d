@@ -118,7 +118,7 @@ Push from the outgoing HEAD with matching index/files; dirty, untracked or hidde
 inputs fail closed. No-op pushes need no checks; hooks never switch checkouts.
 The ignored `state/verification-success.json` receipt is same-user local evidence,
 not authentication. Reuse expires after 24 hours and requires matching tree/file
-bytes, verifier, Python/dependencies, environment/tools, local governance and
+bytes, verifier, Python/dependencies, execution environment/tools (excluding transport IDs), local governance and
 submodules; failed, interrupted, unreadable or changed inputs do not qualify.
 Every push refreshes branch notes and destination handoff. Reuse runs
 `verify.sh --publication`: governance, sanitation, secret, static and architecture
