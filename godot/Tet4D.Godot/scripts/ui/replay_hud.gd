@@ -983,8 +983,9 @@ func _set_live_4d_deck_active(active: bool) -> void:
 	_apply_shell_minimums(active, side_rail or split)
 	if _live_4d_deck == null:
 		return
-	_live_4d_piece_module.visible = true
-	_live_4d_view_module.visible = not _explorer_cockpit.active and (
+	var legends := _cockpit_legends_visible()
+	_live_4d_piece_module.visible = legends
+	_live_4d_view_module.visible = legends and not _explorer_cockpit.active and (
 		(not side_rail or not _live_cockpit.designer_panels().is_empty()) if _design_affordances_enabled
 		else _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
 	)
@@ -2314,6 +2315,18 @@ func _set_keyboard_hints_visible(visible: bool) -> void:
 		_controls_header.visible = visible and (_active_live_mode.is_empty() or _hud_density != "compact")
 	if _help_panel != null and not visible:
 		_help_panel.visible = false
+	# The game's key and view legends live in the cockpit deck; re-apply the deck
+	# so they follow the switch and the board takes or returns their room.
+	if _live_4d_deck != null and not _active_live_mode.is_empty():
+		_set_live_4d_deck_active(true)
+		_apply_responsive_layout()
+
+
+# Show Help and Control Hints owns the optional key and view legends of a game
+# (accessibility spec, section 15). NEXT/HOLD, buttons and navigation never depend on it,
+# and the Explorer keeps its panel: there the view helper holds its action buttons.
+func _cockpit_legends_visible() -> bool:
+	return _keyboard_hints_visible or _explorer_cockpit.active
 
 
 func _apply_accessibility_settings() -> void:
