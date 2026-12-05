@@ -13,6 +13,7 @@ const STARTUP_CASE_CANDIDATES := [
 const REPLAY_BASE_FPS := 4.0
 const P4SliceInspectorScript = preload("res://scripts/ui/p4_slice_inspector.gd")
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
+const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 const TraceSceneRendererScript = preload("res://scripts/rendering/trace_scene_renderer.gd")
 const CameraRigScript = preload("res://scripts/rendering/camera_rig.gd")
@@ -2153,11 +2154,27 @@ func _reset_live(mode_name: String) -> void:
 	var live: LiveModeState = _live_modes[mode_name]
 	live.last_rotation_label = "none"
 	live.last_rotation_status = "none"
+	# A random game deals a new order on every Restart (owner, Stage 56H). The
+	# native reset keeps the effective seed by contract, so draw a fresh one by
+	# configuring the same frozen setup again, as New Random Game does. A
+	# fixed-seed game keeps its order: that is what the seed is for.
+	if _restart_deals_new_order(mode_name) and _start_configured_live_game(_active_live_setup.duplicate(true), true):
+		_live_tick_accumulator = 0.0
+		_reset_live_repeat_state()
+		return
 	_reset_native_live_session(mode_name)
 	_live_tick_accumulator = 0.0
 	live.paused = false
 	_reset_live_repeat_state()
 	_refresh_live_snapshot(mode_name)
+
+
+func _restart_deals_new_order(mode_name: String) -> bool:
+	return (
+		_practice == null
+		and str(_active_live_setup.get("mode", "")) == mode_name
+		and str(_active_live_setup.get("random_mode", "")) == GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM
+	)
 
 
 func _toggle_live_pause(mode_name: String) -> void:

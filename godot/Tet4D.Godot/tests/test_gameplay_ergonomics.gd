@@ -48,8 +48,13 @@ func run() -> Array:
 						key.pressed = true
 						app._unhandled_input(key)
 					_check_running(failures, app, hud, frozen, visual, "%s %s restart %s" % [mode, state, path])
-					if app._current_snapshot.get("state_hash") != initial.get("state_hash") or app._current_snapshot.get("effective_seed") != initial.get("effective_seed"):
-						failures.append("%s restart must reproduce the initial state and effective seed under %s" % [mode, random_mode])
+					# Owner, Stage 56H: Restart in a random game deals a new order;
+					# a fixed-seed game restarts exactly where it began.
+					if random_mode == "fixed_seed":
+						if app._current_snapshot.get("state_hash") != initial.get("state_hash") or app._current_snapshot.get("effective_seed") != initial.get("effective_seed"):
+							failures.append("%s restart must reproduce the initial state and effective seed under fixed_seed" % mode)
+					elif app._current_snapshot.get("effective_seed") == initial.get("effective_seed"):
+						failures.append("%s restart must deal a new order (fresh effective seed) under true_random" % mode)
 			var seed_before = app._current_snapshot.get("effective_seed")
 			if not hud._new_random_game_button.visible:
 				failures.append("%s must expose another game for %s" % [mode, random_mode])
