@@ -1112,8 +1112,8 @@ func _assert_camera_command_help_is_executable_truth(
 		failures.append("Reset View helper key should resolve from the reset action contract, got %s" % reset_key)
 	if not live_2d_hint.contains("%s Reset View" % reset_key):
 		failures.append("live 2D hint text should advertise Reset View by its real key binding")
-	if not live_2d_hint.contains("F Fit View (framing only)"):
-		failures.append("live 2D hint text should advertise the F Fit View binding it actually routes")
+	if not live_2d_hint.contains("Double-click Fit View (framing only)"):
+		failures.append("live 2D hint text should advertise Double-click Fit View, as 3D and 4D do (F rotates XZ there)")
 	if not live_3d_hint.contains("%s Reset View" % reset_key):
 		failures.append("live 3D hint text should advertise Reset View by its real key binding")
 	if not live_3d_hint.contains("Double-click Fit View (framing only)"):
