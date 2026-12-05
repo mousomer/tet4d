@@ -1,6 +1,6 @@
 {
 	"2": {
-		"action_bindings": "[[\"explorer_move_up\",[\"Z\"]],[\"explorer_move_down\",[\"X\"]],[\"explorer_replace_piece\",[\"Space\",\"P\"]],[\"explorer_view_xy_neg\",[\"Alt+1\"]],[\"explorer_view_xy_pos\",[\"Alt+2\"]],[\"explorer_view_yz_neg\",[\"Alt+3\"]],[\"explorer_view_yz_pos\",[\"Alt+4\"]],[\"explorer_view_yw_neg\",[\"Alt+5\"]],[\"explorer_view_yw_pos\",[\"Alt+6\"]],[\"explorer_slice_neg\",[\"[\"]],[\"explorer_slice_pos\",[\"]\"]],[\"shell_toggle_fullscreen\",[\"F11\",\"Alt+Enter\"]],[\"live_move_left\",[\"Left\",\"A\"]],[\"live_move_right\",[\"Right\",\"D\"]],[\"live_rotate_cw\",[\"Up\",\"W\",\"X\"]],[\"live_rotate_ccw\",[\"Z\"]],[\"live_soft_drop\",[\"Down\",\"S\"]],[\"live_hard_drop\",[\"Space\"]],[\"live_hold\",[\"C\"]],[\"live_pause\",[\"P\"]],[\"live_reset\",[\"R\"]],[\"live_2d_move_left\",[\"Left\"]],[\"live_2d_move_right\",[\"Right\"]],[\"live_2d_rotate_cw\",[\"Up\"]],[\"live_2d_rotate_ccw\",[\"Z\"]],[\"live_2d_soft_drop\",[\"Down\"]],[\"live_2d_hard_drop\",[\"Space\"]],[\"live_2d_pause\",[\"P\"]],[\"live_3d_move_x_neg\",[\"Left\",\"A\"]],[\"live_3d_move_x_pos\",[\"Right\",\"D\"]],[\"live_3d_move_z_neg\",[\"Up\",\"W\"]],[\"live_3d_move_z_pos\",[\"Down\",\"S\"]],[\"live_3d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_3d_hard_drop\",[\"Space\"]],[\"live_3d_rotate_xy_neg\",[\"R\"]],[\"live_3d_rotate_xy_pos\",[\"T\"]],[\"live_3d_rotate_xz_neg\",[\"F\"]],[\"live_3d_rotate_xz_pos\",[\"G\"]],[\"live_3d_rotate_yz_neg\",[\"V\"]],[\"live_3d_rotate_yz_pos\",[\"B\"]],[\"live_3d_pause\",[\"P\"]],[\"live_3d_reset\",[\"Backspace\"]],[\"live_4d_move_x_neg\",[\"Left\",\"A\"]],[\"live_4d_move_x_pos\",[\"Right\",\"D\"]],[\"live_4d_move_z_neg\",[\"Up\",\"W\"]],[\"live_4d_move_z_pos\",[\"Down\",\"S\"]],[\"live_4d_move_w_neg\",[\"Q\"]],[\"live_4d_move_w_pos\",[\"E\"]],[\"live_4d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_4d_hard_drop\",[\"Space\"]],[\"live_4d_rotate_xy_neg\",[\"R\"]],[\"live_4d_rotate_xy_pos\",[\"T\"]],[\"live_4d_rotate_xz_neg\",[\"F\"]],[\"live_4d_rotate_xz_pos\",[\"G\"]],[\"live_4d_rotate_yz_neg\",[\"V\"]],[\"live_4d_rotate_yz_pos\",[\"B\"]],[\"live_4d_rotate_xw_neg\",[\"Y\"]],[\"live_4d_rotate_xw_pos\",[\"U\"]],[\"live_4d_rotate_yw_neg\",[\"H\"]],[\"live_4d_rotate_yw_pos\",[\"J\"]],[\"live_4d_rotate_zw_neg\",[\"N\"]],[\"live_4d_rotate_zw_pos\",[\"M\"]],[\"live_4d_pause\",[\"P\"]],[\"live_4d_reset\",[\"Backspace\"]],[\"live_4d_camera_pitch_up\",[\"I\"]],[\"live_4d_camera_pitch_down\",[\"K\"]],[\"live_4d_camera_yaw_left\",[\"O\"]],[\"live_4d_camera_yaw_right\",[\"L\"]],[\"live_4d_camera_zoom_in\",[\"=\",\"+\",\"+\"]],[\"live_4d_camera_zoom_out\",[\"-\",\"-\"]],[\"view_zx_neg\",[\"1\"]],[\"view_zx_pos\",[\"2\"]],[\"view_xw_neg\",[\"3\"]],[\"view_xw_pos\",[\"4\"]],[\"view_zw_neg\",[\"5\"]],[\"view_zw_pos\",[\"6\"]],[\"reset\",[\"0\"]]]",
+		"action_bindings": "[[\"explorer_move_up\",[\"Z\"]],[\"explorer_move_down\",[\"X\"]],[\"explorer_replace_piece\",[\"Space\"]],[\"explorer_view_xy_neg\",[\"Alt+1\"]],[\"explorer_view_xy_pos\",[\"Alt+2\"]],[\"explorer_view_yz_neg\",[\"Alt+3\"]],[\"explorer_view_yz_pos\",[\"Alt+4\"]],[\"explorer_view_yw_neg\",[\"Alt+5\"]],[\"explorer_view_yw_pos\",[\"Alt+6\"]],[\"explorer_slice_neg\",[\"[\"]],[\"explorer_slice_pos\",[\"]\"]],[\"shell_toggle_fullscreen\",[\"F11\",\"Alt+Enter\"]],[\"live_move_left\",[\"Left\",\"A\"]],[\"live_move_right\",[\"Right\",\"D\"]],[\"live_rotate_cw\",[\"T\"]],[\"live_rotate_ccw\",[\"R\"]],[\"live_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_hard_drop\",[\"Space\"]],[\"live_hold\",[\"C\"]],[\"live_pause\",[\"P\"]],[\"live_reset\",[\"Backspace\"]],[\"live_2d_move_left\",[\"Left\"]],[\"live_2d_move_right\",[\"Right\"]],[\"live_2d_rotate_cw\",[\"T\"]],[\"live_2d_rotate_ccw\",[\"R\"]],[\"live_2d_soft_drop\",[\"Shift\"]],[\"live_2d_hard_drop\",[\"Space\"]],[\"live_2d_pause\",[\"P\"]],[\"live_3d_move_x_neg\",[\"Left\",\"A\"]],[\"live_3d_move_x_pos\",[\"Right\",\"D\"]],[\"live_3d_move_z_neg\",[\"Up\",\"W\"]],[\"live_3d_move_z_pos\",[\"Down\",\"S\"]],[\"live_3d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_3d_hard_drop\",[\"Space\"]],[\"live_3d_rotate_xy_neg\",[\"R\"]],[\"live_3d_rotate_xy_pos\",[\"T\"]],[\"live_3d_rotate_xz_neg\",[\"F\"]],[\"live_3d_rotate_xz_pos\",[\"G\"]],[\"live_3d_rotate_yz_neg\",[\"V\"]],[\"live_3d_rotate_yz_pos\",[\"B\"]],[\"live_3d_pause\",[\"P\"]],[\"live_3d_reset\",[\"Backspace\"]],[\"live_4d_move_x_neg\",[\"Left\",\"A\"]],[\"live_4d_move_x_pos\",[\"Right\",\"D\"]],[\"live_4d_move_z_neg\",[\"Up\",\"W\"]],[\"live_4d_move_z_pos\",[\"Down\",\"S\"]],[\"live_4d_move_w_neg\",[\"Q\"]],[\"live_4d_move_w_pos\",[\"E\"]],[\"live_4d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_4d_hard_drop\",[\"Space\"]],[\"live_4d_rotate_xy_neg\",[\"R\"]],[\"live_4d_rotate_xy_pos\",[\"T\"]],[\"live_4d_rotate_xz_neg\",[\"F\"]],[\"live_4d_rotate_xz_pos\",[\"G\"]],[\"live_4d_rotate_yz_neg\",[\"V\"]],[\"live_4d_rotate_yz_pos\",[\"B\"]],[\"live_4d_rotate_xw_neg\",[\"Y\"]],[\"live_4d_rotate_xw_pos\",[\"U\"]],[\"live_4d_rotate_yw_neg\",[\"H\"]],[\"live_4d_rotate_yw_pos\",[\"J\"]],[\"live_4d_rotate_zw_neg\",[\"N\"]],[\"live_4d_rotate_zw_pos\",[\"M\"]],[\"live_4d_pause\",[\"P\"]],[\"live_4d_reset\",[\"Backspace\"]],[\"live_4d_camera_pitch_up\",[\"I\"]],[\"live_4d_camera_pitch_down\",[\"K\"]],[\"live_4d_camera_yaw_left\",[\"O\"]],[\"live_4d_camera_yaw_right\",[\"L\"]],[\"live_4d_camera_zoom_in\",[\"=\",\"+\",\"+\"]],[\"live_4d_camera_zoom_out\",[\"-\",\"-\"]],[\"view_zx_neg\",[\"1\"]],[\"view_zx_pos\",[\"2\"]],[\"view_xw_neg\",[\"3\"]],[\"view_xw_pos\",[\"4\"]],[\"view_zw_neg\",[\"5\"]],[\"view_zw_pos\",[\"6\"]],[\"reset\",[\"0\"]]]",
 		"keys": {
 			"0": [
 				"view_reset"
@@ -76,9 +76,7 @@
 			],
 			"Alt+N": [],
 			"Alt+O": [],
-			"Alt+P": [
-				"replace"
-			],
+			"Alt+P": [],
 			"Alt+PageDown": [],
 			"Alt+PageUp": [],
 			"Alt+Plus": [
@@ -156,9 +154,7 @@
 			],
 			"N": [],
 			"O": [],
-			"P": [
-				"replace"
-			],
+			"P": [],
 			"PageDown": [],
 			"PageUp": [],
 			"Plus": [
@@ -232,9 +228,7 @@
 			],
 			"Shift+N": [],
 			"Shift+O": [],
-			"Shift+P": [
-				"replace"
-			],
+			"Shift+P": [],
 			"Shift+PageDown": [],
 			"Shift+PageUp": [],
 			"Shift+Plus": [
@@ -1193,7 +1187,7 @@
 		]
 	},
 	"3": {
-		"action_bindings": "[[\"explorer_move_up\",[\"Z\"]],[\"explorer_move_down\",[\"X\"]],[\"explorer_replace_piece\",[\"Space\",\"P\"]],[\"explorer_view_xy_neg\",[\"Alt+1\"]],[\"explorer_view_xy_pos\",[\"Alt+2\"]],[\"explorer_view_yz_neg\",[\"Alt+3\"]],[\"explorer_view_yz_pos\",[\"Alt+4\"]],[\"explorer_view_yw_neg\",[\"Alt+5\"]],[\"explorer_view_yw_pos\",[\"Alt+6\"]],[\"explorer_slice_neg\",[\"[\"]],[\"explorer_slice_pos\",[\"]\"]],[\"shell_toggle_fullscreen\",[\"F11\",\"Alt+Enter\"]],[\"live_move_left\",[\"Left\",\"A\"]],[\"live_move_right\",[\"Right\",\"D\"]],[\"live_rotate_cw\",[\"Up\",\"W\",\"X\"]],[\"live_rotate_ccw\",[\"Z\"]],[\"live_soft_drop\",[\"Down\",\"S\"]],[\"live_hard_drop\",[\"Space\"]],[\"live_hold\",[\"C\"]],[\"live_pause\",[\"P\"]],[\"live_reset\",[\"R\"]],[\"live_2d_move_left\",[\"Left\"]],[\"live_2d_move_right\",[\"Right\"]],[\"live_2d_rotate_cw\",[\"Up\"]],[\"live_2d_rotate_ccw\",[\"Z\"]],[\"live_2d_soft_drop\",[\"Down\"]],[\"live_2d_hard_drop\",[\"Space\"]],[\"live_2d_pause\",[\"P\"]],[\"live_3d_move_x_neg\",[\"Left\",\"A\"]],[\"live_3d_move_x_pos\",[\"Right\",\"D\"]],[\"live_3d_move_z_neg\",[\"Up\",\"W\"]],[\"live_3d_move_z_pos\",[\"Down\",\"S\"]],[\"live_3d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_3d_hard_drop\",[\"Space\"]],[\"live_3d_rotate_xy_neg\",[\"R\"]],[\"live_3d_rotate_xy_pos\",[\"T\"]],[\"live_3d_rotate_xz_neg\",[\"F\"]],[\"live_3d_rotate_xz_pos\",[\"G\"]],[\"live_3d_rotate_yz_neg\",[\"V\"]],[\"live_3d_rotate_yz_pos\",[\"B\"]],[\"live_3d_pause\",[\"P\"]],[\"live_3d_reset\",[\"Backspace\"]],[\"live_4d_move_x_neg\",[\"Left\",\"A\"]],[\"live_4d_move_x_pos\",[\"Right\",\"D\"]],[\"live_4d_move_z_neg\",[\"Up\",\"W\"]],[\"live_4d_move_z_pos\",[\"Down\",\"S\"]],[\"live_4d_move_w_neg\",[\"Q\"]],[\"live_4d_move_w_pos\",[\"E\"]],[\"live_4d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_4d_hard_drop\",[\"Space\"]],[\"live_4d_rotate_xy_neg\",[\"R\"]],[\"live_4d_rotate_xy_pos\",[\"T\"]],[\"live_4d_rotate_xz_neg\",[\"F\"]],[\"live_4d_rotate_xz_pos\",[\"G\"]],[\"live_4d_rotate_yz_neg\",[\"V\"]],[\"live_4d_rotate_yz_pos\",[\"B\"]],[\"live_4d_rotate_xw_neg\",[\"Y\"]],[\"live_4d_rotate_xw_pos\",[\"U\"]],[\"live_4d_rotate_yw_neg\",[\"H\"]],[\"live_4d_rotate_yw_pos\",[\"J\"]],[\"live_4d_rotate_zw_neg\",[\"N\"]],[\"live_4d_rotate_zw_pos\",[\"M\"]],[\"live_4d_pause\",[\"P\"]],[\"live_4d_reset\",[\"Backspace\"]],[\"live_4d_camera_pitch_up\",[\"I\"]],[\"live_4d_camera_pitch_down\",[\"K\"]],[\"live_4d_camera_yaw_left\",[\"O\"]],[\"live_4d_camera_yaw_right\",[\"L\"]],[\"live_4d_camera_zoom_in\",[\"=\",\"+\",\"+\"]],[\"live_4d_camera_zoom_out\",[\"-\",\"-\"]],[\"view_zx_neg\",[\"1\"]],[\"view_zx_pos\",[\"2\"]],[\"view_xw_neg\",[\"3\"]],[\"view_xw_pos\",[\"4\"]],[\"view_zw_neg\",[\"5\"]],[\"view_zw_pos\",[\"6\"]],[\"reset\",[\"0\"]]]",
+		"action_bindings": "[[\"explorer_move_up\",[\"Z\"]],[\"explorer_move_down\",[\"X\"]],[\"explorer_replace_piece\",[\"Space\"]],[\"explorer_view_xy_neg\",[\"Alt+1\"]],[\"explorer_view_xy_pos\",[\"Alt+2\"]],[\"explorer_view_yz_neg\",[\"Alt+3\"]],[\"explorer_view_yz_pos\",[\"Alt+4\"]],[\"explorer_view_yw_neg\",[\"Alt+5\"]],[\"explorer_view_yw_pos\",[\"Alt+6\"]],[\"explorer_slice_neg\",[\"[\"]],[\"explorer_slice_pos\",[\"]\"]],[\"shell_toggle_fullscreen\",[\"F11\",\"Alt+Enter\"]],[\"live_move_left\",[\"Left\",\"A\"]],[\"live_move_right\",[\"Right\",\"D\"]],[\"live_rotate_cw\",[\"T\"]],[\"live_rotate_ccw\",[\"R\"]],[\"live_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_hard_drop\",[\"Space\"]],[\"live_hold\",[\"C\"]],[\"live_pause\",[\"P\"]],[\"live_reset\",[\"Backspace\"]],[\"live_2d_move_left\",[\"Left\"]],[\"live_2d_move_right\",[\"Right\"]],[\"live_2d_rotate_cw\",[\"T\"]],[\"live_2d_rotate_ccw\",[\"R\"]],[\"live_2d_soft_drop\",[\"Shift\"]],[\"live_2d_hard_drop\",[\"Space\"]],[\"live_2d_pause\",[\"P\"]],[\"live_3d_move_x_neg\",[\"Left\",\"A\"]],[\"live_3d_move_x_pos\",[\"Right\",\"D\"]],[\"live_3d_move_z_neg\",[\"Up\",\"W\"]],[\"live_3d_move_z_pos\",[\"Down\",\"S\"]],[\"live_3d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_3d_hard_drop\",[\"Space\"]],[\"live_3d_rotate_xy_neg\",[\"R\"]],[\"live_3d_rotate_xy_pos\",[\"T\"]],[\"live_3d_rotate_xz_neg\",[\"F\"]],[\"live_3d_rotate_xz_pos\",[\"G\"]],[\"live_3d_rotate_yz_neg\",[\"V\"]],[\"live_3d_rotate_yz_pos\",[\"B\"]],[\"live_3d_pause\",[\"P\"]],[\"live_3d_reset\",[\"Backspace\"]],[\"live_4d_move_x_neg\",[\"Left\",\"A\"]],[\"live_4d_move_x_pos\",[\"Right\",\"D\"]],[\"live_4d_move_z_neg\",[\"Up\",\"W\"]],[\"live_4d_move_z_pos\",[\"Down\",\"S\"]],[\"live_4d_move_w_neg\",[\"Q\"]],[\"live_4d_move_w_pos\",[\"E\"]],[\"live_4d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_4d_hard_drop\",[\"Space\"]],[\"live_4d_rotate_xy_neg\",[\"R\"]],[\"live_4d_rotate_xy_pos\",[\"T\"]],[\"live_4d_rotate_xz_neg\",[\"F\"]],[\"live_4d_rotate_xz_pos\",[\"G\"]],[\"live_4d_rotate_yz_neg\",[\"V\"]],[\"live_4d_rotate_yz_pos\",[\"B\"]],[\"live_4d_rotate_xw_neg\",[\"Y\"]],[\"live_4d_rotate_xw_pos\",[\"U\"]],[\"live_4d_rotate_yw_neg\",[\"H\"]],[\"live_4d_rotate_yw_pos\",[\"J\"]],[\"live_4d_rotate_zw_neg\",[\"N\"]],[\"live_4d_rotate_zw_pos\",[\"M\"]],[\"live_4d_pause\",[\"P\"]],[\"live_4d_reset\",[\"Backspace\"]],[\"live_4d_camera_pitch_up\",[\"I\"]],[\"live_4d_camera_pitch_down\",[\"K\"]],[\"live_4d_camera_yaw_left\",[\"O\"]],[\"live_4d_camera_yaw_right\",[\"L\"]],[\"live_4d_camera_zoom_in\",[\"=\",\"+\",\"+\"]],[\"live_4d_camera_zoom_out\",[\"-\",\"-\"]],[\"view_zx_neg\",[\"1\"]],[\"view_zx_pos\",[\"2\"]],[\"view_xw_neg\",[\"3\"]],[\"view_xw_pos\",[\"4\"]],[\"view_zw_neg\",[\"5\"]],[\"view_zw_pos\",[\"6\"]],[\"reset\",[\"0\"]]]",
 		"keys": {
 			"0": [
 				"view_reset"
@@ -1287,9 +1281,7 @@
 			"Alt+O": [
 				"look_yaw_left"
 			],
-			"Alt+P": [
-				"replace"
-			],
+			"Alt+P": [],
 			"Alt+PageDown": [],
 			"Alt+PageUp": [],
 			"Alt+Plus": [
@@ -1389,9 +1381,7 @@
 			"O": [
 				"look_yaw_left"
 			],
-			"P": [
-				"replace"
-			],
+			"P": [],
 			"PageDown": [],
 			"PageUp": [],
 			"Plus": [
@@ -1485,9 +1475,7 @@
 			"Shift+O": [
 				"look_yaw_left"
 			],
-			"Shift+P": [
-				"replace"
-			],
+			"Shift+P": [],
 			"Shift+PageDown": [],
 			"Shift+PageUp": [],
 			"Shift+Plus": [
@@ -2829,7 +2817,7 @@
 		]
 	},
 	"4": {
-		"action_bindings": "[[\"explorer_move_up\",[\"Z\"]],[\"explorer_move_down\",[\"X\"]],[\"explorer_replace_piece\",[\"Space\",\"P\"]],[\"explorer_view_xy_neg\",[\"Alt+1\"]],[\"explorer_view_xy_pos\",[\"Alt+2\"]],[\"explorer_view_yz_neg\",[\"Alt+3\"]],[\"explorer_view_yz_pos\",[\"Alt+4\"]],[\"explorer_view_yw_neg\",[\"Alt+5\"]],[\"explorer_view_yw_pos\",[\"Alt+6\"]],[\"explorer_slice_neg\",[\"[\"]],[\"explorer_slice_pos\",[\"]\"]],[\"shell_toggle_fullscreen\",[\"F11\",\"Alt+Enter\"]],[\"live_move_left\",[\"Left\",\"A\"]],[\"live_move_right\",[\"Right\",\"D\"]],[\"live_rotate_cw\",[\"Up\",\"W\",\"X\"]],[\"live_rotate_ccw\",[\"Z\"]],[\"live_soft_drop\",[\"Down\",\"S\"]],[\"live_hard_drop\",[\"Space\"]],[\"live_hold\",[\"C\"]],[\"live_pause\",[\"P\"]],[\"live_reset\",[\"R\"]],[\"live_2d_move_left\",[\"Left\"]],[\"live_2d_move_right\",[\"Right\"]],[\"live_2d_rotate_cw\",[\"Up\"]],[\"live_2d_rotate_ccw\",[\"Z\"]],[\"live_2d_soft_drop\",[\"Down\"]],[\"live_2d_hard_drop\",[\"Space\"]],[\"live_2d_pause\",[\"P\"]],[\"live_3d_move_x_neg\",[\"Left\",\"A\"]],[\"live_3d_move_x_pos\",[\"Right\",\"D\"]],[\"live_3d_move_z_neg\",[\"Up\",\"W\"]],[\"live_3d_move_z_pos\",[\"Down\",\"S\"]],[\"live_3d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_3d_hard_drop\",[\"Space\"]],[\"live_3d_rotate_xy_neg\",[\"R\"]],[\"live_3d_rotate_xy_pos\",[\"T\"]],[\"live_3d_rotate_xz_neg\",[\"F\"]],[\"live_3d_rotate_xz_pos\",[\"G\"]],[\"live_3d_rotate_yz_neg\",[\"V\"]],[\"live_3d_rotate_yz_pos\",[\"B\"]],[\"live_3d_pause\",[\"P\"]],[\"live_3d_reset\",[\"Backspace\"]],[\"live_4d_move_x_neg\",[\"Left\",\"A\"]],[\"live_4d_move_x_pos\",[\"Right\",\"D\"]],[\"live_4d_move_z_neg\",[\"Up\",\"W\"]],[\"live_4d_move_z_pos\",[\"Down\",\"S\"]],[\"live_4d_move_w_neg\",[\"Q\"]],[\"live_4d_move_w_pos\",[\"E\"]],[\"live_4d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_4d_hard_drop\",[\"Space\"]],[\"live_4d_rotate_xy_neg\",[\"R\"]],[\"live_4d_rotate_xy_pos\",[\"T\"]],[\"live_4d_rotate_xz_neg\",[\"F\"]],[\"live_4d_rotate_xz_pos\",[\"G\"]],[\"live_4d_rotate_yz_neg\",[\"V\"]],[\"live_4d_rotate_yz_pos\",[\"B\"]],[\"live_4d_rotate_xw_neg\",[\"Y\"]],[\"live_4d_rotate_xw_pos\",[\"U\"]],[\"live_4d_rotate_yw_neg\",[\"H\"]],[\"live_4d_rotate_yw_pos\",[\"J\"]],[\"live_4d_rotate_zw_neg\",[\"N\"]],[\"live_4d_rotate_zw_pos\",[\"M\"]],[\"live_4d_pause\",[\"P\"]],[\"live_4d_reset\",[\"Backspace\"]],[\"live_4d_camera_pitch_up\",[\"I\"]],[\"live_4d_camera_pitch_down\",[\"K\"]],[\"live_4d_camera_yaw_left\",[\"O\"]],[\"live_4d_camera_yaw_right\",[\"L\"]],[\"live_4d_camera_zoom_in\",[\"=\",\"+\",\"+\"]],[\"live_4d_camera_zoom_out\",[\"-\",\"-\"]],[\"view_zx_neg\",[\"1\"]],[\"view_zx_pos\",[\"2\"]],[\"view_xw_neg\",[\"3\"]],[\"view_xw_pos\",[\"4\"]],[\"view_zw_neg\",[\"5\"]],[\"view_zw_pos\",[\"6\"]],[\"reset\",[\"0\"]]]",
+		"action_bindings": "[[\"explorer_move_up\",[\"Z\"]],[\"explorer_move_down\",[\"X\"]],[\"explorer_replace_piece\",[\"Space\"]],[\"explorer_view_xy_neg\",[\"Alt+1\"]],[\"explorer_view_xy_pos\",[\"Alt+2\"]],[\"explorer_view_yz_neg\",[\"Alt+3\"]],[\"explorer_view_yz_pos\",[\"Alt+4\"]],[\"explorer_view_yw_neg\",[\"Alt+5\"]],[\"explorer_view_yw_pos\",[\"Alt+6\"]],[\"explorer_slice_neg\",[\"[\"]],[\"explorer_slice_pos\",[\"]\"]],[\"shell_toggle_fullscreen\",[\"F11\",\"Alt+Enter\"]],[\"live_move_left\",[\"Left\",\"A\"]],[\"live_move_right\",[\"Right\",\"D\"]],[\"live_rotate_cw\",[\"T\"]],[\"live_rotate_ccw\",[\"R\"]],[\"live_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_hard_drop\",[\"Space\"]],[\"live_hold\",[\"C\"]],[\"live_pause\",[\"P\"]],[\"live_reset\",[\"Backspace\"]],[\"live_2d_move_left\",[\"Left\"]],[\"live_2d_move_right\",[\"Right\"]],[\"live_2d_rotate_cw\",[\"T\"]],[\"live_2d_rotate_ccw\",[\"R\"]],[\"live_2d_soft_drop\",[\"Shift\"]],[\"live_2d_hard_drop\",[\"Space\"]],[\"live_2d_pause\",[\"P\"]],[\"live_3d_move_x_neg\",[\"Left\",\"A\"]],[\"live_3d_move_x_pos\",[\"Right\",\"D\"]],[\"live_3d_move_z_neg\",[\"Up\",\"W\"]],[\"live_3d_move_z_pos\",[\"Down\",\"S\"]],[\"live_3d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_3d_hard_drop\",[\"Space\"]],[\"live_3d_rotate_xy_neg\",[\"R\"]],[\"live_3d_rotate_xy_pos\",[\"T\"]],[\"live_3d_rotate_xz_neg\",[\"F\"]],[\"live_3d_rotate_xz_pos\",[\"G\"]],[\"live_3d_rotate_yz_neg\",[\"V\"]],[\"live_3d_rotate_yz_pos\",[\"B\"]],[\"live_3d_pause\",[\"P\"]],[\"live_3d_reset\",[\"Backspace\"]],[\"live_4d_move_x_neg\",[\"Left\",\"A\"]],[\"live_4d_move_x_pos\",[\"Right\",\"D\"]],[\"live_4d_move_z_neg\",[\"Up\",\"W\"]],[\"live_4d_move_z_pos\",[\"Down\",\"S\"]],[\"live_4d_move_w_neg\",[\"Q\"]],[\"live_4d_move_w_pos\",[\"E\"]],[\"live_4d_soft_drop\",[\"Shift\",\"Ctrl\"]],[\"live_4d_hard_drop\",[\"Space\"]],[\"live_4d_rotate_xy_neg\",[\"R\"]],[\"live_4d_rotate_xy_pos\",[\"T\"]],[\"live_4d_rotate_xz_neg\",[\"F\"]],[\"live_4d_rotate_xz_pos\",[\"G\"]],[\"live_4d_rotate_yz_neg\",[\"V\"]],[\"live_4d_rotate_yz_pos\",[\"B\"]],[\"live_4d_rotate_xw_neg\",[\"Y\"]],[\"live_4d_rotate_xw_pos\",[\"U\"]],[\"live_4d_rotate_yw_neg\",[\"H\"]],[\"live_4d_rotate_yw_pos\",[\"J\"]],[\"live_4d_rotate_zw_neg\",[\"N\"]],[\"live_4d_rotate_zw_pos\",[\"M\"]],[\"live_4d_pause\",[\"P\"]],[\"live_4d_reset\",[\"Backspace\"]],[\"live_4d_camera_pitch_up\",[\"I\"]],[\"live_4d_camera_pitch_down\",[\"K\"]],[\"live_4d_camera_yaw_left\",[\"O\"]],[\"live_4d_camera_yaw_right\",[\"L\"]],[\"live_4d_camera_zoom_in\",[\"=\",\"+\",\"+\"]],[\"live_4d_camera_zoom_out\",[\"-\",\"-\"]],[\"view_zx_neg\",[\"1\"]],[\"view_zx_pos\",[\"2\"]],[\"view_xw_neg\",[\"3\"]],[\"view_xw_pos\",[\"4\"]],[\"view_zw_neg\",[\"5\"]],[\"view_zw_pos\",[\"6\"]],[\"reset\",[\"0\"]]]",
 		"keys": {
 			"0": [
 				"view_reset"
@@ -2961,9 +2949,7 @@
 			"Alt+O": [
 				"look_yaw_left"
 			],
-			"Alt+P": [
-				"replace"
-			],
+			"Alt+P": [],
 			"Alt+PageDown": [],
 			"Alt+PageUp": [],
 			"Alt+Plus": [
@@ -3083,9 +3069,7 @@
 			"O": [
 				"look_yaw_left"
 			],
-			"P": [
-				"replace"
-			],
+			"P": [],
 			"PageDown": [],
 			"PageUp": [],
 			"Plus": [
@@ -3195,9 +3179,7 @@
 			"Shift+O": [
 				"look_yaw_left"
 			],
-			"Shift+P": [
-				"replace"
-			],
+			"Shift+P": [],
 			"Shift+PageDown": [],
 			"Shift+PageUp": [],
 			"Shift+Plus": [

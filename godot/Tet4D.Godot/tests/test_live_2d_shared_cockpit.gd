@@ -61,8 +61,16 @@ func run() -> Array:
 	var bindings := {}
 	for item in piece.get("compact_items", []):
 		bindings[str(item.get("source_label"))] = str(item.get("binding"))
-	if bindings.get("Restart Game") != "R" or bindings.get("Pause") != "P" or bindings.get("Hold") != "C":
-		failures.append("Live-2D legend must show the R / P / C keys from the input contract, got %s" % bindings)
+	var expected_session := {
+		"Restart Game": LiveInputContractScript.display_key("live_reset"),
+		"Pause": LiveInputContractScript.display_key("live_pause"),
+		"Hold": LiveInputContractScript.display_key("live_hold"),
+	}
+	for label in expected_session:
+		if bindings.get(label) != expected_session[label]:
+			failures.append("Live-2D legend must show the %s key from the input contract (%s), got %s" % [label, expected_session[label], bindings])
+	if expected_session["Restart Game"] == "R":
+		failures.append("Live-2D Restart must not use R: R rotates in every dimension")
 	# Flat 2D framing rarely changes and Fit View stays a header button.
 	if hud._live_cockpit.view_controls.visible:
 		failures.append("Live-2D rail must omit the VIEW framing module")

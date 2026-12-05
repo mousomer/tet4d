@@ -56,7 +56,7 @@ const ACTION_SPECS := {
 	"explorer_fit_view": {"keys": [KEY_9], "display_key": KEY_9, "context": "explorer"},
 	"explorer_move_up": {"keys": [KEY_Z], "display_key": KEY_Z, "context": "explorer"},
 	"explorer_move_down": {"keys": [KEY_X], "display_key": KEY_X, "context": "explorer"},
-	"explorer_replace_piece": {"keys": [KEY_SPACE, KEY_P], "display_key": KEY_SPACE, "context": "explorer"},
+	"explorer_replace_piece": {"keys": [KEY_SPACE], "display_key": KEY_SPACE, "context": "explorer"},
 	"explorer_view_xy_neg": {"keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer"},
 	"explorer_view_xy_pos": {"keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer"},
 	"explorer_view_yz_neg": {"keys": [KEY_3], "alt": true, "display_key": KEY_3, "context": "explorer"},
@@ -68,18 +68,23 @@ const ACTION_SPECS := {
 	"shell_toggle_fullscreen": {"keys": [KEY_F11], "alt_keys": [KEY_ENTER], "display_key": KEY_F11},
 	"live_move_left": {"keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
 	"live_move_right": {"keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
-	"live_rotate_cw": {"keys": [KEY_UP, KEY_W, KEY_X], "display_key": KEY_W},
-	"live_rotate_ccw": {"keys": [KEY_Z], "display_key": KEY_Z},
-	"live_soft_drop": {"keys": [KEY_DOWN, KEY_S], "display_key": KEY_S},
+	# One key, one meaning in every dimension (owner, Stage 56H): 2D rotates its
+	# only plane with the 3D/4D XY keys (R counter-clockwise, T clockwise),
+	# soft-drops with Shift (Ctrl kept, undisplayed) and restarts with Backspace.
+	# W/S/Up/Down move along Z in 3D/4D, and Z/X move along Y in the Explorer,
+	# so none of them acts in 2D.
+	"live_rotate_cw": {"keys": [KEY_T], "display_key": KEY_T},
+	"live_rotate_ccw": {"keys": [KEY_R], "display_key": KEY_R},
+	"live_soft_drop": {"keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT},
 	"live_hard_drop": {"keys": [KEY_SPACE], "display_key": KEY_SPACE},
 	"live_hold": {"keys": [KEY_C], "display_key": KEY_C},
 	"live_pause": {"keys": [KEY_P], "display_key": KEY_P},
-	"live_reset": {"keys": [KEY_R], "display_key": KEY_R},
+	"live_reset": {"keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
 	"live_2d_move_left": {"keys": [KEY_LEFT], "display_key": KEY_LEFT},
 	"live_2d_move_right": {"keys": [KEY_RIGHT], "display_key": KEY_RIGHT},
-	"live_2d_rotate_cw": {"keys": [KEY_UP], "display_key": KEY_UP},
-	"live_2d_rotate_ccw": {"keys": [KEY_Z], "display_key": KEY_Z},
-	"live_2d_soft_drop": {"keys": [KEY_DOWN], "display_key": KEY_DOWN},
+	"live_2d_rotate_cw": {"keys": [KEY_T], "display_key": KEY_T},
+	"live_2d_rotate_ccw": {"keys": [KEY_R], "display_key": KEY_R},
+	"live_2d_soft_drop": {"keys": [KEY_SHIFT], "display_key": KEY_SHIFT},
 	"live_2d_hard_drop": {"keys": [KEY_SPACE], "display_key": KEY_SPACE},
 	"live_2d_pause": {"keys": [KEY_P], "display_key": KEY_P},
 	"live_3d_move_x_neg": {"keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
@@ -434,10 +439,10 @@ static func _live_2d_groups(control_frame: Dictionary = {}) -> Array:
 	var movement_meta := {"cockpit_direction": "horizontal", "signed_axis": horizontal if relative else "+X"}
 	return [
 		{"group": "Piece movement", "cockpit_role": "translate", "note": "Controls follow the current view." if relative else "Canonical X axis.", "items": [[_pair("live_move_left", "live_move_right"), movement_label, movement_meta], [_pair("live_2d_move_left", "live_2d_move_right"), movement_label, movement_meta]]},
-		{"group": "Piece rotation", "cockpit_role": "rotate", "items": [[_all_keys("live_rotate_cw"), "Rotate clockwise"], [_display_key("live_rotate_ccw"), "Rotate counter-clockwise"]]},
-		{"group": "Drop", "cockpit_role": "drop", "items": [[_all_keys("live_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
+		{"group": "Piece rotation", "cockpit_role": "rotate", "items": [[_display_key("live_rotate_cw"), "Rotate clockwise"], [_display_key("live_rotate_ccw"), "Rotate counter-clockwise"]]},
+		{"group": "Drop", "cockpit_role": "drop", "items": [[_display_key("live_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["F", "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore flat canonical view)", {"operation": "Reset"}]]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Double-click", "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore flat canonical view)", {"operation": "Reset"}]]},
 		# Help lists the 2D mouse camera; with no cockpit role it stays out of
 		# the locked 2D View strip, which holds only Fit and Reset.
 		{"group": "Pointer", "items": camera_helper_items()},

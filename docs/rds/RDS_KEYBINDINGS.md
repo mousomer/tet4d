@@ -243,6 +243,25 @@ These fixed bindings apply only to normal Godot Live-4D gameplay:
    projection, fit, and reflection are ephemeral presentation state and are
    not keybinding-profile, setup, native-state, snapshot/hash, or replay data.
 
+### 4.5 Godot product shell: one key, one meaning (Stage 56H)
+
+Owner decision at the Stage 56H playtest: a key means the same thing in every
+dimension and in the Explorer.
+
+1. `R`/`T` rotate XY in 2D, 3D and 4D. In 2D, `R` turns counter-clockwise and
+   `T` clockwise (negative/positive, as the 4D legend reads "Left: CCW · Right:
+   CW").
+2. `Shift` soft-drops in 2D, 3D and 4D (`Ctrl` stays an undisplayed
+   compatibility binding). `Space` hard-drops, `C` holds, `P` pauses and
+   `Backspace` restarts in every mode.
+3. Fit View is double-click (or the Fit View button) in every mode; `F` is the
+   3D/4D XZ rotation, so it does nothing in 2D.
+4. `W`/`S`/`Up`/`Down` move along Z in 3D/4D, and `Z`/`X` move along Y in the
+   Explorer, so none of them acts in 2D gameplay.
+5. `P` is Pause only; the Explorer replaces its piece with `Space` alone.
+6. `tests/test_consistent_keys.gd` enforces these meanings through the runtime
+   InputMap.
+
 ## 5. Load, Change, Save Workflow
 
 ### 5.1 Startup load behavior
@@ -479,7 +498,7 @@ dimension, plus double-click; F no longer fits in 2D. The §4.1 profile lines
 above describe the legacy Python profiles and are not read by Godot.
 Q4 (3D view turns) remains open.
 
-`explorer_replace_piece` uses Space (with P as an alias) to choose the next native catalogue piece in
+`explorer_replace_piece` uses Space alone (P is Pause only, §4.5) to choose the next native catalogue piece in
 practice; Space and Explorer movement bindings are claimed before GUI activation/navigation. Arrow keys move the piece even when a cockpit tab or control has focus; releases and OS echo cannot navigate menus. Modal UI retains input ownership. Other Explorer keyboard actions use the unified unhandled-input path. P retains its ordinary Pause behavior outside Explorer.
 The unified VIEW helper/control panel exposes all six 4D view planes. Its
 keycaps display current bindings and are clickable: Option (Alt)+1/2 selects
