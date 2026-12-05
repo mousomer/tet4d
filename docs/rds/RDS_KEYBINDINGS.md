@@ -254,13 +254,20 @@ dimension and in the Explorer.
 2. `Shift` soft-drops in 2D, 3D and 4D (`Ctrl` stays an undisplayed
    compatibility binding). `Space` hard-drops, `C` holds, `P` pauses and
    `Backspace` restarts in every mode.
-3. Fit View is double-click (or the Fit View button) in every mode; `F` is the
+3. Double-click fits the view (framing only) in 3D and 4D; in 2D it is a full
+   Reset View back to the flat canonical view, like `0` (round 2). `F` is the
    3D/4D XZ rotation, so it does nothing in 2D.
-4. `W`/`S`/`Up`/`Down` move along Z in 3D/4D, and `Z`/`X` move along Y in the
-   Explorer, so none of them acts in 2D gameplay.
+4. 2D has no Z axis, so `W`/`Up` also rotate clockwise and `S`/`Down`
+   counter-clockwise there (owner, round 2, reversing round 1's removal); in
+   3D/4D they move along Z. `Z`/`X` move along Y in the Explorer, so neither
+   acts in 2D gameplay.
 5. `P` is Pause only; the Explorer replaces its piece with `Space` alone.
 6. `tests/test_consistent_keys.gd` enforces these meanings through the runtime
    InputMap.
+7. 4D view turns: Play turns the three planes without Y on `1`–`6`; the Y
+   planes (XY, YZ, YW) are Explore-only on `Option+1`–`6`, because in Play they
+   would tilt gravity (owner, round 2). Help lists all six planes for Explore 4D
+   and names the Explore-only turns on the Play 4D card.
 
 ## 5. Load, Change, Save Workflow
 

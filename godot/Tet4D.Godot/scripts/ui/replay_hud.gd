@@ -89,7 +89,7 @@ const SCREEN_ABOUT := "about"
 const SCREEN_ADVANCED := "advanced"
 const SCREEN_GAME_SETUP := "game_setup"
 const CONTROLS_HELP_TITLE := "Controls / Keyboard Hints"
-const CONTROLS_HELP_MODE_NAMES := {"live_2d": "Play 2D", "live_3d": "Play 3D", "live_4d": "Play 4D"}
+const CONTROLS_HELP_MODE_NAMES := {"live_2d": "Play 2D", "live_3d": "Play 3D", "live_4d": "Play 4D", "explore_4d": "Explore 4D"}
 const REPLAY_HELP_TEXT := "Replay controls only: Space toggles replay playback, arrows browse exported frames/cases, 1/2/3 switch trace families, F fits the current trace bounds, Q quits the replay shell. These controls do not move gameplay pieces."
 const LIVE_2D_HELP_TEXT := "Move, rotate, and drop the piece with the controls shown here. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
 const LIVE_3D_HELP_TEXT := "Move on X and Z, drop separately, and rotate in the XY, XZ, or YZ plane. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
@@ -1871,8 +1871,12 @@ func _update_game_over_banner(state_label: String, reason: String) -> void:
 	elif _active_live_mode == GameSetupSpecScript.MODE_4D:
 		reset_action = "live_4d_reset"
 	_game_over_banner.show_game_over(
-		_game_over_reason_label(reason),
+		_game_over_summary(_last_live_summary_snapshot),
 		"%s or Play Again starts a new game" % LiveInputContractScript.display_key(reset_action))
+
+
+func _game_over_summary(snapshot: Dictionary) -> String:
+	return "Score %d" % int(snapshot.get("score", 0))
 
 
 # Showing or hiding the guide changes whether gravity advances without any
@@ -1907,6 +1911,10 @@ func _update_live_gameplay_summary(snapshot: Dictionary, mode_label: String, pau
 		_cockpit_mode_title.text = "%dD · %s" % [dimension, GameSetupSpecScript.format_shape(snapshot.get("board_shape", []))]
 	_last_live_summary_snapshot = snapshot
 	_last_live_mode_label = mode_label
+	# The status strip shows the banner before this summary lands; keep its
+	# score on the snapshot that ended the game.
+	if _game_over_banner != null and _game_over_banner.visible:
+		_game_over_banner.set_summary(_game_over_summary(snapshot))
 	if _summary_label != null:
 		if _waiting_to_start:
 			_summary_label.text = "Play · %dD" % int(snapshot.get("dimension", 2))
@@ -3397,6 +3405,8 @@ func _cockpit_button(parent: Container, label: String, action: Callable) -> Butt
 func _open_cockpit_screen(screen: String) -> void:
 	# Read the game before main_menu_requested lets the app leave it.
 	var game_mode := _active_live_mode if _current_screen == SCREEN_VIEWER and not _explorer_cockpit.active else ""
+	if _current_screen == SCREEN_VIEWER and _explorer_cockpit.active and _active_live_mode == "live_4d":
+		game_mode = "explore_4d"
 	main_menu_requested.emit()
 	if screen == SCREEN_CONTROLS:
 		_controls_help_scope_next = game_mode
@@ -3740,6 +3750,7 @@ func _build_controls_screen(screen: Control) -> void:
 	grid.add_child(_control_mode_card("Live Plain 2D", "Best first play mode with classic movement, rotation, and drop.", "live_2d"))
 	grid.add_child(_control_mode_card("Live Plain 3D", "Playable plain 3D with direct XY, XZ, and YZ plane rotations.", "live_3d"))
 	grid.add_child(_control_mode_card("Live Plain 4D", "Playable plain 4D with W movement, six rotation planes, and camera recovery.", "live_4d"))
+	grid.add_child(_control_mode_card("Explore 4D", "Practice 4D without gravity: the view turns in all six planes.", "explore_4d"))
 	_screen_focus_targets[SCREEN_CONTROLS] = _controls_scroll
 
 
@@ -4049,6 +4060,8 @@ func _full_control_hint_groups(mode: String) -> Array:
 			return LiveInputContractScript.control_hint_groups(mode, {}, _control_frame_snapshot)
 		"live_4d":
 			return LiveInputContractScript.control_hint_groups(mode, _live_4d_basis_snapshot, _control_frame_snapshot)
+		"explore_4d":
+			return LiveInputContractScript.explorer_help_groups(4)
 		_:
 			return replay_control_hint_groups()
 

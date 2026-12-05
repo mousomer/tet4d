@@ -22,15 +22,34 @@ func run() -> Array:
 			system_model.consume_command_result(command, "accepted")
 		if not system_model.consume_action(action): failures.append("%s should finish the 2D System controls step" % action)
 		if system_model.is_visible(): failures.append("finishing the last 2D step should close the guide after %s" % action)
-	for action in ["camera_orbit", "camera_pan", "camera_zoom", "fit_view", "reset_view"]:
-		var camera_model = Model.new()
-		camera_model.select_mode("live_3d")
-		camera_model.consume_command_result("move_x_pos", "accepted")
-		camera_model.consume_command_result("rotate_xy_pos", "accepted")
-		if str(camera_model.snapshot().get("step_id")) != "camera": failures.append("3D movement and rotation should reach the view step")
-		if camera_model.consume_action("pause"): failures.append("pause must not finish the 3D view step")
-		if not camera_model.consume_action(action): failures.append("%s should finish the 3D view step" % action)
-		if camera_model.is_visible(): failures.append("finishing the last 3D step should close the guide after %s" % action)
+	# Owner, 56H round 2: the 3D guide has the player use every relevant key.
+	var guide_3d = Model.new()
+	guide_3d.select_mode("live_3d")
+	var steps_3d := [
+		["move", ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos"], []],
+		["rotate", ["rotate_xy_neg", "rotate_xy_pos", "rotate_xz_neg", "rotate_xz_pos", "rotate_yz_neg", "rotate_yz_pos"], []],
+		["drop", ["soft_drop", "hold", "hard_drop"], []],
+		["camera", [], ["camera_orbit", "camera_pan", "camera_zoom"]],
+	]
+	for entry in steps_3d:
+		var items: Array = entry[1] + entry[2]
+		for index in items.size():
+			var item := str(items[index])
+			if str(guide_3d.snapshot().get("step_id")) != str(entry[0]):
+				failures.append("3D guide must stay on %s until every key is used; left before %s" % [entry[0], item])
+				break
+			if index > 0 and not str(guide_3d.snapshot().get("body")).contains("Still to try"):
+				failures.append("3D guide step %s must name the keys still to try" % entry[0])
+			# A repeat of a used key never counts as a new one.
+			if index > 0:
+				var repeat := str(items[0])
+				if repeat in entry[1]: guide_3d.consume_command_result(repeat, "accepted")
+				else: guide_3d.consume_action(repeat)
+			if item in entry[1]: guide_3d.consume_command_result(item, "accepted")
+			else: guide_3d.consume_action(item)
+	if str(guide_3d.snapshot().get("step_id")) != "system": failures.append("every 3D key should reach the System controls step")
+	if guide_3d.consume_action("camera_zoom"): failures.append("a camera gesture must not finish the 3D System controls step")
+	if not guide_3d.consume_action("pause") or guide_3d.is_visible(): failures.append("pause should finish and close the 3D guide")
 	for mode in Model.MODE_STEPS:
 		for step: Dictionary in Model.MODE_STEPS[mode]:
 			if step.get("accepted_commands", []).is_empty() and step.get("accepted_actions", []).is_empty() and str(step.get("predicate", "")).is_empty():

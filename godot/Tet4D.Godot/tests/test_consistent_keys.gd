@@ -1,9 +1,10 @@
 extends RefCounted
 
 # Owner, Stage 56H: a key means the same thing in every dimension. R/T rotate
-# XY, Shift soft-drops and Backspace restarts in 2D, 3D and 4D; keys that move
-# along Z (W/S/Up/Down) or Y in the Explorer (Z/X), and F (rotate XZ), do
-# nothing in 2D. P is Pause only.
+# XY, Shift soft-drops and Backspace restarts in 2D, 3D and 4D. 2D has no Z
+# axis, so W/Up also rotate clockwise and S/Down counter-clockwise there
+# (owner, round 2). Z/X (Y in the Explorer) and F (rotate XZ) do nothing in
+# 2D. P is Pause only.
 
 const Contract = preload("res://scripts/input/live_input_contract.gd")
 const TraceReplayAppScript = preload("res://scripts/app/trace_replay_app.gd")
@@ -14,6 +15,10 @@ const MEANINGS := {
 		KEY_T: ["live_rotate_cw", "live_2d_rotate_cw"],
 		KEY_SHIFT: ["live_soft_drop", "live_2d_soft_drop"],
 		KEY_BACKSPACE: ["live_reset"],
+		KEY_W: ["live_rotate_cw"],
+		KEY_UP: ["live_rotate_cw"],
+		KEY_S: ["live_rotate_ccw"],
+		KEY_DOWN: ["live_rotate_ccw"],
 	},
 	"live_3d": {
 		KEY_R: ["live_3d_rotate_xy_neg"],
@@ -28,7 +33,7 @@ const MEANINGS := {
 		KEY_BACKSPACE: ["live_4d_reset"],
 	},
 }
-const SILENT_IN_2D := [KEY_W, KEY_S, KEY_UP, KEY_DOWN, KEY_Z, KEY_X, KEY_F]
+const SILENT_IN_2D := [KEY_Z, KEY_X, KEY_F]
 
 
 func run() -> Array:
@@ -59,7 +64,7 @@ func run() -> Array:
 	for keycode in SILENT_IN_2D:
 		var actual := _actions_for_key(int(keycode), actions_2d)
 		if not actual.is_empty():
-			failures.append("live_2d %s must do nothing (it means something else in 3D/4D or the Explorer), not %s" % [OS.get_keycode_string(int(keycode)), str(actual)])
+			failures.append("live_2d %s must do nothing (it means something else in 3D or the Explorer), not %s" % [OS.get_keycode_string(int(keycode)), str(actual)])
 	if _actions_for_key(KEY_P, ["explorer_replace_piece"]).size() > 0:
 		failures.append("P must not replace the Explorer piece: P is Pause")
 

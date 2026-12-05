@@ -6,13 +6,15 @@ extends RefCounted
 const ReplayHudScript = preload("res://scripts/ui/replay_hud.gd")
 const TraceReplayAppScript = preload("res://scripts/app/trace_replay_app.gd")
 
-const ALL_MODES := ["replay", "live_2d", "live_3d", "live_4d"]
+const ALL_MODES := ["replay", "live_2d", "live_3d", "live_4d", "explore_4d"]
 # Each card must name these actions; the in-game legend leaves some of them to
 # buttons, but Help is where a player looks every control up.
 const REQUIRED_TEXT := {
 	"live_2d": ["Rotate camera", "Translate camera", "Zoom", "Fit View", "Reset View", "Restart Game", "Main Menu"],
 	"live_3d": ["Rotate camera", "Translate camera", "Zoom", "Fit View", "Reset View", "Restart Game", "Main Menu"],
-	"live_4d": ["Exact camera rotation", "Orient slices", "Pitch", "Yaw", "Zoom", "Fit View", "Reset View", "Restart Game", "Main Menu"],
+	"live_4d": ["Exact camera rotation", "Orient slices", "Pitch", "Yaw", "Zoom", "Fit View", "Reset View", "Restart Game", "Main Menu", "Explore-only view turns", "Alt+1 … Alt+6"],
+	# Owner, 56H round 2: Explore's Help names all six view planes, Option turns included.
+	"explore_4d": ["View rotation · all six planes", "Alt+1/Alt+2", "Alt+3/Alt+4", "Alt+5/Alt+6", "1/2", "3/4", "5/6", "XY", "YZ", "YW", "XZ", "XW", "ZW", "Look", "Slice", "Main Menu"],
 }
 
 
@@ -52,6 +54,16 @@ func run() -> Array:
 		for required in REQUIRED_TEXT.get(mode, []):
 			if not text.contains(str(required)):
 				failures.append("Help for %s must include %s" % [mode, required])
+
+	app._start_practice(4)
+	await tree.process_frame
+	hud._open_cockpit_screen(ReplayHudScript.SCREEN_CONTROLS)
+	await tree.process_frame
+	_assert_modes(failures, hud, ["explore_4d"], "Help from Explore 4D")
+	var explore_text := _card_text(hud, "explore_4d")
+	for required in REQUIRED_TEXT["explore_4d"]:
+		if not explore_text.contains(str(required)):
+			failures.append("Help for Explore 4D must include %s" % required)
 
 	hud.show_screen(ReplayHudScript.SCREEN_MAIN_MENU)
 	await tree.process_frame

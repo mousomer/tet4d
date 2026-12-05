@@ -2,17 +2,25 @@ extends RefCounted
 
 class_name LiveOnboardingModel
 
+const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
+
+# A step with "require_all" finishes only once every command and action it
+# lists has been used (owner, Stage 56H round 2: the 3D guide must have the
+# player try every relevant key); the guide names the ones still to try.
+# Other steps finish on the first listed command or action.
 const MODE_STEPS := {
 	"live_2d": [
 		{"id": "move", "title": "Move the piece", "body": "Move with A/D or Left/Right.", "accepted_commands": ["move_left", "move_right"]},
-		{"id": "rotate", "title": "Rotate", "body": "Rotate with T (clockwise) or R (counter-clockwise), the same XY keys as 3D and 4D.", "accepted_commands": ["rotate_cw", "rotate_ccw"]},
+		{"id": "rotate", "title": "Rotate", "body": "Rotate clockwise with T, W or Up, and counter-clockwise with R, S or Down. T and R are the same XY keys as in 3D and 4D.", "accepted_commands": ["rotate_cw", "rotate_ccw"]},
 		{"id": "drop", "title": "Drop", "body": "Hold Shift for Soft Drop. Space locks the piece immediately.", "accepted_commands": ["soft_drop", "hard_drop"]},
 		{"id": "system", "title": "System controls", "body": "P pauses. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.", "accepted_commands": [], "accepted_actions": ["pause", "restart", "main_menu"]},
 	],
 	"live_3d": [
-		{"id": "move", "title": "Move across the board", "body": "Movement uses X and Z; falling is separate. Rotations happen in the XY, XZ, and YZ planes.", "accepted_commands": ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos"]},
-		{"id": "rotate", "title": "Rotate in planes", "body": "Rotate in the XY, XZ, and YZ planes. Start with one plane at a time.", "accepted_commands": ["rotate_xy_neg", "rotate_xy_pos", "rotate_xz_neg", "rotate_xz_pos", "rotate_yz_neg", "rotate_yz_pos"]},
-		{"id": "camera", "title": "Move the view", "body": "Camera movement changes only the view, not the piece. Fit View reframes without changing orientation; Reset View restores the canonical view. Orbit, pan, or zoom the view to finish the guide.", "accepted_commands": [], "accepted_actions": ["camera_orbit", "camera_pan", "camera_zoom", "fit_view", "reset_view"]},
+		{"id": "move", "title": "Move across the board", "body": "Movement uses X and Z; falling is separate. Move along X with A/D or Left/Right and along Z with W/S or Up/Down. Try all four directions.", "require_all": true, "accepted_commands": ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos"]},
+		{"id": "rotate", "title": "Rotate in planes", "body": "Rotate in the XY, XZ, and YZ planes, both ways: R/T turn XY, F/G turn XZ, V/B turn YZ.", "require_all": true, "accepted_commands": ["rotate_xy_neg", "rotate_xy_pos", "rotate_xz_neg", "rotate_xz_pos", "rotate_yz_neg", "rotate_yz_pos"]},
+		{"id": "drop", "title": "Drop and hold", "body": "Hold Shift for Soft Drop, press C to put the piece in HOLD, and Space to lock it immediately.", "require_all": true, "accepted_commands": ["soft_drop", "hold", "hard_drop"]},
+		{"id": "camera", "title": "Move the view", "body": "Camera movement changes only the view, not the piece. Orbit, pan, and zoom the view once each. Double-click fits the board again; 0 restores the canonical view.", "require_all": true, "accepted_commands": [], "accepted_actions": ["camera_orbit", "camera_pan", "camera_zoom"]},
+		{"id": "system", "title": "System controls", "body": "P pauses and resumes. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.", "accepted_commands": [], "accepted_actions": ["pause", "restart", "main_menu"]},
 	],
 	"live_4d": [
 		{"id": "same_object", "title": "Same object, rotated view", "body": "Use one Exact camera rotation control. Watch the presentation change while the falling object stays the same.", "predicate": "basis_changed", "completion": "Same object. Exact view rotation."},
@@ -30,9 +38,13 @@ var _enabled := true
 var _last_basis_key := ""
 var _step_entry_basis_key := ""
 var _current_slice_axis := "w"
+var _step_used := {}
 
 func select_mode(mode: String) -> void:
-	_mode = mode if MODE_STEPS.has(mode) else ""
+	var selected := mode if MODE_STEPS.has(mode) else ""
+	if selected != _mode:
+		_step_used.clear()
+	_mode = selected
 
 func consume_command_result(command: String, status: String) -> bool:
 	if _dismissed or _mode.is_empty() or status != "accepted":
@@ -43,9 +55,7 @@ func consume_command_result(command: String, status: String) -> bool:
 	if str(step.get("predicate", "")) == "slice_navigation_used":
 		if not command.begins_with("move_%s_" % _current_slice_axis):
 			return false
-	_indices[_mode] = current_index() + 1
-	_step_entry_basis_key = _last_basis_key
-	return true
+	return _use(step, command)
 
 
 # Shell actions (pause, restart, Main Menu, camera) are not native gameplay
@@ -58,9 +68,45 @@ func consume_action(action: String) -> bool:
 	var step := current_step()
 	if step.is_empty() or not step.get("accepted_actions", []).has(action):
 		return false
+	return _use(step, action)
+
+
+# Records one use toward the current step and advances when the step is done.
+func _use(step: Dictionary, item: String) -> bool:
+	if bool(step.get("require_all", false)):
+		_step_used[item] = true
+		if not _remaining(step).is_empty():
+			return false
+	_advance()
+	return true
+
+
+func _advance() -> void:
 	_indices[_mode] = current_index() + 1
 	_step_entry_basis_key = _last_basis_key
-	return true
+	_step_used.clear()
+
+
+func _remaining(step: Dictionary) -> Array:
+	var remaining: Array = []
+	if not bool(step.get("require_all", false)):
+		return remaining
+	for item in step.get("accepted_commands", []) + step.get("accepted_actions", []):
+		if not _step_used.has(item):
+			remaining.append(str(item))
+	return remaining
+
+
+# The key or gesture that performs a guide item, from the input contract.
+func _item_label(item: String) -> String:
+	var camera: Dictionary = LiveInputContractScript.camera_control_specs()
+	if camera.has(item):
+		return str(camera[item].get("display", item))
+	var specs := LiveInputContractScript.action_specs()
+	for action in ["%s_%s" % [_mode, item], "live_%s" % item]:
+		if specs.has(action):
+			return LiveInputContractScript.display_key(action)
+	return item
 
 
 func consume_basis_state(basis_snapshot: Dictionary) -> bool:
@@ -89,7 +135,7 @@ func consume_basis_state(basis_snapshot: Dictionary) -> bool:
 			complete = basis_snapshot.get("slots", []) == step.get("target_basis", [])
 	if not complete:
 		return false
-	_indices[_mode] = current_index() + 1
+	_advance()
 	_step_entry_basis_key = basis_key
 	return true
 
@@ -115,4 +161,8 @@ func current_step() -> Dictionary:
 func snapshot() -> Dictionary:
 	var step := current_step()
 	var steps: Array = MODE_STEPS.get(_mode, [])
-	return {"mode": _mode, "visible": is_visible(), "enabled": _enabled, "dismissed": _dismissed, "step_index": current_index(), "step_count": steps.size(), "step_id": str(step.get("id", "")), "title": str(step.get("title", "")), "body": str(step.get("body", "")), "predicate": str(step.get("predicate", "")), "target_basis": step.get("target_basis", []).duplicate(), "target_coordinate": step.get("target_coordinate", []).duplicate(), "completion": str(step.get("completion", ""))}
+	var remaining := _remaining(step)
+	var body := str(step.get("body", ""))
+	if not remaining.is_empty():
+		body += "\nStill to try: %s." % ", ".join(remaining.map(func(item): return _item_label(str(item))))
+	return {"mode": _mode, "visible": is_visible(), "enabled": _enabled, "dismissed": _dismissed, "step_index": current_index(), "step_count": steps.size(), "step_id": str(step.get("id", "")), "title": str(step.get("title", "")), "body": body, "remaining": remaining, "predicate": str(step.get("predicate", "")), "target_basis": step.get("target_basis", []).duplicate(), "target_coordinate": step.get("target_coordinate", []).duplicate(), "completion": str(step.get("completion", ""))}

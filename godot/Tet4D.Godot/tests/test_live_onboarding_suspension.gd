@@ -124,17 +124,24 @@ func _assert_final_steps_finish(failures: Array, tree: SceneTree, app, hud) -> v
 	app._start_ordinary_live_mode("live_3d")
 	await tree.process_frame
 	hud._set_onboarding_visible(true)
-	for command in ["move_x_pos", "rotate_xy_pos"]:
+	for command in ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos", "rotate_xy_neg", "rotate_xy_pos", "rotate_xz_neg", "rotate_xz_pos", "rotate_yz_neg", "rotate_yz_pos", "soft_drop", "hold", "hard_drop"]:
 		if str(hud.onboarding_snapshot().get("step_id", "")) != "camera":
 			app._live_command("live_3d", command)
 	if str(hud.onboarding_snapshot().get("step_id", "")) != "camera":
-		failures.append("3D tutorial commands must reach the Move the view step")
-	var zoom := InputEventMouseButton.new()
-	zoom.button_index = MOUSE_BUTTON_WHEEL_UP
-	zoom.pressed = true
-	app._handle_camera_input(zoom)
+		failures.append("3D tutorial commands must reach the Move the view step, got %s" % hud.onboarding_snapshot().get("step_id", ""))
+	for button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_WHEEL_UP]:
+		var press := InputEventMouseButton.new()
+		press.button_index = button
+		press.pressed = true
+		app._handle_camera_input(press)
+		var release := press.duplicate() as InputEventMouseButton
+		release.pressed = false
+		app._handle_camera_input(release)
+	if str(hud.onboarding_snapshot().get("step_id", "")) != "system":
+		failures.append("orbit, pan and zoom on the 3D Move the view step must reach System controls")
+	app._unhandled_input(_pause_event())
 	if bool(hud.onboarding_snapshot().get("visible", true)) or hud.onboarding_suspends_live_gameplay():
-		failures.append("zooming on the 3D Move the view step must finish the guide and release suspended play")
+		failures.append("pausing on the 3D System controls step must finish the guide and release suspended play")
 
 
 func _setup(mode: String) -> Dictionary:

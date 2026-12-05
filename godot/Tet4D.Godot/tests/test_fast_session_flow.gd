@@ -247,7 +247,7 @@ func _assert_restart_seed_policy(failures: Array, app, mode: String) -> void:
 
 # The Play Again button alone is easy to miss: the header badge that says GAME
 # OVER is hidden by the cockpit layout, and the owner's 56H playtest saw a
-# board that only froze. A banner over the board must say it, give the reason
+# board that only froze. A banner over the board must say it, give the score
 # and name the mode's restart key, then leave once a new game starts.
 func _assert_game_over_banner(failures: Array, app, mode: String) -> void:
 	var setup: Dictionary = app._hud.configured_live_setup(mode)
@@ -261,6 +261,7 @@ func _assert_game_over_banner(failures: Array, app, mode: String) -> void:
 		failures.append("%s GAME OVER banner must stay hidden during play" % mode)
 	app._current_snapshot["game_over"] = true
 	app._current_snapshot["game_over_reason"] = "spawn_blocked"
+	app._current_snapshot["score"] = 1234
 	app._refresh_hud()
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	var board := app._hud._game_viewport_container as Control
@@ -271,8 +272,12 @@ func _assert_game_over_banner(failures: Array, app, mode: String) -> void:
 		failures.append("%s GAME OVER banner must sit inside the board" % mode)
 	if banner.title_text() != "GAME OVER":
 		failures.append("%s banner must read GAME OVER, not %s" % [mode, banner.title_text()])
-	if banner.reason_text() != ReplayHudScript._game_over_reason_label("spawn_blocked"):
-		failures.append("%s banner must give the reason, not '%s'" % [mode, banner.reason_text()])
+	# Owner, 56H round 2: the score replaces the reason.
+	var expected_score := "Score 1234"
+	if banner.summary_text() != expected_score:
+		failures.append("%s banner must show the final score '%s', not '%s'" % [mode, expected_score, banner.summary_text()])
+	if banner.summary_text().contains(ReplayHudScript._game_over_reason_label("spawn_blocked")):
+		failures.append("%s banner must not give the game-over reason" % mode)
 	var reset_action := str({
 		TraceReplayAppScript.MODE_LIVE_2D: "live_reset",
 		TraceReplayAppScript.MODE_LIVE_3D: "live_3d_reset",
