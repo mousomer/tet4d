@@ -2552,6 +2552,7 @@ func _refresh_live_2d_snapshot() -> void:
 		}
 	else:
 		_current_snapshot = parsed
+		_apply_live_progression("live_2d")
 	_refresh_ghost_cache()
 	_refresh_render()
 	_refresh_hud()
@@ -2589,6 +2590,7 @@ func _refresh_live_3d_snapshot() -> void:
 		}
 	else:
 		_current_snapshot = parsed
+		_apply_live_progression("live_3d")
 		_update_live_3d_rotation_feedback(_current_snapshot)
 	_refresh_ghost_cache()
 	_refresh_render()
@@ -2629,6 +2631,7 @@ func _refresh_live_4d_snapshot() -> void:
 		}
 	else:
 		_current_snapshot = parsed
+		_apply_live_progression("live_4d")
 		_update_live_4d_rotation_feedback(_current_snapshot)
 	_refresh_ghost_cache()
 	_refresh_render()
@@ -2980,3 +2983,19 @@ func _ensure_mouse_action(action_name: String, button_index: MouseButton) -> voi
 	event.button_index = button_index
 	if not InputMap.action_has_event(action_name, event):
 		InputMap.action_add_event(action_name, event)
+
+
+# tet4d-semantic-boundary: allow adapter-routing
+func _apply_live_progression(mode_name: String) -> void:
+	var source_files: Dictionary = _bundle.get("config", {}).get("source_files", {})
+	var defaults: Dictionary = source_files["config/menu/defaults.json"]["payload"]
+	var mode_key := mode_name.trim_prefix("live_")
+	var progression: Dictionary = defaults["settings"][mode_key]
+	var speed := _live_bridge.compute_speed_level(
+		int(_current_snapshot.get("initial_speed_level", 1)),
+		int(_current_snapshot.get("lines", 0)),
+		bool(progression["auto_speedup_enabled"]), int(progression["lines_per_level"]))
+	_current_snapshot["speed_level"] = speed
+	var cadence_setup := _active_live_setup.duplicate(true)
+	cadence_setup["initial_speed_level"] = speed
+	_live_gravity_interval_seconds = _gravity_interval_for_setup(cadence_setup)

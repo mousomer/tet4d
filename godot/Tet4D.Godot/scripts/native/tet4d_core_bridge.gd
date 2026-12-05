@@ -33,6 +33,11 @@ func add_integers(a: int, b: int) -> int:
 	return int(_api().add_integers(a, b))
 
 
+# tet4d-semantic-boundary: allow adapter-routing
+func compute_speed_level(start_level: int, lines_cleared: int, enabled: bool, lines_per_level: int) -> int:
+	return int(_api().compute_speed_level(start_level, lines_cleared, enabled, lines_per_level))
+
+
 func geometry_normalize_blocks(blocks: Array) -> Array:
 	return _api().geometry_normalize_blocks(blocks)
 

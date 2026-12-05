@@ -78,4 +78,9 @@ bool is_valid_plain_random_mode(const std::string& random_mode);
 bool is_valid_plain_seed(int seed);
 bool is_valid_plain_speed(int speed_level);
 
+// Python gameplay/leveling.py port. Pure, value-only query; clamps start/output
+// to 1..10, negative clears to zero, and nonpositive thresholds to one.
+int compute_speed_level(std::int64_t start_level, std::int64_t lines_cleared,
+                        bool enabled, std::int64_t lines_per_level);
+
 } // namespace tet4d::core

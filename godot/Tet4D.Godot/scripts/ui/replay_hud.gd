@@ -1804,7 +1804,7 @@ static func live_gameplay_summary_text(
 	var dimension := int(snapshot.get("dimension", 2))
 	var setup_mode := GameSetupSpecScript.MODE_2D if dimension == 2 else (GameSetupSpecScript.MODE_3D if dimension == 3 else GameSetupSpecScript.MODE_4D)
 	var piece_text := GameSetupSpecScript.piece_set_label(setup_mode, str(snapshot.get("piece_set_id", "")))
-	var speed_text := "Speed %d" % int(snapshot.get("initial_speed_level", 1))
+	var speed_text := "Speed %d" % int(snapshot.get("speed_level", snapshot.get("initial_speed_level", 1)))
 	var seed_text := "Seed %d" % int(snapshot.get("effective_seed", 0))
 	var layer_text := ""
 	if int(snapshot.get("dimension", 0)) == 4:
