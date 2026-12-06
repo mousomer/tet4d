@@ -267,6 +267,8 @@ func _default_entry(mode: String) -> Dictionary:
 		"random_mode": GameSetupSpecScript.RANDOM_MODE_FIXED_SEED,
 		"seed": GameSetupSpecScript.DEFAULT_SEED,
 		"initial_speed_level": GameSetupSpecScript.MIN_SPEED_LEVEL,
+		"auto_speedup_enabled": GameSetupSpecScript.progression_defaults(mode)["auto_speedup_enabled"],
+		"lines_per_level": int(GameSetupSpecScript.progression_defaults(mode)["lines_per_level"]),
 		# Default to camera-relative movement; preserve explicitly saved absolute preferences.
 		"translation_frame": "relative",
 		"rotation_frame": "relative",
@@ -279,7 +281,7 @@ func _entry_from_persisted(mode: String, raw: Dictionary) -> Dictionary:
 		result["board_shape"] = raw.get("board_shape")
 	elif GameSetupSpecScript.is_supported(mode, str(raw.get("board_preset_id", ""))):
 		result["board_shape"] = (GameSetupSpecScript.preset(mode, str(raw.get("board_preset_id", ""))).get("shape", []) as Array).duplicate()
-	for key in ["piece_set_id", "random_mode", "seed", "initial_speed_level", "translation_frame", "rotation_frame"]:
+	for key in ["piece_set_id", "random_mode", "seed", "initial_speed_level", "auto_speedup_enabled", "lines_per_level", "translation_frame", "rotation_frame"]:
 		if raw.has(key):
 			result[key] = raw.get(key)
 	return result
@@ -294,6 +296,8 @@ func _persisted_entry(mode: String, entry: Dictionary) -> Dictionary:
 		"random_mode": entry.get("random_mode", ""),
 		"seed": entry.get("seed", null),
 		"initial_speed_level": entry.get("initial_speed_level", null),
+		"auto_speedup_enabled": entry.get("auto_speedup_enabled"),
+		"lines_per_level": entry.get("lines_per_level"),
 		"translation_frame": entry.get("translation_frame", "relative"),
 		"rotation_frame": entry.get("rotation_frame", "relative"),
 	}
@@ -311,6 +315,30 @@ func _validate_mode(mode: String) -> void:
 		errors.append({"code": "invalid_seed", "path": "$.seed"})
 	if not GameSetupSpecScript.is_valid_speed(entry.get("initial_speed_level", null)):
 		errors.append({"code": "invalid_speed", "path": "$.initial_speed_level"})
+	if typeof(entry.get("auto_speedup_enabled")) != TYPE_BOOL:
+		errors.append({"code": "invalid_progression", "path": "$.auto_speedup_enabled"})
+	if not GameSetupSpecScript.is_valid_clears(entry.get("lines_per_level")):
+		errors.append({"code": "invalid_clears", "path": "$.lines_per_level"})
 	_validation[mode] = {"ok": errors.is_empty(), "errors": errors}
 	if errors.is_empty():
 		_last_valid[mode] = _draft_entry(mode)
+
+
+func selected_progression(mode: String = "") -> Dictionary:
+	var entry := _draft_entry(current_mode if mode.is_empty() else mode)
+	return {"auto_speedup_enabled": entry["auto_speedup_enabled"], "lines_per_level": entry["lines_per_level"]}
+
+
+func select_progression(enabled: bool, clears) -> bool:
+	var entry := _draft_entry(current_mode)
+	entry["auto_speedup_enabled"] = enabled
+	entry["lines_per_level"] = clears
+	_drafts[current_mode] = entry
+	_validate_mode(current_mode)
+	return is_current_valid()
+
+
+func launch_setup(mode: String = "") -> Dictionary:
+	var result := canonical_session_setup(mode)
+	result["progression"] = selected_progression(mode)
+	return result

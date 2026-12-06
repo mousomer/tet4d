@@ -53,7 +53,7 @@
         "enabled": true,
         "lines_per_level": 10
       },
-      "expected": 10
+      "expected": 11
     },
     {
       "inputs": {
@@ -62,7 +62,7 @@
         "enabled": true,
         "lines_per_level": 10
       },
-      "expected": 10
+      "expected": 20
     },
     {
       "inputs": {
@@ -89,7 +89,7 @@
         "enabled": false,
         "lines_per_level": 10
       },
-      "expected": 10
+      "expected": 15
     },
     {
       "inputs": {
@@ -116,7 +116,7 @@
         "enabled": true,
         "lines_per_level": 1
       },
-      "expected": 10
+      "expected": "MAX_INT"
     },
     {
       "inputs": {

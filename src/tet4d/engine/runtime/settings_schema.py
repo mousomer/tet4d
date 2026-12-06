@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import sys
 import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -52,7 +53,7 @@ GAME_SEED_MIN = 0
 GAME_SEED_MAX = 999_999_999
 GAME_SEED_STEP = 1
 LINES_PER_LEVEL_MIN = 1
-LINES_PER_LEVEL_MAX = 50
+LINES_PER_LEVEL_MAX = sys.maxsize
 ANIMATION_DURATION_MS_MIN = 0
 ANIMATION_DURATION_MS_MAX = 600
 ANIMATION_DURATION_MS_STEP = 20
@@ -251,8 +252,15 @@ def clamp_toggle_index(
 def clamp_lines_per_level(
     value: object,
     *,
-    default: int = 10,
+    default: int | None = None,
 ) -> int:
+    if default is None:
+        from .project_config import project_root_path
+
+        payload = read_json_object_or_raise(
+            project_root_path() / "config/menu/defaults.json"
+        )
+        default = int(payload["settings"]["2d"]["lines_per_level"])
     if isinstance(value, bool) or not isinstance(value, int):
         numeric = int(default)
     else:

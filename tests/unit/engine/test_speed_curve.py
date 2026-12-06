@@ -28,10 +28,33 @@ class TestSpeedCurve(unittest.TestCase):
         self.assertEqual(
             gravity_interval_ms(0, dimension=2), gravity_interval_ms(1, dimension=2)
         )
-        self.assertEqual(
+        self.assertLess(
             gravity_interval_ms(99, dimension=4), gravity_interval_ms(10, dimension=4)
         )
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_configured_nonlinear_curve():
+    from tet4d.engine.gameplay.speed_curve import evaluate_speed_curve
+
+    assert evaluate_speed_curve(2, base_ms=1000, min_ms=80, exponent=1) == 500
+    assert evaluate_speed_curve(2, base_ms=1000, min_ms=80, exponent=2) == 250
+    assert evaluate_speed_curve(1000, base_ms=1000, min_ms=80, exponent=2) == 80
+
+
+def test_curve_rejects_invalid_exponents():
+    import pytest
+
+    from tet4d.engine.runtime.runtime_config import gameplay_tuning_payload
+    from tet4d.engine.runtime.runtime_config_validation_gameplay import (
+        validate_gameplay_tuning_payload,
+    )
+
+    for exponent in (0, -1, float("nan"), float("inf")):
+        payload = gameplay_tuning_payload()
+        payload["speed_curve"]["2d"]["exponent"] = exponent
+        with pytest.raises(RuntimeError):
+            validate_gameplay_tuning_payload(payload)

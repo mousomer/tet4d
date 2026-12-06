@@ -43,6 +43,7 @@ class Tet4DCoreApi : public RefCounted {
     String echo_text(const String& text) const;
     String stable_hash_text(const String& text) const;
     int64_t add_integers(int64_t a, int64_t b) const;
+    double gravity_interval_ms(int64_t level, double base_ms, double min_ms, double exponent) const;
     int64_t compute_speed_level(int64_t start_level, int64_t lines_cleared,
                                 bool enabled, int64_t lines_per_level) const;
     Array geometry_normalize_blocks(const Array& blocks) const;

@@ -3,15 +3,18 @@
   "speed_curve": {
     "2d": {
       "base_ms": 1000,
-      "min_ms": 80
+      "min_ms": 80,
+      "exponent": 1.0
     },
     "3d": {
       "base_ms": 1350,
-      "min_ms": 110
+      "min_ms": 110,
+      "exponent": 1.0
     },
     "4d_plus": {
       "base_ms": 1700,
-      "min_ms": 140
+      "min_ms": 140,
+      "exponent": 1.0
     }
   },
   "challenge_prefill": {

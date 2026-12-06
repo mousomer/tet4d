@@ -40,6 +40,8 @@ var _random_description: Label
 var _seed_row: Control
 var _seed_input: LineEdit
 var _seed_error: Label
+var _progression_toggle: CheckBox
+var _clears_input: LineEdit
 var _speed_selector: OptionButton
 var _controls_section: VBoxContainer
 var _translation_frame_selector: OptionButton
@@ -242,7 +244,7 @@ func _build_speed_group(layout: VBoxContainer) -> void:
 	_speed_selector.item_selected.connect(_on_speed_selected)
 	_speed_selector.gui_input.connect(func(event: InputEvent) -> void: _on_selector_gui_input(_speed_selector, event))
 	var speed_note := _add_description(layout)
-	speed_note.text = "1 is relaxed; 10 is the fastest starting gravity cadence."
+	speed_note.text = "Earned levels continue beyond the starting speed."
 
 
 # --- Secondary disclosure -----------------------------------------------------
@@ -259,6 +261,7 @@ func _build_advanced_section(layout: VBoxContainer) -> void:
 	_random_selector.item_selected.connect(_on_random_selected)
 	_random_selector.gui_input.connect(func(event: InputEvent) -> void: _on_selector_gui_input(_random_selector, event))
 	_random_description = _add_description(body)
+	_build_progression_group(body)
 
 	_seed_row = VBoxContainer.new()
 	_seed_row.name = "SeedRow"
@@ -556,6 +559,9 @@ func _refresh_from_model() -> void:
 		_axis_inputs[axis_index].text = _model.selected_axis_text(axis_index)
 	_seed_input.text = str(_model.selected_seed())
 	_select_metadata(_speed_selector, _model.selected_speed_level())
+	var progression: Dictionary = _model.selected_progression()
+	_progression_toggle.set_pressed_no_signal(bool(progression["auto_speedup_enabled"]))
+	_clears_input.text = str(progression["lines_per_level"])
 	if _controls_section != null:
 		var frames: Dictionary = _model.selected_control_frames()
 		_select_metadata(_translation_frame_selector, frames.get("translation_frame", "relative"))
@@ -654,7 +660,8 @@ func _on_control_frame_selected(kind: String, selector: OptionButton, index: int
 
 func _on_start_pressed() -> void:
 	if _validate_seed_text() and _model.validate_current_draft():
-		start_requested.emit(_model.canonical_session_setup().duplicate(true))
+		var setup: Dictionary = _model.launch_setup().duplicate(true)
+		start_requested.emit(setup)
 	else:
 		_refresh_validation_state()
 		_reveal_first_blocking_field()
@@ -762,7 +769,7 @@ func _reveal_first_blocking_field() -> void:
 func _section_for_error_path(path: String) -> String:
 	if path.begins_with("$.board_shape"):
 		return SECTION_BOARD
-	if path == "$.seed" or path == "$.random_mode":
+	if path in ["$.seed", "$.random_mode", "$.auto_speedup_enabled", "$.lines_per_level"]:
 		return SECTION_ADVANCED
 	return ""
 
@@ -774,6 +781,10 @@ func _control_for_error_path(path: String) -> Control:
 			return _axis_inputs[axis_index]
 		return _axis_inputs[0] if not _axis_inputs.is_empty() else null
 	match path:
+		"$.auto_speedup_enabled":
+			return _progression_toggle
+		"$.lines_per_level":
+			return _clears_input
 		"$.seed":
 			return _seed_input
 		"$.random_mode":
@@ -896,3 +907,29 @@ func _on_selector_gui_input(selector: OptionButton, event: InputEvent) -> void:
 	elif selector == _speed_selector:
 		_on_speed_selected(index)
 	accept_event()
+
+
+func _on_progression_changed() -> void:
+	if _refreshing:
+		return
+	var text := _clears_input.text
+	var valid := text.is_valid_int() and str(text.to_int()) == text
+	_model.select_progression(_progression_toggle.button_pressed, text.to_int() if valid else text)
+	_refresh_validation_state()
+	_emit_changed()
+
+
+func _build_progression_group(layout: VBoxContainer) -> void:
+	_progression_toggle = CheckBox.new()
+	_progression_toggle.text = "Automatic level progression"
+	layout.add_child(_progression_toggle)
+	_progression_toggle.toggled.connect(func(_value: bool) -> void: _on_progression_changed())
+	_register_focus_control(_progression_toggle)
+	var clears_label := Label.new()
+	clears_label.text = "Clears per level"
+	layout.add_child(clears_label)
+	_clears_input = LineEdit.new()
+	_clears_input.tooltip_text = "Enter a positive whole number of clears."
+	layout.add_child(_clears_input)
+	_clears_input.text_changed.connect(func(_value: String) -> void: _on_progression_changed())
+	_register_focus_control(_clears_input)

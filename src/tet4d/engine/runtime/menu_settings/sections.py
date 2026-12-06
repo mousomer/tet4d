@@ -48,8 +48,8 @@ _SHARED_GAMEPLAY_SPECS: tuple[tuple[str, Any, Any], ...] = (
     ("endgame_particle_collisions", None, ENDGAME_PARTICLE_COLLISIONS_OFF),
     ("endgame_relic_speed_percent", clamp_endgame_speed_percent, 100),
     ("endgame_shatter_speed_percent", clamp_endgame_speed_percent, 100),
-    ("auto_speedup_enabled", clamp_toggle_index, 1),
-    ("lines_per_level", clamp_lines_per_level, 10),
+    ("auto_speedup_enabled", clamp_toggle_index, None),
+    ("lines_per_level", clamp_lines_per_level, None),
     (
         "rotation_animation_mode",
         None,
@@ -130,6 +130,13 @@ def coerce_shared_gameplay_settings(
     )
     for setting_name, clamp_fn, fallback in _SHARED_GAMEPLAY_SPECS:
         default_value = defaults[setting_name] if defaults is not None else fallback
+        if default_value is None and setting_name in {
+            "auto_speedup_enabled",
+            "lines_per_level",
+        }:
+            from ..menu_config import default_settings_payload
+
+            default_value = default_settings_payload()["settings"]["2d"][setting_name]
         if setting_name == "kick_level_index":
             normalized[setting_name] = int(
                 clamp_kick_level_index(raw.get(setting_name), default=default_value)
