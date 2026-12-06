@@ -18,7 +18,7 @@ func _check_authoritative_piece_sets() -> Array:
 	var cases := {
 		"live_2d": {
 			"rotation": ["Rotate clockwise", "Rotate counter-clockwise"],
-			"bindings": ["A/D", "Left/Right", "T", "R"],
+			"bindings": ["A/D", "Left/Right", "W/Up", "S/Down"],
 			"forbidden": ["XY", "XZ", "XW", "Q / E"],
 		},
 		"live_3d": {

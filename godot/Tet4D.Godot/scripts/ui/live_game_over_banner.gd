@@ -1,6 +1,8 @@
 extends PanelContainer
 
-# GAME OVER, its reason and how to play again, centred over the live board.
+# GAME OVER, the final score and how to play again, centred over the live
+# board. The owner dropped the reason line in 56H round 2: "piece out of
+# bounds" told the player nothing the frozen board did not.
 # The cockpit's status badge lives in a header the graphical-language layout
 # hides, so without this a finished game only froze. The banner sits on the
 # board surface (a TextureRect, which ignores its children's size), so it
@@ -8,7 +10,7 @@ extends PanelContainer
 # Shell styling reaches it through the HUD's style pass, by node name.
 
 var _title: Label
-var _reason: Label
+var _summary: Label
 var _action: Label
 
 
@@ -26,15 +28,19 @@ func _init() -> void:
 	add_child(box)
 	_title = _line(box, "GameOverBannerTitle", "StatusGameOverLabel")
 	_title.text = "GAME OVER"
-	_reason = _line(box, "BannerReason", "")
+	_summary = _line(box, "BannerSummary", "")
 	_action = _line(box, "BannerAction", "AccentLabel")
 
 
-func show_game_over(reason_text: String, action_text: String) -> void:
-	_reason.text = reason_text
-	_reason.visible = not reason_text.is_empty()
+func show_game_over(summary: String, action_text: String) -> void:
+	set_summary(summary)
 	_action.text = action_text
 	visible = true
+
+
+# The HUD formats the final line ("Score 1234") from the native snapshot.
+func set_summary(summary: String) -> void:
+	_summary.text = summary
 
 
 func hide_banner() -> void:
@@ -45,8 +51,8 @@ func title_text() -> String:
 	return _title.text
 
 
-func reason_text() -> String:
-	return _reason.text
+func summary_text() -> String:
+	return _summary.text
 
 
 func action_text() -> String:

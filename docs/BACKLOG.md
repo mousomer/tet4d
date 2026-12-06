@@ -1,5 +1,12 @@
 # Tet4D Open Work
 
+- Manifest-pack verification failure, PR #247: local macOS evidence accepted a
+  JSON int64 boundary fixture that rounded out of range on Linux. Correct the
+  gameplay corpus, enforce JSON-safe integer inputs, retain direct native safety
+  tests, and require matching Linux Godot evidence. Configurable progression
+  (default 20 clears, no gameplay level cap, separate configurable speed curve)
+  remains in progress on design/master; learning is excluded.
+
 - Outgoing verification: validate the actual pushed tree, reuse a matching local
   full-gate success while refreshing publication checks, and reject mismatched
   checkouts. Contract and proof limits: `docs/governance/VERIFICATION.md`.

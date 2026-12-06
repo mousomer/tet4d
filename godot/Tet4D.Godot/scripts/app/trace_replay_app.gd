@@ -559,7 +559,11 @@ func _handle_camera_input(event: InputEvent) -> void:
 			if event.pressed and event.double_click:
 				_mouse_orbiting = false
 				_mouse_panning = false
-				_fit_view()
+				# 2D: a full reset to the flat view; 3D/4D: framing-only Fit.
+				if _mode == MODE_LIVE_2D:
+					_reset_view()
+				else:
+					_fit_view()
 				return
 			_mouse_orbiting = event.pressed
 		elif camera_control == "camera_pan":
