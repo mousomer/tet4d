@@ -1,5 +1,12 @@
 # Tet4D Open Work
 
+- Manifest-pack verification failure, PR #247: local macOS evidence accepted a
+  JSON int64 boundary fixture that rounded out of range on Linux. Correct the
+  gameplay corpus, enforce JSON-safe integer inputs, retain direct native safety
+  tests, and require matching Linux Godot evidence. Configurable progression
+  (default 20 clears, no gameplay level cap, separate configurable speed curve)
+  remains in progress on design/master; learning is excluded.
+
 - Owner playtest: confirm restored level progression and gravity acceleration
   in ordinary 2D/3D/4D games. Native calculation follows the Python leveling
   oracle; Godot uses it for the current-level HUD and cadence. Delivery targets:
