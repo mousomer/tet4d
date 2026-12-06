@@ -10,7 +10,7 @@ Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 - Owner playtest: confirm restored level progression and gravity acceleration
   in ordinary 2D/3D/4D games. The native calculation follows the Python leveling
   oracle; Godot uses it for the current-level HUD and cadence. Delivery targets
-  are design, master, and learning; progression settings editors remain deferred.
+  are design and master; learning remains educational-only. Progression settings editors remain deferred.
 
 Git branch/worktree cleanup follows the sanitation exemption in
 `docs/governance/VERIFICATION.md`. The pre-push hook exempts branch-deletion-only

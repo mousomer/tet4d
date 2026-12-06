@@ -10,8 +10,8 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Level progression is restored independently on `design`, `master`, and
-`learning` at the owner's request. The native calculation follows the existing
+Level progression is restored independently on `design` and `master`.
+Learning remains educational-only, as requested. The native calculation follows the existing
 Python oracle; Godot consumes it for current-level HUD and cadence. Owner
 playtest remains open. Scope and contract: `docs/BACKLOG.md` and
 `docs/architecture/plain_game_setup_completion.md`.
