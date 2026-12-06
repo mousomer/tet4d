@@ -15,6 +15,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(_ROOT))
     sys.path.insert(0, str(_ROOT / "src"))
 
+from tet4d.engine.runtime.settings_schema import validate_progression_defaults
 from tet4d.replay.format import REPLAY_SCHEMA_VERSION
 from tools.migration.trace_schema import (
     SCHEMA_VERSION,
@@ -355,6 +356,7 @@ def _combined_digest(entries: dict[str, dict[str, Any]]) -> str:
 
 def build_config_bundle(trace_index: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     source_files = _config_source_entries()
+    validate_progression_defaults(source_files["config/menu/defaults.json"]["payload"])
     schema_index = build_schema_index()
     return {
         "bundle_type": "tet4d_config_snapshot",

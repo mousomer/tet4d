@@ -10,7 +10,7 @@
   "bundle_version": 1,
   "config": {
     "bundle_path": "config/tet4d_config_bundle.json",
-    "combined_digest": "9e5cfc266cfa43cfa0d17c51d9080cf39fc7a2677d72f0ad54b91205c78aa902",
+    "combined_digest": "caa8c0c276f0455f1bb76d9a884be0e6f279fb355c2a43df2ad0df4805741f31",
     "files": [
       {
         "category": "audio_defaults",
@@ -30,7 +30,7 @@
       {
         "category": "gameplay_defaults",
         "path": "config/gameplay/tuning.json",
-        "sha256": "e239eee4afa6076f7eb53dacb3eaf58854f204c91a3b1265560b13625784c647"
+        "sha256": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d"
       },
       {
         "category": "config",
@@ -80,7 +80,7 @@
       {
         "category": "menu_defaults",
         "path": "config/menu/defaults.json",
-        "sha256": "8efca9c309300eaa16a80b42c0a795fecce70971dabfa2b5ad815736f5341979"
+        "sha256": "0228ab9a11dd6b89ba3434575aaf12d0679218245ff0c8d66384e1105dac2530"
       },
       {
         "category": "menu_defaults",
@@ -145,7 +145,7 @@
       {
         "category": "project_governance",
         "path": "config/project/policy_pack.json",
-        "sha256": "2caec1088236859c08a82e1795e26e5d26735aa55898be84763a514a01ac04e0"
+        "sha256": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c"
       },
       {
         "category": "topology_defaults",
@@ -179,19 +179,19 @@
       {
         "purpose": "Current migration and handoff state.",
         "role": "restart_handoff",
-        "sha256": "5fc9680d0012346ab8a2f5542ce2f79383e1f0af37aadc94a006cc797bea7915",
+        "sha256": "0ca750c6a981f4d155309ce6067c4ad29d9fe0ed8e9e53e51ecacb439ca4ec95",
         "source_path": "CURRENT_STATE.md"
       },
       {
         "purpose": "Active migration follow-up tracker.",
         "role": "backlog",
-        "sha256": "86bc45ffd9dd23e5a91a0c584a53bc45237e64f84c61a559c91c193786ee9a43",
+        "sha256": "d2965614fb5c8d204ec182e99cd1c65fbb6771c476340706a3798c071412083f",
         "source_path": "docs/BACKLOG.md"
       },
       {
         "purpose": "Generated package layout and source-of-truth inventory.",
         "role": "project_structure",
-        "sha256": "b2679cd16c4661f209ec5f3b1c059057cf9e91008aeacf56034c3856981b6e29",
+        "sha256": "0a79b0cf071de9f1135579189eefa0c1d7257819ec15d82f9b98b2966a92b2a3",
         "source_path": "docs/PROJECT_STRUCTURE.md"
       },
       {
@@ -203,7 +203,7 @@
       {
         "purpose": "Menu/config authority for launcher, settings, and keybindings.",
         "role": "menu_requirements",
-        "sha256": "6efc419abcb7c931791068345be0ec5a5c4651221778d4a060a39eee281acc04",
+        "sha256": "f9bfac1cd8fe04a3d5a80856506916cb7d792c3de3e1ac8c9ce5df81e6c818b5",
         "source_path": "docs/rds/RDS_MENU_STRUCTURE.md"
       },
       {
@@ -251,7 +251,7 @@
       {
         "purpose": "Stage 22d Live 3D and future Live 4D board visual-language authority.",
         "role": "gameboard_visual_language_authority",
-        "sha256": "513dafabbb903f52a610f4f12056cce3c99115814b2cbefa161b86cc39eaec4e",
+        "sha256": "f27a395c817b393375601424cea33be8c258d5a64075d86cf7a279e5636a7e15",
         "source_path": "docs/plans/gameboard_visual_language_design.md"
       },
       {

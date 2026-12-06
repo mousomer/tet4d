@@ -24,11 +24,9 @@ ported calculation; Godot passes the dimension's `auto_speedup_enabled` and
 from the resulting current level, and displays it. Restart resets progress
 through the session's cleared-line count. This adds no setup editor or persisted
 field, changes no command transitions, scores, hashes, or replay trace schema,
-and does not transfer Python's semantic authority. JSON numbers decode as
-binary64 and cannot carry the machine's largest integer, so the parity corpus
-writes that boundary as its `max_int_token`; Python substitutes `sys.maxsize`
-and Godot `INT64_MAX`, and native tests use `std::numeric_limits`. Every other
-corpus integer must round-trip through binary64 exactly. Provider parity cases cover
+and does not transfer Python's semantic authority. JSON parity fixtures contain readable gameplay counts only; every integer
+must round-trip through binary64 exactly. Machine-limit saturation is tested
+directly in native/Python code with compiler/platform limits. Provider parity cases cover
 thresholds, disabled progression, clamping, and malformed numeric bounds;
 Godot integration covers each dimension's snapshot, cadence, and restart.
 
@@ -218,3 +216,31 @@ topology, piece-generation, or scoring logic.
 Random-shape generation, debug bags, True 4D 6/7/8-cell production exposure,
 topology setup, bots, kicks, challenge/progression editors, and all later Stage
 51/52 work remain deferred.
+
+## Configurable automatic progression
+
+Game Setup → Advanced Game persists automatic progression and clears per level independently for
+each dimension in user://game_setup.json (schema 5, migrating schemas 1–4).
+Canonical config/menu/defaults.json supplies defaults: enabled, 20 clears.
+These wall-clock scheduling preferences travel in a separate progression envelope;
+they are frozen at Start and retained on Restart. They are excluded from native
+command-driven session identity and stripped before strict setup validation.
+Levels have no gameplay ceiling. Native integer saturation remains a machine
+safety boundary, covered directly in native/Python code, never serialized in JSON. Gravity is a separate native function: base_ms / level^exponent, floored
+to min_ms. All three parameters live per dimension in config/gameplay/tuning.json;
+exponent defaults to 1 and allows nonlinear acceleration without changing callers.
+The configured minimum interval limits cadence, not earned levels. Starting-speed
+selection retains its existing 1–10 setup contract; progression continues beyond it.
+
+The setup taxonomy declares a timing_preference category/identity for these
+wall-clock rules, distinct from native command-session identity. The bool/toggle
+and positive integer controls participate in focus and launch validation.
+
+Progression controls use the existing Advanced Game disclosure and scroll policy.
+The ordinary setup remains compact; enlarged UI must keep every input reachable.
+
+The clears preference uses configurable product bounds in
+config/menu/defaults.json: progression_limits.lines_per_level defaults to
+1–9,999, with 20 clears selected by default. These bounds constrain a saved
+preference, not earned levels. The validated cached menu loader and bundle
+exporter check bounds and per-mode defaults before consumers use them.

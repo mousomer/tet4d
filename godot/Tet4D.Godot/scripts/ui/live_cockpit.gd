@@ -879,6 +879,9 @@ func _host_widths() -> Vector2:
 
 func _pack_rows(available: float, row_separation: int) -> Array:
 	var sources := [piece_controls] if _placement == PLACEMENT_SPLIT else [piece_state, piece_controls, view_controls]
+	# The key legend is hidden when the player turns control hints off; its row
+	# then takes no room, so the board below the header keeps the deck's height.
+	sources = sources.filter(func(module: Control) -> bool: return module != piece_controls or module.visible)
 	if _has_game_chrome() and _placement == PLACEMENT_BELOW and available < NARROW_MIN_WIDTH:
 		var order := [piece_controls, piece_state, view_controls] if _readable_below_deck else sources
 		return order.filter(func(module: Control) -> bool: return module.visible).map(func(module: Control) -> Array: return [str(module.name)])
