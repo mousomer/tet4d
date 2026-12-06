@@ -212,10 +212,13 @@ Parameters:
 - `rotation_kicks.level_candidates.standard`: `8` (`int`)
 - `rotation_kicks.level_order[]`: array[`string`]; examples: `"off"`, `"light"`, `"standard"`
 - `speed_curve.2d.base_ms`: `1000` (`int`)
+- `speed_curve.2d.exponent`: `1.0` (`float`)
 - `speed_curve.2d.min_ms`: `80` (`int`)
 - `speed_curve.3d.base_ms`: `1350` (`int`)
+- `speed_curve.3d.exponent`: `1.0` (`float`)
 - `speed_curve.3d.min_ms`: `110` (`int`)
 - `speed_curve.4d_plus.base_ms`: `1700` (`int`)
+- `speed_curve.4d_plus.exponent`: `1.0` (`float`)
 - `speed_curve.4d_plus.min_ms`: `140` (`int`)
 - `version`: `1` (`int`)
 
@@ -1136,7 +1139,7 @@ Parameters:
 - `version`: `1` (`int`)
 
 ### `config/menu/defaults.json`
-Top-level keys: `active_profile`, `analytics`, `audio`, `display`, `explosion_defaults`, `last_mode`, `settings`, `version`
+Top-level keys: `active_profile`, `analytics`, `audio`, `display`, `explosion_defaults`, `last_mode`, `progression_limits`, `settings`, `version`
 Parameters:
 - `active_profile`: `"small"` (`string`)
 - `analytics.score_logging_enabled`: `false` (`bool`)
@@ -1216,6 +1219,8 @@ Parameters:
 - `explosion_defaults.4d.view_mode`: `"board_native"` (`string`)
 - `explosion_defaults.4d.w_movement_animation_style`: `"fade"` (`string`)
 - `last_mode`: `"2d"` (`string`)
+- `progression_limits.lines_per_level.max`: `9999` (`int`)
+- `progression_limits.lines_per_level.min`: `1` (`int`)
 - `settings.2d.auto_speedup_enabled`: `true` (`bool`)
 - `settings.2d.bot_algorithm_id`: `"auto"` (`string`)
 - `settings.2d.bot_algorithm_index`: `0` (`int`)
@@ -1237,7 +1242,7 @@ Parameters:
 - `settings.2d.height`: `20` (`int`)
 - `settings.2d.kick_level_id`: `"off"` (`string`)
 - `settings.2d.kick_level_index`: `0` (`int`)
-- `settings.2d.lines_per_level`: `10` (`int`)
+- `settings.2d.lines_per_level`: `20` (`int`)
 - `settings.2d.piece_set_index`: `0` (`int`)
 - `settings.2d.random_mode_id`: `"fixed_seed"` (`string`)
 - `settings.2d.random_mode_index`: `0` (`int`)
@@ -1274,7 +1279,7 @@ Parameters:
 - `settings.3d.height`: `18` (`int`)
 - `settings.3d.kick_level_id`: `"off"` (`string`)
 - `settings.3d.kick_level_index`: `0` (`int`)
-- `settings.3d.lines_per_level`: `10` (`int`)
+- `settings.3d.lines_per_level`: `20` (`int`)
 - `settings.3d.piece_set_index`: `0` (`int`)
 - `settings.3d.random_mode_id`: `"fixed_seed"` (`string`)
 - `settings.3d.random_mode_index`: `0` (`int`)
@@ -1312,7 +1317,7 @@ Parameters:
 - `settings.4d.height`: `20` (`int`)
 - `settings.4d.kick_level_id`: `"off"` (`string`)
 - `settings.4d.kick_level_index`: `0` (`int`)
-- `settings.4d.lines_per_level`: `10` (`int`)
+- `settings.4d.lines_per_level`: `20` (`int`)
 - `settings.4d.piece_set_index`: `0` (`int`)
 - `settings.4d.random_mode_id`: `"fixed_seed"` (`string`)
 - `settings.4d.random_mode_index`: `0` (`int`)

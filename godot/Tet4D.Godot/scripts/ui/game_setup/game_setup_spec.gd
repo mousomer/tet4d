@@ -178,3 +178,26 @@ static func format_shape(shape: Array) -> String:
 	for value in shape:
 		parts.append(str(int(value)))
 	return " × ".join(parts)
+
+
+static var _progression_bundle: Dictionary = {}
+
+
+static func progression_defaults(mode: String) -> Dictionary:
+	if _progression_bundle.is_empty():
+		_progression_bundle = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tet4d_bundle/config/tet4d_config_bundle.json"))
+	var bundle := _progression_bundle
+	return (bundle["source_files"]["config/menu/defaults.json"]["payload"]["settings"][mode.trim_prefix("live_")] as Dictionary).duplicate(true)
+
+
+static func is_valid_clears(value) -> bool:
+	var limits := progression_limits()
+	return typeof(value) == TYPE_INT and int(value) >= int(limits[0]) and int(value) <= int(limits[1])
+
+
+static func progression_limits() -> Array:
+	# Bundle export validates both the range and each dimension's defaults.
+	progression_defaults(MODE_2D)
+	var payload: Dictionary = _progression_bundle["source_files"]["config/menu/defaults.json"]["payload"]
+	var limits: Dictionary = payload["progression_limits"]["lines_per_level"]
+	return [int(limits["min"]), int(limits["max"])]

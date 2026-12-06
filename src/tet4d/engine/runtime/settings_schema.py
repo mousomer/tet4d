@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import sys
 import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -51,8 +52,6 @@ ENDGAME_SPEED_PERCENT_STEP = 5
 GAME_SEED_MIN = 0
 GAME_SEED_MAX = 999_999_999
 GAME_SEED_STEP = 1
-LINES_PER_LEVEL_MIN = 1
-LINES_PER_LEVEL_MAX = 50
 ANIMATION_DURATION_MS_MIN = 0
 ANIMATION_DURATION_MS_MAX = 600
 ANIMATION_DURATION_MS_STEP = 20
@@ -251,13 +250,19 @@ def clamp_toggle_index(
 def clamp_lines_per_level(
     value: object,
     *,
-    default: int = 10,
+    default: int | None = None,
+    mode_key: str = MODE_KEYS[0],
 ) -> int:
-    if isinstance(value, bool) or not isinstance(value, int):
-        numeric = int(default)
-    else:
-        numeric = int(value)
-    return max(LINES_PER_LEVEL_MIN, min(LINES_PER_LEVEL_MAX, numeric))
+    # Lazy import avoids the schema/menu-loader cycle; the loader caches validated data.
+    from .menu_config import progression_defaults_for_mode, progression_limits
+
+    if default is None:
+        default = progression_defaults_for_mode(mode_key)[1]
+    numeric = (
+        int(default) if isinstance(value, bool) or not isinstance(value, int) else value
+    )
+    minimum, maximum = progression_limits()
+    return max(minimum, min(maximum, numeric))
 
 
 def clamp_animation_duration_ms(
@@ -407,6 +412,42 @@ def _validated_mode_default_setting(
     return require_int(value, path=setting_path)
 
 
+def validate_progression_defaults(payload: dict[str, Any]) -> dict[str, dict[str, int]]:
+    limits = require_object(
+        payload.get("progression_limits"), path="defaults.progression_limits"
+    )
+    count_limits = require_object(
+        limits.get("lines_per_level"),
+        path="defaults.progression_limits.lines_per_level",
+    )
+    minimum = require_int(
+        count_limits.get("min"),
+        path="defaults.progression_limits.lines_per_level.min",
+        min_value=1,
+    )
+    # All accepted persisted integers must survive the JSON decoder's binary64 wire format.
+    maximum = require_int(
+        count_limits.get("max"),
+        path="defaults.progression_limits.lines_per_level.max",
+        min_value=minimum,
+        max_value=2**sys.float_info.mant_dig,
+    )
+    settings = require_object(payload.get("settings"), path="defaults.settings")
+    for mode in MODE_KEYS:
+        entry = require_object(settings.get(mode), path=f"defaults.settings.{mode}")
+        require_bool(
+            entry.get("auto_speedup_enabled"),
+            path=f"defaults.settings.{mode}.auto_speedup_enabled",
+        )
+        require_int(
+            entry.get("lines_per_level"),
+            path=f"defaults.settings.{mode}.lines_per_level",
+            min_value=minimum,
+            max_value=maximum,
+        )
+    return {"lines_per_level": {"min": minimum, "max": maximum}}
+
+
 def validate_defaults_payload(
     payload: dict[str, Any],
     *,
@@ -426,6 +467,7 @@ def validate_defaults_payload(
     if missing:
         raise RuntimeError("defaults config missing keys: " + ", ".join(missing))
 
+    progression_limits = validate_progression_defaults(payload)
     version = require_int(payload["version"], path="defaults.version", min_value=1)
     active_profile = as_non_empty_string(
         payload["active_profile"], path="defaults.active_profile"
@@ -511,6 +553,7 @@ def validate_defaults_payload(
     )
     return {
         "version": version,
+        "progression_limits": progression_limits,
         "active_profile": active_profile,
         "last_mode": last_mode,
         "display": {

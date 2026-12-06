@@ -222,3 +222,8 @@ func explorer_undo() -> Dictionary:
 
 func explorer_neighbors(cell_id: int) -> Dictionary:
 	return _api().explorer_neighbors(cell_id)
+
+
+# tet4d-semantic-boundary: allow adapter-routing
+func gravity_interval_ms(level: int, base_ms: float, min_ms: float, exponent: float) -> float:
+	return float(_api().gravity_interval_ms(level, base_ms, min_ms, exponent))

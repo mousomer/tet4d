@@ -149,5 +149,50 @@ class TestRuntimeConfig(unittest.TestCase):
         self.assertEqual(payload_b["speed_curve"]["2d"]["base_ms"], 1000)
 
 
+def test_progression_bounds_and_mode_specific_cached_defaults():
+    from unittest.mock import patch
+
+    from tet4d.engine.runtime import menu_config
+    from tet4d.engine.runtime.menu_settings.sections import (
+        coerce_shared_gameplay_settings,
+    )
+    from tet4d.engine.runtime.settings_schema import (
+        clamp_lines_per_level,
+        validate_progression_defaults,
+    )
+
+    payload = menu_config.default_settings_payload()
+    assert menu_config.progression_limits() == (1, 9999)
+    payload["settings"]["3d"]["lines_per_level"] = 37
+    payload["settings"]["4d"]["lines_per_level"] = 51
+    payload["settings"]["4d"]["auto_speedup_enabled"] = False
+    validate_progression_defaults(payload)
+    with patch.object(menu_config, "_defaults_payload", return_value=payload):
+        assert clamp_lines_per_level(None, mode_key="3d") == 37
+        assert clamp_lines_per_level(None, mode_key="4d") == 51
+        assert (
+            coerce_shared_gameplay_settings({}, mode_key="4d")["lines_per_level"] == 51
+        )
+        assert (
+            coerce_shared_gameplay_settings({}, mode_key="4d")["auto_speedup_enabled"]
+            == 0
+        )
+        assert clamp_lines_per_level(10000) == 9999
+
+
+def test_progression_limits_reject_bad_configured_defaults():
+    import pytest
+
+    from tet4d.engine.runtime.menu_config import default_settings_payload
+    from tet4d.engine.runtime.settings_schema import validate_progression_defaults
+
+    payload = default_settings_payload()
+    payload["settings"]["3d"]["lines_per_level"] = (
+        payload["progression_limits"]["lines_per_level"]["max"] + 1
+    )
+    with pytest.raises(RuntimeError):
+        validate_progression_defaults(payload)
+
+
 if __name__ == "__main__":
     unittest.main()

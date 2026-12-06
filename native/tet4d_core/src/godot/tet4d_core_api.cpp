@@ -427,6 +427,7 @@ void Tet4DCoreApi::_bind_methods() {
     ClassDB::bind_method(D_METHOD("echo_text", "text"), &Tet4DCoreApi::echo_text);
     ClassDB::bind_method(D_METHOD("stable_hash_text", "text"), &Tet4DCoreApi::stable_hash_text);
     ClassDB::bind_method(D_METHOD("add_integers", "a", "b"), &Tet4DCoreApi::add_integers);
+    ClassDB::bind_method(D_METHOD("gravity_interval_ms", "level", "base_ms", "min_ms", "exponent"), &Tet4DCoreApi::gravity_interval_ms);
     ClassDB::bind_method(D_METHOD("compute_speed_level", "start_level", "lines_cleared",
                                 "enabled", "lines_per_level"), &Tet4DCoreApi::compute_speed_level);
     ClassDB::bind_method(D_METHOD("geometry_normalize_blocks", "blocks"),
@@ -527,6 +528,10 @@ String Tet4DCoreApi::stable_hash_text(const String& text) const {
 
 int64_t Tet4DCoreApi::add_integers(int64_t a, int64_t b) const {
     return tet4d::core::add_integers(a, b);
+}
+
+double Tet4DCoreApi::gravity_interval_ms(int64_t level, double base_ms, double min_ms, double exponent) const {
+    return tet4d::core::gravity_interval_ms(level, base_ms, min_ms, exponent);
 }
 
 int64_t Tet4DCoreApi::compute_speed_level(int64_t start_level, int64_t lines_cleared,

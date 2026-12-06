@@ -89,6 +89,10 @@ func run() -> Array:
 	if live_shape != [5, 10, 4, 1]:
 		failures.append("live custom setup must retain its exact W=1 shape")
 
+	if int(model.selected_progression()["lines_per_level"]) != 20:
+		failures.append("new progression defaults must require 20 clears")
+	if not model.select_progression(false, 37):
+		failures.append("custom progression preferences should validate")
 	var path := "user://stage54b_game_setup_test.json"
 	var store = GameSetupStoreScript.new()
 	if not store.save_last_validated(model, path):
@@ -97,6 +101,12 @@ func run() -> Array:
 	if loaded.get(GameSetupSpecScript.MODE_4D, {}).get("board_shape", []) != [5, 10, 4, 1] or loaded.get(GameSetupSpecScript.MODE_4D, {}).get("translation_frame", "") != "absolute":
 		failures.append("schema 4 should persist the full custom shape and control-frame preference")
 	var persisted_4d: Dictionary = loaded.get(GameSetupSpecScript.MODE_4D, {})
+	var reloaded = GameSetupModelScript.new(bridge)
+	reloaded.apply_last_selected(loaded)
+	if reloaded.selected_progression(GameSetupSpecScript.MODE_4D) != {"auto_speedup_enabled": false, "lines_per_level": 37}:
+		failures.append("progression disable/custom clears must survive a fresh model load")
+	if model.select_progression(true, 0):
+		failures.append("zero clears must not replace last-valid preferences")
 	for ephemeral_field in ["basis", "basis_state", "local_yaw", "local_pitch", "target_focus", "zoom_multiplier", "projection", "horizontal_reflection_active", "fit_reference"]:
 		if persisted_4d.has(ephemeral_field):
 			failures.append("game setup persistence must exclude Live-4D presentation field %s" % ephemeral_field)
@@ -131,6 +141,8 @@ func run() -> Array:
 		file.store_string(JSON.stringify({"schema_version": 1, "last_selected": {"live_2d": "large", "live_3d": "unknown", "live_4d": "wide_w"}}))
 		file.close()
 	loaded = store.load_last_selected(path)
+	if int(loaded[GameSetupSpecScript.MODE_2D]["lines_per_level"]) != 20:
+		failures.append("legacy setup must migrate progression from config defaults")
 	# Schema 1 stored preset IDs; they resolve through the current preset table.
 	if loaded.get(GameSetupSpecScript.MODE_2D, {}).get("board_shape", []) != GameSetupSpecScript.preset(GameSetupSpecScript.MODE_2D, "large").get("shape", []) or loaded.get(GameSetupSpecScript.MODE_3D, {}).get("board_shape", []) != [6, 10, 6]:
 		failures.append("schema 1 preset IDs must migrate to concrete shapes with safe defaults")
