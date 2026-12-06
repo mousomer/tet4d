@@ -34,6 +34,7 @@ planning redirection notes.
 | Repo-wide structural cleanup sequencing | `cleanup_master_plan.md` |
 | Live 3D and future Live 4D gameboard visual language | `gameboard_visual_language_design.md` |
 | Graphical-language adoption sequence (board skin, shell skin, cockpit and menu redesign) | `graphical_language_adoption.md`; target look in `docs/design/graphical_language/README.md` |
+| P5 audiovisual feature scope, AV0–AV9 implementation sequence and acceptance | `gameplay_audiovisual_feedback.md` |
 | Stage 22f manual Live 3D acceptance run record | `godot_live_3d_manual_acceptance.md` |
 | Topology-playground architecture, invariants, non-goals | `docs/architecture/topology_playground_current_authority.md` |
 | Topology-playground visible shell contract | `topology_playground_shell_redesign_spec.md` |

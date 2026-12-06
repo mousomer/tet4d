@@ -332,6 +332,15 @@ continue to own the cockpit layout.
   the test build. Capture the same states in all three views and record
   the owner's playtest result before promoting either candidate.
 
+### P5 — Gameplay audiovisual feedback (owner approved 2026-12-06)
+
+See [gameplay audiovisual feedback](gameplay_audiovisual_feedback.md) for the
+AV0–AV9 sequence: shared sound events, sequential cell popping followed by
+falling in the same spatial order, and persistent intact-cell endgame motion
+(board-confined first, screen-wide second). Begin after baseline cleanup and
+Stage 56H acceptance. This phase spans multiple bounded PRs; P4 is independent.
+No gameplay/geometry or cockpit-layout authority transfer is implied.
+
 ## Invariants for every phase
 
 - No change to game rules, board coordinates, 4D slice membership or order,

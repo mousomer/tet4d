@@ -61,6 +61,12 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
+- Graphical-language P5 audiovisual feedback (owner approved 2026-12-06):
+  [AV0–AV9 plan](plans/gameplay_audiovisual_feedback.md) covers sounds,
+  sequential completed-cell popping and same-order survivor falling, and
+  persistent intact-cell endgame release (board-confined, then screen-wide).
+  Implementation and acceptance pending; start after baseline cleanup.
+
 - Review Concept B at 440 × 330 points with larger five-slice labels and the
   keyboard-accessible board and objective details.
 
