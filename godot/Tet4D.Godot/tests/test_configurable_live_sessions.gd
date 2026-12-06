@@ -10,6 +10,13 @@ func run() -> Array:
 	var parity = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/level_progression.json"))
 	for case in parity.cases:
 		var args: Dictionary = case.inputs
+		var safe := true
+		for value in [args.start_level, args.lines_cleared, args.lines_per_level, case.expected]:
+			if not is_finite(float(value)) or absf(float(value)) > float((1 << 53) - 1) or floor(float(value)) != float(value):
+				failures.append("progression JSON fixture requires exactly representable integer inputs")
+				safe = false
+		if not safe:
+			continue
 		if bridge.compute_speed_level(int(args.start_level), int(args.lines_cleared), bool(args.enabled), int(args.lines_per_level)) != int(case.expected):
 			failures.append("native progression must match Python oracle: %s" % str(case))
 	var frozen_setup := _setup("live_2d", "large", [10, 20], "classic", 1337, 1)

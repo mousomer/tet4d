@@ -112,20 +112,12 @@
     {
       "inputs": {
         "start_level": 1,
-        "lines_cleared": 9223372036854775807,
-        "enabled": true,
-        "lines_per_level": 1
-      },
-      "expected": 10
-    },
-    {
-      "inputs": {
-        "start_level": 1,
         "lines_cleared": 3,
         "enabled": true,
         "lines_per_level": 3
       },
       "expected": 2
     }
-  ]
+  ],
+  "wire_contract": "JSON numeric fixture integers must be exactly representable in binary64; machine integer overflow is tested directly in native C++."
 }

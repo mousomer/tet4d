@@ -24,7 +24,9 @@ ported calculation; Godot passes the dimension's `auto_speedup_enabled` and
 from the resulting current level, and displays it. Restart resets progress
 through the session's cleared-line count. This adds no setup editor or persisted
 field, changes no command transitions, scores, hashes, or replay trace schema,
-and does not transfer Python's semantic authority. Provider parity cases cover
+and does not transfer Python's semantic authority. Gameplay JSON parity inputs stay within the exact binary64 integer range;
+machine-width overflow boundaries are exercised directly in native tests.
+Provider parity cases cover
 thresholds, disabled progression, clamping, and malformed numeric bounds;
 Godot integration covers each dimension's snapshot, cadence, and restart.
 
