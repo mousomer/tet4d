@@ -26,7 +26,7 @@ def test_native_level_progression_corpus_matches_reference():
     assert len(corpus["cases"]) >= 14
     for case in corpus["cases"]:
         inputs = {key: _resolve(value, token) for key, value in case["inputs"].items()}
-        assert compute_speed_level(**inputs) == case["expected"]
+        assert compute_speed_level(**inputs) == _resolve(case["expected"], token)
 
 
 def test_corpus_integers_survive_binary64_decoding():

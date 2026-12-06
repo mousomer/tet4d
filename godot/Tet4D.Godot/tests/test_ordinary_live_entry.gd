@@ -37,6 +37,27 @@ func run() -> Array:
 	await tree.process_frame
 	_assert_ordinary_live_session(failures, app, TraceReplayAppScript.MODE_LIVE_3D, "menu Start")
 
+	app.set_process(false)
+	var model = app._hud._game_setup_model
+	model.set_mode(GameSetupSpecScript.MODE_2D)
+	model.select_progression(false, 3)
+	app._start_ordinary_live_mode(TraceReplayAppScript.MODE_LIVE_2D)
+	model.select_progression(true, 5)
+	app._current_snapshot["lines"] = 60
+	app._apply_live_progression(TraceReplayAppScript.MODE_LIVE_2D)
+	if int(app._current_snapshot["speed_level"]) != 1:
+		failures.append("active disabled progression must ignore later setup edits")
+	app._start_new_random_game()
+	if app._active_live_setup.get("progression", {}) != {"auto_speedup_enabled": false, "lines_per_level": 3}:
+		failures.append("Restart must retain the frozen progression preferences")
+	app._start_ordinary_live_mode(TraceReplayAppScript.MODE_LIVE_2D)
+	app._current_snapshot["lines"] = 60
+	app._apply_live_progression(TraceReplayAppScript.MODE_LIVE_2D)
+	if int(app._current_snapshot["speed_level"]) != 13:
+		failures.append("new play must apply custom clears and progress beyond level ten")
+	if app._live_bridge.gravity_interval_ms(2, 1000, 80, 2) != 250:
+		failures.append("Godot must route nonlinear gravity through the native curve function")
+
 	app._enter_replay_mode()
 	await tree.process_frame
 	if app._mode != TraceReplayAppScript.MODE_REPLAY or app._current_document == null:

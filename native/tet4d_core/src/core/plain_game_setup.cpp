@@ -1,3 +1,5 @@
+#include <cmath>
+#include <limits>
 #include "tet4d_core/plain_game_setup.hpp"
 
 #include <atomic>
@@ -5,17 +7,24 @@
 #include <random>
 
 namespace tet4d::core {
-int compute_speed_level(std::int64_t start_level, std::int64_t lines_cleared,
-                        bool enabled, std::int64_t lines_per_level) {
-    const auto start = std::clamp<std::int64_t>(start_level, PLAIN_SETUP_SPEED_MIN,
-                                              PLAIN_SETUP_SPEED_MAX);
-    if (!enabled) {
-        return static_cast<int>(start);
-    }
+std::int64_t compute_speed_level(std::int64_t start_level, std::int64_t lines_cleared,
+                                bool enabled, std::int64_t lines_per_level) {
+    const auto start = std::max<std::int64_t>(1, start_level);
+    if (!enabled) return start;
     const auto delta = std::max<std::int64_t>(0, lines_cleared) /
                        std::max<std::int64_t>(1, lines_per_level);
-    // Bound the increment before addition, including for INT64_MAX inputs.
-    return static_cast<int>(start + std::min<std::int64_t>(delta, PLAIN_SETUP_SPEED_MAX - start));
+    const auto headroom = std::numeric_limits<std::int64_t>::max() - start;
+    return start + std::min(delta, headroom);
+}
+
+double gravity_interval_ms(std::int64_t level, double base_ms, double min_ms, double exponent) {
+    // Invalid config must never create a zero, negative or nonfinite timer.
+    if (!std::isfinite(base_ms) || !std::isfinite(min_ms) ||
+        !std::isfinite(exponent) || base_ms <= 0 || min_ms <= 0 || exponent <= 0) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    const auto divisor = std::pow(static_cast<double>(std::max<std::int64_t>(1, level)), exponent);
+    return std::max(min_ms, std::floor(base_ms / divisor));
 }
 
 namespace {

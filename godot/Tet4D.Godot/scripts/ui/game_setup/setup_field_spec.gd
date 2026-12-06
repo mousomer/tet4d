@@ -2,12 +2,14 @@ extends RefCounted
 
 class_name SetupFieldSpec
 
+const CATEGORY_TIMING := "timing_preference"
 const CATEGORY_GAME_DEFINITION := "game_definition"
 const CATEGORY_CONTEXTUAL_GAME_DEFINITION := "contextual_game_definition"
 const CATEGORY_ADVANCED_GAMEPLAY_INPUT := "advanced_gameplay_input"
 const CATEGORY_PRESENTATION_PREFERENCE := "presentation_preference"
 
 const ALLOWED_CATEGORIES := [
+	CATEGORY_TIMING,
 	CATEGORY_GAME_DEFINITION,
 	CATEGORY_CONTEXTUAL_GAME_DEFINITION,
 	CATEGORY_ADVANCED_GAMEPLAY_INPUT,
@@ -48,21 +50,24 @@ const IDENTITY_SESSION := "session_identity"
 const IDENTITY_INPUT_PREFERENCE := "input_preference"
 const IDENTITY_PRESENTATION_PREFERENCE := "presentation_preference"
 const ALLOWED_IDENTITIES := [
+	"timing_preference",
 	IDENTITY_SESSION,
 	IDENTITY_INPUT_PREFERENCE,
 	IDENTITY_PRESENTATION_PREFERENCE,
 ]
 
 const IDENTITY_BY_CATEGORY := {
+	CATEGORY_TIMING: "timing_preference",
 	CATEGORY_GAME_DEFINITION: IDENTITY_SESSION,
 	CATEGORY_CONTEXTUAL_GAME_DEFINITION: IDENTITY_SESSION,
 	CATEGORY_ADVANCED_GAMEPLAY_INPUT: IDENTITY_INPUT_PREFERENCE,
 	CATEGORY_PRESENTATION_PREFERENCE: IDENTITY_PRESENTATION_PREFERENCE,
 }
 
-const ALLOWED_VALUE_TYPES := ["int", "enum", "shape_axis"]
-const ALLOWED_CONTROL_TYPES := ["selector", "stepper", "numeric_entry"]
+const ALLOWED_VALUE_TYPES := ["bool", "int", "enum", "shape_axis"]
+const ALLOWED_CONTROL_TYPES := ["toggle", "selector", "stepper", "numeric_entry"]
 const CONTROL_TYPES_BY_VALUE_TYPE := {
+	"bool": ["toggle"],
 	"int": ["selector", "stepper", "numeric_entry"],
 	"enum": ["selector"],
 	"shape_axis": ["stepper"],
@@ -239,7 +244,7 @@ static func _validate_control(
 
 
 static func _validate_range(failures: Array, spec_data: Dictionary, field_id: String, value_type: String) -> void:
-	if value_type == "enum":
+	if value_type in ["enum", "bool"]:
 		if spec_data.has("min") or spec_data.has("max"):
 			failures.append("%s: enum setup field must not declare min/max" % field_id)
 		return

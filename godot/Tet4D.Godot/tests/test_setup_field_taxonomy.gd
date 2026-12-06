@@ -9,17 +9,17 @@ const GameSetupPanelScript = preload("res://scripts/ui/game_setup/game_setup_pan
 const EXPECTED_FIELD_IDS := {
 	"live_2d": [
 		"board_preset", "board_axis_0", "board_axis_1",
-		"random_mode", "seed", "initial_speed_level",
+		"random_mode", "seed", "initial_speed_level", "auto_speedup_enabled", "lines_per_level",
 	],
 	"live_3d": [
 		"board_preset", "board_axis_0", "board_axis_1", "board_axis_2",
-		"piece_set", "random_mode", "seed", "initial_speed_level",
+		"piece_set", "random_mode", "seed", "initial_speed_level", "auto_speedup_enabled", "lines_per_level",
 		"translation_frame", "rotation_frame",
 	],
 	"live_4d": [
 		"board_preset", "board_axis_0", "board_axis_1", "board_axis_2",
 		"board_axis_3", "piece_set", "random_mode", "seed",
-		"initial_speed_level", "translation_frame", "rotation_frame",
+		"initial_speed_level", "auto_speedup_enabled", "lines_per_level", "translation_frame", "rotation_frame",
 	],
 }
 
@@ -202,6 +202,8 @@ func _check_range_conformance(failures: Array) -> void:
 
 func _expected_int_range(field_id: String) -> Array:
 	match field_id:
+		"lines_per_level":
+			return [1, INT64_MAX]
 		"seed":
 			return [GameSetupSpecScript.MIN_SEED, GameSetupSpecScript.MAX_SEED]
 		"initial_speed_level":
@@ -421,7 +423,7 @@ func _rendered_section_for(panel, control: Control) -> String:
 func _visible_value_controls(node: Node) -> Array:
 	var controls: Array = []
 	for child in node.get_children():
-		if (child is OptionButton or child is LineEdit) and (child as Control).is_visible_in_tree():
+		if (child is OptionButton or child is LineEdit or child is CheckBox) and (child as Control).is_visible_in_tree():
 			controls.append(child)
 		controls.append_array(_visible_value_controls(child))
 	return controls
@@ -437,6 +439,10 @@ func _control_for_field(panel, field_id: String):
 			return panel._random_selector
 		"seed":
 			return panel._seed_input
+		"auto_speedup_enabled":
+			return panel._progression_toggle
+		"lines_per_level":
+			return panel._clears_input
 		"initial_speed_level":
 			return panel._speed_selector
 		"translation_frame":

@@ -1773,6 +1773,8 @@ func _bundle_case_count() -> int:
 
 
 func _start_configured_live_game(setup: Dictionary, preserve_current_view: bool = false) -> void:
+	var native_setup := setup.duplicate(true)
+	native_setup.erase("progression")
 	_clear_practice()
 	_sync_control_frames_from_setup()
 	var mode_name := str(setup.get("mode", ""))
@@ -1780,15 +1782,15 @@ func _start_configured_live_game(setup: Dictionary, preserve_current_view: bool 
 	var validation: Dictionary = {}
 	match mode_name:
 		MODE_LIVE_2D:
-			validation = _live_bridge.live_2d_configure_checked(setup)
+			validation = _live_bridge.live_2d_configure_checked(native_setup)
 			configured = bool(validation.get("ok", false))
 			_live_2d_session_started = configured
 		MODE_LIVE_3D:
-			validation = _live_bridge.live_3d_configure_checked(setup)
+			validation = _live_bridge.live_3d_configure_checked(native_setup)
 			configured = bool(validation.get("ok", false))
 			_live_3d_session_started = configured
 		MODE_LIVE_4D:
-			validation = _live_bridge.live_4d_configure_checked(setup)
+			validation = _live_bridge.live_4d_configure_checked(native_setup)
 			configured = bool(validation.get("ok", false))
 			_live_4d_session_started = configured
 	if not configured:
@@ -1837,10 +1839,10 @@ func _gravity_interval_for_setup(setup: Dictionary) -> float:
 	var mode_name := str(setup.get("mode", ""))
 	var curve_key := "2d" if mode_name == MODE_LIVE_2D else ("3d" if mode_name == MODE_LIVE_3D else "4d_plus")
 	var curve: Dictionary = curves.get(curve_key, {})
-	var speed := clampi(int(setup.get("initial_speed_level", 1)), 1, 10)
-	var base_ms := int(curve.get("base_ms", int(DEFAULT_LIVE_GRAVITY_INTERVAL_SECONDS * 1000.0)))
-	var min_ms := int(curve.get("min_ms", base_ms))
-	return float(maxi(min_ms, int(base_ms / speed))) / 1000.0
+	var speed := int(setup.get("initial_speed_level", 1))
+	var base_ms := int(curve["base_ms"])
+	var min_ms := int(curve["min_ms"])
+	return _live_bridge.gravity_interval_ms(speed, base_ms, min_ms, float(curve["exponent"])) / 1000.0
 
 
 func _enter_live_2d_mode(preserve_current_view: bool = false) -> void:
@@ -2990,7 +2992,7 @@ func _apply_live_progression(mode_name: String) -> void:
 	var source_files: Dictionary = _bundle.get("config", {}).get("source_files", {})
 	var defaults: Dictionary = source_files["config/menu/defaults.json"]["payload"]
 	var mode_key := mode_name.trim_prefix("live_")
-	var progression: Dictionary = defaults["settings"][mode_key]
+	var progression: Dictionary = _active_live_setup.get("progression", defaults["settings"][mode_key])
 	var speed := _live_bridge.compute_speed_level(
 		int(_current_snapshot.get("initial_speed_level", 1)),
 		int(_current_snapshot.get("lines", 0)),

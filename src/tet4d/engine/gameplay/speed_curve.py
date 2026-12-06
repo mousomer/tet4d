@@ -1,19 +1,23 @@
 from __future__ import annotations
 
-from ..runtime.runtime_config import speed_curve_for_dimension
+from math import floor
+
+from ..runtime.runtime_config import gameplay_tuning_payload
+
+
+def evaluate_speed_curve(
+    level: int, *, base_ms: int, min_ms: int, exponent: float
+) -> int:
+    """Independent gravity mapping; exponent makes nonlinear tuning data-only."""
+    try:
+        divisor = max(1, int(level)) ** exponent
+    except OverflowError:
+        return min_ms
+    return max(min_ms, floor(base_ms / divisor))
 
 
 def gravity_interval_ms(speed_level: int, *, dimension: int) -> int:
-    """
-    Convert speed level (1..10) to gravity interval (ms), scaled by dimension.
-
-    Higher dimensions start slower at the same speed level:
-      - 2D: baseline
-      - 3D: slower than 2D
-      - 4D+: slower than 3D
-    """
-    level = max(1, min(10, int(speed_level)))
-
-    base_ms, min_ms = speed_curve_for_dimension(dimension)
-
-    return max(min_ms, base_ms // level)
+    key = "2d" if dimension <= 2 else "3d" if dimension == 3 else "4d_plus"
+    return evaluate_speed_curve(
+        speed_level, **gameplay_tuning_payload()["speed_curve"][key]
+    )
