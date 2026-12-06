@@ -112,6 +112,15 @@
     {
       "inputs": {
         "start_level": 1,
+        "lines_cleared": "MAX_INT",
+        "enabled": true,
+        "lines_per_level": 1
+      },
+      "expected": 10
+    },
+    {
+      "inputs": {
+        "start_level": 1,
         "lines_cleared": 3,
         "enabled": true,
         "lines_per_level": 3
@@ -119,5 +128,6 @@
       "expected": 2
     }
   ],
-  "wire_contract": "JSON numeric fixture integers must be exactly representable in binary64; machine integer overflow is tested directly in native C++."
+  "max_int_token": "MAX_INT",
+  "wire_contract": "JSON numbers decode as binary64, which cannot carry the machine's largest integer. Write that boundary as max_int_token; each reader substitutes its platform maximum (Python sys.maxsize, Godot INT64_MAX). Every other integer must round-trip through binary64 exactly."
 }
