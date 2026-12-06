@@ -10,7 +10,7 @@
 - Owner playtest: confirm restored level progression and gravity acceleration
   in ordinary 2D/3D/4D games. Native calculation follows the Python leveling
   oracle; Godot uses it for the current-level HUD and cadence. Delivery targets:
-  design and master. Learning remains educational-only. Progression settings editors remain deferred.
+  design and master. Learning remains educational-only. Progression settings are implemented under Game Setup → Advanced Game; delivery verification is in progress.
 
 - Outgoing verification: validate the actual pushed tree, reuse a matching local
   full-gate success while refreshing publication checks, and reject mismatched

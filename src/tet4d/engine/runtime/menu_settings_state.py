@@ -319,7 +319,7 @@ def default_mode_shared_gameplay_settings(mode_key: str) -> dict[str, Any]:
     normalized_mode = normalize_mode_key(mode_key)
     defaults = _default_settings_payload()
     mode_settings = mode_settings_view(defaults.get("settings"), normalized_mode)
-    return coerce_shared_gameplay_settings(mode_settings)
+    return coerce_shared_gameplay_settings(mode_settings, mode_key=normalized_mode)
 
 
 def mode_shared_gameplay_settings(mode_key: str) -> dict[str, Any]:
@@ -410,7 +410,9 @@ def save_shared_gameplay_settings(
     for mode_key, mode_settings in iter_all_mode_settings(payload):
         defaults = default_mode_shared_gameplay_settings(mode_key)
         mode_settings.update(
-            coerce_shared_gameplay_settings(raw_values, defaults=defaults)
+            coerce_shared_gameplay_settings(
+                raw_values, defaults=defaults, mode_key=mode_key
+            )
         )
     return _sanitize_and_save_payload(payload)
 

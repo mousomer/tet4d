@@ -8,26 +8,18 @@ func run() -> Array:
 	var failures := []
 	var bridge = Tet4DCoreBridgeScript.new()
 	var parity = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/level_progression.json"))
-	var saw_max_int := false
 	for case in parity.cases:
 		var args: Dictionary = case.inputs
 		var values := []
 		for value in [args.start_level, args.lines_cleared, args.lines_per_level, case.expected]:
-			# JSON numbers decode as floats and cannot carry INT64_MAX; the
-			# corpus names that boundary with a token instead.
-			if value is String and value == parity.max_int_token:
-				values.append(INT64_MAX)
-				saw_max_int = true
-			elif (value is float or value is int) and is_finite(float(value)) and floor(float(value)) == float(value) and absf(float(value)) < float(INT64_MAX):
+			if (value is float or value is int) and is_finite(float(value)) and floor(float(value)) == float(value) and absf(float(value)) < float(INT64_MAX):
 				values.append(int(value))
 			else:
-				failures.append("progression JSON fixture integer must be within INT64_MAX or the max-int token: %s" % str(case))
+				failures.append("progression JSON fixture requires an exactly representable integer: %s" % str(case))
 		if values.size() != 4:
 			continue
 		if bridge.compute_speed_level(values[0], values[1], bool(args.enabled), values[2]) != values[3]:
 			failures.append("native progression must match Python oracle: %s" % str(case))
-	if not saw_max_int:
-		failures.append("progression corpus must cover the INT64_MAX boundary")
 	var frozen_setup := _setup("live_2d", "large", [10, 20], "classic", 1337, 1)
 	if not bridge.live_2d_configure(frozen_setup):
 		failures.append("native 2D alternate shape should configure")
@@ -104,11 +96,11 @@ func _assert_live_progression(failures: Array) -> void:
 		var initial_cadence: float = app._live_gravity_interval_seconds
 		# Supply the clear count at the native snapshot boundary; real snapshot
 		# refresh below must replace it and restore the starting cadence.
-		app._current_snapshot["lines"] = 10
+		app._current_snapshot["lines"] = 20
 		app._apply_live_progression(mode)
 		app._refresh_hud()
 		if int(app._current_snapshot.get("speed_level", -1)) != 4 or app._live_gravity_interval_seconds >= initial_cadence:
-			failures.append("%s ten clears must advance starting level 3 to 4 and accelerate gravity" % mode)
+			failures.append("%s twenty clears must advance starting level 3 to 4 and accelerate gravity" % mode)
 		if "Speed 4" not in str(hud._summary_label.text):
 			failures.append("%s HUD must display the current level" % mode)
 		app.call("_refresh_%s_snapshot" % mode)

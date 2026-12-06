@@ -552,3 +552,16 @@ def _bot_defaults_by_mode() -> dict[str, dict[str, int]]:
 
 def bot_defaults_by_mode() -> dict[str, dict[str, int]]:
     return deepcopy(_bot_defaults_by_mode())
+
+
+def progression_limits() -> tuple[int, int]:
+    limits = _defaults_payload()["progression_limits"]["lines_per_level"]
+    return int(limits["min"]), int(limits["max"])
+
+
+def progression_defaults_for_mode(mode_key: str) -> tuple[bool, int]:
+    settings = _defaults_payload()["settings"]
+    if mode_key not in settings:
+        raise ValueError("Unknown progression mode")
+    entry = settings[mode_key]
+    return bool(entry["auto_speedup_enabled"]), int(entry["lines_per_level"])

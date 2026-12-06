@@ -917,7 +917,7 @@ def _render_global_settings_section(
         path_value
         for path_value in _iter_leaf_paths(defaults_payload)
         if path_value[0] not in {"version", "last_mode"}
-        and not path_value[0].startswith("settings.")
+        and not path_value[0].startswith(("settings.", "progression_limits."))
     ]
     explosion_default_rows = [
         path_value
