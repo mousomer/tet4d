@@ -10,8 +10,9 @@ Owner approval: 2026-12-06
 
 The owner approved sound, sequential completion popping/falling and an intact-cell
 endgame explosion, including board-confined motion first and screen-wide release
-second. Deliver on design, after Stage 56H and the remaining baseline visual
-defects are stabilized. P5 is graphical-language phase numbering, not the
+second. Deliver on design after applicable baseline defects and playability
+are dispositioned under graphical_language_adoption.md. Review legacy Stage
+56 requirements; blanket Stage 56H/56I completion is not a prerequisite. P5 is graphical-language phase numbering, not the
 spatial-intuition programme's research P5. P4 projections remain an independent
 experiment; ordinary W slices are the baseline. Luminous and Concept A/B remain
 the visual baseline; do not reopen cockpit layout or invent another theme.

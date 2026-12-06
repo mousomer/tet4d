@@ -14,6 +14,16 @@ Source evidence:
 - Stage 56 contract:
   `docs/tasks/live_4d_cockpit_convergence.md`
 
+## Design-branch reconciliation (owner, 2026-12-06)
+
+Retain this repair plan as requirement and evidence input. The controlling
+design sequence is `docs/plans/graphical_language_adoption.md`; both new
+Concepts A/B are approved (A default, B selectable). The old 190/200 choice
+is superseded for design. Review remaining tests against the current cockpit;
+no blanket 56H/56I gate. Audio and completion/endgame effects now belong to
+`docs/plans/gameplay_audiovisual_feedback.md`, not a reopened 56H-R exception.
+Historical repair status and governance evidence remain unchanged.
+
 ## Purpose
 
 Stage 56H was intended to be the human sustained-playability, key/action

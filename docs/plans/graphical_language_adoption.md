@@ -27,6 +27,34 @@ Prepared: 2026-11-24
   policy). Layout never depends on the theme: one cockpit serves every
   theme.
 
+## Owner decision (2026-12-06): current design baseline and legacy reconciliation
+
+Concepts A and B are both approved for this development stage. A remains
+the default; B remains selectable. No single-layout winner or further
+conceptual redesign is required before audiovisual work. This confirms
+layout direction, not blanket runtime, accessibility or platform acceptance.
+Fix demonstrated defects within these layouts.
+
+This adoption plan controls design-branch implementation sequencing within
+the professional programme. The older Stage 56A–56I, 57–59 plans supply
+requirements, defect records and acceptance evidence for review, not an
+automatic serial-stage prerequisite. The old 190/200 layout comparison and
+incompatible fixed cockpit allocations are superseded for design. Preserve
+gameplay, input, lifecycle, deterministic, accessibility and geometry
+contracts. Review remaining legacy requirements individually; do not close
+unreviewed defects or discard historical evidence.
+
+Current delivery order:
+1. Reconcile legacy requirements (record source, disposition, replacement
+   authority and evidence or remaining test); adapt existing playability sheet.
+2. Resolve or explicitly disposition demonstrated baseline defects using
+   visual_cleanup_completion.md; accept applicable baseline playability.
+3. Implement approved P5 AV0–AV9 within A/B. No blanket Stage 56H/56I
+   completion or obsolete A/B selection is a gate.
+4. Perform integrated gameplay and audiovisual acceptance; deliver accepted
+   scope to master. Baseline cleanup can be delivered separately before P5.
+P4 projections and future Tron remain independent.
+
 ## Future Tron language (owner, 2026-12-03)
 
 Preserve elements of Tron independently of the retired theme ID. Luminous and
@@ -37,7 +65,7 @@ undecided. This planned work does not reopen P3 theme migration.
 
 ## Phases
 
-Each phase is one PR, and each changes what the player sees.
+Each P0–P4 phase is a bounded work package; P5 explicitly spans multiple PRs.
 
 ### P0 — Spec (this PR)
 Commit the concept images, the graphical-language spec and this plan.
@@ -337,8 +365,10 @@ continue to own the cockpit layout.
 See [gameplay audiovisual feedback](gameplay_audiovisual_feedback.md) for the
 AV0–AV9 sequence: shared sound events, sequential cell popping followed by
 falling in the same spatial order, and persistent intact-cell endgame motion
-(board-confined first, screen-wide second). Begin after baseline cleanup and
-Stage 56H acceptance. This phase spans multiple bounded PRs; P4 is independent.
+(board-confined first, screen-wide second). Begin after applicable baseline
+cleanup and playability acceptance under the current design sequence, not
+blanket legacy Stage 56H/56I closure. This phase spans multiple bounded PRs;
+P4 is independent.
 No gameplay/geometry or cockpit-layout authority transfer is implied.
 
 ## Invariants for every phase

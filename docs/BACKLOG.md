@@ -65,7 +65,11 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   [AV0–AV9 plan](plans/gameplay_audiovisual_feedback.md) covers sounds,
   sequential completed-cell popping and same-order survivor falling, and
   persistent intact-cell endgame release (board-confined, then screen-wide).
-  Implementation and acceptance pending; start after baseline cleanup.
+  Implementation and acceptance pending; start after reviewed baseline cleanup.
+- Design reconciliation (owner 2026-12-06): A default and B selectable are
+  approved for this stage; supersede the old 190/200 decision. Review legacy
+  requirements and adapt acceptance under the graphical adoption plan; no
+  blanket legacy 56H/56I gate.
 
 - Review Concept B at 440 × 330 points with larger five-slice labels and the
   keyboard-accessible board and objective details.
@@ -564,8 +568,9 @@ is not a canonical design workflow and its generated captures remain untracked.
 
 ### Stage 56 cockpit completion
 
-Task contract: `docs/tasks/live_4d_cockpit_convergence.md`. Stage 56H is the
-next acceptance boundary.
+Legacy task contract: `docs/tasks/live_4d_cockpit_convergence.md`. For design,
+review applicable acceptance requirements under the graphical adoption plan;
+Stage 56 chronology below is retained as evidence, not a serial gate.
 
 Complete the accepted cockpit direction through serial green stages. Stage
 56A repaired the Live-4D orientation rosette as a passive consumer of the
@@ -616,9 +621,9 @@ magnification reference alongside the menu's 1280×720 pt reference.
 Helper keycaps/actions remain at least 22 px in every density; internal help
 scrolling preserves NEXT/HOLD visibility. Check the larger typography during
 the outstanding manual acceptance.
-Stage 56H is a gameplay/product acceptance checkpoint,
-not a release gate; Stage 56I polish, the 190/200 A/B choice, and cockpit
-refinement continue after it.
+Stage 56H historically defined a gameplay/product acceptance checkpoint,
+not a release gate. For design, the 190/200 choice is superseded by approved
+Concepts A/B; review remaining polish against the current adoption plan.
 Stage 56H-R3 and the R1.3 guide-state follow-up are implemented together:
 NEXT/HOLD fit one unscrolled deck row at 1440×900 in 2D/3D/4D (R3.1), the
 primary live line carries only player state (R3.2), the game product hides

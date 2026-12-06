@@ -1,5 +1,11 @@
 # Stage 56H playability pre-review (agent playtest)
 
+Owner update 2026-12-06: historical findings below are retained for review
+against the current design adoption plan. The old 190/200 comparison is
+superseded for design by approved Concepts A/B; sound, completion and endgame
+animation findings are assigned to `gameplay_audiovisual_feedback.md`. Other
+findings require individual disposition; this note does not assert acceptance.
+
 An agent played the Godot game build on 2026-09-25 and recorded what it found.
 This is input to Stage 56H, not the Stage 56H human playability acceptance. It
 changes no acceptance criterion, and the 190/200 human A/B choice stays open.
