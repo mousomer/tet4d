@@ -367,11 +367,11 @@ func configured_live_setup(mode: String) -> Dictionary:
 	if (
 		_game_setup_model == null
 		or not _game_setup_model.has_method("is_valid")
-		or not _game_setup_model.has_method("canonical_session_setup")
+		or not _game_setup_model.has_method("launch_setup")
 		or not _game_setup_model.is_valid(mode)
 	):
 		return {}
-	return _game_setup_model.canonical_session_setup(mode).duplicate(true)
+	return _game_setup_model.launch_setup(mode).duplicate(true)
 
 
 # tet4d-semantic-boundary: allow adapter-routing

@@ -630,8 +630,14 @@ int main(int argc, char** argv) {
     require(tet4d::core::compute_speed_level(4, 100, false, 10) == 4 &&
                 tet4d::core::compute_speed_level(0, -5, true, 10) == 1 &&
                 tet4d::core::compute_speed_level(1, 2, true, 0) == 3 &&
-                tet4d::core::compute_speed_level(9, std::numeric_limits<std::int64_t>::max(), true, 1) == 10,
+                tet4d::core::compute_speed_level(9, std::numeric_limits<std::int64_t>::max(), true, 1) == std::numeric_limits<std::int64_t>::max(),
             "disabled progression, malformed bounds, and saturation must match Python");
+    require(tet4d::core::compute_speed_level(9, 60, true, 20) == 12,
+            "earned levels must continue beyond ten");
+    require(tet4d::core::gravity_interval_ms(2, 1000, 80, 1) == 500 &&
+            tet4d::core::gravity_interval_ms(2, 1000, 80, 2) == 250 &&
+            tet4d::core::gravity_interval_ms(1000, 1000, 80, 2) == 80,
+            "gravity curve exponent and cadence floor are independent of level progression");
     if (argc >= 2 && std::string(argv[1]) == "--pilot-stable-hash") {
         test_stable_hash_pilot();
         return 0;

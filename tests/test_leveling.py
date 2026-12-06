@@ -48,7 +48,7 @@ def test_compute_speed_level_lines_per_level_is_clamped_to_one() -> None:
     )
 
 
-def test_compute_speed_level_caps_at_max_level() -> None:
+def test_compute_speed_level_continues_beyond_ten() -> None:
     assert (
         compute_speed_level(
             start_level=9,
@@ -56,7 +56,7 @@ def test_compute_speed_level_caps_at_max_level() -> None:
             enabled=True,
             lines_per_level=5,
         )
-        == 10
+        == 19
     )
 
 

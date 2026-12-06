@@ -4,8 +4,8 @@ class_name GameSetupStore
 
 const PersistentFileReplacementScript = preload("res://scripts/persistence/persistent_file_replacement.gd")
 
-const SCHEMA_VERSION := 4
-const LEGACY_SCHEMA_VERSIONS := [1, 2, 3]
+const SCHEMA_VERSION := 5
+const LEGACY_SCHEMA_VERSIONS := [1, 2, 3, 4]
 const DEFAULT_PATH := "user://game_setup.json"
 const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
 
@@ -68,6 +68,8 @@ func _default_entry(mode: String) -> Dictionary:
 		"random_mode": GameSetupSpecScript.RANDOM_MODE_FIXED_SEED,
 		"seed": GameSetupSpecScript.DEFAULT_SEED,
 		"initial_speed_level": GameSetupSpecScript.MIN_SPEED_LEVEL,
+		"auto_speedup_enabled": GameSetupSpecScript.progression_defaults(mode)["auto_speedup_enabled"],
+		"lines_per_level": int(GameSetupSpecScript.progression_defaults(mode)["lines_per_level"]),
 		# Default to camera-relative movement; preserve explicitly saved absolute preferences.
 		"translation_frame": "relative",
 		"rotation_frame": "relative",
@@ -85,9 +87,9 @@ func _migrate_entry(mode: String, raw, schema_version: int) -> Dictionary:
 		result["board_shape"] = _decode_shape(entry.get("board_shape"))
 	elif GameSetupSpecScript.is_supported(mode, str(entry.get("board_preset_id", ""))):
 		result["board_shape"] = (GameSetupSpecScript.preset(mode, str(entry.get("board_preset_id", ""))).get("shape", []) as Array).duplicate()
-	for key in ["piece_set_id", "random_mode", "seed", "initial_speed_level", "translation_frame", "rotation_frame"]:
+	for key in ["piece_set_id", "random_mode", "seed", "initial_speed_level", "auto_speedup_enabled", "lines_per_level", "translation_frame", "rotation_frame"]:
 		if entry.has(key):
-			result[key] = _decoded_integer(entry.get(key)) if key in ["seed", "initial_speed_level"] else entry.get(key)
+			result[key] = _decoded_integer(entry.get(key)) if key in ["seed", "initial_speed_level", "lines_per_level"] else entry.get(key)
 	var shape = result.get("board_shape", [])
 	result["board_preset_id"] = GameSetupSpecScript.preset_id_for_shape(mode, shape) if shape is Array else ""
 	return result
@@ -108,6 +110,8 @@ func _is_current_entry(value) -> bool:
 		and typeof(entry.get("random_mode")) == TYPE_STRING
 		and typeof(entry.get("seed")) == TYPE_INT
 		and typeof(entry.get("initial_speed_level")) == TYPE_INT
+		and typeof(entry.get("auto_speedup_enabled")) == TYPE_BOOL
+		and GameSetupSpecScript.is_valid_clears(entry.get("lines_per_level"))
 		and str(entry.get("translation_frame", "relative")) in ["relative", "absolute"]
 		and str(entry.get("rotation_frame", "relative")) in ["relative", "absolute"]
 	)

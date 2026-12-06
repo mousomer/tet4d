@@ -62,7 +62,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "9e5cfc266cfa43cfa0d17c51d9080cf39fc7a2677d72f0ad54b91205c78aa902",
+  "combined_digest": "215cbd95b424f53fdddacc44ab456ebe05899f8f40aa8afcf13961161d90746d",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -134,7 +134,7 @@
     "config/audio/sfx.json": "51fe79da76d6bd5207e1c791b9a9dccf56884d3937d7a71591276f028290e7f3",
     "config/gameplay/piece_sets_nd.json": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242",
     "config/gameplay/score_analyzer.json": "eb720c5a9c7b1b2f7f0dce635a82eecbf62a88559437ee990c6828f42610fe42",
-    "config/gameplay/tuning.json": "e239eee4afa6076f7eb53dacb3eaf58854f204c91a3b1265560b13625784c647",
+    "config/gameplay/tuning.json": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d",
     "config/governance/project.json": "8c0eb285ade81f9d2d044d882cf4d1def995a6ee58e50badbd9d000d6d2ebae5",
     "config/governance/workspace.lock.json": "2aab71e9fbe41e8f9a7efe9363f8e095863f1952e8302773aeb9c403a1726762",
     "config/help/action_map.json": "752c469f6ab741fe4dbc570baae008db79ac1f04abbd66e77b0055b544147ff1",
@@ -144,7 +144,7 @@
     "config/help/topics.json": "a5cde33fc950107e2e84a15c4cb45e9919d7d6a7ae8f4f9d8ad35d9b79703ad8",
     "config/keybindings/catalog.json": "92ece8f1c787c0c84e1189dbd94f3ec5e520f12c20f6e6002c51623c1ae7ad41",
     "config/keybindings/defaults.json": "828e0520fa2fb9e92cacc6a1cb5037f0c498c1bad1ab54b765fd80b3bf3cc917",
-    "config/menu/defaults.json": "8efca9c309300eaa16a80b42c0a795fecce70971dabfa2b5ad815736f5341979",
+    "config/menu/defaults.json": "d8bc0901ed7dd2158f8dc2f14e40a2521acf12f5a5dcfd4c8842dd9b89dc6c2f",
     "config/menu/structure.json": "94a52df1986dcf9194c3704ba6e68c4cb43b53addc9251c3f22707b26b1a6e7a",
     "config/playbot/policy.json": "8b3aa9f093e7123ca7dcbf68d0d4d484fafe7b30c816bbbf9d8141e990ba45ea",
     "config/project/backlog_debt.json": "b5837703b4190a1f7fd149f6ae0f52653282f95663b495a0de2ba1584d329581",
@@ -157,7 +157,7 @@
     "config/project/policy/manifests/replay_manifest.json": "04bd5feb7c312f94043585b09eb62d5707075861c13660697f4599b14ae81395",
     "config/project/policy/manifests/sanitation_references.json": "5034a7dcbb7c4c3678c6412719d4f5163edb9358b53269524844ebcb8e47f44c",
     "config/project/policy/manifests/secret_scan.json": "719c0d7f5792df85d3d7a773a90703c1bd9c46b88c101aa072fe5ed3f9c3414c",
-    "config/project/policy_pack.json": "2caec1088236859c08a82e1795e26e5d26735aa55898be84763a514a01ac04e0",
+    "config/project/policy_pack.json": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c",
     "config/topology/designer_presets.json": "aa580530ae440285615e6f4d27f168a637efd481dfe688de4580fdfd16957a6a",
     "config/topology/lab_menu.json": "66dca73fdd7d141d6d2d001c1af0da6a5718b5cde6bd01d471502089b468110c",
     "config/tutorial/lessons.json": "54b4c6d166ca55d309d8eeb024a98f7c7c7bb9f6a7444f6170ab35d3cf6538dd",
@@ -1906,21 +1906,24 @@
         "speed_curve": {
           "2d": {
             "base_ms": 1000,
+            "exponent": 1.0,
             "min_ms": 80
           },
           "3d": {
             "base_ms": 1350,
+            "exponent": 1.0,
             "min_ms": 110
           },
           "4d_plus": {
             "base_ms": 1700,
+            "exponent": 1.0,
             "min_ms": 140
           }
         },
         "version": 1
       },
       "payload_included": true,
-      "sha256": "e239eee4afa6076f7eb53dacb3eaf58854f204c91a3b1265560b13625784c647"
+      "sha256": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d"
     },
     "config/governance/project.json": {
       "category": "config",
@@ -6121,7 +6124,7 @@
             "height": 20,
             "kick_level_id": "off",
             "kick_level_index": 0,
-            "lines_per_level": 10,
+            "lines_per_level": 20,
             "piece_set_index": 0,
             "random_mode_id": "fixed_seed",
             "random_mode_index": 0,
@@ -6160,7 +6163,7 @@
             "height": 18,
             "kick_level_id": "off",
             "kick_level_index": 0,
-            "lines_per_level": 10,
+            "lines_per_level": 20,
             "piece_set_index": 0,
             "random_mode_id": "fixed_seed",
             "random_mode_index": 0,
@@ -6200,7 +6203,7 @@
             "height": 20,
             "kick_level_id": "off",
             "kick_level_index": 0,
-            "lines_per_level": 10,
+            "lines_per_level": 20,
             "piece_set_index": 0,
             "random_mode_id": "fixed_seed",
             "random_mode_index": 0,
@@ -6218,7 +6221,7 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "8efca9c309300eaa16a80b42c0a795fecce70971dabfa2b5ad815736f5341979"
+      "sha256": "d8bc0901ed7dd2158f8dc2f14e40a2521acf12f5a5dcfd4c8842dd9b89dc6c2f"
     },
     "config/menu/structure.json": {
       "category": "menu_defaults",
@@ -10013,7 +10016,7 @@
       "format": "json",
       "payload_included": false,
       "payload_omitted_reason": "Governance policy pack is indexed by digest; source file remains the machine-readable authority.",
-      "sha256": "2caec1088236859c08a82e1795e26e5d26735aa55898be84763a514a01ac04e0"
+      "sha256": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c"
     },
     "config/topology/designer_presets.json": {
       "category": "topology_defaults",

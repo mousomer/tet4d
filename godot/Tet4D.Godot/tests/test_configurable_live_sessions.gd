@@ -103,11 +103,11 @@ func _assert_live_progression(failures: Array) -> void:
 		var initial_cadence: float = app._live_gravity_interval_seconds
 		# Supply the clear count at the native snapshot boundary; real snapshot
 		# refresh below must replace it and restore the starting cadence.
-		app._current_snapshot["lines"] = 10
+		app._current_snapshot["lines"] = 20
 		app._apply_live_progression(mode)
 		app._refresh_hud()
 		if int(app._current_snapshot.get("speed_level", -1)) != 4 or app._live_gravity_interval_seconds >= initial_cadence:
-			failures.append("%s ten clears must advance starting level 3 to 4 and accelerate gravity" % mode)
+			failures.append("%s twenty clears must advance starting level 3 to 4 and accelerate gravity" % mode)
 		if str(hud._cockpit_stat_labels[2].text) != "4":
 			failures.append("%s HUD must display the current level" % mode)
 		app._refresh_live_snapshot(mode)

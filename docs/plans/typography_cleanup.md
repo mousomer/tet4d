@@ -184,3 +184,6 @@ snapshot contained 1,786 source files with digest
 `5a86abd73e872f726cda0ecf6946e928c46b34d39f3d6c55114bd27882b95e87`;
 comparison after exit found no source changes during verification. Final
 handoff/evidence wording is checked separately as documentation-only bookkeeping.
+
+Configurable progression places its toggle and integer entry in Advanced Game.
+The collapsed ordinary surface and its existing typography lock remain unchanged.

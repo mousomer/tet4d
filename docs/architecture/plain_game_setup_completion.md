@@ -218,3 +218,26 @@ topology, piece-generation, or scoring logic.
 Random-shape generation, debug bags, True 4D 6/7/8-cell production exposure,
 topology setup, bots, kicks, challenge/progression editors, and all later Stage
 51/52 work remain deferred.
+
+## Configurable automatic progression
+
+Game Setup → Advanced Game persists automatic progression and clears per level independently for
+each dimension in user://game_setup.json (schema 5, migrating schemas 1–4).
+Canonical config/menu/defaults.json supplies defaults: enabled, 20 clears.
+These wall-clock scheduling preferences travel in a separate progression envelope;
+they are frozen at Start and retained on Restart. They are excluded from native
+command-driven session identity and stripped before strict setup validation.
+Levels have no gameplay ceiling. Native integer saturation remains a machine
+safety boundary, covered through the symbolic MAX_INT fixture, never a raw JSON
+number. Gravity is a separate native function: base_ms / level^exponent, floored
+to min_ms. All three parameters live per dimension in config/gameplay/tuning.json;
+exponent defaults to 1 and allows nonlinear acceleration without changing callers.
+The configured minimum interval limits cadence, not earned levels. Starting-speed
+selection retains its existing 1–10 setup contract; progression continues beyond it.
+
+The setup taxonomy declares a timing_preference category/identity for these
+wall-clock rules, distinct from native command-session identity. The bool/toggle
+and positive integer controls participate in focus and launch validation.
+
+Progression controls use the existing Advanced Game disclosure and scroll policy.
+The ordinary setup remains compact; enlarged UI must keep every input reachable.

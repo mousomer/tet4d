@@ -136,3 +136,11 @@ covered 2D, 3D, and 4D setup surfaces plus the disabled 4D W=1 True-4D error
 state. The completion gate includes generated-contract freshness, native build
 and tests, Godot 4.7 verification, governance/documentation checks, sanitation,
 and the full repository verification command.
+
+Progression preferences use schema 5: enabled and positive clears-per-level are
+per-mode last-valid values. Schemas 1–4 inherit canonical menu defaults. Invalid
+clears block Start and cannot overwrite the saved valid entry. The separate
+progression envelope is frozen for play/restart, outside native session identity.
+
+Automatic progression and Clears per level appear under Advanced Game, preserving
+the compact ordinary setup surface at desktop and enlarged UI sizes.

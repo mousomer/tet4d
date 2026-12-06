@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from math import isfinite
 from typing import Any
 
 from .settings_schema import (
@@ -44,12 +45,17 @@ def validate_audio_sfx_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return {"version": payload["version"], "events": events}
 
 
-def _validate_speed_curve(raw_speed_curve: object) -> dict[str, dict[str, int]]:
+def _validate_speed_curve(raw_speed_curve: object) -> dict[str, dict[str, int | float]]:
     speed_curve = require_object(raw_speed_curve, path="gameplay.speed_curve")
-    validated_speed_curve: dict[str, dict[str, int]] = {}
+    validated_speed_curve: dict[str, dict[str, int | float]] = {}
     for key in ("2d", "3d", "4d_plus"):
         entry = require_object(speed_curve.get(key), path=f"gameplay.speed_curve.{key}")
         validated_speed_curve[key] = {
+            "exponent": require_number(
+                entry.get("exponent"),
+                path=f"gameplay.speed_curve.{key}.exponent",
+                min_value=0.0,
+            ),
             "base_ms": require_int(
                 entry.get("base_ms"),
                 path=f"gameplay.speed_curve.{key}.base_ms",
@@ -61,6 +67,9 @@ def _validate_speed_curve(raw_speed_curve: object) -> dict[str, dict[str, int]]:
                 min_value=1,
             ),
         }
+    for key, curve in validated_speed_curve.items():
+        if not isfinite(curve["exponent"]) or curve["exponent"] <= 0:
+            raise RuntimeError(f"gameplay.speed_curve.{key}.exponent must be positive")
     return validated_speed_curve
 
 

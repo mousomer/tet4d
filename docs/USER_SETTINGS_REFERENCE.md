@@ -131,7 +131,7 @@ Shared gameplay rules, animation timing, and pace controls.
 - `settings.2d.endgame_relic_speed_percent`: `100`; integer; range: 25..200
 - `settings.2d.endgame_shatter_speed_percent`: `100`; integer; range: 25..200
 - `settings.2d.auto_speedup_enabled`: `true`; choices: 0=Off, 1=On
-- `settings.2d.lines_per_level`: `10`
+- `settings.2d.lines_per_level`: `20`
 - `settings.2d.rotation_animation_mode`: `"rigid_piece_rotation"`; string; options: cellwise_sliding, rigid_piece_rotation
 - `settings.2d.rotation_animation_duration_ms_2d`: `300`; integer; range: 0..600
 - `settings.2d.rotation_animation_duration_ms_nd`: `300`; integer; range: 0..600
@@ -179,7 +179,7 @@ Shared gameplay rules, animation timing, and pace controls.
 - `settings.3d.endgame_relic_speed_percent`: `100`; integer; range: 25..200
 - `settings.3d.endgame_shatter_speed_percent`: `100`; integer; range: 25..200
 - `settings.3d.auto_speedup_enabled`: `true`; choices: 0=Off, 1=On
-- `settings.3d.lines_per_level`: `10`
+- `settings.3d.lines_per_level`: `20`
 - `settings.3d.rotation_animation_mode`: `"rigid_piece_rotation"`; string; options: cellwise_sliding, rigid_piece_rotation
 - `settings.3d.rotation_animation_duration_ms_2d`: `300`; integer; range: 0..600
 - `settings.3d.rotation_animation_duration_ms_nd`: `300`; integer; range: 0..600
@@ -229,7 +229,7 @@ Shared gameplay rules, animation timing, and pace controls.
 - `settings.4d.endgame_relic_speed_percent`: `100`; integer; range: 25..200
 - `settings.4d.endgame_shatter_speed_percent`: `100`; integer; range: 25..200
 - `settings.4d.auto_speedup_enabled`: `true`; choices: 0=Off, 1=On
-- `settings.4d.lines_per_level`: `10`
+- `settings.4d.lines_per_level`: `20`
 - `settings.4d.rotation_animation_mode`: `"rigid_piece_rotation"`; string; options: cellwise_sliding, rigid_piece_rotation
 - `settings.4d.rotation_animation_duration_ms_2d`: `300`; integer; range: 0..600
 - `settings.4d.rotation_animation_duration_ms_nd`: `300`; integer; range: 0..600
