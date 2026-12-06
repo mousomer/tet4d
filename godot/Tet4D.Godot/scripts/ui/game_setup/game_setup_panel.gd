@@ -769,7 +769,7 @@ func _reveal_first_blocking_field() -> void:
 func _section_for_error_path(path: String) -> String:
 	if path.begins_with("$.board_shape"):
 		return SECTION_BOARD
-	if path == "$.seed" or path == "$.random_mode":
+	if path in ["$.seed", "$.random_mode", "$.auto_speedup_enabled", "$.lines_per_level"]:
 		return SECTION_ADVANCED
 	return ""
 
@@ -781,6 +781,10 @@ func _control_for_error_path(path: String) -> Control:
 			return _axis_inputs[axis_index]
 		return _axis_inputs[0] if not _axis_inputs.is_empty() else null
 	match path:
+		"$.auto_speedup_enabled":
+			return _progression_toggle
+		"$.lines_per_level":
+			return _clears_input
 		"$.seed":
 			return _seed_input
 		"$.random_mode":
@@ -925,6 +929,7 @@ func _build_progression_group(layout: VBoxContainer) -> void:
 	clears_label.text = "Clears per level"
 	layout.add_child(clears_label)
 	_clears_input = LineEdit.new()
+	_clears_input.tooltip_text = "Enter a positive whole number of clears."
 	layout.add_child(_clears_input)
 	_clears_input.text_changed.connect(func(_value: String) -> void: _on_progression_changed())
 	_register_focus_control(_clears_input)

@@ -135,3 +135,7 @@ progression envelope is frozen for play/restart, outside native session identity
 
 Automatic progression and Clears per level appear under Advanced Game, preserving
 the compact ordinary setup surface at desktop and enlarged UI sizes.
+
+Invalid clears retain the last-valid preferences, disable Start, and mark
+Advanced Game as invalid. Reveal problem opens that section and focuses the
+clears entry so a hidden invalid preference can always be corrected.

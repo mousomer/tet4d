@@ -24,6 +24,7 @@ func run() -> Array:
 	await _check_advanced_game_disclosure(failures)
 	await _check_controls_disclosure(failures)
 	await _check_blocked_launch_recovery(failures)
+	await _check_progression_recovery(failures)
 	await _check_deterministic_isolation(failures)
 	await _check_navigation(failures)
 	return failures
@@ -635,3 +636,30 @@ func _is_within_scroll(scroll: ScrollContainer, control: Control) -> bool:
 	var viewport_rect := Rect2(scroll.global_position, scroll.size)
 	var control_rect := control.get_global_rect()
 	return viewport_rect.intersects(control_rect)
+
+
+func _check_progression_recovery(failures: Array) -> void:
+	for mode in GameSetupSpecScript.modes():
+		var harness := await _make_panel(mode)
+		var panel = harness["panel"]
+		var model = harness["model"]
+		var tree: SceneTree = harness["tree"]
+		var previous: Dictionary = model.selected_progression()
+		panel.set_section_expanded(panel.SECTION_ADVANCED, true)
+		panel._clears_input.text = "0"
+		panel._on_progression_changed()
+		panel.set_section_expanded(panel.SECTION_ADVANCED, false)
+		await _settle(tree)
+		if not panel._start_button.disabled:
+			failures.append("%s: invalid clears must block Start" % mode)
+		if model.last_valid_entries()[mode]["lines_per_level"] != previous["lines_per_level"]:
+			failures.append("%s: invalid clears must retain last-valid preferences" % mode)
+		panel.reveal_problem_control().pressed.emit()
+		await _settle(tree)
+		if not panel.is_section_expanded(panel.SECTION_ADVANCED) or tree.root.gui_get_focus_owner() != panel._clears_input:
+			failures.append("%s: Reveal problem must expose and focus the clears entry" % mode)
+		panel._clears_input.text = "37"
+		panel._on_progression_changed()
+		if panel._start_button.disabled or not model.is_current_valid():
+			failures.append("%s: corrected clears must restore Start" % mode)
+		await _free_panel(harness)

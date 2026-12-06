@@ -315,8 +315,10 @@ func _validate_mode(mode: String) -> void:
 		errors.append({"code": "invalid_seed", "path": "$.seed"})
 	if not GameSetupSpecScript.is_valid_speed(entry.get("initial_speed_level", null)):
 		errors.append({"code": "invalid_speed", "path": "$.initial_speed_level"})
-	if typeof(entry.get("auto_speedup_enabled")) != TYPE_BOOL or not GameSetupSpecScript.is_valid_clears(entry.get("lines_per_level")):
-		errors.append({"code": "invalid_progression", "path": "$.progression"})
+	if typeof(entry.get("auto_speedup_enabled")) != TYPE_BOOL:
+		errors.append({"code": "invalid_progression", "path": "$.auto_speedup_enabled"})
+	if not GameSetupSpecScript.is_valid_clears(entry.get("lines_per_level")):
+		errors.append({"code": "invalid_clears", "path": "$.lines_per_level"})
 	_validation[mode] = {"ok": errors.is_empty(), "errors": errors}
 	if errors.is_empty():
 		_last_valid[mode] = _draft_entry(mode)
