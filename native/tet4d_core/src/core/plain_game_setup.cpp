@@ -5,6 +5,19 @@
 #include <random>
 
 namespace tet4d::core {
+int compute_speed_level(std::int64_t start_level, std::int64_t lines_cleared,
+                        bool enabled, std::int64_t lines_per_level) {
+    const auto start = std::clamp<std::int64_t>(start_level, PLAIN_SETUP_SPEED_MIN,
+                                              PLAIN_SETUP_SPEED_MAX);
+    if (!enabled) {
+        return static_cast<int>(start);
+    }
+    const auto delta = std::max<std::int64_t>(0, lines_cleared) /
+                       std::max<std::int64_t>(1, lines_per_level);
+    // Bound the increment before addition, including for INT64_MAX inputs.
+    return static_cast<int>(start + std::min<std::int64_t>(delta, PLAIN_SETUP_SPEED_MAX - start));
+}
+
 namespace {
 
 int bit_length(std::uint32_t value) {

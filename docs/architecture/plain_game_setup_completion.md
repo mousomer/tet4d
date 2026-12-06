@@ -16,6 +16,20 @@ persistence details. The current editable-axis/persistence contract is
 
 ## Product boundary
 
+Ordinary live play also consumes the inherited progression rule in
+`src/tet4d/engine/gameplay/leveling.py`: add one level per configured number
+of cleared lines to the initial level, clamped to 1..10. Native core owns the
+ported calculation; Godot passes the dimension's `auto_speedup_enabled` and
+`lines_per_level` defaults from `config/menu/defaults.json`, schedules gravity
+from the resulting current level, and displays it. Restart resets progress
+through the session's cleared-line count. This adds no setup editor or persisted
+field, changes no command transitions, scores, hashes, or replay trace schema,
+and does not transfer Python's semantic authority. Gameplay JSON parity inputs stay within the exact binary64 integer range;
+machine-width overflow boundaries are exercised directly in native tests.
+Provider parity cases cover
+thresholds, disabled progression, clamping, and malformed numeric bounds;
+Godot integration covers each dimension's snapshot, cadence, and restart.
+
 Stage 50 completes only ordinary bounded 2D, 3D, and 4D game setup. The
 canonical setup fields are:
 
