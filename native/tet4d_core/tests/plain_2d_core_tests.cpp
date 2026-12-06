@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -622,6 +623,15 @@ void test_authoritative_hold_transition_2d() {
 } // namespace
 
 int main(int argc, char** argv) {
+    require(tet4d::core::compute_speed_level(1, 9, true, 10) == 1 &&
+                tet4d::core::compute_speed_level(1, 10, true, 10) == 2 &&
+                tet4d::core::compute_speed_level(4, 20, true, 10) == 6,
+            "Python progression thresholds and starting-level offset must hold");
+    require(tet4d::core::compute_speed_level(4, 100, false, 10) == 4 &&
+                tet4d::core::compute_speed_level(0, -5, true, 10) == 1 &&
+                tet4d::core::compute_speed_level(1, 2, true, 0) == 3 &&
+                tet4d::core::compute_speed_level(9, std::numeric_limits<std::int64_t>::max(), true, 1) == 10,
+            "disabled progression, malformed bounds, and saturation must match Python");
     if (argc >= 2 && std::string(argv[1]) == "--pilot-stable-hash") {
         test_stable_hash_pilot();
         return 0;

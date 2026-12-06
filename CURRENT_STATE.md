@@ -10,7 +10,7 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Outgoing verification and reusable evidence follow `docs/governance/VERIFICATION.md`.
+Level progression: native/Python parity, HUD and cadence restored; owner playtest pending. Outgoing verification follows `docs/governance/VERIFICATION.md`.
 Shared Claude/Codex cleanup: `docs/plans/visual_cleanup_completion.md` records
 the owner's 2026-12-03 decision to preserve a future Tron graphical language.
 The live board is synchronized; branch integration and human acceptance remain pending.
