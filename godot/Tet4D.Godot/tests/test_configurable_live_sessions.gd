@@ -8,10 +8,26 @@ func run() -> Array:
 	var failures := []
 	var bridge = Tet4DCoreBridgeScript.new()
 	var parity = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/level_progression.json"))
+	var saw_max_int := false
 	for case in parity.cases:
 		var args: Dictionary = case.inputs
-		if bridge.compute_speed_level(int(args.start_level), int(args.lines_cleared), bool(args.enabled), int(args.lines_per_level)) != int(case.expected):
+		var values := []
+		for value in [args.start_level, args.lines_cleared, args.lines_per_level, case.expected]:
+			# JSON numbers decode as floats and cannot carry INT64_MAX; the
+			# corpus names that boundary with a token instead.
+			if value is String and value == parity.max_int_token:
+				values.append(INT64_MAX)
+				saw_max_int = true
+			elif (value is float or value is int) and is_finite(float(value)) and floor(float(value)) == float(value) and absf(float(value)) < float(INT64_MAX):
+				values.append(int(value))
+			else:
+				failures.append("progression JSON fixture integer must be within INT64_MAX or the max-int token: %s" % str(case))
+		if values.size() != 4:
+			continue
+		if bridge.compute_speed_level(values[0], values[1], bool(args.enabled), values[2]) != values[3]:
 			failures.append("native progression must match Python oracle: %s" % str(case))
+	if not saw_max_int:
+		failures.append("progression corpus must cover the INT64_MAX boundary")
 	var frozen_setup := _setup("live_2d", "large", [10, 20], "classic", 1337, 1)
 	if not bridge.live_configure(2, frozen_setup):
 		failures.append("native 2D alternate shape should configure")

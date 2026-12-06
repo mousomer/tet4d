@@ -24,7 +24,11 @@ ported calculation; Godot passes the dimension's `auto_speedup_enabled` and
 from the resulting current level, and displays it. Restart resets progress
 through the session's cleared-line count. This adds no setup editor or persisted
 field, changes no command transitions, scores, hashes, or replay trace schema,
-and does not transfer Python's semantic authority. Provider parity cases cover
+and does not transfer Python's semantic authority. JSON numbers decode as
+binary64 and cannot carry the machine's largest integer, so the parity corpus
+writes that boundary as its `max_int_token`; Python substitutes `sys.maxsize`
+and Godot `INT64_MAX`, and native tests use `std::numeric_limits`. Every other
+corpus integer must round-trip through binary64 exactly. Provider parity cases cover
 thresholds, disabled progression, clamping, and malformed numeric bounds;
 Godot integration covers each dimension's snapshot, cadence, and restart.
 
