@@ -10,7 +10,7 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Level progression: native/Python parity, HUD and cadence restored; owner playtest pending. Outgoing verification follows `docs/governance/VERIFICATION.md`.
+Configurable progression: saved per-mode controls default to 20 clears; earned levels are uncapped, gravity exponent/base/floor live in tuning.json. Native overflow tests use compiler limits in code; clears bounds live in config. Verification/delivery in progress on codex/configurable-progression; learning excluded.
 Shared Claude/Codex cleanup: `docs/plans/visual_cleanup_completion.md` records
 the owner's 2026-12-03 decision to preserve a future Tron graphical language.
 The live board is synchronized; branch integration and human acceptance remain pending.
@@ -103,7 +103,7 @@ From `python scripts/arch_metrics.py`:
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.17`
+1. `delivery_size_pressure = 3.18`
 2. `code_balance = 1.79`
 <!-- END GENERATED:current_state_metric_snapshot -->
 

@@ -53,7 +53,7 @@
         "enabled": true,
         "lines_per_level": 10
       },
-      "expected": 10
+      "expected": 11
     },
     {
       "inputs": {
@@ -62,7 +62,7 @@
         "enabled": true,
         "lines_per_level": 10
       },
-      "expected": 10
+      "expected": 20
     },
     {
       "inputs": {
@@ -89,7 +89,7 @@
         "enabled": false,
         "lines_per_level": 10
       },
-      "expected": 10
+      "expected": 15
     },
     {
       "inputs": {
@@ -112,11 +112,11 @@
     {
       "inputs": {
         "start_level": 1,
-        "lines_cleared": "MAX_INT",
+        "lines_cleared": 1000,
         "enabled": true,
-        "lines_per_level": 1
+        "lines_per_level": 20
       },
-      "expected": 10
+      "expected": 51
     },
     {
       "inputs": {
@@ -127,7 +127,5 @@
       },
       "expected": 2
     }
-  ],
-  "max_int_token": "MAX_INT",
-  "wire_contract": "JSON numbers decode as binary64, which cannot carry the machine's largest integer. Write that boundary as max_int_token; each reader substitutes its platform maximum (Python sys.maxsize, Godot INT64_MAX). Every other integer must round-trip through binary64 exactly."
+  ]
 }

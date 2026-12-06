@@ -324,3 +324,9 @@ def audio_event_specs() -> dict[str, tuple[float, int, float]]:
             float(spec["amplitude"]),
         )
     return specs
+
+
+def speed_curve_exponent_for_dimension(dimension: int) -> float:
+    return float(
+        _bucket_lookup(_gameplay_tuning()["speed_curve"], dimension)["exponent"]
+    )

@@ -48,8 +48,8 @@ _SHARED_GAMEPLAY_SPECS: tuple[tuple[str, Any, Any], ...] = (
     ("endgame_particle_collisions", None, ENDGAME_PARTICLE_COLLISIONS_OFF),
     ("endgame_relic_speed_percent", clamp_endgame_speed_percent, 100),
     ("endgame_shatter_speed_percent", clamp_endgame_speed_percent, 100),
-    ("auto_speedup_enabled", clamp_toggle_index, 1),
-    ("lines_per_level", clamp_lines_per_level, 10),
+    ("auto_speedup_enabled", clamp_toggle_index, None),
+    ("lines_per_level", clamp_lines_per_level, None),
     (
         "rotation_animation_mode",
         None,
@@ -103,7 +103,18 @@ def coerce_shared_gameplay_settings(
     raw: dict[str, Any],
     *,
     defaults: dict[str, Any] | None = None,
+    mode_key: str = MODE_KEYS[0],
 ) -> dict[str, Any]:
+    if defaults is None:
+        from ..menu_config import progression_defaults_for_mode
+
+        enabled, clears = progression_defaults_for_mode(normalize_mode_key(mode_key))
+        progression_defaults = {
+            "auto_speedup_enabled": enabled,
+            "lines_per_level": clears,
+        }
+    else:
+        progression_defaults = defaults
     normalized: dict[str, Any] = {}
     legacy_boundary_response, legacy_particle_collisions = (
         resolve_endgame_interaction_axes(
@@ -130,6 +141,11 @@ def coerce_shared_gameplay_settings(
     )
     for setting_name, clamp_fn, fallback in _SHARED_GAMEPLAY_SPECS:
         default_value = defaults[setting_name] if defaults is not None else fallback
+        if default_value is None and setting_name in {
+            "auto_speedup_enabled",
+            "lines_per_level",
+        }:
+            default_value = progression_defaults[setting_name]
         if setting_name == "kick_level_index":
             normalized[setting_name] = int(
                 clamp_kick_level_index(raw.get(setting_name), default=default_value)
@@ -215,4 +231,6 @@ def mode_shared_gameplay_settings_from_payload(
     defaults: dict[str, Any],
 ) -> dict[str, Any]:
     mode_settings = mode_settings_view(payload.get("settings"), mode_key)
-    return coerce_shared_gameplay_settings(mode_settings, defaults=defaults)
+    return coerce_shared_gameplay_settings(
+        mode_settings, defaults=defaults, mode_key=mode_key
+    )

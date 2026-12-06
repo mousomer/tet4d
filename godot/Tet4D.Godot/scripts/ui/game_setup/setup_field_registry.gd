@@ -89,6 +89,17 @@ const INVARIANT_FIELDS := [
 		"max": GameSetupSpecScript.MAX_SPEED_LEVEL,
 	},
 	{
+		"id": "auto_speedup_enabled",
+		"label": "Automatic level progression",
+		"description": "Earn speed levels when enough clears are completed.",
+		"category": "timing_preference",
+		"section": "advanced_game",
+		"identity": "timing_preference",
+		"value_type": "bool",
+		"control_type": "toggle",
+		"modes": ALL_MODES,
+	},
+	{
 		"id": "translation_frame",
 		"label": "Translation",
 		"description": "Relative controls follow the current view; Absolute controls use canonical axes and planes.",
@@ -129,6 +140,8 @@ static func field_data_for_mode(mode: String, declarations: Array = INVARIANT_FI
 		if not (data.get("modes", []) as Array).has(mode):
 			continue
 		fields.append(_with_resolved_options(data, mode))
+		if str(data.get("id", "")) == "auto_speedup_enabled":
+			fields.append(_progression_clears_field(mode))
 		if str(data.get("id", "")) == AXIS_ANCHOR_FIELD:
 			fields.append_array(_axis_field_data(mode))
 	return fields
@@ -273,3 +286,15 @@ static func _random_mode_options() -> Array:
 			"label": str((spec as Dictionary).get("label", "")),
 		})
 	return options
+
+
+static func _progression_clears_field(mode: String) -> Dictionary:
+	var limits := GameSetupSpecScript.progression_limits()
+	return {
+		"id": "lines_per_level", "label": "Clears per level",
+		"description": "Number of clears required for each earned level.",
+		"category": "timing_preference", "section": "advanced_game",
+		"identity": "timing_preference", "value_type": "int",
+		"control_type": "numeric_entry", "modes": [mode],
+		"min": int(limits[0]), "max": int(limits[1]),
+	}

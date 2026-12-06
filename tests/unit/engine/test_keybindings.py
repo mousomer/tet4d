@@ -998,7 +998,7 @@ class TestMenuSettingsPersistence(unittest.TestCase):
         self.assertEqual(clamp_toggle_index(True, default=0), 1)
         self.assertEqual(clamp_toggle_index(-1, default=1), 0)
         self.assertEqual(clamp_lines_per_level(-9, default=10), 1)
-        self.assertEqual(clamp_lines_per_level(999, default=10), 50)
+        self.assertEqual(clamp_lines_per_level(999, default=10), 999)
         self.assertEqual(clamp_animation_duration_ms(-1, default=120), 0)
         self.assertEqual(clamp_animation_duration_ms(999, default=120), 600)
         self.assertEqual(
