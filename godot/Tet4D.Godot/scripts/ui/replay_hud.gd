@@ -535,6 +535,10 @@ func set_summary(trace_type: String, case_id: String, dimension: int, frame_inde
 	]
 	_frame_label.text = "Frame %d / %d" % [frame_index, max(frame_count - 1, 0)]
 	_hash_label.text = "state %s" % state_hash.left(16)
+	# Lowering max_value below the current value makes Range clamp the value
+	# and emit value_changed, which reads as a player scrub. Park the value at
+	# the minimum silently first, so the new range never has to clamp it.
+	_frame_slider.set_value_no_signal(_frame_slider.min_value)
 	_frame_slider.max_value = max(frame_count - 1, 0)
 	_frame_slider.set_value_no_signal(frame_index)
 

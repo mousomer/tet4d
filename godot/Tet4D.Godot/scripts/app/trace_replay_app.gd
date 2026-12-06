@@ -1075,7 +1075,7 @@ func _advance_frame(delta: int) -> bool:
 
 
 func _set_frame(frame_index: int) -> void:
-	if _current_document == null:
+	if _current_document == null or _is_live_mode():
 		return
 	_state.current_frame_index = clampi(frame_index, 0, _current_document.frame_count() - 1)
 	_playback_accumulator = 0.0
@@ -1110,7 +1110,10 @@ func _reset_playback() -> void:
 
 
 func _refresh_snapshot() -> void:
-	if _current_document == null:
+	# The replay document outlives a switch to live play. A replay frame must
+	# never replace a live snapshot: the board would show the replay trace
+	# until the next live refresh (Stage 56H r3a07, the "two-box" restart).
+	if _current_document == null or _is_live_mode():
 		return
 	_current_snapshot = TraceSnapshotExtractor.extract(_current_document, _state.current_frame_index)
 	_refresh_hud()
