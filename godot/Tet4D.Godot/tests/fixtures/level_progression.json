@@ -1,0 +1,131 @@
+{
+  "oracle": "src/tet4d/engine/gameplay/leveling.py::compute_speed_level; exact integer comparison",
+  "cases": [
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 0,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 1
+    },
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 9,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 1
+    },
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 10,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 2
+    },
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 29,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 3
+    },
+    {
+      "inputs": {
+        "start_level": 4,
+        "lines_cleared": 20,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 6
+    },
+    {
+      "inputs": {
+        "start_level": 9,
+        "lines_cleared": 20,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 10
+    },
+    {
+      "inputs": {
+        "start_level": 10,
+        "lines_cleared": 100,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 10
+    },
+    {
+      "inputs": {
+        "start_level": 4,
+        "lines_cleared": 100,
+        "enabled": false,
+        "lines_per_level": 10
+      },
+      "expected": 4
+    },
+    {
+      "inputs": {
+        "start_level": 0,
+        "lines_cleared": -5,
+        "enabled": true,
+        "lines_per_level": 10
+      },
+      "expected": 1
+    },
+    {
+      "inputs": {
+        "start_level": 15,
+        "lines_cleared": 0,
+        "enabled": false,
+        "lines_per_level": 10
+      },
+      "expected": 10
+    },
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 2,
+        "enabled": true,
+        "lines_per_level": 0
+      },
+      "expected": 3
+    },
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 2,
+        "enabled": true,
+        "lines_per_level": -3
+      },
+      "expected": 3
+    },
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 9223372036854775807,
+        "enabled": true,
+        "lines_per_level": 1
+      },
+      "expected": 10
+    },
+    {
+      "inputs": {
+        "start_level": 1,
+        "lines_cleared": 3,
+        "enabled": true,
+        "lines_per_level": 3
+      },
+      "expected": 2
+    }
+  ]
+}

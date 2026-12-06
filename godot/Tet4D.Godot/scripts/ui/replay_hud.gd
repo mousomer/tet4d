@@ -1907,7 +1907,7 @@ func _update_live_gameplay_summary(snapshot: Dictionary, mode_label: String, pau
 		_cockpit_stat_labels[0].text = str(int(snapshot.get("score", 0)))
 		_cockpit_clears_title.text = clear_name
 		_cockpit_stat_labels[1].text = str(int(snapshot.get("lines", 0)))
-		_cockpit_stat_labels[2].text = str(int(snapshot.get("initial_speed_level", 1)))
+		_cockpit_stat_labels[2].text = str(int(snapshot.get("speed_level", snapshot.get("initial_speed_level", 1))))
 		_cockpit_mode_title.text = "%dD · %s" % [dimension, GameSetupSpecScript.format_shape(snapshot.get("board_shape", []))]
 	_last_live_summary_snapshot = snapshot
 	_last_live_mode_label = mode_label
@@ -1946,7 +1946,7 @@ static func live_gameplay_summary_text(
 	var dimension := int(snapshot.get("dimension", 2))
 	var setup_mode := GameSetupSpecScript.MODE_2D if dimension == 2 else (GameSetupSpecScript.MODE_3D if dimension == 3 else GameSetupSpecScript.MODE_4D)
 	var piece_text := GameSetupSpecScript.piece_set_label(setup_mode, str(snapshot.get("piece_set_id", "")))
-	var speed_text := "Speed %d" % int(snapshot.get("initial_speed_level", 1))
+	var speed_text := "Speed %d" % int(snapshot.get("speed_level", snapshot.get("initial_speed_level", 1)))
 	var seed_text := "Seed %d" % int(snapshot.get("effective_seed", 0))
 	var layer_text := ""
 	if int(snapshot.get("dimension", 0)) == 4:
