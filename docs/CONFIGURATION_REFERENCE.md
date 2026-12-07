@@ -50,10 +50,28 @@ Coverage:
 ### `config/audio/sfx.json`
 Top-level keys: `events`, `godot_playback`, `version`
 Parameters:
-- `events.clear.amplitude`: `0.13` (`float`)
-- `events.clear.duration_ms`: `110` (`int`)
+- `events.clear.amplitude`: `0.23` (`float`)
+- `events.clear.attack_ms`: `0.8` (`float`)
+- `events.clear.duration_ms`: `290` (`int`)
 - `events.clear.frequency_hz`: `760.0` (`float`)
-- `events.clear.harmonics[]`: array[`float`]; examples: `1.0`, `1.25`, `1.5`
+- `events.clear.release_ms`: `22` (`int`)
+- `events.clear.texture.name`: `"layer_crunch"` (`string`)
+- `events.clear.texture.noise_bursts[]`: array[`object`]
+- `events.clear.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `17`, `43`
+- `events.clear.texture.noise_bursts[].attack_ms`: varies (`float`); examples: `0.4`
+- `events.clear.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `12`, `9`, `8`
+- `events.clear.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `35`, `30`, `38`
+- `events.clear.texture.noise_bursts[].gain`: varies (`float`); examples: `1.0`, `0.82`, `0.7`
+- `events.clear.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `6200`, `7900`, `5600`
+- `events.clear.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `170`, `280`, `140`
+- `events.clear.texture.noise_bursts[].release_ms`: varies (`int`); examples: `3`
+- `events.clear.texture.resonances[]`: array[`object`]
+- `events.clear.texture.resonances[].at_ms`: varies (`int`); examples: `0`, `17`, `43`
+- `events.clear.texture.resonances[].decay_ms`: varies (`int`); examples: `24`, `19`, `23`
+- `events.clear.texture.resonances[].duration_ms`: varies (`int`); examples: `100`, `70`, `85`
+- `events.clear.texture.resonances[].frequency_hz`: varies (`int`); examples: `270`, `490`, `830`
+- `events.clear.texture.resonances[].gain`: varies (`float`); examples: `0.25`, `0.16`, `0.13`
+- `events.clear.texture.seed`: `73` (`int`)
 - `events.drop.amplitude`: `0.11` (`float`)
 - `events.drop.duration_ms`: `70` (`int`)
 - `events.drop.frequency_hz`: `230.0` (`float`)
@@ -81,9 +99,28 @@ Parameters:
 - `events.explosion_seam_soft.amplitude`: `0.05` (`float`)
 - `events.explosion_seam_soft.duration_ms`: `34` (`int`)
 - `events.explosion_seam_soft.frequency_hz`: `520.0` (`float`)
-- `events.game_over.amplitude`: `0.14` (`float`)
-- `events.game_over.duration_ms`: `220` (`int`)
+- `events.game_over.amplitude`: `0.24` (`float`)
+- `events.game_over.attack_ms`: `0.5` (`float`)
+- `events.game_over.duration_ms`: `1000` (`int`)
 - `events.game_over.frequency_hz`: `130.0` (`float`)
+- `events.game_over.release_ms`: `45` (`int`)
+- `events.game_over.texture.name`: `"endgame_glass"` (`string`)
+- `events.game_over.texture.noise_bursts[]`: array[`object`]
+- `events.game_over.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `11`, `38`
+- `events.game_over.texture.noise_bursts[].attack_ms`: varies (`float`); examples: `0.2`, `0.4`
+- `events.game_over.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `7`, `12`, `9`
+- `events.game_over.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `30`, `42`, `28`
+- `events.game_over.texture.noise_bursts[].gain`: varies (`float`); examples: `1.0`, `0.75`, `0.42`
+- `events.game_over.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `14000`, `17500`, `16000`
+- `events.game_over.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `600`, `1700`, `2400`
+- `events.game_over.texture.noise_bursts[].release_ms`: varies (`int`); examples: `3`
+- `events.game_over.texture.resonances[]`: array[`object`]
+- `events.game_over.texture.resonances[].at_ms`: varies (`int`); examples: `0`, `4`, `11`
+- `events.game_over.texture.resonances[].decay_ms`: varies (`int`); examples: `58`, `43`, `36`
+- `events.game_over.texture.resonances[].duration_ms`: varies (`int`); examples: `230`, `185`, `160`
+- `events.game_over.texture.resonances[].frequency_hz`: varies (`int`); examples: `2310`, `3670`, `5190`
+- `events.game_over.texture.resonances[].gain`: varies (`float`); examples: `0.24`, `0.2`, `0.17`
+- `events.game_over.texture.seed`: `131` (`int`)
 - `events.hold.amplitude`: `0.09` (`float`)
 - `events.hold.duration_ms`: `65` (`int`)
 - `events.hold.frequency_hz`: `640.0` (`float`)

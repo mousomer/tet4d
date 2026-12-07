@@ -180,20 +180,92 @@ func _make_stream(spec: Dictionary):
 	if frames <= 0 or frames > INT64_MAX / 2 or bytes.resize(frames * 2) != OK:
 		return null
 	var harmonics: Array = spec.get("harmonics", [1.0])
+	var samples := PackedFloat32Array()
+	var divisor := float(harmonics.size())
+	if spec.has("texture"):
+		samples = _texture_samples(spec.texture, frames, rate)
+		if samples.size() != frames: return null
+		divisor = 0.0
+		for sample in samples: divisor = maxf(divisor, absf(sample))
+		if divisor <= 0.0: return null
+	var attack := float(spec.get("attack_ms", _policy.attack_ms))
+	var release := float(spec.get("release_ms", _policy.release_ms))
 	for index in frames:
 		var time := float(index) / rate
 		var remaining := float(frames - index - 1) / rate
-		var envelope := minf(1.0, minf(time * 1000.0 / _policy.attack_ms, remaining * 1000.0 / _policy.release_ms))
+		var envelope := minf(1.0, minf(time * 1000.0 / attack, remaining * 1000.0 / release))
 		var value := 0.0
-		for harmonic in harmonics:
-			value += sin(TAU * float(spec.frequency_hz) * float(harmonic) * time)
-		bytes.encode_s16(index * 2, roundi(32767.0 * float(spec.amplitude) * envelope * value / harmonics.size()))
+		if samples.is_empty():
+			for harmonic in harmonics:
+				value += sin(TAU * float(spec.frequency_hz) * float(harmonic) * time)
+		else:
+			value = samples[index]
+		bytes.encode_s16(index * 2, roundi(32767.0 * float(spec.amplitude) * envelope * value / divisor))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = rate
 	stream.stereo = false
 	stream.data = bytes
 	return stream
+
+
+# Bounded offline cache synthesis. Only this cue-local generator draws noise;
+# no global random functions, native state or gameplay RNG are involved.
+func _texture_samples(texture: Dictionary, frames: int, rate: int) -> PackedFloat32Array:
+	var samples := PackedFloat32Array()
+	if samples.resize(frames) != OK: return PackedFloat32Array()
+	var noise := RandomNumberGenerator.new()
+	noise.seed = int(texture.seed)
+	for burst in texture.noise_bursts:
+		var first := floori(float(burst.at_ms) * rate / 1000.0)
+		var count := ceili(float(burst.duration_ms) * rate / 1000.0)
+		var low := 0.0
+		var high := 0.0
+		var low_alpha := 1.0 - exp(-TAU * float(burst.low_cut_hz) / rate)
+		var high_alpha := 1.0 - exp(-TAU * float(burst.high_cut_hz) / rate)
+		for index in range(first, mini(frames, first + count)):
+			var age_ms := float(index - first) * 1000.0 / rate
+			var remaining_ms := float(first + count - index - 1) * 1000.0 / rate
+			var source := noise.randf_range(-1.0, 1.0)
+			low += low_alpha * (source - low)
+			high += high_alpha * (source - high)
+			var envelope := minf(1.0, minf(age_ms / burst.attack_ms, remaining_ms / burst.release_ms))
+			samples[index] += (high - low) * envelope * exp(-age_ms / burst.decay_ms) * float(burst.gain)
+	for fragment in texture.resonances:
+		var first := floori(float(fragment.at_ms) * rate / 1000.0)
+		var count := ceili(float(fragment.duration_ms) * rate / 1000.0)
+		for index in range(first, mini(frames, first + count)):
+			var time := float(index - first) / rate
+			# Component end is tapered by its configured decay and cue envelope.
+			var remaining := float(first + count - index - 1) / rate
+			var tail := minf(1.0, remaining * 1000.0 / float(fragment.decay_ms))
+			samples[index] += sin(TAU * float(fragment.frequency_hz) * time) * exp(-time * 1000.0 / fragment.decay_ms) * tail * float(fragment.gain)
+	return samples
+
+
+func _valid_texture(texture, duration: float, rate: float) -> bool:
+	if not texture is Dictionary or typeof(texture.get("name")) != TYPE_STRING:
+		return false
+	if not _number(texture.get("seed")) or texture.seed < 0 or float(texture.seed) != floorf(float(texture.seed)):
+		return false
+	for key in ["noise_bursts", "resonances"]:
+		if not texture.get(key) is Array: return false
+	if texture.noise_bursts.is_empty() and texture.resonances.is_empty(): return false
+	for component in texture.noise_bursts + texture.resonances:
+		if not component is Dictionary: return false
+		for key in ["at_ms", "gain"]:
+			if not _number(component.get(key)) or component[key] < 0.0: return false
+		if component.at_ms >= duration or component.gain > 1.0: return false
+		for key in ["duration_ms", "decay_ms"]:
+			if not _positive(component.get(key)): return false
+	for burst in texture.noise_bursts:
+		for key in ["attack_ms", "release_ms", "high_cut_hz"]:
+			if not _positive(burst.get(key)): return false
+		if not _number(burst.get("low_cut_hz")) or burst.low_cut_hz < 0.0 or burst.low_cut_hz >= burst.high_cut_hz or burst.high_cut_hz >= rate / 2.0:
+			return false
+	for fragment in texture.resonances:
+		if not _positive(fragment.get("frequency_hz")) or fragment.frequency_hz >= rate / 2.0: return false
+	return true
 
 
 func _valid_batch(events: Array) -> bool:
@@ -246,6 +318,10 @@ func _valid_config(config: Dictionary) -> bool:
 		if not _number(entry.get("priority")) or not _number(entry.get("minimum_interval_ms")) or entry.minimum_interval_ms < 0.0 or typeof(entry.get("secondary")) != TYPE_BOOL: return false
 		var spec: Dictionary = config.events[entry.cue]
 		if not _positive(spec.get("frequency_hz")) or not _positive(spec.get("duration_ms")) or not _number(spec.get("amplitude")) or spec.amplitude < 0.0 or spec.amplitude > 1.0: return false
+		for key in ["attack_ms", "release_ms"]:
+			if spec.has(key) and not _positive(spec[key]): return false
+		if spec.has("texture") and not _valid_texture(spec.texture, float(spec.duration_ms), float(policy.sample_rate_hz)):
+			return false
 		var harmonics = spec.get("harmonics", [1.0])
 		if not harmonics is Array or harmonics.is_empty(): return false
 		for ratio in harmonics:

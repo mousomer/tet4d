@@ -33,18 +33,279 @@
     },
     "clear": {
       "frequency_hz": 760.0,
-      "duration_ms": 110,
-      "amplitude": 0.13,
-      "harmonics": [
-        1.0,
-        1.25,
-        1.5
-      ]
+      "duration_ms": 290,
+      "amplitude": 0.23,
+      "attack_ms": 0.8,
+      "release_ms": 22,
+      "texture": {
+        "name": "layer_crunch",
+        "seed": 73,
+        "noise_bursts": [
+          {
+            "at_ms": 0,
+            "duration_ms": 35,
+            "decay_ms": 12,
+            "gain": 1.0,
+            "low_cut_hz": 170,
+            "high_cut_hz": 6200,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 17,
+            "duration_ms": 30,
+            "decay_ms": 9,
+            "gain": 0.82,
+            "low_cut_hz": 280,
+            "high_cut_hz": 7900,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 43,
+            "duration_ms": 38,
+            "decay_ms": 12,
+            "gain": 0.7,
+            "low_cut_hz": 140,
+            "high_cut_hz": 5600,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 71,
+            "duration_ms": 28,
+            "decay_ms": 8,
+            "gain": 0.58,
+            "low_cut_hz": 480,
+            "high_cut_hz": 9200,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 104,
+            "duration_ms": 40,
+            "decay_ms": 13,
+            "gain": 0.45,
+            "low_cut_hz": 220,
+            "high_cut_hz": 6400,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 148,
+            "duration_ms": 35,
+            "decay_ms": 12,
+            "gain": 0.28,
+            "low_cut_hz": 400,
+            "high_cut_hz": 8300,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 199,
+            "duration_ms": 36,
+            "decay_ms": 13,
+            "gain": 0.16,
+            "low_cut_hz": 600,
+            "high_cut_hz": 9800,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          }
+        ],
+        "resonances": [
+          {
+            "at_ms": 0,
+            "frequency_hz": 270,
+            "duration_ms": 100,
+            "decay_ms": 24,
+            "gain": 0.25
+          },
+          {
+            "at_ms": 17,
+            "frequency_hz": 490,
+            "duration_ms": 70,
+            "decay_ms": 19,
+            "gain": 0.16
+          },
+          {
+            "at_ms": 43,
+            "frequency_hz": 830,
+            "duration_ms": 85,
+            "decay_ms": 23,
+            "gain": 0.13
+          },
+          {
+            "at_ms": 71,
+            "frequency_hz": 1330,
+            "duration_ms": 60,
+            "decay_ms": 17,
+            "gain": 0.09
+          },
+          {
+            "at_ms": 104,
+            "frequency_hz": 610,
+            "duration_ms": 75,
+            "decay_ms": 22,
+            "gain": 0.08
+          }
+        ]
+      }
     },
     "game_over": {
       "frequency_hz": 130.0,
-      "duration_ms": 220,
-      "amplitude": 0.14
+      "duration_ms": 1000,
+      "amplitude": 0.24,
+      "attack_ms": 0.5,
+      "release_ms": 45,
+      "texture": {
+        "name": "endgame_glass",
+        "seed": 131,
+        "noise_bursts": [
+          {
+            "at_ms": 0,
+            "duration_ms": 30,
+            "decay_ms": 7,
+            "gain": 1.0,
+            "low_cut_hz": 600,
+            "high_cut_hz": 14000,
+            "attack_ms": 0.2,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 11,
+            "duration_ms": 42,
+            "decay_ms": 12,
+            "gain": 0.75,
+            "low_cut_hz": 1700,
+            "high_cut_hz": 17500,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 38,
+            "duration_ms": 30,
+            "decay_ms": 9,
+            "gain": 0.42,
+            "low_cut_hz": 2400,
+            "high_cut_hz": 16000,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 85,
+            "duration_ms": 28,
+            "decay_ms": 8,
+            "gain": 0.24,
+            "low_cut_hz": 3100,
+            "high_cut_hz": 18500,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          },
+          {
+            "at_ms": 156,
+            "duration_ms": 22,
+            "decay_ms": 7,
+            "gain": 0.15,
+            "low_cut_hz": 3500,
+            "high_cut_hz": 18000,
+            "attack_ms": 0.4,
+            "release_ms": 3
+          }
+        ],
+        "resonances": [
+          {
+            "at_ms": 0,
+            "frequency_hz": 2310,
+            "duration_ms": 230,
+            "decay_ms": 58,
+            "gain": 0.24
+          },
+          {
+            "at_ms": 4,
+            "frequency_hz": 3670,
+            "duration_ms": 185,
+            "decay_ms": 43,
+            "gain": 0.2
+          },
+          {
+            "at_ms": 11,
+            "frequency_hz": 5190,
+            "duration_ms": 160,
+            "decay_ms": 36,
+            "gain": 0.17
+          },
+          {
+            "at_ms": 24,
+            "frequency_hz": 7160,
+            "duration_ms": 120,
+            "decay_ms": 28,
+            "gain": 0.14
+          },
+          {
+            "at_ms": 48,
+            "frequency_hz": 2930,
+            "duration_ms": 245,
+            "decay_ms": 65,
+            "gain": 0.13
+          },
+          {
+            "at_ms": 77,
+            "frequency_hz": 8420,
+            "duration_ms": 105,
+            "decay_ms": 24,
+            "gain": 0.09
+          },
+          {
+            "at_ms": 112,
+            "frequency_hz": 4480,
+            "duration_ms": 220,
+            "decay_ms": 56,
+            "gain": 0.11
+          },
+          {
+            "at_ms": 169,
+            "frequency_hz": 6130,
+            "duration_ms": 185,
+            "decay_ms": 43,
+            "gain": 0.09
+          },
+          {
+            "at_ms": 235,
+            "frequency_hz": 3340,
+            "duration_ms": 245,
+            "decay_ms": 64,
+            "gain": 0.08
+          },
+          {
+            "at_ms": 318,
+            "frequency_hz": 9270,
+            "duration_ms": 130,
+            "decay_ms": 30,
+            "gain": 0.055
+          },
+          {
+            "at_ms": 405,
+            "frequency_hz": 5740,
+            "duration_ms": 200,
+            "decay_ms": 49,
+            "gain": 0.05
+          },
+          {
+            "at_ms": 537,
+            "frequency_hz": 3850,
+            "duration_ms": 250,
+            "decay_ms": 66,
+            "gain": 0.035
+          },
+          {
+            "at_ms": 704,
+            "frequency_hz": 7820,
+            "duration_ms": 165,
+            "decay_ms": 39,
+            "gain": 0.025
+          }
+        ]
+      }
     },
     "endgame_crack": {
       "frequency_hz": 920.0,

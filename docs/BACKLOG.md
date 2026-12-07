@@ -72,7 +72,8 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   AV1 merged through PR #254 at `27ae5fa2`: native receipts, once-only app
   routing and lifecycle checks passed local and remote CI. AV2 starts on
   `codex/av2-sound`: config-owned cached synthetic cues, bounded priority/rate
-  policy, persisted Audio controls and lifecycle cancellation. Automated
+  policy, persisted Audio controls and lifecycle cancellation. Owner-directed
+  layer crunch/endgame glass textures replace the two tonal cues. Automated
   evidence is recorded in its PR; listening/platform acceptance remains open.
   AV6/7 continuous mapping/rendering remain implementation work. Maximum-density 4D hit a reproduced engine allocation
   limit; forced dense redraw is slow. Batch/pool updates without dropping cell

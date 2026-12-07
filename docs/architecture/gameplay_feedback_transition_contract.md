@@ -271,3 +271,17 @@ controls and old-file defaults; immediate volume/mute/cancellation; actual live
 integration with unchanged native hash/receipt cadence. Listening quality and
 physical silent-device policy remain owner/platform acceptance, never inferred
 from headless tests. No visual effect or baseline-defect closure is claimed.
+
+## Owner-directed texture amendment — 2026-12-07
+
+The owner requests crunching for layer removal and glass shattering for endgame.
+The clear and game-over cue mappings stay unchanged; their former tonal timbres
+are superseded by cached noise bursts and inharmonic fragment resonances.
+All burst times, band limits, decay/attack/release, resonance frequencies/gains,
+duration, amplitude and private presentation seed live in `config/audio/sfx.json`.
+The synthesizer uses a cue-local RNG only while building its cache; it never
+seeds/consumes global or gameplay RNG. Peak-normalized PCM remains bounded and
+has zero endpoints. Other cues and AV1 identity/lifecycle/voice policy stay intact.
+Repeated configuration must produce identical bytes, a seed edit must change
+texture, and invalid textures must disable audio safely. Recognizability and
+listening quality remain owner acceptance through an updated crunch/glass audition.

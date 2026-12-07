@@ -15,7 +15,8 @@ and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
 reviewed contract, fixtures and measured baseline. PR #254 merged into design
 as `27ae5fa2`, completing verified AV1 native receipt/app routing integration.
 AV2 starts on `codex/av2-sound`: cached config-driven PCM cues, bounded
-priority/rate policy and persisted Audio controls. Listening/platform acceptance
+priority/rate policy and persisted Audio controls. Layer removal now targets
+crunching and endgame glass shattering per owner direction. Listening/platform acceptance
 and visual effects remain open. Master/learning and the main checkout unchanged.
 Individual legacy requirement reconciliation is complete in
 `docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6

@@ -19,11 +19,45 @@ var _checks := 0
 
 func run() -> Array:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tet4d_bundle/config/tet4d_config_bundle.json")).source_files["config/audio/sfx.json"].payload
+	_textures(config)
 	_policy(config)
 	_persistence()
 	await _app(config)
 	print("AV2 audio assertions: ", _checks)
 	return _failures
+
+
+func _textures(config: Dictionary) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var audio = Audio.new()
+	tree.root.add_child(audio)
+	_check(audio.configure(config), "crunch and glass texture configuration")
+	var cached: Dictionary = {}
+	for cue in audio._streams: cached[cue] = audio._streams[cue].data.duplicate()
+	_check(audio.configure(config), "repeatable texture cache generation")
+	for cue in cached:
+		_check(audio._streams[cue].data == cached[cue], "identical private seed gives identical PCM " + cue)
+	var changed := config.duplicate(true)
+	changed.events.clear.texture.seed += 1
+	_check(audio.configure(changed), "editable presentation-only seed")
+	_check(audio._streams.clear.data != cached.clear, "seed changes crunchy noise")
+	_check(audio._streams.game_over.data == cached.game_over and audio._streams.move.data == cached.move, "clear seed cannot affect glass or other cues")
+	for cue in ["clear", "game_over"]:
+		var bytes: PackedByteArray = cached[cue]
+		var peak := 0
+		for index in range(0, bytes.size(), 2): peak = maxi(peak, absi(bytes.decode_s16(index)))
+		_check(peak > 0 and peak <= ceili(32767.0 * float(config.events[cue].amplitude)), "normalized texture stays within authored amplitude " + cue)
+		var tonal := config.duplicate(true)
+		tonal.events[cue].erase("texture")
+		_check(audio.configure(tonal), "tonal compatibility remains available")
+		_check(audio._streams[cue].data != bytes, "requested texture replaces previous beep " + cue)
+	var malformed := config.duplicate(true)
+	malformed.events.game_over.texture.resonances[0].frequency_hz = float(config.godot_playback.sample_rate_hz)
+	_check(not audio.configure(malformed), "invalid shard spectrum rejected")
+	malformed = config.duplicate(true)
+	malformed.events.clear.texture.noise_bursts[0].decay_ms = 0
+	_check(not audio.configure(malformed), "invalid grain envelope rejected")
+	audio.free()
 
 func _policy(config: Dictionary) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
