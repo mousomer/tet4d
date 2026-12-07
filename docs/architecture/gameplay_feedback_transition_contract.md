@@ -236,3 +236,38 @@ rendered effects-off baseline. It does not mean missing receipt/mapping APIs
 already exist or effects meet their future performance/visual acceptance.
 Native implementation keeps legacy API/state/hash/RNG parity requirements;
 Godot consumers keep once-only/cancellation/accessibility integration checks.
+
+## AV2 sound implementation contract
+
+AV2 consumes the AV1 ordinary-live app signal and router invalidation only.
+It never queries/mutates native state, infers clears or uses gameplay RNG.
+`config/audio/sfx.json` owns cue spectra, envelope, sample rate, event mapping,
+priority, minimum intervals and the voice budget; existing config-bundle export
+includes it. Cached mono PCM16 Godot streams are synthesized once at load.
+No external sample download, streamed generator or per-frame synthesis is used.
+
+Each complete transaction consumes its identity even when muted, rate-limited
+or preempted. Choose one primary cue; terminal wins, then clear, drop, lock,
+Hold, rotation/movement/rejection. A level-up can accompany a non-terminal
+primary, so a clear that raises the level can be heard without duplicate lock
+or drop impacts. Repeated soft drop and automatic movement/rejection stay silent;
+genuine gravity lock/clear/terminal outcomes still sound. Rejection has its own
+quiet rate limit. At capacity, only a higher-priority cue replaces a lower one;
+there is no queue or later catch-up. AV3/AV6 synchronized wave/impulse hooks remain
+future work; this slice plays one aggregated completion/terminal cue.
+
+Master/effects gain and mute use the existing Godot shell SettingsStore and an
+Audio category in its registry. Defaults belong to that shell registry, while
+legacy Python menu defaults retain their existing owner. Audio preferences are
+global controls, excluded from appearance imports/restoration; mute/zero gain
+stops active voices immediately, unmute replays nothing. Settings changes use a
+dedicated signal and do not rebuild layout or restart sessions. Cancellation,
+pause/focus/guide/UI/Designer/navigation/Explorer/replay/destruction stop voices.
+Audio data errors disable sound with a diagnostic and cannot gate gameplay.
+
+Acceptance: configuration/bundle availability; cached valid PCM; bounded priority
+and rate policy; once-only identity including suppressed transactions; persisted
+controls and old-file defaults; immediate volume/mute/cancellation; actual live
+integration with unchanged native hash/receipt cadence. Listening quality and
+physical silent-device policy remain owner/platform acceptance, never inferred
+from headless tests. No visual effect or baseline-defect closure is claimed.

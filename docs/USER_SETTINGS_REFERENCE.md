@@ -400,3 +400,9 @@ These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/co
 
 - `camera.sensitivity`: default `"standard"`; enum; options: low, standard, high
 - `camera.invert_y`: default `false`; bool
+
+### Audio
+
+- `audio.master_volume`: default `0.8`; float
+- `audio.sfx_volume`: default `0.7`; float
+- `audio.mute`: default `false`; bool

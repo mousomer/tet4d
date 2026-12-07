@@ -7,6 +7,8 @@ signal live_feedback_events(events: Array)
 const LiveFeedbackRouterScript = preload("res://scripts/presentation/feedback/live_feedback_router.gd")
 var _live_feedback_router = LiveFeedbackRouterScript.new()
 var _live_feedback_snapshot_valid := false
+const LiveFeedbackAudioScript = preload("res://scripts/presentation/audio/live_feedback_audio.gd")
+var _live_feedback_audio
 
 const BUNDLE_ROOT := "res://assets/tet4d_bundle"
 const TRACE_FAMILIES := ["topology", "gameplay", "endgame"]
@@ -250,6 +252,7 @@ func _deferred_ready() -> void:
 	_hud.set_display_mode(_state.display_mode)
 	_hud.apply_shell_settings()
 	_load_bundle()
+	_initialize_live_audio()
 	if not _is_designer_product():
 		if _p4_inspector == null or "--p4-overlap-drill" not in OS.get_cmdline_user_args() or not _start_p4_overlap_drill():
 			_open_launch_view()
@@ -797,6 +800,7 @@ func _wire_hud() -> void:
 	_hud.next_frame_requested.connect(func() -> void:
 		_step_frame(1)
 	)
+	_hud.audio_settings_changed.connect(_on_audio_settings_changed)
 	_hud.onboarding_suspension_changed.connect(_sync_live_feedback_suspension)
 	_hud.play_pause_requested.connect(_toggle_play_pause)
 	_hud.reset_requested.connect(_reset_playback)
@@ -1417,6 +1421,8 @@ func restore_presentation_design(profile) -> bool:
 func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool:
 	if profile == null or not profile.has_method("contract_conforms") or not profile.contract_conforms():
 		return false
+	if _hud != null:
+		profile = profile.with_overrides(_hud.audio_profile_values())
 	_presentation_profile_revision += 1
 	var previous_ghost_enabled := _ghost_enabled
 	# A complete design can restore real panel geometry. Let the existing
@@ -1426,6 +1432,8 @@ func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool
 	if _mode == MODE_LIVE_4D and not _current_snapshot.is_empty():
 		_begin_presentation_layout_guard()
 	_presentation_profile = profile.detached_copy()
+	if _live_feedback_audio != null:
+		_live_feedback_audio.apply_settings(_hud.audio_preferences())
 	_state.display_mode = ReplayVisuals.normalize_display_mode(str(_presentation_profile.value("theme.name")))
 	_state.playback_speed = float(_presentation_profile.value("replay.playback_speed"))
 	_state.loop_enabled = bool(_presentation_profile.value("replay.loop_enabled"))
@@ -2014,6 +2022,27 @@ func _live_command(mode_name: String, command: String, origin: String = "direct"
 		_begin_live_feedback_session(mode_name)
 	if not events.is_empty():
 		live_feedback_events.emit(events)
+
+
+func _initialize_live_audio() -> void:
+	if _live_feedback_audio != null:
+		return
+	_live_feedback_audio = LiveFeedbackAudioScript.new()
+	add_child(_live_feedback_audio)
+	_live_feedback_audio.bind_router(_live_feedback_router)
+	var sources: Dictionary = _bundle.get("config", {}).get("source_files", {})
+	var config: Dictionary = sources.get("config/audio/sfx.json", {}).get("payload", {})
+	if not _live_feedback_audio.configure(config):
+		push_warning("Gameplay audio disabled: %s" % _live_feedback_audio.diagnostic())
+	_live_feedback_audio.apply_settings(_hud.audio_preferences())
+	live_feedback_events.connect(func(events: Array): _live_feedback_audio.consume(events))
+
+
+func _on_audio_settings_changed(settings: Dictionary) -> void:
+	if _live_feedback_audio != null:
+		_live_feedback_audio.apply_settings(settings)
+	if _presentation_profile != null:
+		_presentation_profile = _presentation_profile.with_overrides(_hud.audio_profile_values())
 
 
 func _live_feedback_receipt(mode_name: String) -> Dictionary:

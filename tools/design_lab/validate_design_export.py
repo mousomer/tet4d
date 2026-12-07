@@ -100,8 +100,15 @@ def validate_preset(
     expected_ids = set(specs)
     actual_ids = set(properties)
     unknown = sorted(actual_ids - expected_ids)
-    # Earlier schema-1 exports predate the shell's optional layout preference.
-    missing_properties = sorted(expected_ids - actual_ids - {"display.cockpit_layout"})
+    # Earlier schema-1 exports predate these additive shell preferences.
+    # They never redefine appearance ownership; present values still validate.
+    optional_shell_preferences = {
+        "display.cockpit_layout",
+        "audio.master_volume",
+        "audio.sfx_volume",
+        "audio.mute",
+    }
+    missing_properties = sorted(expected_ids - actual_ids - optional_shell_preferences)
     if unknown or missing_properties:
         raise ValidationError(
             "preset.json: property inventory mismatch"
