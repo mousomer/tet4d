@@ -21,9 +21,13 @@ legacy theme ID does not discard the Tron direction. The owning visual rule is
 spec and adoption plan continue to own its detailed layout and material rules.
 No new palette, effect, theme ID, or rendered acceptance is approved by this plan.
 
-This plan closes the bounded Stage 56H/58/59 and graphical-language integration
-work. It does not declare the wider product, research programme, platform matrix,
-or structural cleanup ledger complete. Codex and Claude share this delivery.
+This plan dispositions the applicable bounded Stage 56H/58/59 and
+graphical-language integration requirements individually, rather than closing
+those historical stages wholesale. The [legacy audit](audits/design_ab_legacy_requirements.md)
+maps every remaining cleanup row C01–C06 and the current baseline sheet S1–S6.
+Current visual/human acceptance remains pending. This does not declare the
+wider product, research programme, platform matrix or structural cleanup ledger
+complete. Codex and Claude share this delivery.
 
 Branch record: reuse `claude/backlog-board-refresh`, based on and targeting
 `master`, for backlog/board reconciliation and this owner-direction record.

@@ -25,6 +25,15 @@ board coordinates, replay hashes or camera/basis semantics may change.
 Explorer, replay playback audio, Designer effects, physics-lab UI, new topology
 games and future Tron styling are outside initial delivery.
 
+## Legacy baseline reconciliation
+
+The [individual legacy audit](audits/design_ab_legacy_requirements.md) records
+Stage 56–59 dispositions and the adapted baseline sheet S1–S6. Its completed
+requirement review does not accept untested baseline rows or satisfy AV0.
+A/B direction is approved; no obsolete 190/200 winner, fixed deck allocation
+or blanket Stage 56H/56I completion is a prerequisite. Applicable baseline
+defects need demonstrated fixes or explicit owner acceptance/deferral.
+
 ## AV0 — Audit and contract
 
 Reuse rather than replace:

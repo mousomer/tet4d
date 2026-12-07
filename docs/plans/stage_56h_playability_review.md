@@ -6,6 +6,12 @@ superseded for design by approved Concepts A/B; sound, completion and endgame
 animation findings are assigned to `gameplay_audiovisual_feedback.md`. Other
 findings require individual disposition; this note does not assert acceptance.
 
+Individual dispositions are in the [design legacy audit](audits/design_ab_legacy_requirements.md):
+H01–H14 for Part 1, V01–V11 for presentation proposals. Its adapted sheet
+replaces the old 190/200 question for current design acceptance. Statements
+below describe the historical build, including the then-missing Godot audio
+and level progression, not a fresh inspection of the current runtime.
+
 An agent played the Godot game build on 2026-09-25 and recorded what it found.
 This is input to Stage 56H, not the Stage 56H human playability acceptance. It
 changes no acceptance criterion, and the 190/200 human A/B choice stays open.

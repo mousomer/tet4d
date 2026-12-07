@@ -167,6 +167,10 @@ authority/spec document.
 
 ## Audit files
 
+- [Design A/B legacy requirements](audits/design_ab_legacy_requirements.md):
+  PR #252 individual Stage 56–59 dispositions and adapted baseline sheet;
+  requirement audit complete, runtime/human acceptance pending.
+
 Audit files may remain near active planning only when they are recent enough
 to inform current work and are explicitly labeled as `Role: audit`.
 

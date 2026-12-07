@@ -10,6 +10,11 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
+PR #252 (`docs/audiovisual-feedback-plan`) records approved A/B direction and
+P5 AV0–AV9. Individual legacy requirement reconciliation is complete in
+`docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
+and runtime/human acceptance remain pending. Only manifest integrity checks
+are requested for this documentation audit; no canonical/product gate claim.
 Level progression is restored independently on `design` and `master`.
 Learning remains educational-only, as requested. The native calculation follows the existing
 Python oracle; Godot consumes it for current-level HUD and cadence. Owner
@@ -38,14 +43,14 @@ enforces this.
 ```json
 {
   "schema_version": 1,
-  "status": "none",
-  "branch": null,
-  "pull_request": null
+  "status": "active",
+  "branch": "docs/audiovisual-feedback-plan",
+  "pull_request": 252
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-No active handoff.
+PR #252 draft: individual legacy audit complete; applicable A/B baseline and AV implementation remain pending. Owner limits this documentation audit to manifest integrity checks.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and

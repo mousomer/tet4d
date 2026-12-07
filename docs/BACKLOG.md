@@ -70,6 +70,12 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   approved for this stage; supersede the old 190/200 decision. Review legacy
   requirements and adapt acceptance under the graphical adoption plan; no
   blanket legacy 56H/56I gate.
+  Individual review is now recorded in
+  [the legacy audit](plans/audits/design_ab_legacy_requirements.md) (L/H/V/E/C IDs);
+  adapted baseline sheet S1–S6 remains unexecuted. C01/C02/C04/C05 visual
+  dispositions and C06 configuration disposition remain open; C03 Designer
+  snapshot refresh stays outside ordinary Play/P5 unless that path is touched.
+  Audit completion does not close AV0 or claim human/runtime acceptance.
 
 - Review Concept B at 440 × 330 points with larger five-slice labels and the
   keyboard-accessible board and objective details.

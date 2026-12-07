@@ -44,6 +44,11 @@ gameplay, input, lifecycle, deterministic, accessibility and geometry
 contracts. Review remaining legacy requirements individually; do not close
 unreviewed defects or discard historical evidence.
 
+Individual review is recorded in
+[audit and adapted baseline sheet](audits/design_ab_legacy_requirements.md).
+Requirement dispositions are complete for the named legacy sources; current
+baseline runtime/human acceptance remains pending. AV0 technical audit remains separate.
+
 Current delivery order:
 1. Reconcile legacy requirements (record source, disposition, replacement
    authority and evidence or remaining test); adapt existing playability sheet.
