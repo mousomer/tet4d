@@ -17,7 +17,7 @@ superseded. Review remaining requirements individually, preserving gameplay,
 input, lifecycle, geometry and deterministic invariants. Historical status
 below is retained; no blanket Stage 56 closure or new native exception follows.
 
-The [individual design audit](../plans/audits/design_ab_legacy_requirements.md)
+The [individual design audit](https://github.com/mousomer/tet4d/blob/design/docs/plans/audits/design_ab_legacy_requirements.md)
 now supplies the requirement-by-requirement disposition (L01–L16) and adapted
 acceptance sheet. The original objective, allocations, stage eligibility and
 190/200 statements below are historical Stage 56 records; they do not override

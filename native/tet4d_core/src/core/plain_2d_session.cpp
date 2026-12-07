@@ -5,6 +5,7 @@
 #include "tet4d_core/plain_piece_catalog.hpp"
 #include "tet4d_core/sha256.hpp"
 
+#include <algorithm>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -58,48 +59,71 @@ std::optional<Plain2DSession> Plain2DSession::create_validated(int width, int he
 
 bool Plain2DSession::configure(int width, int height) {
     if (!is_supported_live_2d_board_shape(width, height)) {
+        record_configuration_failure();
         return false;
     }
     width_ = width;
     height_ = height;
     setup_.board_shape = {width, height};
     reset();
+    receipt_.command = "configure";
+    receipt_.outcome = "configured";
     return true;
 }
 
 bool Plain2DSession::configure(const PlainGameSetup& requested_setup) {
     if (requested_setup.board_shape.size() != 2 || requested_setup.piece_set_id != "classic") {
+        record_configuration_failure();
         return false;
     }
     auto validated = detail::prepare_setup(requested_setup, "live_2d");
     if (!validated.has_value()) {
+        record_configuration_failure();
         return false;
     }
     width_ = validated->board_shape[0];
     height_ = validated->board_shape[1];
     setup_ = std::move(*validated);
     reset();
+    receipt_.command = "configure";
+    receipt_.outcome = "configured";
     return true;
 }
 
 void Plain2DSession::reset() {
+    receipt_.begin("reset", state_.game_over);
     state_ = GameState2D(width_, height_);
     reset_lifecycle([this] { spawn_next_piece(); });
+    receipt_.outcome = "reset";
+    receipt_.post_terminal = state_.game_over;
+    receipt_.terminal_reason = state_.game_over_reason;
 }
 
 std::string Plain2DSession::apply_command(const std::string& command) {
-    return route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+    if (command == "reset" || (command == "tick" && !state_.game_over)) {
+        return route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+    }
+    begin_transition(command);
+    const auto result = route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+    finish_transition();
+    return result;
 }
 
 CommandOutcome Plain2DSession::play_command(const std::string& command) {
     if (command == "move_left") {
-        GameStepper2D::apply(state_, {"move_left", GameCommandKind2D::Move, -1, 0});
+        const auto result = GameStepper2D::apply(state_, {"move_left", GameCommandKind2D::Move, -1, 0});
+        receipt_.outcome = result.return_value.value_or(false) ? "accepted" : "rejected";
     } else if (command == "move_right") {
-        GameStepper2D::apply(state_, {"move_right", GameCommandKind2D::Move, 1, 0});
+        const auto result = GameStepper2D::apply(state_, {"move_right", GameCommandKind2D::Move, 1, 0});
+        receipt_.outcome = result.return_value.value_or(false) ? "accepted" : "rejected";
     } else if (command == "rotate_cw") {
-        GameStepper2D::apply(state_, {"rotate_cw", GameCommandKind2D::Rotate, 1, 0});
+        bool accepted = false;
+        state_.try_rotate(1, &accepted);
+        receipt_.outcome = accepted ? "accepted" : "rejected";
     } else if (command == "rotate_ccw") {
-        GameStepper2D::apply(state_, {"rotate_ccw", GameCommandKind2D::Rotate, -1, 0});
+        bool accepted = false;
+        state_.try_rotate(-1, &accepted);
+        receipt_.outcome = accepted ? "accepted" : "rejected";
     } else if (command == "soft_drop") {
         const CommandResult2D result =
             GameStepper2D::apply(state_, {"soft_drop", GameCommandKind2D::SoftDrop, 0, 1});
@@ -120,13 +144,47 @@ CommandOutcome Plain2DSession::play_command(const std::string& command) {
 }
 
 std::string Plain2DSession::tick() {
+    begin_transition("tick");
     tick_lifecycle(state_, [this] {
         state_.lock_current_piece();
         if (!state_.game_over) {
             spawn_next_piece();
         }
     });
+    finish_transition();
     return command_status(*this, "tick");
+}
+
+void Plain2DSession::begin_transition(const std::string& command) {
+    receipt_.begin(command, state_.game_over);
+    state_.transition_geometry = {};
+    receipt_.hold_available_before = hold_available();
+    if (command == "hold") receipt_.outgoing_piece = current_piece_name();
+    if (command == "hard_drop" && !state_.game_over && state_.active_piece) {
+        const auto landing = state_.hard_drop_destination();
+        if (landing) {
+            receipt_.drop_source = std::vector<int>{state_.active_piece->pos.x, state_.active_piece->pos.y};
+            receipt_.drop_destination = std::vector<int>{landing->pos.x, landing->pos.y};
+        }
+    }
+}
+
+void Plain2DSession::finish_transition() {
+    if (receipt_.outcome.empty()) {
+        receipt_.outcome = last_command_status_;
+        if (receipt_.command == "tick") receipt_.outcome = receipt_.pre_terminal ? "rejected" : "accepted";
+    }
+    receipt_.post_terminal = state_.game_over;
+    receipt_.terminal_reason = state_.game_over_reason;
+    receipt_.geometry = std::move(state_.transition_geometry);
+    std::sort(receipt_.geometry.inserted_cells.begin(), receipt_.geometry.inserted_cells.end(),
+        [](const auto& a, const auto& b) { return a.position < b.position; });
+    receipt_.hold_accepted = receipt_.command == "hold" && receipt_.outcome == "accepted";
+    receipt_.hold_available_after = hold_available();
+    if (receipt_.hold_accepted) {
+        receipt_.incoming_piece = current_piece_name();
+        receipt_.hold_spawned = !state_.game_over && state_.active_piece.has_value();
+    }
 }
 
 std::string Plain2DSession::snapshot_json() const {

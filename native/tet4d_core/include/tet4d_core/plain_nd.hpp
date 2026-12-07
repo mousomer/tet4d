@@ -1,5 +1,7 @@
 #pragma once
 
+#include "tet4d_core/live_transition.hpp"
+
 #include <map>
 #include <optional>
 #include <string>
@@ -36,7 +38,8 @@ class BoardND {
     const std::map<CoordND, int>& cells() const;
     bool has_cell(const CoordND& coord) const;
     void set_cell(const CoordND& coord, int value);
-    int clear_planes(int gravity_axis);
+    // Optional borrowed output, valid only for this call; unchanged clear semantics.
+    int clear_planes(int gravity_axis, TransitionGeometry* capture = nullptr);
 
   private:
     BoardShapeND shape_;
@@ -72,6 +75,7 @@ struct GameStateND {
     bool game_over = false;
     std::string game_over_reason;
     int lock_piece_points = 5;
+    TransitionGeometry transition_geometry; // Observational; never serialized.
 
     explicit GameStateND(BoardShapeND shape, int gravity_axis = 1);
     std::vector<CoordND> active_cells() const;

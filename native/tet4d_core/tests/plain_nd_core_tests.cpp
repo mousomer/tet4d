@@ -1,3 +1,4 @@
+#include "live_transition_tests.hpp"
 #include "tet4d_core/plain_nd.hpp"
 #include "tet4d_core/plain_nd_session.hpp"
 #include "tet4d_core/plain_nd_trace.hpp"
@@ -1100,6 +1101,8 @@ void test_authoritative_hold_across_production_nd_registry() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "--av1-clear") return av1_tests::clear_fixture();
+    require(av1_tests::lock_capture(), "AV1 exact lock/clear capture and metadata safety");
     if (argc >= 2 && std::string(argv[1]) == "--export-plain-nd-trace") {
         const std::string case_id = argc >= 3 ? std::string(argv[2]) : "gameplay_plain_3d_short";
         std::cout << tet4d::core::export_plain_nd_trace_json(case_id) << "\n";

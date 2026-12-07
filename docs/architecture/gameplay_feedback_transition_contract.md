@@ -1,14 +1,15 @@
 # AV0 reviewed gameplay feedback contract
 
-Status: reviewed implementation contract; provider/consumer implementation pending
+Status: reviewed implementation contract; AV1 provider/consumer integration implemented; automated evidence recorded in PR #254
 Scope: approved P5 live 2D/3D/4D audiovisual feedback; same contract for A/B
 Baseline reviewed: design `27031f74`, native runtime from `0d32cc44`
 Review: Codex source/fixture review, 2026-12-07; Claude notified before work and
 invited to read-only review on the agent board. No Claude approval is claimed.
 
-This contract resolves AV0 API/data/lifecycle choices. It does not implement
-AV1, establish new gameplay authority, relax strict cell geometry, accept sound
-or motion quality, or close the separate baseline playability sheet. Native
+This contract resolves AV0 API/data/lifecycle choices and specifies the AV1
+provider/consumer integration below. It does not establish new gameplay
+authority, relax strict cell geometry, accept sound or motion quality, or close
+the separate baseline playability sheet. Native
 inherited rules and Python reference ownership remain as documented by
 `authority_map.md` and the parity protocol. Presentation owners remain in Godot.
 
@@ -24,12 +25,73 @@ inherited rules and Python reference ownership remain as documented by
 | Persistent field can exceed provisional 512 objects | No board/identity cap; batching/pooling and linear N-D boundary updates, no initial pairwise collisions | Rendered baseline and capacity/resource record; performance acceptance of future effects is separate |
 | Read/resize/profile refresh could duplicate sound | Read-only idempotent receipt accessor and app consumption gate; only the immediate completed transaction routes events | Repeated-read probe; lifecycle requirements below |
 
+## AV1 first slice — routing foundation
+
+`LiveFeedbackRouter` is the first bounded consumer implementation. It consumes
+only detached typed receipts and explicit valid-snapshot observations; no native
+provider, app wiring, audio, render or timing change is included in this slice.
+Its generated board-capacity metadata comes from the existing extent contract.
+
+Acceptance: fresh session/revision baseline; explicit serial attempt tokens;
+source origin/intent preservation; once-only ordered event batches; immutable
+payload boundaries; stale/malformed/wrong-dimension suppression; lifecycle
+suspension/cancellation; external queried level metadata with no level10 cap;
+and overflow disables feedback only. Tests use the reviewed AV0 clear corpus
+and native compatibility transcript as inputs, not inferred production events.
+
+Consumer wire outcomes are `accepted`, `rejected`, `unsupported`, `reset`,
+`configured`, `configuration_failed`; native legacy String results stay separate.
+Empty optional drop/lock/hold/completion dictionaries mean no such outcome.
+A completion payload includes every surviving source, including unaffected
+cells; explicit attempted/completed flags distinguish lock from shape changes.
+`begin_session(dimension, native_revision)` anchors to the configure/reset receipt;
+`begin_attempt` precedes one native mutation; `consume` immediately follows the
+receipt and parsed snapshot. Empty feedback tokens never gate gameplay dispatch.
+Native receipt capture and app integration now use this protocol. Completion
+requires the provider, compatibility and app-integration checks below.
+
+## AV1 provider and app integration acceptance
+
+The integration slice captures owned transition geometry directly in native lock and
+compaction operations. Session metadata advances once for every attempted
+mutation, including checked configuration failures; reads never advance it.
+Legacy command results, snapshots, hashes and RNG behavior stay unchanged.
+The app observes mutation, receipt and parsed snapshot serially, preserves
+origin/intent, queries progression through the existing owner and routes once.
+Pause/focus/guide/navigation/session replacement/destruction invalidate transient
+feedback. No audio or rendering effect is activated by this integration.
+
+Provider/consumer scope and evidence:
+
+| Layer | Owner / bounded change | Required evidence |
+| --- | --- | --- |
+| Native core | Owned session receipt and optional clear capture; existing lock/compaction operations retain rules | Reviewed 12-case Python corpus, actual 2D/3D/4D lock/clear and partial-insertion failure, core/parity suite |
+| GDExtension | Thin detached Dictionary accessor; checked failure records metadata without touching gameplay | Strict native Variant types, nested detachment, idempotent reads, direct/routed tick and reset/configure revision checks |
+| Godot app | Immediate mutation/receipt/snapshot transaction, external progression and provenance; lifecycle owner | Reviewed 51-transition compatibility transcript plus true native app clear, duplicate-read, pause/focus/guide/navigation/replay/disposal tests |
+
+Legacy 2D command result Strings retain their historical accepted status for
+blocked movement/rotation. Receipt outcome reports the actual native acceptance
+at the existing operation seam independently. Invalid dimension access returns
+an explicit detached configuration failure with no invented session; unsupported
+dimensions have no consumable live revision stream. Exhausted valid session
+metadata returns an empty receipt and cannot affect gameplay dispatch.
+
+Configuration and ordinary reset cancel/reanchor the owner using their latest
+receipt as a baseline; they do not replay a prior transaction as a cue. No
+initial/read/settings/view refresh synthesizes an event. Future effects attach
+to the app event signal and router invalidation signal; the app retains no
+feedback event history. UI-owned interaction and Designer previews also suspend
+ordinary feedback at the app transaction/process boundary.
+The native-core and Godot CI jobs run the corpus check after building the native
+test binary, so that comparison cannot silently skip in those jobs.
+Provider clear geometry must match the reviewed oracle corpus; real session
+lock/clear and app transaction tests establish cross-layer evidence separately.
+
 ## Native receipt API and capture timing
 
 Add a read-only `live_last_transition_receipt(dimension)` accessor at the thin
 GDExtension boundary, backed by an owned detached value in each live session.
-This is the chosen interface for the next implementation slice, not an API
-that exists today. Existing apply/tick/reset/configure return types and snapshot
+This interface is implemented by the AV1 provider/app integration slice. Existing apply/tick/reset/configure return types and snapshot
 schema remain unchanged. No caller applies a command twice to get its receipt.
 
 Every attempted session mutation through apply_command, direct tick, reset and

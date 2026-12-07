@@ -84,6 +84,9 @@ class Tet4DCoreApi : public RefCounted {
     void live_reset(int64_t dimension);
     String live_apply_command(int64_t dimension, const String& command);
     String live_tick(int64_t dimension);
+    // Detached latest receipt; idempotent and outside gameplay identity. Empty on
+    // exhausted metadata. Invalid dimensions return explicit failure, no session.
+    Dictionary live_last_transition_receipt(int64_t dimension) const;
     String live_snapshot_json(int64_t dimension) const;
     Dictionary live_next_piece_preview(int64_t dimension) const;
     Dictionary live_held_piece_preview(int64_t dimension) const;

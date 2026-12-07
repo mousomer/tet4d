@@ -496,6 +496,7 @@ void Tet4DCoreApi::_bind_methods() {
     ClassDB::bind_method(D_METHOD("live_apply_command", "dimension", "command"),
                          &Tet4DCoreApi::live_apply_command);
     ClassDB::bind_method(D_METHOD("live_tick", "dimension"), &Tet4DCoreApi::live_tick);
+    ClassDB::bind_method(D_METHOD("live_last_transition_receipt", "dimension"), &Tet4DCoreApi::live_last_transition_receipt);
     ClassDB::bind_method(D_METHOD("live_snapshot_json", "dimension"),
                          &Tet4DCoreApi::live_snapshot_json);
     ClassDB::bind_method(D_METHOD("live_next_piece_preview", "dimension"),
@@ -1139,7 +1140,13 @@ Dictionary Tet4DCoreApi::live_configure_checked(int64_t dimension, const Diction
     }
     const std::string mode = "live_" + std::to_string(dimension) + "d";
     return with_live_session(
-        dimension, [&](auto& session) { return configure_checked(setup, mode, session); });
+        dimension, [&](auto& session) {
+            const auto revision = session.last_transition_receipt().revision;
+            auto result = configure_checked(setup, mode, session);
+            if (!bool(result.get("ok", false)) && session.last_transition_receipt().revision == revision)
+                session.record_configuration_failure();
+            return result;
+        });
 }
 
 bool Tet4DCoreApi::live_2d_configure_fixture_board(int64_t width, int64_t height) {
@@ -1159,6 +1166,87 @@ String Tet4DCoreApi::live_apply_command(int64_t dimension, const String& command
 String Tet4DCoreApi::live_tick(int64_t dimension) {
     return with_live_session(dimension,
                              [](auto& session) { return to_godot_string(session.tick()); });
+}
+
+namespace {
+Array receipt_cells(const std::vector<tet4d::core::TransitionCell>& cells) {
+    Array result;
+    for (const auto& cell : cells) {
+        Dictionary item;
+        item["position"] = board_shape_to_array(cell.position);
+        item["color_id"] = cell.color_id;
+        result.push_back(item);
+    }
+    return result;
+}
+Dictionary receipt_dictionary(const tet4d::core::LiveTransitionReceipt& receipt, int64_t dimension) {
+    Dictionary result;
+    if (!receipt.valid) return result;
+    result["contract_version"] = 1;
+    result["dimension"] = dimension;
+    result["revision"] = receipt.revision;
+    result["command"] = to_godot_string(receipt.command);
+    result["outcome"] = to_godot_string(receipt.outcome);
+    result["pre_terminal"] = receipt.pre_terminal;
+    result["post_terminal"] = receipt.post_terminal;
+    result["terminal_reason"] = to_godot_string(receipt.terminal_reason);
+    if (!receipt.drop_source.empty()) {
+        Dictionary drop;
+        drop["source"] = board_shape_to_array(receipt.drop_source);
+        drop["destination"] = board_shape_to_array(receipt.drop_destination);
+        auto displacement = receipt.drop_destination;
+        for (std::size_t axis = 0; axis < displacement.size(); ++axis) displacement[axis] -= receipt.drop_source[axis];
+        drop["displacement"] = board_shape_to_array(displacement);
+        result["drop"] = drop;
+    }
+    const auto& geometry = receipt.geometry;
+    if (geometry.lock_attempted) {
+        Dictionary lock;
+        lock["attempted"] = true;
+        lock["completed"] = geometry.lock_completed;
+        lock["inserted_cells"] = receipt_cells(geometry.inserted_cells);
+        result["lock"] = lock;
+    }
+    if (!geometry.layers.empty()) {
+        Dictionary completion;
+        completion["gravity_axis"] = geometry.gravity_axis;
+        completion["layers"] = board_shape_to_array(geometry.layers);
+        completion["cleared_cells"] = receipt_cells(geometry.cleared_cells);
+        Array survivors;
+        for (const auto& cell : geometry.survivors) {
+            Dictionary item;
+            item["source"] = board_shape_to_array(cell.source);
+            item["destination"] = board_shape_to_array(cell.destination);
+            item["color_id"] = cell.color_id;
+            survivors.push_back(item);
+        }
+        completion["survivors"] = survivors;
+        result["completion"] = completion;
+    }
+    if (receipt.command == "hold") {
+        Dictionary hold;
+        hold["accepted"] = receipt.hold_accepted;
+        hold["spawned"] = receipt.hold_spawned;
+        hold["outgoing_piece"] = to_godot_string(receipt.outgoing_piece);
+        hold["incoming_piece"] = to_godot_string(receipt.incoming_piece);
+        hold["available_before"] = receipt.hold_available_before;
+        hold["available_after"] = receipt.hold_available_after;
+        result["hold"] = hold;
+    }
+    return result;
+}
+} // namespace
+
+Dictionary Tet4DCoreApi::live_last_transition_receipt(int64_t dimension) const {
+    if (dimension < 2 || dimension > 4) {
+        tet4d::core::LiveTransitionReceipt failure;
+        failure.begin("configure", false);
+        failure.outcome = "configuration_failed";
+        return receipt_dictionary(failure, dimension);
+    }
+    return with_live_session(dimension, [dimension](const auto& session) {
+        return receipt_dictionary(session.last_transition_receipt(), dimension);
+    });
 }
 
 String Tet4DCoreApi::live_snapshot_json(int64_t dimension) const {

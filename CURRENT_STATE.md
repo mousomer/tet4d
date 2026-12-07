@@ -11,11 +11,12 @@ phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
 PR #252 merged into design at `27031f74`, recording approved A/B direction
-and P5 AV0–AV9. AV0 is complete on `codex/av0-feedback-audit` (draft PR #253):
-reviewed transition contract, reproducible fixtures and measured Metal baseline.
-Inventory: `docs/plans/audits/gameplay_feedback_av0_inventory.md`; baseline:
-`docs/design/av0_rendered_performance_baseline.md`. Resource failures/slow
-redraw remain AV1/3/6 constraints; no runtime or visual acceptance claimed. Individual legacy requirement reconciliation is complete in
+and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
+reviewed contract, fixtures and measured baseline. AV1 started on
+`codex/av1-feedback-routing`: a detached receipt-routing foundation with
+fixture-backed tests, now extended with native receipt capture and app wiring;
+no audio/render effect or AV1-completion claim. Master/learning unchanged.
+Individual legacy requirement reconciliation is complete in
 `docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
 and runtime/human acceptance remain pending. Only manifest integrity checks
 are requested for this documentation audit; no canonical/product gate claim.
@@ -48,13 +49,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av0-feedback-audit",
-  "pull_request": 253
+  "branch": "codex/av1-feedback-routing",
+  "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV0 audit complete in draft PR #253. Reviewed contract, fixtures and measured baseline retained; AV1/3/6 runtime APIs/rendering and effects acceptance remain open. Master/learning unchanged.
+AV1 native receipt capture and app transaction/lifecycle wiring implemented on draft PR #254; automated evidence recorded with the PR. Audio/render effects remain future work. Master/learning unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -117,12 +118,12 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 5.94` (`low`)
+- `tech_debt.score = 6.07` (`low`)
 
 Dominant remaining pressure:
 
 1. `delivery_size_pressure = 3.16`
-2. `code_balance = 1.79`
+2. `code_balance = 1.91`
 <!-- END GENERATED:current_state_metric_snapshot -->
 
 <!-- BEGIN GENERATED:current_state_drift_watch -->

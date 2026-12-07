@@ -4,7 +4,7 @@ Status: measured, with explicit slow cases and resource failure; not effects per
 Date: 2026-12-07
 Runtime: design `27031f74` / unchanged production runtime from `0d32cc44`
 Audit tools: PR #253, source hashes and fixture checksums in [provenance](evidence/av0/provenance.json)
-Contract: [reviewed AV0 contract](../architecture/gameplay_feedback_transition_contract.md)
+Contract: [reviewed AV0 contract](https://github.com/mousomer/tet4d/blob/design/docs/architecture/gameplay_feedback_transition_contract.md)
 
 ## Method and coverage
 

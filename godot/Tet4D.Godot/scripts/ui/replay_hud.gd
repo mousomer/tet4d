@@ -40,6 +40,7 @@ const SafeAreaInsetsScript = preload("res://scripts/ui/safe_area_insets.gd")
 const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
 const FitScaleContainerScript = preload("res://scripts/ui/fit_scale_container.gd")
 
+signal onboarding_suspension_changed()
 signal trace_family_selected(trace_type: String)
 signal case_selected(case_id: String)
 signal previous_frame_requested()
@@ -2160,6 +2161,7 @@ func _render_onboarding() -> void:
 		if _waiting_to_start:
 			_onboarding_panel.hide()
 	_refresh_live_state_display()
+	onboarding_suspension_changed.emit()
 
 
 func onboarding_snapshot() -> Dictionary:

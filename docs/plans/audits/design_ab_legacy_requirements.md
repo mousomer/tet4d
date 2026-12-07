@@ -183,17 +183,17 @@ Python/Godot/native suites, rendered captures or platform checks are run or
 claimed for this audit. Runtime/AV implementation keeps its normal evidence
 obligations; this exception belongs only to PR #252's documentation audit.
 
-[adoption]: ../graphical_language_adoption.md
-[target]: ../../design/graphical_language/README.md
-[task]: ../../tasks/live_4d_cockpit_convergence.md
-[review]: ../stage_56h_playability_review.md
-[repair]: ../stage_56h_repair_plan.md
-[cleanup]: ../visual_cleanup_completion.md
-[backlog]: ../../BACKLOG.md
-[cockpit]: ../../architecture/godot_vector_arcade_cockpit_overhaul.md
-[responsive]: ../../architecture/godot_shell_layout_stabilization.md
-[setup]: ../../architecture/editable_board_setup_and_persistence.md
-[designer]: ../../architecture/live_presentation_designer.md
-[58b]: ../../design/stage_58b_readability_evidence.md
-[58c]: ../../history/stage_58c_owner_acceptance_2026_11_02.md
-[programme]: ../professional_godot_game_programme.md
+[adoption]: https://github.com/mousomer/tet4d/blob/design/docs/plans/graphical_language_adoption.md
+[target]: https://github.com/mousomer/tet4d/blob/design/docs/design/graphical_language/README.md
+[task]: https://github.com/mousomer/tet4d/blob/design/docs/tasks/live_4d_cockpit_convergence.md
+[review]: https://github.com/mousomer/tet4d/blob/design/docs/plans/stage_56h_playability_review.md
+[repair]: https://github.com/mousomer/tet4d/blob/design/docs/plans/stage_56h_repair_plan.md
+[cleanup]: https://github.com/mousomer/tet4d/blob/design/docs/plans/visual_cleanup_completion.md
+[backlog]: https://github.com/mousomer/tet4d/blob/design/docs/BACKLOG.md
+[cockpit]: https://github.com/mousomer/tet4d/blob/design/docs/architecture/godot_vector_arcade_cockpit_overhaul.md
+[responsive]: https://github.com/mousomer/tet4d/blob/design/docs/architecture/godot_shell_layout_stabilization.md
+[setup]: https://github.com/mousomer/tet4d/blob/design/docs/architecture/editable_board_setup_and_persistence.md
+[designer]: https://github.com/mousomer/tet4d/blob/design/docs/architecture/live_presentation_designer.md
+[58b]: https://github.com/mousomer/tet4d/blob/design/docs/design/stage_58b_readability_evidence.md
+[58c]: https://github.com/mousomer/tet4d/blob/design/docs/history/stage_58c_owner_acceptance_2026_11_02.md
+[programme]: https://github.com/mousomer/tet4d/blob/design/docs/plans/professional_godot_game_programme.md

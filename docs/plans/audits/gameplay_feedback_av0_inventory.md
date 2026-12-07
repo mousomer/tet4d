@@ -3,15 +3,15 @@
 Role: audit
 Status: AV0 complete — contract reviewed, reproducible fixtures checked, rendered baseline measured with explicit failures
 Baseline: design `27031f74` (merged PR #252); runtime inherited from `0d32cc44`
-Scope owner: [P5 AV0–AV9](../gameplay_audiovisual_feedback.md)
-Design sequence: [approved A/B adoption](../graphical_language_adoption.md)
+Scope owner: [P5 AV0–AV9](https://github.com/mousomer/tet4d/blob/design/docs/plans/gameplay_audiovisual_feedback.md)
+Design sequence: [approved A/B adoption](https://github.com/mousomer/tet4d/blob/design/docs/plans/graphical_language_adoption.md)
 Legacy dispositions: [individual audit](design_ab_legacy_requirements.md)
 
 ## Completion boundary
 
 AV0 is complete as an implementation-preparation audit. The
-[reviewed contract](../../architecture/gameplay_feedback_transition_contract.md),
-reproducible fixtures and [rendered baseline](../../design/av0_rendered_performance_baseline.md)
+[reviewed contract](https://github.com/mousomer/tet4d/blob/design/docs/architecture/gameplay_feedback_transition_contract.md),
+reproducible fixtures and [rendered baseline](https://github.com/mousomer/tet4d/blob/design/docs/design/av0_rendered_performance_baseline.md)
 provide its exit evidence. Missing receipt/mapping implementations and measured
 resource failures are explicit AV1/3/6 requirements, not claimed fixes. Runtime
 behavior/settings/golden schemas remain unchanged. Review is Codex source and
@@ -79,7 +79,7 @@ inserted a whole piece or correct unrelated native behavior in this work.
 
 ## 3. Provider/consumer review disposition
 
-The [reviewed contract](../../architecture/gameplay_feedback_transition_contract.md)
+The [reviewed contract](https://github.com/mousomer/tet4d/blob/design/docs/architecture/gameplay_feedback_transition_contract.md)
 resolves the draft below: detached latest-receipt accessor, explicit native
 revision plus app generation/attempt identity, all-survivor coverage, failure
 semantics and cancellation. The original inventory bullets are design inputs;
@@ -182,7 +182,7 @@ maximum capacity are outside the first delivery; boundary bounce is separate.
 Current trace renderer recreates particle nodes on snapshot render; blindly
 reusing it for a persistent field would add churn and multiply meshes.
 
-**AV0-G4 disposition:** the [rendered baseline](../../design/av0_rendered_performance_baseline.md)
+**AV0-G4 disposition:** the [rendered baseline](https://github.com/mousomer/tet4d/blob/design/docs/design/av0_rendered_performance_baseline.md)
 now records fifty sampled combinations, six under-target redraw cases and an
 independently reproduced maximum-density allocation failure. GPU timing is
 explicitly unavailable on this Metal build. The prior source-only measurement
@@ -235,7 +235,7 @@ cases plus invalid/nonfinite cases, 51 native compatibility transitions, and
 allocation failure retained. Six redraw samples are under-target and GPU timing
 is unavailable; neither is reported as passing performance acceptance.
 
-The [baseline report](../../design/av0_rendered_performance_baseline.md) establishes
+The [baseline report](https://github.com/mousomer/tet4d/blob/design/docs/design/av0_rendered_performance_baseline.md) establishes
 batch/pool and linear-state requirements for later effects; no 512 identity cap
 or silent sampling is approved. AV1 implements the reviewed routing/receipt seam;
 AV3 supplies exact completion integration, and AV6/7 implement continuous point

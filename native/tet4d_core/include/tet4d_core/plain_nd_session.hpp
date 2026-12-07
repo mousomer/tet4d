@@ -20,6 +20,15 @@ class PlainNDSession : private detail::PlainSessionLifecycle<PieceShapeND> {
     bool configure(const BoardShapeND& board_shape);
     bool configure(const PlainGameSetup& setup);
     void reset();
+    // Borrowed metadata until next mutation/destruction; reads are idempotent.
+    const LiveTransitionReceipt& last_transition_receipt() const { return receipt_; }
+    // Replaces presentation metadata only; preserves the existing session on failure.
+    void record_configuration_failure() {
+        receipt_.begin("configure", state_.game_over);
+        receipt_.outcome = "configuration_failed";
+        receipt_.post_terminal = state_.game_over;
+        receipt_.terminal_reason = state_.game_over_reason;
+    }
     std::string apply_command(const std::string& command);
     std::string tick();
     std::string snapshot_json() const;
@@ -46,6 +55,9 @@ class PlainNDSession : private detail::PlainSessionLifecycle<PieceShapeND> {
     int dimension_ = 3;
     BoardShapeND board_shape_;
     GameStateND state_;
+    LiveTransitionReceipt receipt_;
+    void begin_transition(const std::string& command);
+    void finish_transition();
     std::vector<PieceShapeND> piece_sequence_;
 
     PieceShapeND draw_next_piece_shape();

@@ -1,4 +1,5 @@
 """Generate AV0 oracle inputs without changing gameplay/golden trace schemas."""
+
 from __future__ import annotations
 
 import argparse
@@ -37,28 +38,56 @@ def receipt_cases(config: dict) -> list[dict]:
             inserted = {max(p for p in source if p[1] == y) for y in levels}
             ordered = sorted(source)
             tokens = {p: index + 1 for index, p in enumerate(ordered)}
-            colors = {p: token % config["fixture_color_cycle"] + 1 for p, token in tokens.items()}
+            colors = {
+                p: token % config["fixture_color_cycle"] + 1
+                for p, token in tokens.items()
+            }
             board = BoardND(tuple(shape), dict(tokens))
             count = board.clear_planes(1)
             destination = {token: p for p, token in board.cells.items()}
             removed = sorted(p for p, _ in board.last_cleared_cells)
-            cases.append({
-                "id": f"clear_{rank}d_" + ("_".join(map(str, levels)) or "none"),
-                "dimension": dimension, "shape": shape, "gravity_axis": 1,
-                "source_kind": "post_lock_board_primitive",
-                "pre_lock_cells": [{"position": list(p), "color_id": colors[p]} for p in ordered if p not in inserted],
-                "just_locked_cells": [{"position": list(p), "color_id": colors[p]} for p in sorted(inserted)],
-                "expected": {
-                    "layers": board.last_cleared_levels, "count": count,
-                    "cleared_cells": [{"position": list(p), "color_id": colors[p]} for p in removed],
-                    "survivors": [{"source": list(p), "destination": list(destination[tokens[p]]), "color_id": colors[p]} for p in ordered if tokens[p] in destination],
-                },
-            })
+            cases.append(
+                {
+                    "id": f"clear_{rank}d_" + ("_".join(map(str, levels)) or "none"),
+                    "dimension": dimension,
+                    "shape": shape,
+                    "gravity_axis": 1,
+                    "source_kind": "post_lock_board_primitive",
+                    "pre_lock_cells": [
+                        {"position": list(p), "color_id": colors[p]}
+                        for p in ordered
+                        if p not in inserted
+                    ],
+                    "just_locked_cells": [
+                        {"position": list(p), "color_id": colors[p]}
+                        for p in sorted(inserted)
+                    ],
+                    "expected": {
+                        "layers": board.last_cleared_levels,
+                        "count": count,
+                        "cleared_cells": [
+                            {"position": list(p), "color_id": colors[p]}
+                            for p in removed
+                        ],
+                        "survivors": [
+                            {
+                                "source": list(p),
+                                "destination": list(destination[tokens[p]]),
+                                "color_id": colors[p],
+                            }
+                            for p in ordered
+                            if tokens[p] in destination
+                        ],
+                    },
+                }
+            )
     return cases
 
 
 def performance_boards(config: dict) -> list[dict]:
-    contract = json.loads((ROOT / "contracts/board_extent_contract_v1.json").read_text())
+    contract = json.loads(
+        (ROOT / "contracts/board_extent_contract_v1.json").read_text()
+    )
     boards = []
     for mode in contract["modes"]:
         rank = mode["rank"]
@@ -69,27 +98,55 @@ def performance_boards(config: dict) -> list[dict]:
             ("maximum_sparse", mode["axis_maxima"], False),
         ]:
             cells = []
-            for index, point in enumerate(itertools.product(*(range(v) for v in shape))):
+            for index, point in enumerate(
+                itertools.product(*(range(v) for v in shape))
+            ):
                 # Explicit render load, not a reachable gameplay state or native fixture.
-                selected = index % config["dense_modulus"] != 0 if dense else index % config["sparse_modulus"] == 0
+                selected = (
+                    index % config["dense_modulus"] != 0
+                    if dense
+                    else index % config["sparse_modulus"] == 0
+                )
                 if selected:
-                    cells.append({"position": list(point), "color_id": index % config["colors"] + 1})
-            boards.append({"id": f"{rank}d_{kind}", "dimension": rank, "shape": shape,
-                           "fixture_kind": "synthetic_render_load_not_gameplay", "locked_cells": cells})
+                    cells.append(
+                        {
+                            "position": list(point),
+                            "color_id": index % config["colors"] + 1,
+                        }
+                    )
+            boards.append(
+                {
+                    "id": f"{rank}d_{kind}",
+                    "dimension": rank,
+                    "shape": shape,
+                    "fixture_kind": "synthetic_render_load_not_gameplay",
+                    "locked_cells": cells,
+                }
+            )
     return boards
 
 
 def generate(destination: Path) -> dict:
     config = json.loads(CONFIG.read_text())
     destination.mkdir(parents=True, exist_ok=True)
-    payloads = {"clear_receipts.json": {"contract_version": 1, "oracle": "BoardND.clear_planes", "cases": receipt_cases(config)},
-                "performance_boards.json": {"boards": performance_boards(config)}}
+    payloads = {
+        "clear_receipts.json": {
+            "contract_version": 1,
+            "oracle": "BoardND.clear_planes",
+            "cases": receipt_cases(config),
+        },
+        "performance_boards.json": {"boards": performance_boards(config)},
+    }
     digests = {}
     for name, value in payloads.items():
         data = encoded(value)
         (destination / name).write_bytes(data)
         digests[name] = hashlib.sha256(data).hexdigest()
-    manifest = {"schema_version": 1, "config_sha256": hashlib.sha256(CONFIG.read_bytes()).hexdigest(), "files": digests}
+    manifest = {
+        "schema_version": 1,
+        "config_sha256": hashlib.sha256(CONFIG.read_bytes()).hexdigest(),
+        "files": digests,
+    }
     (destination / "manifest.json").write_bytes(encoded(manifest))
     return manifest
 
