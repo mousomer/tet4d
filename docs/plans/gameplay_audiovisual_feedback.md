@@ -40,8 +40,8 @@ Started on design after PR #252 merged as `27031f74`. The
 [technical inventory and candidate contract](audits/gameplay_feedback_av0_inventory.md)
 records mutation paths and the AV0 exit evidence: reviewed contract, reproducible
 clear/lifecycle/point fixtures and a real Metal rendered baseline. AV0 is complete
-as an audit. The [contract](../architecture/gameplay_feedback_transition_contract.md)
-and [baseline](../design/av0_rendered_performance_baseline.md) preserve slow/resource
+as an audit. The [contract](https://github.com/mousomer/tet4d/blob/design/docs/architecture/gameplay_feedback_transition_contract.md)
+and [baseline](https://github.com/mousomer/tet4d/blob/design/docs/design/av0_rendered_performance_baseline.md) preserve slow/resource
 failures and bind AV1/3/6 implementation; they do not claim missing APIs already
 exist or effects meet their future acceptance.
 
@@ -75,6 +75,15 @@ Exit: reviewed provider/consumer contract and reproducible fixtures, not a new
 framework or an assertion that the native event data is already available.
 
 ## AV1 — Shared feedback routing
+
+Started after PR #253 merged into design as `fd80ee17`. The first bounded
+slice implements `scripts/presentation/feedback/live_feedback_router.gd` and
+fixture-backed consumer tests under the reviewed transition contract. It owns
+receipt validation, serial attempt/session identity, once-only compound event
+batches and lifecycle invalidation, with no audio/render/timing/native mutation.
+The native receipt provider and app transaction wiring remain the next slice;
+no synthetic/inferred production clear event is introduced. AV1 is not complete
+until those paths and true native lock/clear integration are verified.
 
 One presentation-level feedback owner for 2D/3D/4D, consuming authoritative
 transitions. Proposed event vocabulary: piece_moved, piece_rotated,

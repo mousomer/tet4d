@@ -69,8 +69,12 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   [reviewed contract](architecture/gameplay_feedback_transition_contract.md),
   reproducible clear/lifecycle/geometry fixtures and
   [rendered baseline](design/av0_rendered_performance_baseline.md).
-  AV1 exact native receipts/routing and AV6/7 continuous mapping/rendering remain
-  implementation work. Maximum-density 4D hit a reproduced engine allocation
+  AV1 started: first receipt-consumer routing foundation with generation/attempt/
+  revision identity, once-only batches, strict detached payloads and lifecycle
+  cancellation. Fixture-backed Godot tests cover reviewed AV0 clear and native
+  transcript inputs. Native receipt capture and app wiring remain the next
+  AV1 slice; AV1 is not complete and no audio/animation is active yet.
+  AV6/7 continuous mapping/rendering remain implementation work. Maximum-density 4D hit a reproduced engine allocation
   limit; forced dense redraw is slow. Batch/pool updates without dropping cell
   identities, profile again with effects, and retain unavailable GPU timing and
   under-sampled cases explicitly. Applicable baseline acceptance stays separate.

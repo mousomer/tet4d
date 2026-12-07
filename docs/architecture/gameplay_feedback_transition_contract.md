@@ -24,6 +24,31 @@ inherited rules and Python reference ownership remain as documented by
 | Persistent field can exceed provisional 512 objects | No board/identity cap; batching/pooling and linear N-D boundary updates, no initial pairwise collisions | Rendered baseline and capacity/resource record; performance acceptance of future effects is separate |
 | Read/resize/profile refresh could duplicate sound | Read-only idempotent receipt accessor and app consumption gate; only the immediate completed transaction routes events | Repeated-read probe; lifecycle requirements below |
 
+## AV1 first slice — routing foundation
+
+`LiveFeedbackRouter` is the first bounded consumer implementation. It consumes
+only detached typed receipts and explicit valid-snapshot observations; no native
+provider, app wiring, audio, render or timing change is included in this slice.
+Its generated board-capacity metadata comes from the existing extent contract.
+
+Acceptance: fresh session/revision baseline; explicit serial attempt tokens;
+source origin/intent preservation; once-only ordered event batches; immutable
+payload boundaries; stale/malformed/wrong-dimension suppression; lifecycle
+suspension/cancellation; external queried level metadata with no level10 cap;
+and overflow disables feedback only. Tests use the reviewed AV0 clear corpus
+and native compatibility transcript as inputs, not inferred production events.
+
+Consumer wire outcomes are `accepted`, `rejected`, `unsupported`, `reset`,
+`configured`, `configuration_failed`; native legacy String results stay separate.
+Empty optional drop/lock/hold/completion dictionaries mean no such outcome.
+A completion payload includes every surviving source, including unaffected
+cells; explicit attempted/completed flags distinguish lock from shape changes.
+`begin_session(dimension, native_revision)` anchors to the configure/reset receipt;
+`begin_attempt` precedes one native mutation; `consume` immediately follows the
+receipt and parsed snapshot. Empty feedback tokens never gate gameplay dispatch.
+Native receipt capture and app integration remain the next AV1 slice, with
+true lock-and-clear parity/integration required before AV1 is complete.
+
 ## Native receipt API and capture timing
 
 Add a read-only `live_last_transition_receipt(dimension)` accessor at the thin
