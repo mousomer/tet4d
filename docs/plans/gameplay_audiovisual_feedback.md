@@ -81,9 +81,11 @@ slice implements `scripts/presentation/feedback/live_feedback_router.gd` and
 fixture-backed consumer tests under the reviewed transition contract. It owns
 receipt validation, serial attempt/session identity, once-only compound event
 batches and lifecycle invalidation, with no audio/render/timing/native mutation.
-The native receipt provider and app transaction wiring remain the next slice;
-no synthetic/inferred production clear event is introduced. AV1 is not complete
-until those paths and true native lock/clear integration are verified.
+The continuation adds native receipt capture at lock/compaction seams, the
+read-only detached adapter accessor and immediate app transaction/lifecycle
+wiring. No synthetic/inferred production clear event is introduced. Native
+corpus/compatibility and app integration verification are required before this
+slice is accepted. Audio and rendered effects remain AV2 onward.
 
 One presentation-level feedback owner for 2D/3D/4D, consuming authoritative
 transitions. Proposed event vocabulary: piece_moved, piece_rotated,

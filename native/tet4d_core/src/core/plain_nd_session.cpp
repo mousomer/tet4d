@@ -5,6 +5,7 @@
 #include "tet4d_core/plain_piece_catalog.hpp"
 #include "tet4d_core/sha256.hpp"
 
+#include <algorithm>
 #include <sstream>
 #include <utility>
 
@@ -104,11 +105,14 @@ std::optional<PlainNDSession> PlainNDSession::create_validated(int dimension,
 
 bool PlainNDSession::configure(const BoardShapeND& board_shape) {
     if (!is_supported_live_nd_board_shape(dimension_, board_shape)) {
+        record_configuration_failure();
         return false;
     }
     board_shape_ = board_shape;
     setup_.board_shape = board_shape.dims;
     reset();
+    receipt_.command = "configure";
+    receipt_.outcome = "configured";
     return true;
 }
 
@@ -116,23 +120,36 @@ bool PlainNDSession::configure(const PlainGameSetup& requested_setup) {
     const std::string expected_mode = live_trace_type(dimension_);
     auto validated = detail::prepare_setup(requested_setup, expected_mode);
     if (!validated.has_value()) {
+        record_configuration_failure();
         return false;
     }
     board_shape_ = BoardShapeND{validated->board_shape};
     setup_ = std::move(*validated);
     reset();
+    receipt_.command = "configure";
+    receipt_.outcome = "configured";
     return true;
 }
 
 void PlainNDSession::reset() {
+    receipt_.begin("reset", state_.game_over);
     state_ = GameStateND(board_shape_, 1);
     piece_sequence_ = setup_.shuffle_bag ? plain_piece_catalog_nd(dimension_, setup_.piece_set_id)
                                          : legacy_live_piece_sequence_for_dimension(dimension_);
     reset_lifecycle([this] { spawn_next_piece(); });
+    receipt_.outcome = "reset";
+    receipt_.post_terminal = state_.game_over;
+    receipt_.terminal_reason = state_.game_over_reason;
 }
 
 std::string PlainNDSession::apply_command(const std::string& command) {
-    return route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+    if (command == "reset" || (command == "tick" && !state_.game_over)) {
+        return route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+    }
+    begin_transition(command);
+    const auto result = route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+    finish_transition();
+    return result;
 }
 
 CommandOutcome PlainNDSession::play_command(const std::string& command) {
@@ -189,6 +206,7 @@ CommandOutcome PlainNDSession::play_command(const std::string& command) {
 }
 
 std::string PlainNDSession::tick() {
+    begin_transition("tick");
     tick_lifecycle(state_, [this] {
         state_.post_lock_spawn_shape = draw_next_piece_shape();
         state_.lock_current_piece();
@@ -196,7 +214,40 @@ std::string PlainNDSession::tick() {
             state_.spawn_piece(*state_.post_lock_spawn_shape);
         }
     });
+    finish_transition();
     return command_status(*this, "tick");
+}
+
+void PlainNDSession::begin_transition(const std::string& command) {
+    receipt_.begin(command, state_.game_over);
+    state_.transition_geometry = {};
+    receipt_.hold_available_before = hold_available();
+    if (command == "hold") receipt_.outgoing_piece = current_piece_name();
+    if (command == "hard_drop" && !state_.game_over && state_.active_piece) {
+        const auto landing = state_.hard_drop_destination();
+        if (landing) {
+            receipt_.drop_source = state_.active_piece->pos.values;
+            receipt_.drop_destination = landing->pos.values;
+        }
+    }
+}
+
+void PlainNDSession::finish_transition() {
+    if (receipt_.outcome.empty()) {
+        receipt_.outcome = last_command_status_;
+        if (receipt_.command == "tick") receipt_.outcome = receipt_.pre_terminal ? "rejected" : "accepted";
+    }
+    receipt_.post_terminal = state_.game_over;
+    receipt_.terminal_reason = state_.game_over_reason;
+    receipt_.geometry = std::move(state_.transition_geometry);
+    std::sort(receipt_.geometry.inserted_cells.begin(), receipt_.geometry.inserted_cells.end(),
+        [](const auto& a, const auto& b) { return a.position < b.position; });
+    receipt_.hold_accepted = receipt_.command == "hold" && receipt_.outcome == "accepted";
+    receipt_.hold_available_after = hold_available();
+    if (receipt_.hold_accepted) {
+        receipt_.incoming_piece = current_piece_name();
+        receipt_.hold_spawned = !state_.game_over && state_.active_piece.has_value();
+    }
 }
 
 std::string PlainNDSession::snapshot_json() const {

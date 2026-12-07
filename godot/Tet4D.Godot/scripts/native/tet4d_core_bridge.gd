@@ -149,6 +149,10 @@ func live_apply_command(dimension: int, command: String) -> String:
 	return _api().live_apply_command(dimension, command)
 
 
+func live_last_transition_receipt(dimension: int) -> Dictionary:
+	return _api().live_last_transition_receipt(dimension)
+
+
 func live_tick(dimension: int) -> String:
 	return _api().live_tick(dimension)
 

@@ -72,8 +72,9 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   AV1 started: first receipt-consumer routing foundation with generation/attempt/
   revision identity, once-only batches, strict detached payloads and lifecycle
   cancellation. Fixture-backed Godot tests cover reviewed AV0 clear and native
-  transcript inputs. Native receipt capture and app wiring remain the next
-  AV1 slice; AV1 is not complete and no audio/animation is active yet.
+  transcript inputs. The continuation implements native capture/accessor and
+  app transaction/lifecycle wiring, with native oracle/compatibility and actual
+  clear integration checks. Automated evidence is recorded in PR #254; no audio/animation is active.
   AV6/7 continuous mapping/rendering remain implementation work. Maximum-density 4D hit a reproduced engine allocation
   limit; forced dense redraw is slow. Batch/pool updates without dropping cell
   identities, profile again with effects, and retain unavailable GPU timing and

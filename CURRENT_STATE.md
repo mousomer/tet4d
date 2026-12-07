@@ -14,7 +14,7 @@ PR #252 merged into design at `27031f74`, recording approved A/B direction
 and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
 reviewed contract, fixtures and measured baseline. AV1 started on
 `codex/av1-feedback-routing`: a detached receipt-routing foundation with
-fixture-backed tests. Native receipt capture/app integration remains next;
+fixture-backed tests, now extended with native receipt capture and app wiring;
 no audio/render effect or AV1-completion claim. Master/learning unchanged.
 Individual legacy requirement reconciliation is complete in
 `docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
@@ -55,7 +55,7 @@ enforces this.
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV1 routing foundation started after PR #253 merge. Native receipt provider/app wiring and full AV1 integration remain next. Master/learning unchanged.
+AV1 native receipt capture and app transaction/lifecycle wiring implemented on draft PR #254; automated evidence recorded with the PR. Audio/render effects remain future work. Master/learning unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and

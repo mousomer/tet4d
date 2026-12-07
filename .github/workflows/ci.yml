@@ -247,6 +247,7 @@ jobs:
           python tools/codegen/generate_topology_contract.py --check
           ./scripts/build_godot_tet4d_core.sh
           ./scripts/test_godot_tet4d_core.sh
+          python -m pytest -q tests/unit/migration/test_live_transition_receipts.py
 
   deterministic-parity:
     name: Deterministic / parity
@@ -391,6 +392,7 @@ jobs:
           python tools/codegen/generate_topology_contract.py --check
           ./scripts/build_godot_tet4d_core.sh
           ./scripts/test_godot_tet4d_core.sh
+          python -m pytest -q tests/unit/migration/test_live_transition_receipts.py
 
       - name: Save successful native dependency compilation
         if: steps.restore-native-cache.outputs.cache-hit != 'true'

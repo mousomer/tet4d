@@ -2,6 +2,12 @@ extends Node
 
 class_name TraceReplayApp
 
+signal live_feedback_events(events: Array)
+
+const LiveFeedbackRouterScript = preload("res://scripts/presentation/feedback/live_feedback_router.gd")
+var _live_feedback_router = LiveFeedbackRouterScript.new()
+var _live_feedback_snapshot_valid := false
+
 const BUNDLE_ROOT := "res://assets/tet4d_bundle"
 const TRACE_FAMILIES := ["topology", "gameplay", "endgame"]
 const STARTUP_TRACE_TYPE := "endgame"
@@ -333,6 +339,7 @@ func _process(delta: float) -> void:
 	if _practice != null:
 		_process_explorer_input_repeat(delta)
 		return
+	_sync_live_feedback_suspension()
 	if _is_live_mode():
 		if not _live_mode_paused() and not _live_snapshot_game_over():
 			if _hud != null and _hud.onboarding_suspends_live_gameplay():
@@ -348,7 +355,7 @@ func _process(delta: float) -> void:
 			_live_tick_accumulator += delta
 			if _live_tick_accumulator >= _live_gravity_interval_seconds:
 				_live_tick_accumulator = 0.0
-				_live_command(_mode, "tick")
+				_live_command(_mode, "tick", "gravity")
 		return
 	if _current_document == null or not _state.is_playing:
 		return
@@ -790,6 +797,7 @@ func _wire_hud() -> void:
 	_hud.next_frame_requested.connect(func() -> void:
 		_step_frame(1)
 	)
+	_hud.onboarding_suspension_changed.connect(_sync_live_feedback_suspension)
 	_hud.play_pause_requested.connect(_toggle_play_pause)
 	_hud.reset_requested.connect(_reset_playback)
 	_hud.frame_scrub_requested.connect(func(frame_index: int) -> void:
@@ -961,9 +969,11 @@ func _notification(what: int) -> void:
 		_handle_system_back_request()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_explorer_window_focused = false
+		_sync_live_feedback_suspension()
 		_ensure_live_game_paused_for_focus_loss()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
 		_explorer_window_focused = true
+		_sync_live_feedback_suspension()
 
 
 func _handle_system_back_request() -> bool:
@@ -1488,7 +1498,9 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	if not candidate.begin(_current_snapshot):
 		push_error("Explorer could not initialize a bounded native piece pose")
 		return
+	_live_feedback_router.cancel("explorer_entry")
 	_practice = candidate
+	_sync_live_feedback_suspension()
 	# Explorer keys, buttons and glyphs use shared camera-relative frames in every dimension.
 	_translation_frame = ControlFrameMappingScript.FRAME_RELATIVE
 	_rotation_frame = ControlFrameMappingScript.FRAME_RELATIVE
@@ -1625,6 +1637,7 @@ func _refresh_practice_panel() -> void:
 
 
 func _refresh_hud() -> void:
+	_sync_live_feedback_suspension()
 	if _practice != null:
 		# Practice has its own readouts. Re-entering ordinary Live HUD setup
 		# here restyles/reparents the side panel on every object command.
@@ -1779,10 +1792,12 @@ func _start_configured_live_game(
 	if not _live_modes.has(mode_name):
 		push_error("Unknown live mode: %s" % mode_name)
 		return false
+	_live_feedback_router.cancel("configuration")
 	var validation: Dictionary = _live_bridge.live_configure_checked(_live_dimension(mode_name), native_setup)
 	var configured := bool(validation.get("ok", false))
 	_live_modes[mode_name].session_started = configured
 	if not configured:
+		_live_feedback_router.cancel("configuration_failed")
 		push_error("Native live session rejected setup: %s" % str(validation.get("errors", [])))
 		return false
 	_active_live_setup = setup.duplicate(true)
@@ -1850,6 +1865,7 @@ func _enter_live_mode(mode_name: String, preserve_current_view: bool = false, wa
 	if not _live_modes[mode_name].session_started:
 		_reset_native_live_session(mode_name)
 	_refresh_live_snapshot(mode_name)
+	_begin_live_feedback_session(mode_name)
 	if not preserve_current_view:
 		_establish_canonical_view_and_fit(mode_name)
 	_hud.show_replay_viewer()
@@ -1947,6 +1963,7 @@ func _change_live_setup(mode_name: String) -> void:
 
 
 func _enter_replay_mode() -> void:
+	_live_feedback_router.cancel("replay_entry")
 	_waiting_to_start = false
 	_clear_practice()
 	_clear_retained_live_navigation_state()
@@ -1977,10 +1994,52 @@ func _clear_live_ui_focus() -> void:
 		focus_owner.release_focus()
 
 
-func _live_command(mode_name: String, command: String) -> void:
+# Serial transaction: never dispatch twice to obtain a receipt. Presentation
+# failure/empty tokens must not gate gameplay or replace its legacy result.
+func _live_command(mode_name: String, command: String, origin: String = "direct", intent: String = "") -> void:
+	_sync_live_feedback_suspension()
+	var before: int = _current_snapshot.get("speed_level", 0) if _live_feedback_snapshot_valid else 0
+	var token: Dictionary = _live_feedback_router.begin_attempt(command, origin, intent)
 	var result: String = _live_bridge.live_apply_command(_live_dimension(mode_name), command)
+	var receipt: Dictionary = _live_feedback_receipt(mode_name)
 	_update_live_drop_timing(command, result)
 	_refresh_live_snapshot(mode_name)
+	var observation := {"valid": _live_feedback_snapshot_valid}
+	if _live_feedback_snapshot_valid and before > 0:
+		var progression: Dictionary = _live_progression_settings(mode_name)
+		observation["progression"] = {"enabled": bool(progression.get("auto_speedup_enabled", false)),
+			"before": before, "after": int(_current_snapshot.get("speed_level", before))}
+	var events: Array = _live_feedback_router.consume(token, receipt, observation)
+	if command == "reset":
+		_begin_live_feedback_session(mode_name)
+	if not events.is_empty():
+		live_feedback_events.emit(events)
+
+
+func _live_feedback_receipt(mode_name: String) -> Dictionary:
+	if _live_bridge == null or not _live_bridge.has_method("live_last_transition_receipt"):
+		return {}
+	return _live_bridge.live_last_transition_receipt(_live_dimension(mode_name))
+
+
+func _begin_live_feedback_session(mode_name: String) -> void:
+	var receipt: Dictionary = _live_feedback_receipt(mode_name)
+	if typeof(receipt.get("revision")) == TYPE_INT:
+		_live_feedback_router.begin_session(_live_dimension(mode_name), receipt.revision)
+	else:
+		_live_feedback_router.cancel("session_receipt_missing")
+	_sync_live_feedback_suspension()
+
+
+func _sync_live_feedback_suspension() -> void:
+	var suspended := not _is_live_mode() or _practice != null or _live_mode_paused() or not _explorer_window_focused or _is_designer_product()
+	if _hud != null:
+		suspended = suspended or _hud.onboarding_suspends_live_gameplay() or _hud.live_interaction_owns_input()
+	_live_feedback_router.set_suspended(suspended)
+
+
+func _exit_tree() -> void:
+	_live_feedback_router.dispose()
 
 
 func _update_live_drop_timing(command: String, result: String) -> void:
@@ -1988,22 +2047,22 @@ func _update_live_drop_timing(command: String, result: String) -> void:
 		_live_tick_accumulator = 0.0
 
 
-func _dispatch_live_command(mode_name: String, command: String) -> bool:
+func _dispatch_live_command(mode_name: String, command: String, origin: String = "direct", intent: String = "") -> bool:
 	if _live_modes[mode_name].paused or _live_snapshot_game_over():
 		return false
-	_live_command(mode_name, command)
+	_live_command(mode_name, command, origin, intent)
 	return true
 
 
-func _dispatch_live_control_intent(mode_name: String, intent: String) -> bool:
+func _dispatch_live_control_intent(mode_name: String, intent: String, origin: String = "direct") -> bool:
 	var mapping = _control_frame_mapping(_live_dimension(mode_name))
-	return _dispatch_live_command(mode_name, mapping.translation_command(intent, _translation_frame))
+	return _dispatch_live_command(mode_name, mapping.translation_command(intent, _translation_frame), origin, intent)
 
 
 func _dispatch_live_rotation_intent(mode_name: String, intent: String) -> bool:
 	_flash_legend_plane(intent.get_slice("_", 1), false)
 	var mapping = _control_frame_mapping(_live_dimension(mode_name))
-	return _dispatch_live_command(mode_name, mapping.rotation_command(intent, _rotation_frame))
+	return _dispatch_live_command(mode_name, mapping.rotation_command(intent, _rotation_frame), "direct", intent)
 
 
 # Player-initiated shell actions that a guide step may teach. Only live play
@@ -2153,7 +2212,9 @@ func _clear_live_4d_presentation_state(end_session: bool) -> void:
 
 
 func _reset_native_live_session(mode_name: String) -> void:
+	_live_feedback_router.cancel("reset")
 	_live_bridge.live_reset(_live_dimension(mode_name))
+	_begin_live_feedback_session(mode_name)
 	_live_modes[mode_name].session_started = true
 
 
@@ -2200,6 +2261,7 @@ func _toggle_live_pause(mode_name: String) -> void:
 func _set_live_pause_states(active_mode: String = "", active_paused: bool = false) -> void:
 	for mode_name in _live_modes:
 		_live_modes[mode_name].paused = mode_name != active_mode or active_paused
+	_sync_live_feedback_suspension()
 
 
 func _ensure_live_game_paused_for_focus_loss() -> void:
@@ -2263,9 +2325,9 @@ func _process_live_repeat_action(
 	_live_repeat_elapsed[key] = 0.0
 	_live_repeat_next[key] = repeat_interval
 	if key == "soft_drop":
-		_dispatch_live_command(_mode, key)
+		_dispatch_live_command(_mode, key, "repeat", key)
 	else:
-		_dispatch_live_control_intent(_mode, key)
+		_dispatch_live_control_intent(_mode, key, "repeat")
 
 
 func _reset_live_repeat_state() -> void:
@@ -2286,17 +2348,20 @@ func _live_mode_paused() -> bool:
 
 
 func _refresh_live_snapshot(mode_name: String) -> void:
+	_live_feedback_snapshot_valid = false
 	if mode_name != MODE_LIVE_2D and _practice != null:
 		_refresh_practice_snapshot()
 		return
 	var dimension := _live_dimension(mode_name)
 	var parsed = JSON.parse_string(_live_bridge.live_snapshot_json(dimension))
 	if parsed is Dictionary:
+		_live_feedback_snapshot_valid = true
 		_current_snapshot = parsed
 		_apply_live_progression(mode_name)
 		if mode_name != MODE_LIVE_2D:
 			_update_live_rotation_feedback(_live_modes[mode_name], _current_snapshot)
 	else:
+		_live_feedback_router.cancel("snapshot_invalid")
 		_current_snapshot = _live_snapshot_fallback(
 			mode_name,
 			_live_bridge.live_state_hash(dimension),
@@ -2307,12 +2372,16 @@ func _refresh_live_snapshot(mode_name: String) -> void:
 	_refresh_hud()
 
 
-# tet4d-semantic-boundary: allow adapter-routing
-func _apply_live_progression(mode_name: String) -> void:
+func _live_progression_settings(mode_name: String) -> Dictionary:
 	var source_files: Dictionary = _bundle.get("config", {}).get("source_files", {})
 	var defaults: Dictionary = source_files["config/menu/defaults.json"]["payload"]
 	var mode_key := str(_live_dimension(mode_name)) + "d"
-	var progression: Dictionary = _active_live_setup.get("progression", defaults["settings"][mode_key])
+	return _active_live_setup.get("progression", defaults["settings"][mode_key])
+
+
+# tet4d-semantic-boundary: allow adapter-routing
+func _apply_live_progression(mode_name: String) -> void:
+	var progression: Dictionary = _live_progression_settings(mode_name)
 	var speed := _live_bridge.compute_speed_level(
 		int(_current_snapshot.get("initial_speed_level", 1)),
 		int(_current_snapshot.get("lines", 0)),
