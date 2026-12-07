@@ -7,6 +7,13 @@ Last updated: 2026-12-03
 
 ## Decision and scope
 
+Owner update (2026-12-06): both current Concepts A/B are approved for this
+stage. The adoption plan controls design sequencing. This cleanup plan
+retains applicable defects and baseline evidence; legacy Stage 56/58/59 rows
+must be reviewed against current design rather than carried forward as a
+serial gate. The original 190/200 choice is superseded. No runtime or platform
+acceptance is implied by layout approval.
+
 The owner wants to retain Tron elements as a future graphical language.
 Luminous and Concepts A/B remain the design integration baseline. Retiring the
 legacy theme ID does not discard the Tron direction. The owning visual rule is
@@ -14,9 +21,13 @@ legacy theme ID does not discard the Tron direction. The owning visual rule is
 spec and adoption plan continue to own its detailed layout and material rules.
 No new palette, effect, theme ID, or rendered acceptance is approved by this plan.
 
-This plan closes the bounded Stage 56H/58/59 and graphical-language integration
-work. It does not declare the wider product, research programme, platform matrix,
-or structural cleanup ledger complete. Codex and Claude share this delivery.
+This plan dispositions the applicable bounded Stage 56H/58/59 and
+graphical-language integration requirements individually, rather than closing
+those historical stages wholesale. The [legacy audit](audits/design_ab_legacy_requirements.md)
+maps every remaining cleanup row C01–C06 and the current baseline sheet S1–S6.
+Current visual/human acceptance remains pending. This does not declare the
+wider product, research programme, platform matrix or structural cleanup ledger
+complete. Codex and Claude share this delivery.
 
 Branch record: reuse `claude/backlog-board-refresh`, based on and targeting
 `master`, for backlog/board reconciliation and this owner-direction record.
@@ -110,8 +121,8 @@ helper column, Stage 59 rotations, both layouts and the visual rows above.
 Compare fresh and saved profiles, High Contrast and Reduced Motion. Record
 device, revision, fixture and result for each failed or accepted item.
 
-Exit: the owner signs off the applicable Stage 56H/58/59 rows, or explicitly
-defers named rows. macOS acceptance does not close the Windows/Linux card.
+Exit: the owner signs off the reviewed applicable baseline rows (including
+adapted Stage 56H/58/59 requirements), or explicitly defers named rows. macOS acceptance does not close the Windows/Linux card.
 Automated geometry, historical acceptance and owner playtesting stay distinct.
 
 ## 4. Deliver and close the cleanup

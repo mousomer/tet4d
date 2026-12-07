@@ -7,6 +7,22 @@ cross-layer repair tranche 56H-R precedes the Stage 56H human acceptance
 gameplay/product acceptance checkpoint, not a release gate; Stage 56I and the
 190/200 A/B choice follow it without waiting on release or distribution work.
 
+## Design-branch reconciliation (owner, 2026-12-06)
+
+For design, this contract is a legacy requirement and evidence source, not
+an independent execution sequence. The controlling design adoption plan is
+`docs/plans/graphical_language_adoption.md`. Concepts A/B are approved for
+this stage; the old 190/200 comparison and incompatible allocation rules are
+superseded. Review remaining requirements individually, preserving gameplay,
+input, lifecycle, geometry and deterministic invariants. Historical status
+below is retained; no blanket Stage 56 closure or new native exception follows.
+
+The [individual design audit](../plans/audits/design_ab_legacy_requirements.md)
+now supplies the requirement-by-requirement disposition (L01–L16) and adapted
+acceptance sheet. The original objective, allocations, stage eligibility and
+190/200 statements below are historical Stage 56 records; they do not override
+approved A/B. Input, geometry, lifecycle and deterministic owners remain binding.
+
 ## Objective
 
 Preserve and converge the proposed Live-4D cockpit implementation in the Godot product shell:

@@ -73,6 +73,15 @@ Tet4D passed this gate during Stage 54G; the accepted result remains
 the new research priorities. Outstanding Stage 56H/58C and cockpit defects are
 bounded follow-up work, not evidence that the historical gate never passed.
 
+For the design branch, the owner decision of 2026-12-06 makes
+`graphical_language_adoption.md` the controlling design implementation
+sequence. Review legacy cockpit requirements before reuse. Both current A/B
+layouts are approved for this stage; the old 190/200 comparison is superseded.
+Approved baseline gameplay audio, completion and endgame effects belong to
+that plan's P5 under UI review (programme P2), not research P5 or deferred
+programme P10. Other broad audio/platform features remain subject to P10.
+No change to research priority, platform matrix or historical gate acceptance.
+
 The new research-readiness gates in Phases II-IV are additional gates, not
 retroactive replacements for the professional-core gate.
 
@@ -1690,7 +1699,7 @@ The new priority order is:
 | P7 | Full challenge/tutorial curriculum | Expand after an assessment vertical slice and initial study results |
 | P8 | 2D then selected 3D/4D topology **games** | Separate Play admission and drop/lock rules from Explorer's permissive cellwise transport |
 | P9 | Additional advanced topology laboratory capabilities | Extend the existing Explorer/builder; do not duplicate the legacy Python shell |
-| P10 | Broader product/platform features | Android tablets, gamepad, audio and advanced gameplay only when justified |
+| P10 | Broader product/platform features | Android tablets, gamepad, audio beyond approved design P5, and advanced gameplay only when justified |
 | P11 | Unified physics/simulation | Versioned state conversion, explosion simulation foundation |
 | P12 | Commercial professional product | Campaign, distribution, possible monetization |
 | P13 | Later platforms | Public macOS and iPadOS, deferred |
