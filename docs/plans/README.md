@@ -167,6 +167,10 @@ authority/spec document.
 
 ## Audit files
 
+- [AV0 gameplay feedback inventory](audits/gameplay_feedback_av0_inventory.md):
+  completed source-backed provider/consumer review, reproducible fixtures and
+  measured baseline; resource failures retained as implementation constraints.
+
 - [Design A/B legacy requirements](audits/design_ab_legacy_requirements.md):
   PR #252 individual Stage 56–59 dispositions and adapted baseline sheet;
   requirement audit complete, runtime/human acceptance pending.

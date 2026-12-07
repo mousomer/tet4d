@@ -1,0 +1,176 @@
+# AV0 reviewed gameplay feedback contract
+
+Status: reviewed implementation contract; provider/consumer implementation pending
+Scope: approved P5 live 2D/3D/4D audiovisual feedback; same contract for A/B
+Baseline reviewed: design `27031f74`, native runtime from `0d32cc44`
+Review: Codex source/fixture review, 2026-12-07; Claude notified before work and
+invited to read-only review on the agent board. No Claude approval is claimed.
+
+This contract resolves AV0 API/data/lifecycle choices. It does not implement
+AV1, establish new gameplay authority, relax strict cell geometry, accept sound
+or motion quality, or close the separate baseline playability sheet. Native
+inherited rules and Python reference ownership remain as documented by
+`authority_map.md` and the parity protocol. Presentation owners remain in Godot.
+
+## Review findings and resolution
+
+| Finding | Resolution for implementation | Reproducible evidence |
+| --- | --- | --- |
+| Dispatch success is not command acceptance; one hard drop/tick has several outcomes | Native outcome plus explicit drop/lock/clear/hold/terminal fields, never UI dispatch bool or shape-difference detection | Native lifecycle transcript, direct/routed tick and repeated identical/reset sessions |
+| Frame counter resets and misses some unsupported/terminal attempts | Independent native receipt revision and app generation/attempt identity, excluded from gameplay serialization/hash | Unsupported and post-terminal transcript rows, reset identity checks |
+| Board clearing discards removed geometry and survivor provenance | Capture at current insertion/clear/compaction seams; include just-locked cells before removal | Twelve clear primitive oracle fixtures, including nonadjacent layers and source/destination overlap |
+| Out-of-bounds/failed-spawn paths may have different insertion state | Use actual provider outcome/final locked board; no assumption of whole-piece lock on failure | Native terminal traces and compatibility transcript; no unrelated native fix |
+| Current4D point path rejects fractional/out-of-board input | Separate continuous presentation-point API below; strict cell API unchanged | Eight explicit expected point cases, invalid cases, production strict rejection probe |
+| Persistent field can exceed provisional 512 objects | No board/identity cap; batching/pooling and linear N-D boundary updates, no initial pairwise collisions | Rendered baseline and capacity/resource record; performance acceptance of future effects is separate |
+| Read/resize/profile refresh could duplicate sound | Read-only idempotent receipt accessor and app consumption gate; only the immediate completed transaction routes events | Repeated-read probe; lifecycle requirements below |
+
+## Native receipt API and capture timing
+
+Add a read-only `live_last_transition_receipt(dimension)` accessor at the thin
+GDExtension boundary, backed by an owned detached value in each live session.
+This is the chosen interface for the next implementation slice, not an API
+that exists today. Existing apply/tick/reset/configure return types and snapshot
+schema remain unchanged. No caller applies a command twice to get its receipt.
+
+Every attempted session mutation through apply_command, direct tick, reset and
+checked configure must replace the latest receipt. The mutation completes before
+it is observed. Native revision advances once per attempt, including unsupported,
+rejected-terminal and failed checked configure calls, and is not reset by reset.
+It is metadata outside deterministic state/RNG. Configure replacement also makes
+an explicit reset/configuration receipt available from the wrapper/session
+holder; invalid dimensions/arguments return an explicit failure receipt without
+inventing a live session. At machine-counter exhaustion, invalidate/renew only feedback metadata and
+suppress ambiguous receipts; never replace the gameplay session, reject an
+otherwise valid command or add a gameplay cap. Use compiler-limit code tests,
+not huge JSON boundary values.
+
+The app calls mutation → reads receipt → captures snapshot/derived progression
+before another mutation, on its existing serial main-thread route. A latest-value
+accessor is sufficient under this transaction rule; no unbounded native history
+or drain-on-read queue is introduced. If a third-party direct caller mutates
+without observing, its overwritten presentation event is not replayed later.
+The ordinary app path must never do this. Missing, stale, malformed or wrong-
+dimension receipts suppress feedback and report a bounded diagnostic; native
+command results and gameplay cadence still stand. Do not retry the mutation.
+
+Receipt fields (versioned separately from gameplay/replay schemas):
+
+| Field | Meaning / invariant |
+| --- | --- |
+| contract_version, dimension, revision | Typed finite integer metadata; dimension matches requested native session |
+| command, outcome | Canonical dispatched command and explicit accepted/rejected/unsupported/configuration outcome; preserve legacy status independently |
+| pre_terminal, post_terminal, terminal_reason | Authoritative terminal transition; emitted once on false→true, not on reads or later rejected attempts |
+| drop | Optional canonical source/destination/displacement for an actual hard drop; zero-distance accepted drop remains distinguishable from lock |
+| lock | Explicit attempted/completed outcome and actual inserted cells; failed/partial/out-of-bounds cases are explicit |
+| hold | Accepted swap/spawn result and availability change; rejected Hold never gets success feedback |
+| completion | gravity_axis, sorted layer indices, exact pre-clear removed cells/colors and survivor source/destination/color records |
+| reset/configure | New-session disposition and actual success; no invented gameplay movement event |
+
+Capture removed cells **after actual lock insertion and before clearing**, and
+survivor mappings **inside the existing compaction operation**. Do not recover
+them from post-clear occupancy subtraction. Each transition-local cell identity
+is its canonical source coordinate; it is not a permanent gameplay cell ID.
+Include every surviving cell, even unchanged cells, in the receipt contract;
+consumers animate only source≠destination. This makes coverage/unaffected-cell
+behavior explicit and permits full conservation checks. Preserve canonical
+lexicographic source order and original colors. Coordinate arrays have exact
+rank; the producer uses integer coordinates for cell data. Fixture JSON loaders
+must validate finite exact integers before converting JSON numeric values to
+Godot ints, rather than weakening native strict typing.
+
+Receipt vectors are bounded by the validated board/actual transition; native
+RAII values own their memory, with no core pointers exposed. The Godot accessor returns a detached Dictionary with copied owned arrays; no
+borrowed native views or core pointers cross the adapter. Keep one latest
+receipt per session holder; release on destruction. Hash/state/RNG/queue results
+must match legacy operation without feedback. Capture may not change clear,
+score, collision, spawn, random draws or failure semantics.
+
+## App event identity and lifecycle
+
+The app wraps a validated receipt with its own session generation, attempt
+ordinal, origin (direct/repeat/gravity/lifecycle), semantic intent and canonical
+command. Event key is generation/attempt/event ordinal. The native revision is
+checked for freshness; frame_index is only an observation. Generate IDs outside
+gameplay identity. Rotate/move require authoritative acceptance; gravity and
+repeating soft drop have no movement sound. Genuine gravity lock/clear/terminal
+still routes its outcomes. Order a transaction's presentation events as
+move/drop/lock/completion/level/terminal, with audio priority selected by AV2 to
+avoid hard-drop+lock duplication. Unsupported/no-dispatch events stay silent.
+
+Derive level_changed after native snapshot and current configured progression,
+comparing the previous valid transaction level. Initial reads, toggles, layout,
+settings refresh and disabled progression do not invent level events. Keep
+uncapped earned levels, default 20 clears and the separate configured speed curve.
+
+| Boundary | Required behavior |
+| --- | --- |
+| Reset, Restart/Play Again, new configuration, mode/session replacement | Invalidate old generation and cancel all voices/overlays before observing the new session; preserve frozen preferences and existing random/fixed seed policy |
+| Failed configuration or snapshot parse | Cancel stale feedback, retain existing app/native failure behavior; no fallback snapshot synthesized event |
+| Pause, focus loss, guide suspension, menu navigation | Suspend motion and stop transient voices through the owning app policy; resume without replaying missed sound or a backlog of old transitions |
+| Terminal game_over | Gameplay is frozen, but valid terminal presentation may continue via its own presentation process; score/Restart immediately reachable. Focus/pause/Reduced Motion still apply |
+| New transition while pop/fall active | Finish/shorten old overlay, remove duplicate suppression, then apply new one; no queue accumulation and no input/gravity blocking |
+| Resize or supported basis/view change | Reproject with the current reviewed mapping or cancel cleanly; never replay events or refit from released-cell bounds |
+| Replay/Explorer/Designer entry, app/session destruction | Cancel ordinary-live feedback and release resources; initial delivery has no playback/Explorer audio |
+| Mute/volume/Reduced Motion/High Contrast changes | Apply immediately through settings/accessibility owners; no session restart or canonical identity change; static equivalent for reduced motion |
+
+Clear overlays use exact receipt cells and endpoints, with the approved
+transverse-coordinate wave order. They do not reconstruct clearing or move
+native cells. Suppress only the final-state survivor copies owned by the active
+overlay and restore them on completion/cancellation. Actual active piece, ghost,
+score and gameplay remain current throughout.
+
+## Continuous presentation-point mapping
+
+Keep SliceBasis4D/TraceCoordinateMapper strict cell methods unchanged. A new
+presentation-only finite point method accepts rank 4 real coordinates, including
+fractional and escaped coordinates, and a valid signed permutation basis.
+For signed axis±a and canonical point p, use p_a for positive orientation and
+(extent_a−1)−p_a for negative orientation. The first three slots are continuous
+visible coordinates; the fourth is continuous displayed layer scalar s.
+
+Use the existing centered local geometry and local render orientation L for the
+visible point. Add an anchor computed from existing ordered slice anchors A_i:
+for interior s, interpolate A_floor(s)→A_floor(s)+1. Across a row break the
+anchor follows that segment; this is presentation travel, not a new physical
+adjacency rule. Below/above the range, extrapolate the first/last segment.
+For one slice, use an explicit configured presentation step consistent with the
+slice stride and current layout orientation. No implicit zero-vector fallback.
+Malformed rank/basis/nonfinite values return an explicit error and cancel the
+effect; (0,0,0) remains a legitimate mapped point, never an error sentinel.
+
+Coordinates/velocities stay N-dimensional. Physical board-confined bounce uses
+canonical bounds adjusted for cell half-extent on every physical axis, including
+W. Screen-wide escape removes physical board confinement; viewport clipping is
+a rendering concern and may not become a fictitious 4D physical boundary.
+The review chooses clean cancellation on unsupported basis/projection changes
+for first delivery; supported resize keeps identity and remaps anchors. P4
+experimental projection support is not required by this contract.
+
+`tests/fixtures/av0/geometry.json` supplies explicit expected signed-visible
+coordinates/layer/anchors, including row break, both escape directions and a
+single-slice case. The executable probe is a test-only contract prototype, not
+production mapping or a new Python gameplay oracle. AV6/7 must test its eventual
+production implementation against these expectations and current strict-cell
+invariants, then obtain visual acceptance of the trajectories.
+
+## Reproducible fixture/evidence obligations
+
+- `clear_receipts.json`: 12 post-lock board-clear primitive cases generated by
+  the owning Python BoardND.clear_planes, with unique temporary oracle tokens
+  used to follow survivors. Colors/coordinates are retained in expected data.
+  These are not assertions of legal piece placement. Session/native receipt
+  implementation must add true lock-and-clear integration coverage in AV1/3.
+- `native_lifecycle_expected.json` and `lifecycle.json`: 51 observed native
+  compatibility transitions plus read/reset/configure/direct-tick assertions.
+  Expectations pin current behavior; they do not establish native authority.
+- `geometry.json`: 8 positive expected cases, 5 invalid data cases and explicit
+  code-level NaN/Inf checks, without serializing absurd numbers into JSON.
+- Baseline recipe/config, generated-board digest and actual rendered records:
+  distinguish static draw cost, synthetic redraw pressure and genuine native
+  command latency. Synthetic dense boards are render loads, not reachable runs.
+
+AV0 completion means reviewed contract, reproducible inputs/checks and a measured
+rendered effects-off baseline. It does not mean missing receipt/mapping APIs
+already exist or effects meet their future performance/visual acceptance.
+Native implementation keeps legacy API/state/hash/RNG parity requirements;
+Godot consumers keep once-only/cancellation/accessibility integration checks.

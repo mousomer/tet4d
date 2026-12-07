@@ -1,0 +1,34 @@
+{
+  "groups": [
+    {
+      "id": "primary",
+      "boards": [
+        "2d_default_dense",
+        "2d_maximum_dense",
+        "2d_extreme_dense",
+        "2d_maximum_sparse",
+        "3d_default_dense",
+        "3d_maximum_dense",
+        "3d_extreme_dense",
+        "3d_maximum_sparse",
+        "4d_default_dense"
+      ],
+      "native_input": false
+    },
+    {
+      "id": "maximum_dense",
+      "boards": [
+        "4d_maximum_dense"
+      ],
+      "native_input": false
+    },
+    {
+      "id": "remaining",
+      "boards": [
+        "4d_extreme_dense",
+        "4d_maximum_sparse"
+      ],
+      "native_input": true
+    }
+  ]
+}

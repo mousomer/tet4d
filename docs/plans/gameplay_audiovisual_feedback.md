@@ -36,9 +36,19 @@ defects need demonstrated fixes or explicit owner acceptance/deferral.
 
 ## AV0 — Audit and contract
 
+Started on design after PR #252 merged as `27031f74`. The
+[technical inventory and candidate contract](audits/gameplay_feedback_av0_inventory.md)
+records mutation paths and the AV0 exit evidence: reviewed contract, reproducible
+clear/lifecycle/point fixtures and a real Metal rendered baseline. AV0 is complete
+as an audit. The [contract](../architecture/gameplay_feedback_transition_contract.md)
+and [baseline](../design/av0_rendered_performance_baseline.md) preserve slow/resource
+failures and bind AV1/3/6 implementation; they do not claim missing APIs already
+exist or effects meet their future acceptance.
+
 Reuse rather than replace:
 - config/audio/sfx.json and src/tet4d/ui/pygame/runtime_ui/audio.py: existing
-  synthesis and sound events (15 definitions at initial audit).
+  synthesis and sound events (16 definitions in the pinned AV0 inventory;
+  the preliminary estimate of 15 is superseded).
 - src/tet4d/ui/pygame/endgame_animation.py and locked_cell_explosion/model.py,
   simulation.py and audio.py: lifecycle, deterministic seeding, N-dimensional
   velocities and boundary behavior. Existing collision, seam, diagnostics and

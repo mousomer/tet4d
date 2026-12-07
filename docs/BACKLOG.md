@@ -65,7 +65,15 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   [AV0–AV9 plan](plans/gameplay_audiovisual_feedback.md) covers sounds,
   sequential completed-cell popping and same-order survivor falling, and
   persistent intact-cell endgame release (board-confined, then screen-wide).
-  Implementation and acceptance pending; start after reviewed baseline cleanup.
+  AV0 complete: [technical inventory](plans/audits/gameplay_feedback_av0_inventory.md),
+  [reviewed contract](architecture/gameplay_feedback_transition_contract.md),
+  reproducible clear/lifecycle/geometry fixtures and
+  [rendered baseline](design/av0_rendered_performance_baseline.md).
+  AV1 exact native receipts/routing and AV6/7 continuous mapping/rendering remain
+  implementation work. Maximum-density 4D hit a reproduced engine allocation
+  limit; forced dense redraw is slow. Batch/pool updates without dropping cell
+  identities, profile again with effects, and retain unavailable GPU timing and
+  under-sampled cases explicitly. Applicable baseline acceptance stays separate.
 - Design reconciliation (owner 2026-12-06): A default and B selectable are
   approved for this stage; supersede the old 190/200 decision. Review legacy
   requirements and adapt acceptance under the graphical adoption plan; no

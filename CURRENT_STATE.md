@@ -10,8 +10,12 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-PR #252 (`docs/audiovisual-feedback-plan`) records approved A/B direction and
-P5 AV0–AV9. Individual legacy requirement reconciliation is complete in
+PR #252 merged into design at `27031f74`, recording approved A/B direction
+and P5 AV0–AV9. AV0 is complete on `codex/av0-feedback-audit` (draft PR #253):
+reviewed transition contract, reproducible fixtures and measured Metal baseline.
+Inventory: `docs/plans/audits/gameplay_feedback_av0_inventory.md`; baseline:
+`docs/design/av0_rendered_performance_baseline.md`. Resource failures/slow
+redraw remain AV1/3/6 constraints; no runtime or visual acceptance claimed. Individual legacy requirement reconciliation is complete in
 `docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
 and runtime/human acceptance remain pending. Only manifest integrity checks
 are requested for this documentation audit; no canonical/product gate claim.
@@ -44,13 +48,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "docs/audiovisual-feedback-plan",
-  "pull_request": 252
+  "branch": "codex/av0-feedback-audit",
+  "pull_request": 253
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-PR #252 draft: individual legacy audit complete; applicable A/B baseline and AV implementation remain pending. Owner limits this documentation audit to manifest integrity checks.
+AV0 audit complete in draft PR #253. Reviewed contract, fixtures and measured baseline retained; AV1/3/6 runtime APIs/rendering and effects acceptance remain open. Master/learning unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
