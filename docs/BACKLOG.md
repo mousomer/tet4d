@@ -65,7 +65,11 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   [AV0–AV9 plan](plans/gameplay_audiovisual_feedback.md) covers sounds,
   sequential completed-cell popping and same-order survivor falling, and
   persistent intact-cell endgame release (board-confined, then screen-wide).
-  Implementation and acceptance pending; start after reviewed baseline cleanup.
+  AV0 started: [technical inventory](plans/audits/gameplay_feedback_av0_inventory.md)
+  identifies absent exact clear receipts, fractional-4D point mapping and
+  capacity/resource gaps. Claude contract review, reproducible new fixtures
+  and rendered effects-off baseline are pending; no AV0 exit or runtime
+  implementation claimed. Applicable baseline acceptance remains separate.
 - Design reconciliation (owner 2026-12-06): A default and B selectable are
   approved for this stage; supersede the old 190/200 decision. Review legacy
   requirements and adapt acceptance under the graphical adoption plan; no
