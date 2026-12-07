@@ -70,7 +70,7 @@
             "frequency_hz": 520,
             "duration_ms": 70,
             "decay_ms": 20,
-            "gain": 0.8,
+            "gain": 0.381,
             "glide_to_hz": 1400,
             "glide_ms": 34
           },
@@ -79,7 +79,7 @@
             "frequency_hz": 1700,
             "duration_ms": 22,
             "decay_ms": 8,
-            "gain": 0.18,
+            "gain": 0.086,
             "glide_to_hz": 2500,
             "glide_ms": 12
           }
@@ -341,7 +341,7 @@
             "frequency_hz": 520,
             "duration_ms": 70,
             "decay_ms": 20,
-            "gain": 0.8,
+            "gain": 0.381,
             "glide_to_hz": 1400,
             "glide_ms": 34
           },
@@ -350,7 +350,7 @@
             "frequency_hz": 1700,
             "duration_ms": 22,
             "decay_ms": 8,
-            "gain": 0.18,
+            "gain": 0.086,
             "glide_to_hz": 2500,
             "glide_ms": 12
           }
