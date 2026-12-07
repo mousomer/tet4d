@@ -74,6 +74,16 @@ func _native_compound_capture() -> void:
 	_check(receipt.lock.completed and receipt.lock.inserted_cells.size() == 4, "true native I lock")
 	_check(receipt.completion.layers == [5] and receipt.completion.cleared_cells == receipt.lock.inserted_cells, "just-locked geometry captured before removal")
 	_check(receipt.completion.survivors.is_empty(), "actual empty final board")
+	var geometry = preload("res://scripts/presentation/feedback/live_completion_geometry.gd").new()
+	var router = preload("res://scripts/presentation/feedback/live_feedback_router.gd").new()
+	router.begin_session(2, receipt.revision - 1)
+	geometry.bind_router(router)
+	var token: Dictionary = router.begin_attempt("hard_drop", "direct")
+	geometry.consume(router.consume(token, receipt, {"valid": true}), [4, 6])
+	_check(geometry.snapshot().completion.cleared_cells.size() == 4, "AV3 consumes exact native pre-clear geometry")
+	router.cancel("navigation")
+	_check(geometry.snapshot().is_empty(), "AV3 native consumer cancels on navigation")
+	geometry.dispose()
 	var before: String = bridge.live_state_hash(2)
 	receipt.completion.cleared_cells[0].position[0] = 999
 	_check(bridge.live_last_transition_receipt(2).completion.cleared_cells[0].position[0] != 999 and bridge.live_state_hash(2) == before, "nested accessor detached from native geometry")
@@ -92,9 +102,26 @@ func _app_transactions() -> void:
 	var hud = root.get_node("ReplayHud")
 	app.set_process(false)
 	hud._set_onboarding_visible(false)
+	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
 	var events: Array = []
 	app.live_feedback_events.connect(func(batch: Array): events.append_array(batch.duplicate(true)))
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/av0/lifecycle.json"))
+	_check(app._start_ordinary_live_mode("live_2d", false, false), "AV3 ordinary app entry")
+	hud._set_onboarding_visible(false)
+	var original_bridge = app._live_bridge
+	app._live_bridge = Bridge.new()
+	_check(app._live_bridge.live_2d_configure_fixture_board(4, 6), "AV3 app native clear fixture")
+	app._refresh_live_snapshot("live_2d")
+	app._begin_live_feedback_session("live_2d")
+	app._live_command("live_2d", "hard_drop")
+	var completed: Dictionary = app.live_completion_geometry()
+	_check(not completed.is_empty() and completed.completion.cleared_cells.size() == 4, "AV3 actual app captures just-locked clear")
+	var geometry_hash: String = app._live_bridge.live_state_hash(2)
+	app.live_completion_geometry()
+	_check(app._live_bridge.live_state_hash(2) == geometry_hash, "AV3 read preserves native hash")
+	app._live_feedback_router.cancel("test_navigation")
+	_check(app.live_completion_geometry().is_empty(), "AV3 app lifecycle invalidates geometry")
+	app._live_bridge = original_bridge
 	for dimension in [2, 3, 4]:
 		var mode := "live_%dd" % dimension
 		var setup := _setup(dimension, config)

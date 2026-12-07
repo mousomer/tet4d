@@ -14,7 +14,7 @@ PR #252 merged into design at `27031f74`, recording approved A/B direction
 and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
 reviewed contract, fixtures and measured baseline. PR #254 merged into design
 as `27ae5fa2`, completing verified AV1 native receipt/app routing integration.
-AV2 starts on `codex/av2-sound`: cached config-driven PCM cues, bounded
+PR #255 merged into design as `afb14b1e`, delivering AV2: cached config-driven PCM cues, bounded
 priority/rate policy and persisted Audio controls. Layer removal now targets
 bubble-wrap popping and endgame glass shattering per owner direction. Listening/platform acceptance
 and visual effects remain open. Master/learning and the main checkout unchanged.
@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av2-sound",
+  "branch": "codex/av3-completion-geometry",
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV1 merged as27ae5fa2. AV2 sound implemented on codex/av2-sound; automated evidence in its draft PR. Listening and physical silent-device acceptance remain open; AV3+ visuals follow separately. Main/master/learning unchanged.
+AV2 merged as afb14b1e. AV3 geometry consumer and Claude’s tuned bubble gains are on codex/av3-completion-geometry. Focused geometry/native/app/audio evidence passes; canonical and outgoing checks precede draft publication. AV4/AV5 animation and listening/platform acceptance remain open. Master/learning/main unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -167,3 +167,13 @@ Tutorial wording drift guard:
 3. Recompute the migration coverage and size boundaries if the baseline moved.
 4. Run focused governance checks, generated-document checks, sanitation,
    `git diff --check`, and the full gate before completion.
+
+AV3 starts on `codex/av3-completion-geometry`, based on that merge. Claude released
+its claim and handed off owner-tuned bubble gains; commit `c5444ff4` carries them
+without changing Claude’s worktree. AV3 retains exact native completion geometry
+and projects it through existing signed basis mapping for later AV4/AV5 consumers.
+Branch target is design; master/learning/main remain untouched.
+Focused AV3 evidence: 987 geometry checks, 996 native/app checks and 144 audio
+checks passed in an isolated project. Canonical and exact outgoing verification
+remain required before publication. No AV4 animation or AV3 visual acceptance
+is claimed by this model-only slice.

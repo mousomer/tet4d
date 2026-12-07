@@ -929,3 +929,8 @@ receives the same board-axis action; enforce defined/injective/atomic results.
   and topology gates; closing a superseded PR does not satisfy these duties.
 - Governance #178 is integrated separately; fleet-wide adoption/evidence and
   owner hook trust remain distinct from repository merge verification.
+
+- AV3 exact completion geometry: native provider already delivered in AV1; add
+  detached single-transition presentation model, lifecycle invalidation, current
+  signed-basis projection and fixture/native/app acceptance. Carry owner-tuned
+  bubble-wrap gains from Claude; AV4 popping and AV5 falling remain separate.
