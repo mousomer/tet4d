@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av3-completion-geometry",
+  "branch": "codex/av4-sequential-popping",
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV2 merged as afb14b1e. AV3 geometry consumer and Claude’s tuned bubble gains are on codex/av3-completion-geometry. Focused geometry/native/app/audio evidence passes; canonical and outgoing checks precede draft publication. AV4/AV5 animation and listening/platform acceptance remain open. Master/learning/main unchanged.
+AV3 is ready in PR256 at0712784e. AV4 travelling intact-cell popping is active on codex/av4-sequential-popping, with pooled batches, wave audio and reduced-motion handling. Windowed focused acceptance passes; canonical/outgoing verification precedes stacked draft publication. AV5 falling and broad performance/device acceptance remain open. Master/learning/main unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -177,3 +177,14 @@ Focused AV3 evidence: 987 geometry checks, 996 native/app checks and 144 audio
 checks passed in an isolated project. Canonical and exact outgoing verification
 remain required before publication. No AV4 animation or AV3 visual acceptance
 is claimed by this model-only slice.
+
+AV4 active on `codex/av4-sequential-popping`, stacked from AV3 head0712784e while
+PR256 remains unmerged. Exact-cell diagonal popping, held survivors, bounded
+wavefront audio and reduced-motion/lifecycle handling are in implementation.
+Configuration owns every timing/scale/brightness/pitch parameter. Master,
+learning, main and Claude worktrees remain unchanged; AV5 falling is deferred.
+AV4 focused/windowed acceptance passes: 4,375 pop checks (including real GPU
+instance transforms and AudioStreamPlayer wiring), 149 audio checks, 987 geometry
+checks and 996 native/app checks. Rendered fixtures and measured bounds are in
+`docs/design/av4_rendered_popping_evidence.md`. Canonical/outgoing checks precede
+stacked draft publication; PR256 integration and AV5 falling remain separate.

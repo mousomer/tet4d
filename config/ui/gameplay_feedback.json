@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "completion_pop": {
+    "wave_duration_ms": 300.0,
+    "pop_duration_ms": 90.0,
+    "peak_scale": 1.16,
+    "brightness_gain": 0.28,
+    "static_cue_ms": 120.0,
+    "static_outline_scale": 1.08
+  }
+}

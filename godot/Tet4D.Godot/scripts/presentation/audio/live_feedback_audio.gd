@@ -17,9 +17,13 @@ var _muted := true
 var _ready_audio := false
 var _disposed := false
 var _diagnostic := "not_configured"
+var _wave_identity: Array = []
+var _last_wave := -1
+var _wave_rng := RandomNumberGenerator.new()
 
 
 func configure(config: Dictionary) -> bool:
+	_wave_identity.clear()
 	stop_all()
 	_ready_audio = false
 	_streams.clear()
@@ -39,6 +43,15 @@ func configure(config: Dictionary) -> bool:
 				_diagnostic = "audio_buffer_unavailable"
 				return false
 			_streams[cue] = stream
+	if _policy.has("completion_wave"):
+		var cue: String = _policy.completion_wave.cue
+		var wave_stream = _make_stream(config.events[cue])
+		if wave_stream == null:
+			_streams.clear()
+			_diagnostic = "audio_buffer_unavailable"
+			return false
+		_streams[cue] = wave_stream
+		_wave_rng.seed = int(_policy.completion_wave.seed)
 	for index in int(_policy.voice_limit):
 		var player := AudioStreamPlayer.new()
 		add_child(player)
@@ -71,6 +84,7 @@ func apply_settings(settings: Dictionary) -> void:
 	_gain = clampf(float(master), 0.0, 1.0) * clampf(float(effects), 0.0, 1.0)
 	_muted = settings.mute
 	if _muted or _gain <= 0.0:
+		_wave_identity.clear()
 		stop_all()
 	else:
 		for voice in _voices:
@@ -79,7 +93,7 @@ func apply_settings(settings: Dictionary) -> void:
 
 # Injected clock is for deterministic presentation-policy tests only.
 # Consume identity before suppression; unmute/resume never replays old batches.
-func consume(events: Array, now_usec: int = -1) -> Array:
+func consume(events: Array, now_usec: int = -1, synchronize_completion: bool = false) -> Array:
 	if _disposed or not _ready_audio or events.is_empty() or not _valid_batch(events):
 		return []
 	var first: Dictionary = events[0]
@@ -89,6 +103,9 @@ func consume(events: Array, now_usec: int = -1) -> Array:
 		return []
 	_seen_generation = first.generation
 	_last_attempt = first.attempt
+	for event in events:
+		if event.kind in ["piece_locked", "layers_completed", "game_over"]:
+			_wave_identity.clear()
 	if _muted or _gain <= 0.0:
 		return []
 	var now := Time.get_ticks_usec() if now_usec < 0 else now_usec
@@ -103,8 +120,12 @@ func consume(events: Array, now_usec: int = -1) -> Array:
 		elif primary.is_empty() or entry.priority > _policy.event_map[primary.kind].priority:
 			primary = event
 	var played: Array = []
-	if not primary.is_empty() and _play(primary, now):
-		played.append(_policy.event_map[primary.kind].cue)
+	if not primary.is_empty():
+		if synchronize_completion and primary.kind == "layers_completed" and _policy.has("completion_wave"):
+			_wave_identity = [first.owner, first.generation, first.attempt]
+			_last_wave = -1
+		elif _play(primary, now):
+			played.append(_policy.event_map[primary.kind].cue)
 	if primary.is_empty() or primary.kind != _policy.terminal_kind:
 		for event in secondary:
 			if _play(event, now): played.append(_policy.event_map[event.kind].cue)
@@ -115,8 +136,8 @@ func _silent(event: Dictionary) -> bool:
 	return event.kind in _policy.silent_origins.get(event.origin, []) or event.command in _policy.silent_commands.get(event.origin, [])
 
 
-func _play(event: Dictionary, now: int) -> bool:
-	var entry: Dictionary = _policy.event_map[event.kind]
+func _play(event: Dictionary, now: int, override_entry: Dictionary = {}, pitch: float = 1.0) -> bool:
+	var entry: Dictionary = _policy.event_map[event.kind] if override_entry.is_empty() else override_entry
 	var cue: String = entry.cue
 	var interval := float(entry.minimum_interval_ms)
 	if event.kind in _policy.repeat_interval_only and event.origin != "repeat":
@@ -134,11 +155,27 @@ func _play(event: Dictionary, now: int) -> bool:
 	slot.player.stop()
 	slot.player.stream = _streams[cue]
 	slot.player.volume_db = linear_to_db(_gain)
+	slot.player.pitch_scale = pitch
 	slot.priority = int(entry.priority)
 	slot.cue = cue
 	slot.player.play()
 	_last_played[cue] = now
 	return true
+
+
+func play_completion_wave(identity: Array, wave: int, phase: float) -> bool:
+	if identity != _wave_identity or wave <= _last_wave or not _ready_audio or _disposed or not is_finite(phase) or phase < 0.0 or phase > 1.0: return false
+	_last_wave = wave
+	if _muted or _gain <= 0.0: return false
+	var spec: Dictionary = _policy.completion_wave
+	var step := mini(spec.semitones.size() - 1, floori(phase * (spec.semitones.size() - 1)))
+	var cents := _wave_rng.randf_range(-float(spec.detune_cents), float(spec.detune_cents))
+	# Octave and cent conversions are acoustic units, not tuning constants.
+	var pitch := pow(2.0, float(spec.semitones[step]) / 12.0 + cents / 1200.0)
+	var entry: Dictionary = _policy.event_map.layers_completed.duplicate(true)
+	entry.cue = spec.cue
+	entry.minimum_interval_ms = spec.minimum_interval_ms
+	return _play({"kind": "layers_completed", "origin": "presentation", "command": "completion_wave"}, Time.get_ticks_usec(), entry, pitch)
 
 
 func stop_all() -> void:
@@ -150,6 +187,7 @@ func stop_all() -> void:
 
 
 func _on_feedback_cancelled(generation: int, reason: String) -> void:
+	_wave_identity.clear()
 	_floor_generation = generation
 	_last_played.clear()
 	stop_all()
@@ -332,6 +370,14 @@ func _valid_config(config: Dictionary) -> bool:
 	for kind in policy.repeat_interval_only:
 		if typeof(kind) != TYPE_STRING or not policy.event_map.has(kind): return false
 	if not policy.event_map.has(policy.terminal_kind): return false
+	if policy.has("completion_wave"):
+		var wave = policy.completion_wave
+		if not wave is Dictionary or typeof(wave.get("cue")) != TYPE_STRING or not config.events.get(wave.cue) is Dictionary or not policy.event_map.has("layers_completed"): return false
+		if not wave.get("semitones") is Array or wave.semitones.is_empty(): return false
+		for step in wave.semitones:
+			if not _number(step): return false
+		if not _number(wave.get("detune_cents")) or wave.detune_cents < 0.0 or not _number(wave.get("minimum_interval_ms")) or wave.minimum_interval_ms < 0.0: return false
+		if not _number(wave.get("seed")) or wave.seed < 0.0 or float(wave.seed) != floorf(float(wave.seed)): return false
 	for kind in policy.event_map:
 		if typeof(kind) != TYPE_STRING: return false
 	for entry in policy.event_map.values():

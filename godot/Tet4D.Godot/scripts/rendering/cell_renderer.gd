@@ -188,3 +188,8 @@ func _add_origin_marker(size: float, marker_size: float, material: Material) -> 
 		Vector3(marker_size, marker_size, marker_size),
 		material
 	)
+
+
+func setup_static_outline(position: Vector3, size: float, outline_size: float, material: Material) -> void:
+	_add_edge_outline(Vector3.ONE * outline_size, outline_size - size, material)
+	self.position = position

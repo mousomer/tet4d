@@ -11,6 +11,7 @@ class Sink extends Node:
 	var playing := false
 	var stream
 	var volume_db := 0.0
+	var pitch_scale := 1.0
 	func play() -> void: playing = true
 	func stop() -> void: playing = false
 

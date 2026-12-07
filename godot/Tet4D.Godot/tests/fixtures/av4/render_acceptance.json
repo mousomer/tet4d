@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "window_size": [
+    1280,
+    720
+  ],
+  "warmup_frames": 12,
+  "sample_frames": 90,
+  "capture_step_ms": 16.666666666666668,
+  "cases": [
+    "clear_2d_5",
+    "clear_3d_2_5",
+    "clear_4d_2_5"
+  ],
+  "sample_min_seconds": 1.0,
+  "sample_deadline_seconds": 20.0
+}

@@ -14,6 +14,16 @@ const SliceLocalOrientationScript = preload("res://scripts/presentation/slice_lo
 const PresentationProfileScript = preload("res://scripts/presentation/presentation_profile.gd")
 const SpatialReadability = preload("res://scripts/presentation/spatial_readability.gd")
 
+signal completion_wave(identity: Array, wave: int, phase: float)
+const CompletionTimeline = preload("res://scripts/presentation/feedback/completion_pop_timeline.gd")
+var _completion_timeline = CompletionTimeline.new()
+var _completion_root: Node3D
+var _completion_nodes: Array = []
+var _completion_hold_nodes: Array = []
+var _completion_destinations: Dictionary = {}
+var _completion_batches: Dictionary = {}
+var _completion_templates: Dictionary = {}
+
 var current_slice_stride := 6.0
 var _presentation_profile = PresentationProfileScript.canonical_defaults()
 var _projection_strength := float(_presentation_profile.value("display.projection_strength"))
@@ -106,10 +116,12 @@ func _ready() -> void:
 	_cell_root = _ensure_child("CellRoot")
 	_particle_root = _ensure_child("ParticleRoot")
 	_marker_root = _ensure_child("MarkerRoot")
+	_completion_root = _ensure_child("CompletionRoot")
 	_apply_profile_values()
 
 
 func _process(delta: float) -> void:
+	advance_completion(delta)
 	_refresh_settled_weights()
 	if _basis_transition_progress >= 1.0:
 		return
@@ -124,6 +136,8 @@ func set_display_mode(display_mode: String) -> void:
 func apply_presentation_profile(profile) -> bool:
 	if profile == null or not profile.has_method("contract_conforms") or not profile.contract_conforms():
 		return false
+	cancel_completion()
+	_release_completion_pool()
 	_presentation_profile = profile.detached_copy()
 	_apply_profile_values()
 	return true
@@ -145,6 +159,7 @@ func _apply_profile_values() -> void:
 	_locked_cell_opacity = float(_presentation_profile.value("settled_cells.opacity"))
 	_high_contrast = bool(_presentation_profile.value("accessibility.high_contrast"))
 	_reduced_motion = bool(_presentation_profile.value("accessibility.reduced_motion"))
+	if _reduced_motion and _completion_timeline.active(): cancel_completion()
 	_grid_opacity = float(_presentation_profile.value("board.grid_opacity"))
 	_boundary_opacity = float(_presentation_profile.value("board.boundary_opacity"))
 	_active_cell_opacity = float(_presentation_profile.value("active_cells.opacity"))
@@ -183,6 +198,8 @@ func reset_live_4d_fit_envelope() -> void:
 # Shell preferences intentionally survive; B/L are restored by the app-owned
 # lifecycle seam immediately after this teardown.
 func clear_presentation() -> void:
+	cancel_completion()
+	_release_completion_pool()
 	inspection_cells.clear()
 	_clear_root(_grid_root)
 	_clear_root(_annotation_root)
@@ -224,6 +241,9 @@ func render_snapshot(snapshot: Dictionary) -> void:
 func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionary = {}, alpha: float = 0.0) -> void:
 	if snapshot.is_empty():
 		return
+	if _completion_timeline.active() and not _completion_context_matches(snapshot):
+		cancel_completion()
+		_release_completion_pool()
 	var case_id := str(snapshot.get("case_id", ""))
 	var frame_index := int(snapshot.get("frame_index", 0))
 	if case_id != _last_case_id or frame_index < _last_frame_index:
@@ -277,44 +297,21 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 		_last_bounds["min"] -= padding
 		_last_bounds["max"] += padding
 
-	var locked_material := ReplayVisuals.locked_cell_material(_display_mode, _locked_cell_opacity)
 	var probe_before_material := ReplayVisuals.probe_before_material(_display_mode)
 	var probe_after_material := ReplayVisuals.probe_after_material(_display_mode)
 	var event_material := ReplayVisuals.event_marker_material(_display_mode)
 	var receding_layers := SpatialReadability.recession_layers(_presentation.active_layer_indices(), _presentation.is_live)
 
 	for cell in _presentation.locked_cells():
-		var node := CellRendererScript.new()
+		var node := _make_locked_cell(cell, _cell_root)
 		node.name = "LockedCell"
 		node.set_meta("presentation_role", "locked")
-		node.set_meta("canonical_position", cell.get("position", []).duplicate())
 		var layer := _presentation.layer_index(cell.get("position", []))
 		node.set_meta("presentation_layer", layer)
 		node.set_meta("slice_weight", SpatialReadability.slice_weight(SpatialReadability.slice_distance(layer, receding_layers)))
-		_cell_root.add_child(node)
-		var locked_color_id := int(cell.get("color_id", 0))
 		var locked_size := ReplayVisuals.LIVE_3D_LOCKED_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_LOCKED_CELL_SCALE
-		var locked_position := _presentation.render_cell_world_position(cell.get("position", []))
-		if _presentation.uses_live_exterior_cells:
-			node.setup_exterior_block(
-				locked_position,
-				ReplayVisuals.live_3d_locked_face_materials(_display_mode, locked_color_id, _locked_cell_opacity),
-				ReplayVisuals.live_3d_locked_cell_border_material(_display_mode),
-				locked_size,
-				locked_size + ReplayVisuals.LIVE_3D_LOCKED_CELL_BORDER_DELTA * _edge_weight()
-			)
-		else:
-			node.setup(
-				locked_position,
-				_live_locked_material(locked_color_id, _presentation.uses_live_exterior_cells, _presentation.is_live, locked_material),
-				locked_size if _presentation.is_live else _cell_scale * 0.95,
-				locked_size if _presentation.is_live else -1.0,
-				_live_locked_border_material(_presentation.uses_live_exterior_cells, _presentation.is_live),
-				(locked_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight()) if _presentation.is_live else 0.0,
-				ReplayVisuals.live_cell_bevel_materials(_display_mode, locked_color_id, false, _locked_cell_opacity) if _presentation.is_live else {}
-			)
-		node.basis = _presentation.local_render_basis()
 		_add_inspection_cell(node, cell, "locked", locked_size + ReplayVisuals.LIVE_3D_LOCKED_CELL_BORDER_DELTA * _edge_weight())
+	_remap_completion()
 
 	for cell in _presentation.ghost_cells():
 		var ghost_node := CellRendererScript.new()
@@ -656,3 +653,181 @@ func _rebuild_chart_grid(grid, model) -> void:
 		float(_presentation_profile.value("board.back_scaffold_opacity")),
 		float(_presentation_profile.value("board.cell_volume_opacity"))
 	)
+
+
+func _make_locked_cell(cell: Dictionary, parent: Node3D) -> Node3D:
+	var node := CellRendererScript.new()
+	node.set_meta("canonical_position", cell.position.duplicate())
+	parent.add_child(node)
+	var locked_material := ReplayVisuals.locked_cell_material(_display_mode, _locked_cell_opacity)
+	var locked_color_id := int(cell.get("color_id", 0))
+	var locked_size := ReplayVisuals.LIVE_3D_LOCKED_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_LOCKED_CELL_SCALE
+	var locked_position := _presentation.render_cell_world_position(cell.get("position", []))
+	if _presentation.uses_live_exterior_cells:
+		node.setup_exterior_block(
+			locked_position,
+			ReplayVisuals.live_3d_locked_face_materials(_display_mode, locked_color_id, _locked_cell_opacity),
+			ReplayVisuals.live_3d_locked_cell_border_material(_display_mode),
+			locked_size,
+			locked_size + ReplayVisuals.LIVE_3D_LOCKED_CELL_BORDER_DELTA * _edge_weight()
+		)
+	else:
+		node.setup(
+			locked_position,
+			_live_locked_material(locked_color_id, _presentation.uses_live_exterior_cells, _presentation.is_live, locked_material),
+			locked_size if _presentation.is_live else _cell_scale * 0.95,
+			locked_size if _presentation.is_live else -1.0,
+			_live_locked_border_material(_presentation.uses_live_exterior_cells, _presentation.is_live),
+			(locked_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight()) if _presentation.is_live else 0.0,
+			ReplayVisuals.live_cell_bevel_materials(_display_mode, locked_color_id, false, _locked_cell_opacity) if _presentation.is_live else {}
+		)
+	node.basis = _presentation.local_render_basis()
+	return node
+
+func configure_completion(config: Dictionary) -> bool:
+	cancel_completion()
+	_release_completion_pool()
+	return _completion_timeline.configure(config.get("completion_pop", {}))
+
+func begin_completion(geometry: Dictionary) -> bool:
+	cancel_completion()
+	if not _completion_timeline.start(geometry, _reduced_motion): return false
+	for entry in _completion_timeline.cells:
+		_completion_nodes.append({"cell": entry.cell, "entry": entry, "parts": []})
+	if not _reduced_motion:
+		for survivor in geometry.completion.survivors:
+			if survivor.source == survivor.destination: continue
+			_completion_destinations[str(survivor.destination)] = true
+			_completion_hold_nodes.append({"cell": {"position": survivor.source.duplicate(), "color_id": survivor.color_id}, "parts": []})
+	_build_completion_batches()
+	_remap_completion()
+	return true
+
+func completion_animated() -> bool:
+	return _completion_timeline.active() and not _completion_timeline.reduced
+
+func advance_completion(delta: float) -> void:
+	if not _completion_timeline.active(): return
+	var identity := [_completion_timeline.geometry.owner, _completion_timeline.geometry.generation, _completion_timeline.geometry.attempt]
+	var waves: Array = _completion_timeline.advance(delta)
+	if not _completion_timeline.active():
+		cancel_completion()
+		return
+	_remap_completion()
+	for wave in waves: completion_wave.emit(identity, int(wave.index), float(wave.phase))
+
+func cancel_completion(_generation: int = 0, _reason: String = "") -> void:
+	_completion_timeline.cancel()
+	_completion_nodes.clear()
+	_completion_hold_nodes.clear()
+	_completion_destinations.clear()
+	for batch in _completion_batches.values(): batch.multimesh.visible_instance_count = 0
+	if _cell_root != null:
+		for node in _cell_root.get_children():
+			if node.has_meta("completion_hidden"):
+				node.visible = true
+				node.remove_meta("completion_hidden")
+
+func _release_completion_pool() -> void:
+	_completion_batches.clear()
+	_completion_templates.clear()
+	if _completion_root != null: _clear_root(_completion_root)
+
+# Build each approved cell appearance once per color/style, then reuse its mesh
+# parts/materials in MultiMesh batches. Per-frame work updates instance data only.
+func _completion_parts(color_id: int) -> Array:
+	var key := "%s/%s/%s/%d" % [_display_mode, _presentation.uses_live_exterior_cells, _reduced_motion, color_id]
+	if _completion_templates.has(key): return _completion_templates[key]
+	var template: Node3D
+	if _reduced_motion:
+		template = CellRendererScript.new()
+		_completion_root.add_child(template)
+		var size := ReplayVisuals.LIVE_3D_LOCKED_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_LOCKED_CELL_SCALE
+		template.setup_static_outline(Vector3.ZERO, size, size * float(_completion_timeline.policy.static_outline_scale), _live_locked_border_material(_presentation.uses_live_exterior_cells, true))
+	else:
+		template = _make_locked_cell({"position": _completion_timeline.cells[0].cell.position, "color_id": color_id}, _completion_root)
+	var parts: Array = []
+	for child in template.get_children():
+		if not child is MeshInstance3D: continue
+		var material = child.material_override.duplicate()
+		material.vertex_color_use_as_albedo = true
+		parts.append({"key": key + "/" + str(parts.size()), "mesh": child.mesh, "material": material, "transform": child.transform})
+	_completion_root.remove_child(template)
+	template.free()
+	_completion_templates[key] = parts
+	return parts
+
+func _build_completion_batches() -> void:
+	var groups: Dictionary = {}
+	for record in _completion_nodes + _completion_hold_nodes:
+		var parts: Array = _completion_parts(int(record.cell.color_id))
+		var group_key: String = parts[0].key
+		if not groups.has(group_key): groups[group_key] = {"parts": parts, "records": []}
+		record["parts"] = parts
+		record["instance_index"] = groups[group_key].records.size()
+		groups[group_key].records.append(record)
+	for group in groups.values():
+		var count: int = group.records.size()
+		for part in group.parts:
+			var batch: MultiMeshInstance3D
+			if _completion_batches.has(part.key):
+				batch = _completion_batches[part.key]
+			else:
+				batch = MultiMeshInstance3D.new()
+				batch.name = "CompletionCellBatch"
+				var instances := MultiMesh.new()
+				instances.transform_format = MultiMesh.TRANSFORM_3D
+				instances.use_colors = true
+				instances.mesh = part.mesh
+				batch.multimesh = instances
+				batch.material_override = part.material
+				_completion_root.add_child(batch)
+				_completion_batches[part.key] = batch
+			if batch.multimesh.instance_count < count: batch.multimesh.instance_count = count
+			batch.multimesh.visible_instance_count = count
+			part["batch"] = batch
+
+func _write_completion_record(record: Dictionary, pose: Dictionary, base_weight: float) -> void:
+	var cell_transform := Transform3D(_presentation.local_render_basis().scaled(Vector3.ONE * float(pose.scale)), _presentation.render_cell_world_position(record.cell.position))
+	record["cell_transform"] = cell_transform
+	record["pose"] = pose
+	var displayed := cell_transform
+	if not pose.visible: displayed.basis = Basis.IDENTITY.scaled(Vector3.ZERO)
+	for part in record.parts:
+		part.batch.multimesh.set_instance_transform(int(record.instance_index), displayed * part.transform)
+		part.batch.multimesh.set_instance_color(int(record.instance_index), Color(base_weight * float(pose.weight), base_weight * float(pose.weight), base_weight * float(pose.weight), 1.0))
+
+func _remap_completion() -> void:
+	if not _completion_timeline.active(): return
+	var view := _board_view_direction()
+	var receding: Array = SpatialReadability.recession_layers(_presentation.active_layer_indices(), _presentation.is_live)
+	var depths: Dictionary = {}
+	for record in _completion_nodes:
+		_write_completion_record(record, _completion_timeline.pose(record.entry), 1.0 if _reduced_motion else _completion_base_weight(record.cell.position, view, receding, depths))
+	for record in _completion_hold_nodes:
+		_write_completion_record(record, {"visible": true, "scale": 1.0, "weight": 1.0}, _completion_base_weight(record.cell.position, view, receding, depths))
+	for node in _cell_root.get_children():
+		if node.get_meta("presentation_role", "") == "locked" and _completion_destinations.has(str(node.get_meta("canonical_position", []))):
+			node.visible = false
+			node.set_meta("completion_hidden", true)
+
+func completion_visible_instances() -> int:
+	var count := 0
+	for batch in _completion_batches.values(): count += batch.multimesh.visible_instance_count
+	return count
+
+func _completion_context_matches(snapshot: Dictionary) -> bool:
+	var shape = snapshot.get("board_shape", [])
+	var expected: Array = _completion_timeline.geometry.board_shape
+	if not shape is Array or shape.size() != expected.size(): return false
+	for axis in expected.size():
+		if (typeof(shape[axis]) != TYPE_INT and typeof(shape[axis]) != TYPE_FLOAT) or float(shape[axis]) != float(expected[axis]): return false
+	return str(snapshot.get("trace_type", "")) == "live_%dd" % _completion_timeline.geometry.dimension
+
+func _completion_base_weight(coordinate: Array, view: Vector3, receding: Array, depths: Dictionary) -> float:
+	var layer := _presentation.layer_index(coordinate)
+	var weight := SpatialReadability.slice_weight(SpatialReadability.slice_distance(layer, receding))
+	if view != Vector3.ZERO:
+		if not depths.has(layer): depths[layer] = SpatialReadability.depth_range(_presentation.slice_corners(layer), view)
+		weight *= SpatialReadability.depth_weight(SpatialReadability.normalized_depth(_presentation.render_cell_world_position(coordinate), view, depths[layer]))
+	return SpatialReadability.quantized(weight)
