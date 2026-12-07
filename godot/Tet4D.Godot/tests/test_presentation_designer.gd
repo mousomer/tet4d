@@ -61,7 +61,7 @@ func _test_registry_driven_component() -> Array:
 		failures.append("enum registry parameters should generate option controls")
 	var expected_owner_order: Array = []
 	for spec in registry.settings:
-		if spec.applies_at_runtime("live_2d") and not expected_owner_order.has(spec.semantic_owner()):
+		if spec.applies_at_runtime("live_2d") and spec.data.get("ui_contexts", []) != ["global_settings"] and not expected_owner_order.has(spec.semantic_owner()):
 			expected_owner_order.append(spec.semantic_owner())
 	if snapshot.get("owner_order", []) != expected_owner_order:
 		failures.append("Designer groups should follow registry order and semantic_owner metadata")
@@ -377,7 +377,7 @@ func _check_generated_controls(designer, registry, runtime_context: String) -> A
 	var failures: Array = []
 	var expected_specs: Array = []
 	for spec in registry.settings:
-		if spec.applies_at_runtime(runtime_context):
+		if spec.applies_at_runtime(runtime_context) and spec.data.get("ui_contexts", []) != ["global_settings"]:
 			expected_specs.append(spec)
 	if designer._controls_by_id.size() != expected_specs.size():
 		failures.append("%s Designer should generate exactly one control entry for every applicable registry spec" % runtime_context)

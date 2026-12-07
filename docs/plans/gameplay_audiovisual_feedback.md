@@ -76,16 +76,11 @@ framework or an assertion that the native event data is already available.
 
 ## AV1 — Shared feedback routing
 
-Started after PR #253 merged into design as `fd80ee17`. The first bounded
-slice implements `scripts/presentation/feedback/live_feedback_router.gd` and
-fixture-backed consumer tests under the reviewed transition contract. It owns
-receipt validation, serial attempt/session identity, once-only compound event
-batches and lifecycle invalidation, with no audio/render/timing/native mutation.
-The continuation adds native receipt capture at lock/compaction seams, the
-read-only detached adapter accessor and immediate app transaction/lifecycle
-wiring. No synthetic/inferred production clear event is introduced. Native
-corpus/compatibility and app integration verification are required before this
-slice is accepted. Audio and rendered effects remain AV2 onward.
+AV1 is merged into design through PR #254 as `27ae5fa2`, after all 17 CI
+checks passed (learning guard skipped). Native receipts, detached adapter
+accessor, transaction routing and lifecycle cancellation are integrated under
+`gameplay_feedback_transition_contract.md`. Reviewed geometry/compatibility,
+actual native/app integration and all canonical Godot partitions passed.
 
 One presentation-level feedback owner for 2D/3D/4D, consuming authoritative
 transitions. Proposed event vocabulary: piece_moved, piece_rotated,
@@ -101,12 +96,22 @@ respect pause/focus behavior. Preserve native state and replay hashes.
 
 ## AV2 — Sound
 
+Started on `codex/av2-sound` from merged PR #254. The first playable slice adds
+cached synthetic PCM streams, a config-owned event/priority/rate policy, an
+eight-player pool and immediate AV1 invalidation. The existing Godot shell store
+now exposes Audio controls; appearance imports preserve them. Focused policy,
+PCM, persistence and actual app tests pass; final automated evidence is recorded
+in the AV2 PR. Listening quality, physical silent-device behavior and future
+AV3/AV6 synchronized wave/impulse hooks remain open. No visual effect is added.
+
 Use existing event definitions and cached Godot audio streams, with one
 configuration authority (include canonical source in export through existing
 bundle machinery). Reuse settings persistence; add master/effects volume and
 mute only as needed. Sound should be restrained and synthetic: move and rotate
 ticks, quiet rate-limited rejected action, low hard-drop impact, lock click,
-Hold cue, harmonic completion, level-up and terminal cue. Automatic gravity
+Hold cue, bubble-wrap layer completion, level-up and glass-shattering endgame cue.
+Owner amendment (2026-12-07) supersedes the earlier tonal clear/terminal timbres;
+noise/fragment textures remain cached and fully configured in the same SFX file. Automatic gravity
 and repeating soft drop are silent. Avoid duplicate hard-drop/lock sound.
 Completion pops and terminal impulses receive synchronized sounds, aggregated
 rather than one uncontrolled voice per cell. Initial budget: eight simultaneous

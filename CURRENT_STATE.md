@@ -12,10 +12,12 @@ stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
 PR #252 merged into design at `27031f74`, recording approved A/B direction
 and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
-reviewed contract, fixtures and measured baseline. AV1 started on
-`codex/av1-feedback-routing`: a detached receipt-routing foundation with
-fixture-backed tests, now extended with native receipt capture and app wiring;
-no audio/render effect or AV1-completion claim. Master/learning unchanged.
+reviewed contract, fixtures and measured baseline. PR #254 merged into design
+as `27ae5fa2`, completing verified AV1 native receipt/app routing integration.
+AV2 starts on `codex/av2-sound`: cached config-driven PCM cues, bounded
+priority/rate policy and persisted Audio controls. Layer removal now targets
+bubble-wrap popping and endgame glass shattering per owner direction. Listening/platform acceptance
+and visual effects remain open. Master/learning and the main checkout unchanged.
 Individual legacy requirement reconciliation is complete in
 `docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
 and runtime/human acceptance remain pending. Only manifest integrity checks
@@ -49,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av1-feedback-routing",
+  "branch": "codex/av2-sound",
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV1 native receipt capture and app transaction/lifecycle wiring implemented on draft PR #254; automated evidence recorded with the PR. Audio/render effects remain future work. Master/learning unchanged.
+AV1 merged as27ae5fa2. AV2 sound implemented on codex/av2-sound; automated evidence in its draft PR. Listening and physical silent-device acceptance remain open; AV3+ visuals follow separately. Main/master/learning unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and

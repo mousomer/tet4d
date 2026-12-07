@@ -48,11 +48,60 @@ Coverage:
 ## Parameters
 
 ### `config/audio/sfx.json`
-Top-level keys: `events`, `version`
+Top-level keys: `events`, `godot_playback`, `version`
 Parameters:
-- `events.clear.amplitude`: `0.13` (`float`)
-- `events.clear.duration_ms`: `110` (`int`)
-- `events.clear.frequency_hz`: `760.0` (`float`)
+- `events.cell_pop.amplitude`: `0.16` (`float`)
+- `events.cell_pop.attack_ms`: `0.6` (`float`)
+- `events.cell_pop.duration_ms`: `95` (`int`)
+- `events.cell_pop.frequency_hz`: `520` (`int`)
+- `events.cell_pop.release_ms`: `18` (`int`)
+- `events.cell_pop.texture.name`: `"cell_pop_bubble"` (`string`)
+- `events.cell_pop.texture.noise_bursts[]`: array[`object`]
+- `events.cell_pop.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `8`
+- `events.cell_pop.texture.noise_bursts[].attack_ms`: varies (`float, int`); examples: `0.3`, `1`
+- `events.cell_pop.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `3`, `14`
+- `events.cell_pop.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `12`, `40`
+- `events.cell_pop.texture.noise_bursts[].gain`: varies (`float, int`); examples: `1`, `0.25`
+- `events.cell_pop.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `9000`, `2400`
+- `events.cell_pop.texture.noise_bursts[].high_cut_to_hz`: `4200` (`int`)
+- `events.cell_pop.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `1800`, `500`
+- `events.cell_pop.texture.noise_bursts[].low_cut_to_hz`: `1000` (`int`)
+- `events.cell_pop.texture.noise_bursts[].release_ms`: varies (`int`); examples: `2`, `5`
+- `events.cell_pop.texture.resonances[]`: array[`object`]
+- `events.cell_pop.texture.resonances[].at_ms`: varies (`int`); examples: `2`, `52`
+- `events.cell_pop.texture.resonances[].decay_ms`: varies (`int`); examples: `20`, `8`
+- `events.cell_pop.texture.resonances[].duration_ms`: varies (`int`); examples: `70`, `22`
+- `events.cell_pop.texture.resonances[].frequency_hz`: varies (`int`); examples: `520`, `1700`
+- `events.cell_pop.texture.resonances[].gain`: varies (`float`); examples: `0.8`, `0.18`
+- `events.cell_pop.texture.resonances[].glide_ms`: varies (`int`); examples: `34`, `12`
+- `events.cell_pop.texture.resonances[].glide_to_hz`: varies (`int`); examples: `1400`, `2500`
+- `events.cell_pop.texture.seed`: `17` (`int`)
+- `events.clear.amplitude`: `0.16` (`float`)
+- `events.clear.attack_ms`: `0.6` (`float`)
+- `events.clear.duration_ms`: `95` (`int`)
+- `events.clear.frequency_hz`: `520` (`int`)
+- `events.clear.release_ms`: `18` (`int`)
+- `events.clear.texture.name`: `"cell_pop_bubble"` (`string`)
+- `events.clear.texture.noise_bursts[]`: array[`object`]
+- `events.clear.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `8`
+- `events.clear.texture.noise_bursts[].attack_ms`: varies (`float, int`); examples: `0.3`, `1`
+- `events.clear.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `3`, `14`
+- `events.clear.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `12`, `40`
+- `events.clear.texture.noise_bursts[].gain`: varies (`float, int`); examples: `1`, `0.25`
+- `events.clear.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `9000`, `2400`
+- `events.clear.texture.noise_bursts[].high_cut_to_hz`: `4200` (`int`)
+- `events.clear.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `1800`, `500`
+- `events.clear.texture.noise_bursts[].low_cut_to_hz`: `1000` (`int`)
+- `events.clear.texture.noise_bursts[].release_ms`: varies (`int`); examples: `2`, `5`
+- `events.clear.texture.resonances[]`: array[`object`]
+- `events.clear.texture.resonances[].at_ms`: varies (`int`); examples: `2`, `52`
+- `events.clear.texture.resonances[].decay_ms`: varies (`int`); examples: `20`, `8`
+- `events.clear.texture.resonances[].duration_ms`: varies (`int`); examples: `70`, `22`
+- `events.clear.texture.resonances[].frequency_hz`: varies (`int`); examples: `520`, `1700`
+- `events.clear.texture.resonances[].gain`: varies (`float`); examples: `0.8`, `0.18`
+- `events.clear.texture.resonances[].glide_ms`: varies (`int`); examples: `34`, `12`
+- `events.clear.texture.resonances[].glide_to_hz`: varies (`int`); examples: `1400`, `2500`
+- `events.clear.texture.seed`: `17` (`int`)
 - `events.drop.amplitude`: `0.11` (`float`)
 - `events.drop.duration_ms`: `70` (`int`)
 - `events.drop.frequency_hz`: `230.0` (`float`)
@@ -80,9 +129,35 @@ Parameters:
 - `events.explosion_seam_soft.amplitude`: `0.05` (`float`)
 - `events.explosion_seam_soft.duration_ms`: `34` (`int`)
 - `events.explosion_seam_soft.frequency_hz`: `520.0` (`float`)
-- `events.game_over.amplitude`: `0.14` (`float`)
-- `events.game_over.duration_ms`: `220` (`int`)
+- `events.game_over.amplitude`: `0.24` (`float`)
+- `events.game_over.attack_ms`: `0.5` (`float`)
+- `events.game_over.duration_ms`: `1000` (`int`)
 - `events.game_over.frequency_hz`: `130.0` (`float`)
+- `events.game_over.release_ms`: `45` (`int`)
+- `events.game_over.texture.name`: `"endgame_glass"` (`string`)
+- `events.game_over.texture.noise_bursts[]`: array[`object`]
+- `events.game_over.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `11`, `38`
+- `events.game_over.texture.noise_bursts[].attack_ms`: varies (`float`); examples: `0.2`, `0.4`
+- `events.game_over.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `7`, `12`, `9`
+- `events.game_over.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `30`, `42`, `28`
+- `events.game_over.texture.noise_bursts[].gain`: varies (`float`); examples: `1.0`, `0.75`, `0.42`
+- `events.game_over.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `14000`, `17500`, `16000`
+- `events.game_over.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `600`, `1700`, `2400`
+- `events.game_over.texture.noise_bursts[].release_ms`: varies (`int`); examples: `3`
+- `events.game_over.texture.resonances[]`: array[`object`]
+- `events.game_over.texture.resonances[].at_ms`: varies (`int`); examples: `0`, `4`, `11`
+- `events.game_over.texture.resonances[].decay_ms`: varies (`int`); examples: `58`, `43`, `36`
+- `events.game_over.texture.resonances[].duration_ms`: varies (`int`); examples: `230`, `185`, `160`
+- `events.game_over.texture.resonances[].frequency_hz`: varies (`int`); examples: `2310`, `3670`, `5190`
+- `events.game_over.texture.resonances[].gain`: varies (`float`); examples: `0.24`, `0.2`, `0.17`
+- `events.game_over.texture.seed`: `131` (`int`)
+- `events.hold.amplitude`: `0.09` (`float`)
+- `events.hold.duration_ms`: `65` (`int`)
+- `events.hold.frequency_hz`: `640.0` (`float`)
+- `events.level_up.amplitude`: `0.11` (`float`)
+- `events.level_up.duration_ms`: `180` (`int`)
+- `events.level_up.frequency_hz`: `660.0` (`float`)
+- `events.level_up.harmonics[]`: array[`float`]; examples: `1.0`, `1.25`, `1.5`
 - `events.lock.amplitude`: `0.12` (`float`)
 - `events.lock.duration_ms`: `88` (`int`)
 - `events.lock.frequency_hz`: `180.0` (`float`)
@@ -95,9 +170,56 @@ Parameters:
 - `events.move.amplitude`: `0.08` (`float`)
 - `events.move.duration_ms`: `26` (`int`)
 - `events.move.frequency_hz`: `460.0` (`float`)
+- `events.reject.amplitude`: `0.035` (`float`)
+- `events.reject.duration_ms`: `28` (`int`)
+- `events.reject.frequency_hz`: `150.0` (`float`)
 - `events.rotate.amplitude`: `0.1` (`float`)
 - `events.rotate.duration_ms`: `34` (`int`)
 - `events.rotate.frequency_hz`: `540.0` (`float`)
+- `godot_playback.attack_ms`: `4.0` (`float`)
+- `godot_playback.event_map.action_rejected.cue`: `"reject"` (`string`)
+- `godot_playback.event_map.action_rejected.minimum_interval_ms`: `250` (`int`)
+- `godot_playback.event_map.action_rejected.priority`: `10` (`int`)
+- `godot_playback.event_map.action_rejected.secondary`: `false` (`bool`)
+- `godot_playback.event_map.game_over.cue`: `"game_over"` (`string`)
+- `godot_playback.event_map.game_over.minimum_interval_ms`: `0` (`int`)
+- `godot_playback.event_map.game_over.priority`: `100` (`int`)
+- `godot_playback.event_map.game_over.secondary`: `false` (`bool`)
+- `godot_playback.event_map.layers_completed.cue`: `"clear"` (`string`)
+- `godot_playback.event_map.layers_completed.minimum_interval_ms`: `0` (`int`)
+- `godot_playback.event_map.layers_completed.priority`: `90` (`int`)
+- `godot_playback.event_map.layers_completed.secondary`: `false` (`bool`)
+- `godot_playback.event_map.level_changed.cue`: `"level_up"` (`string`)
+- `godot_playback.event_map.level_changed.minimum_interval_ms`: `0` (`int`)
+- `godot_playback.event_map.level_changed.priority`: `80` (`int`)
+- `godot_playback.event_map.level_changed.secondary`: `true` (`bool`)
+- `godot_playback.event_map.piece_dropped.cue`: `"drop"` (`string`)
+- `godot_playback.event_map.piece_dropped.minimum_interval_ms`: `0` (`int`)
+- `godot_playback.event_map.piece_dropped.priority`: `60` (`int`)
+- `godot_playback.event_map.piece_dropped.secondary`: `false` (`bool`)
+- `godot_playback.event_map.piece_held.cue`: `"hold"` (`string`)
+- `godot_playback.event_map.piece_held.minimum_interval_ms`: `0` (`int`)
+- `godot_playback.event_map.piece_held.priority`: `40` (`int`)
+- `godot_playback.event_map.piece_held.secondary`: `false` (`bool`)
+- `godot_playback.event_map.piece_locked.cue`: `"lock"` (`string`)
+- `godot_playback.event_map.piece_locked.minimum_interval_ms`: `0` (`int`)
+- `godot_playback.event_map.piece_locked.priority`: `50` (`int`)
+- `godot_playback.event_map.piece_locked.secondary`: `false` (`bool`)
+- `godot_playback.event_map.piece_moved.cue`: `"move"` (`string`)
+- `godot_playback.event_map.piece_moved.minimum_interval_ms`: `50` (`int`)
+- `godot_playback.event_map.piece_moved.priority`: `20` (`int`)
+- `godot_playback.event_map.piece_moved.secondary`: `false` (`bool`)
+- `godot_playback.event_map.piece_rotated.cue`: `"rotate"` (`string`)
+- `godot_playback.event_map.piece_rotated.minimum_interval_ms`: `40` (`int`)
+- `godot_playback.event_map.piece_rotated.priority`: `30` (`int`)
+- `godot_playback.event_map.piece_rotated.secondary`: `false` (`bool`)
+- `godot_playback.release_ms`: `14.0` (`float`)
+- `godot_playback.repeat_interval_only[]`: array[`string`]; examples: `"piece_moved"`
+- `godot_playback.sample_rate_hz`: `44100` (`int`)
+- `godot_playback.silent_commands.repeat[]`: array[`string`]; examples: `"soft_drop"`
+- `godot_playback.silent_origins.gravity[]`: array[`string`]; examples: `"piece_moved"`, `"piece_rotated"`, `"action_rejected"`
+- `godot_playback.terminal_kind`: `"game_over"` (`string`)
+- `godot_playback.voice_limit`: `8` (`int`)
 - `version`: `1` (`int`)
 
 ### `config/gameplay/piece_sets_nd.json`

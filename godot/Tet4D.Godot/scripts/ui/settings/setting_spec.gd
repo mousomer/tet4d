@@ -11,6 +11,7 @@ const ALLOWED_CATEGORIES := [
 	"interface",
 	"accessibility",
 	"camera",
+	"audio",
 ]
 const FORBIDDEN_CATEGORY_TOKENS := [
 	"gameplay",

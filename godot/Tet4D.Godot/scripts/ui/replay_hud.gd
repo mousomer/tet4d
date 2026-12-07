@@ -40,6 +40,7 @@ const SafeAreaInsetsScript = preload("res://scripts/ui/safe_area_insets.gd")
 const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
 const FitScaleContainerScript = preload("res://scripts/ui/fit_scale_container.gd")
 
+signal audio_settings_changed(settings: Dictionary)
 signal onboarding_suspension_changed()
 signal trace_family_selected(trace_type: String)
 signal case_selected(case_id: String)
@@ -1796,10 +1797,29 @@ func _set_persistent_setting(setting_id: String, value) -> void:
 	var changed: bool = _settings_store != null and _settings_store.set_value(setting_id, value)
 	if changed:
 		_sync_all_setting_controls()
+	if setting_id.begins_with("audio."):
+		if changed:
+			_active_presentation_profile = _active_presentation_profile.with_overrides(audio_profile_values()) if _active_presentation_profile != null else _profile_from_store()
+			audio_settings_changed.emit(audio_preferences())
+		return
 	if setting_id == "interface.show_onboarding":
 		_set_onboarding_visible(bool(_settings_store.value(setting_id)))
 	if changed or presentation_profile().value(setting_id) != value:
 		_emit_runtime_parameter_change(setting_id, value)
+
+
+func audio_preferences() -> Dictionary:
+	if _settings_store == null: return {}
+	return {"master_volume": _settings_store.value("audio.master_volume"),
+		"sfx_volume": _settings_store.value("audio.sfx_volume"),
+		"mute": _settings_store.value("audio.mute")}
+
+
+func audio_profile_values() -> Dictionary:
+	var values: Dictionary = {}
+	for key in audio_preferences():
+		values["audio." + key] = audio_preferences()[key]
+	return values
 
 
 func _emit_runtime_parameter_change(setting_id: String, value) -> void:

@@ -15,6 +15,7 @@ const STYLE_INDEPENDENT_IDS := [
 	"camera.sensitivity", "camera.invert_y", "diagnostics.show_layout_bounds",
 	"interface.show_onboarding", "slice_set.spacing",
 	"display.hud_density",
+	"audio.master_volume", "audio.sfx_volume", "audio.mute",
 ]
 
 var _registry
