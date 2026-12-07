@@ -138,3 +138,16 @@ func event_markers() -> Array:
 
 func particles() -> Array:
 	return snapshot.get("particles", [])
+
+
+# Presentation-only affine path between strict cell endpoints. Ordinary live4D
+# keeps gravity visible, so both endpoints share the same slice anchor.
+func interpolate_cell_path(source: Array, destination: Array, progress: float) -> Dictionary:
+	if not is_finite(progress) or progress < 0.0 or progress > 1.0: return {"ok": false}
+	var start: Dictionary = projection.mapper.decompose_cell_position(source, dimension)
+	var finish: Dictionary = projection.mapper.decompose_cell_position(destination, dimension)
+	if not start.get("ok", false) or not finish.get("ok", false) or start.layer_index != finish.layer_index:
+		return {"ok": false}
+	var from: Vector3 = projection.oriented_local_point(start.centered_local_point) + start.anchor
+	var to: Vector3 = projection.oriented_local_point(finish.centered_local_point) + finish.anchor
+	return {"ok": true, "world_position": from.lerp(to, progress)}

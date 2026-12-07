@@ -356,6 +356,55 @@
           }
         ]
       }
+    },
+    "board_clear": {
+      "frequency_hz": 1046.5,
+      "duration_ms": 480,
+      "amplitude": 0.22,
+      "attack_ms": 3,
+      "release_ms": 50,
+      "texture": {
+        "name": "board_cleanup_sparkle",
+        "seed": 41,
+        "noise_bursts": [],
+        "resonances": [
+          {
+            "at_ms": 0,
+            "frequency_hz": 1046.5,
+            "duration_ms": 160,
+            "decay_ms": 50,
+            "gain": 0.7
+          },
+          {
+            "at_ms": 60,
+            "frequency_hz": 1318.51,
+            "duration_ms": 180,
+            "decay_ms": 60,
+            "gain": 0.75
+          },
+          {
+            "at_ms": 120,
+            "frequency_hz": 1567.98,
+            "duration_ms": 210,
+            "decay_ms": 70,
+            "gain": 0.85
+          },
+          {
+            "at_ms": 190,
+            "frequency_hz": 2093.0,
+            "duration_ms": 280,
+            "decay_ms": 95,
+            "gain": 1.0
+          },
+          {
+            "at_ms": 190,
+            "frequency_hz": 4186.0,
+            "duration_ms": 180,
+            "decay_ms": 55,
+            "gain": 0.12
+          }
+        ]
+      }
     }
   },
   "godot_playback": {
@@ -433,6 +482,12 @@
         "priority": 100,
         "minimum_interval_ms": 0,
         "secondary": false
+      },
+      "board_cleared": {
+        "cue": "board_clear",
+        "priority": 110,
+        "minimum_interval_ms": 0,
+        "secondary": true
       }
     },
     "completion_wave": {

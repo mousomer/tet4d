@@ -1,6 +1,7 @@
 extends SceneTree
 
 const TEST_SCRIPTS := [
+	"res://tests/test_survivor_falling_cleanup.gd",
 	"res://tests/test_completion_popping.gd",
 	"res://tests/test_live_completion_geometry.gd",
 	"res://tests/test_live_feedback_audio.gd",

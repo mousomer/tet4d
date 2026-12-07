@@ -98,6 +98,8 @@ func consume(token: Dictionary, receipt: Dictionary, observation: Dictionary) ->
 			_append(events, token, receipt, "piece_held", receipt.hold)
 		if not receipt.get("completion", {}).get("layers", []).is_empty():
 			_append(events, token, receipt, "layers_completed", receipt.completion)
+			if receipt.completion.get("board_cleared", false):
+				_append(events, token, receipt, "board_cleared", {"cleanup_bonus": receipt.completion.cleanup_bonus})
 		var progression = observation.get("progression", {})
 		if not _valid_progression(progression):
 			cancel("progression_invalid")
@@ -190,6 +192,10 @@ func _valid_completion(completion: Dictionary) -> bool:
 	var capacity: int = ExtentContract.mode_spec("live_%dd" % _dimension).native_maximum_cells
 	if completion.survivors.size() + completion.cleared_cells.size() > capacity:
 		return false
+	if completion.has("board_cleared") or completion.has("cleanup_bonus"):
+		if typeof(completion.get("board_cleared")) != TYPE_BOOL or typeof(completion.get("cleanup_bonus")) != TYPE_INT or completion.cleanup_bonus < 0: return false
+		if completion.board_cleared and (completion.layers.is_empty() or not completion.survivors.is_empty()): return false
+		if not completion.board_cleared and completion.cleanup_bonus != 0: return false
 	var previous := -1
 	for layer in completion.layers:
 		if typeof(layer) != TYPE_INT or layer <= previous:

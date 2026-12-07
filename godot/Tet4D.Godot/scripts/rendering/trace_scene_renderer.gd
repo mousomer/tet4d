@@ -15,6 +15,7 @@ const PresentationProfileScript = preload("res://scripts/presentation/presentati
 const SpatialReadability = preload("res://scripts/presentation/spatial_readability.gd")
 
 signal completion_wave(identity: Array, wave: int, phase: float)
+signal completion_finished(identity: Array)
 const CompletionTimeline = preload("res://scripts/presentation/feedback/completion_pop_timeline.gd")
 var _completion_timeline = CompletionTimeline.new()
 var _completion_root: Node3D
@@ -697,10 +698,10 @@ func begin_completion(geometry: Dictionary) -> bool:
 	for entry in _completion_timeline.cells:
 		_completion_nodes.append({"cell": entry.cell, "entry": entry, "parts": []})
 	if not _reduced_motion:
-		for survivor in geometry.completion.survivors:
-			if survivor.source == survivor.destination: continue
+		for entry in _completion_timeline.survivors:
+			var survivor: Dictionary = entry.survivor
 			_completion_destinations[str(survivor.destination)] = true
-			_completion_hold_nodes.append({"cell": {"position": survivor.source.duplicate(), "color_id": survivor.color_id}, "parts": []})
+			_completion_hold_nodes.append({"cell": {"position": survivor.source.duplicate(), "color_id": survivor.color_id}, "entry": entry, "parts": []})
 	_build_completion_batches()
 	_remap_completion()
 	return true
@@ -714,6 +715,7 @@ func advance_completion(delta: float) -> void:
 	var waves: Array = _completion_timeline.advance(delta)
 	if not _completion_timeline.active():
 		cancel_completion()
+		completion_finished.emit(identity)
 		return
 	_remap_completion()
 	for wave in waves: completion_wave.emit(identity, int(wave.index), float(wave.phase))
@@ -789,8 +791,9 @@ func _build_completion_batches() -> void:
 			batch.multimesh.visible_instance_count = count
 			part["batch"] = batch
 
-func _write_completion_record(record: Dictionary, pose: Dictionary, base_weight: float) -> void:
-	var cell_transform := Transform3D(_presentation.local_render_basis().scaled(Vector3.ONE * float(pose.scale)), _presentation.render_cell_world_position(record.cell.position))
+func _write_completion_record(record: Dictionary, pose: Dictionary, base_weight: float, world_override = null) -> void:
+	var world: Vector3 = _presentation.render_cell_world_position(record.cell.position) if world_override == null else world_override
+	var cell_transform := Transform3D(_presentation.local_render_basis().scaled(Vector3.ONE * float(pose.scale)), world)
 	record["cell_transform"] = cell_transform
 	record["pose"] = pose
 	var displayed := cell_transform
@@ -807,7 +810,12 @@ func _remap_completion() -> void:
 	for record in _completion_nodes:
 		_write_completion_record(record, _completion_timeline.pose(record.entry), 1.0 if _reduced_motion else _completion_base_weight(record.cell.position, view, receding, depths))
 	for record in _completion_hold_nodes:
-		_write_completion_record(record, {"visible": true, "scale": 1.0, "weight": 1.0}, _completion_base_weight(record.cell.position, view, receding, depths))
+		var survivor: Dictionary = record.entry.survivor
+		var mapped: Dictionary = _presentation.interpolate_cell_path(survivor.source, survivor.destination, _completion_timeline.survivor_progress(record.entry))
+		if not mapped.get("ok", false):
+			cancel_completion()
+			return
+		_write_completion_record(record, {"visible": true, "scale": 1.0, "weight": 1.0}, _completion_base_weight(record.cell.position, view, receding, depths, mapped.world_position), mapped.world_position)
 	for node in _cell_root.get_children():
 		if node.get_meta("presentation_role", "") == "locked" and _completion_destinations.has(str(node.get_meta("canonical_position", []))):
 			node.visible = false
@@ -826,10 +834,10 @@ func _completion_context_matches(snapshot: Dictionary) -> bool:
 		if (typeof(shape[axis]) != TYPE_INT and typeof(shape[axis]) != TYPE_FLOAT) or float(shape[axis]) != float(expected[axis]): return false
 	return str(snapshot.get("trace_type", "")) == "live_%dd" % _completion_timeline.geometry.dimension
 
-func _completion_base_weight(coordinate: Array, view: Vector3, receding: Array, depths: Dictionary) -> float:
+func _completion_base_weight(coordinate: Array, view: Vector3, receding: Array, depths: Dictionary, world_override = null) -> float:
 	var layer := _presentation.layer_index(coordinate)
 	var weight := SpatialReadability.slice_weight(SpatialReadability.slice_distance(layer, receding))
 	if view != Vector3.ZERO:
 		if not depths.has(layer): depths[layer] = SpatialReadability.depth_range(_presentation.slice_corners(layer), view)
-		weight *= SpatialReadability.depth_weight(SpatialReadability.normalized_depth(_presentation.render_cell_world_position(coordinate), view, depths[layer]))
+		weight *= SpatialReadability.depth_weight(SpatialReadability.normalized_depth(_presentation.render_cell_world_position(coordinate) if world_override == null else world_override, view, depths[layer]))
 	return SpatialReadability.quantized(weight)

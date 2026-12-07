@@ -1,4 +1,5 @@
 #include "tet4d_core/plain_2d.hpp"
+#include "tet4d_core/cleanup_scoring.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -149,7 +150,8 @@ int Board2D::clear_full_lines(TransitionGeometry* capture) {
     }
     if (full_rows.empty()) {
         if (capture) {
-            for (const auto& [coord, value] : cells_) capture->survivors.push_back({{coord.x, coord.y}, {coord.x, coord.y}, value});
+            for (const auto& [coord, value] : cells_)
+                capture->survivors.push_back({{coord.x, coord.y}, {coord.x, coord.y}, value});
         }
         return 0;
     }
@@ -157,7 +159,8 @@ int Board2D::clear_full_lines(TransitionGeometry* capture) {
     std::map<Coord2D, int> shifted;
     for (const auto& [coord, value] : cells_) {
         if (full_rows.find(coord.y) != full_rows.end()) {
-            if (capture) capture->cleared_cells.push_back({{coord.x, coord.y}, value});
+            if (capture)
+                capture->cleared_cells.push_back({{coord.x, coord.y}, value});
             continue;
         }
         int drop = 0;
@@ -167,7 +170,8 @@ int Board2D::clear_full_lines(TransitionGeometry* capture) {
             }
         }
         shifted[{coord.x, coord.y + drop}] = value;
-        if (capture) capture->survivors.push_back({{coord.x, coord.y}, {coord.x, coord.y + drop}, value});
+        if (capture)
+            capture->survivors.push_back({{coord.x, coord.y}, {coord.x, coord.y + drop}, value});
     }
     cells_ = shifted;
     return static_cast<int>(full_rows.size());
@@ -216,7 +220,8 @@ bool GameState2D::try_soft_drop() {
 }
 
 void GameState2D::try_rotate(int delta_steps, bool* accepted) {
-    if (accepted) *accepted = false;
+    if (accepted)
+        *accepted = false;
     if (game_over) {
         return;
     }
@@ -228,7 +233,8 @@ void GameState2D::try_rotate(int delta_steps, bool* accepted) {
     const ActivePiece2D rotated = active_piece->rotated(delta_steps);
     if (can_exist(rotated)) {
         active_piece = rotated;
-        if (accepted) *accepted = true;
+        if (accepted)
+            *accepted = true;
     }
 }
 
@@ -297,8 +303,9 @@ int GameState2D::lock_current_piece() {
     } else if (cleared > 4) {
         clear_score = 1200 + (cleared - 4) * 400 + 900;
     }
-    const int board_clear_bonus = (cleared > 0 && board.cells().empty()) ? 1500 : 0;
-    score += lock_piece_points + clear_score + board_clear_bonus;
+    score =
+        award_clear_cleanup(score, static_cast<std::int64_t>(lock_piece_points) + clear_score,
+                            board_clear_bonus, cleared, board.cells().empty(), transition_geometry);
     return cleared;
 }
 

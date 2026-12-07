@@ -364,3 +364,52 @@ invariance. Rendered before/mid/end evidence and measured frame samples are
 reported separately from deterministic tests; broad device acceptance stays open.
 
 Rendered AV4 evidence and measured fixture limits: `docs/design/av4_rendered_popping_evidence.md`.
+
+## AV5 — survivor falling and complete-board cleanup
+
+After the last pop finishes, each moving survivor follows its exact native source
+to destination. The same canonical transverse phase schedules its start after
+`wave_duration_ms + pop_duration_ms + fall_wave_ms * phase`; cells in the same
+transverse column move together. Config defaults250ms wave and140ms movement
+produce780ms total, using a configurable positive fall exponent. Unaffected
+cells remain stationary. Final duplicates stay hidden until settlement; active
+piece, ghost, input, gravity and native score/state remain current. Reduced
+Motion settles immediately. New locked-board transitions finish/replace old
+effects without a queue; lifecycle suspension cancels motion/audio.
+
+Render paths interpolate strict mapped source/destination endpoints within the
+same displayed slice, then apply existing local orientation/anchors. Ordinary
+live4D bases preserve gravityY in a visible slot, so this is the exact affine
+image of the canonical trajectory. Unsupported cross-slice/P4 paths cancel
+cleanly; strict cell validation is unchanged. The fully general escaped-point
+API from the AV0 contract remains AV6/AV7 work.
+
+A complete-board cleanup means a native lock cleared at least one layer and the
+resulting locked board is empty. The inherited Python rule adds the configured
+`config/gameplay/tuning.json#/clear_scoring/board_clear_bonus` (currently1500).
+Native2D already implemented this with a literal; native3D/4D omitted it. This
+change ports only that bonus consistently, not unrelated ND multi-clear/assist
+scoring. Generated native defaults identify canonical config and are checked by
+the full verifier/build; editing tuning requires regeneration/native rebuild.
+The ordinary HUD score remains the authoritative total.
+
+Native receipts add optional `board_cleared` and `cleanup_bonus` completion
+metadata; points are included through normal score/state hashing, while metadata
+is observational. Existing default2D scoring/hash remains unchanged; ND cleanup
+scores change intentionally to match the inherited rule. Native signed-integer
+score safety saturates additions; receipt bonus reports points actually awarded.
+No initial empty board, non-clear lock, reset or repeated read earns a bonus.
+Godot never derives the result from visible occupancy.
+
+The router emits one `board_cleared` event from this native flag. Audio caches a
+distinct configurable sparkle/fanfare. During animated cleanup it follows the
+last pop; a reduced-motion/nonanimated cleanup sounds immediately. Muting,
+terminal priority, cancellation and repeated identities cannot replay a reward.
+The score is never delayed by presentation.
+
+Acceptance: exact survivor paths, continuous midpoint and endpoint positions,
+multiple/nonadjacent layers and signed bases, stationary unaffected cells, no
+duplicate destinations, reusable batches, interruption/rapid replacement,
+cleanup/non-cleanup/zero-bonus cases in2D/3D/4D, native/reference bonus conformance,
+score-boundary safety, once-only reward sound, fresh native build and rendered
+evidence. Learning/master/main/Claude worktrees remain unchanged.

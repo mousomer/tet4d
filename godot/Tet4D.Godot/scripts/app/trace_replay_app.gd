@@ -2061,6 +2061,7 @@ func _initialize_live_audio() -> void:
 		push_warning("Completion animation disabled: invalid feedback configuration")
 	_live_feedback_router.invalidated.connect(_renderer.cancel_completion)
 	_renderer.completion_wave.connect(_live_feedback_audio.play_completion_wave)
+	_renderer.completion_finished.connect(_live_feedback_audio.finish_completion)
 	live_feedback_events.connect(func(events: Array): _live_feedback_audio.consume(events, -1, _renderer.completion_animated()))
 
 

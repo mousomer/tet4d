@@ -19,11 +19,13 @@ var _disposed := false
 var _diagnostic := "not_configured"
 var _wave_identity: Array = []
 var _last_wave := -1
+var _cleanup_pending: Dictionary = {}
 var _wave_rng := RandomNumberGenerator.new()
 
 
 func configure(config: Dictionary) -> bool:
 	_wave_identity.clear()
+	_cleanup_pending.clear()
 	stop_all()
 	_ready_audio = false
 	_streams.clear()
@@ -85,6 +87,7 @@ func apply_settings(settings: Dictionary) -> void:
 	_muted = settings.mute
 	if _muted or _gain <= 0.0:
 		_wave_identity.clear()
+		_cleanup_pending.clear()
 		stop_all()
 	else:
 		for voice in _voices:
@@ -106,6 +109,7 @@ func consume(events: Array, now_usec: int = -1, synchronize_completion: bool = f
 	for event in events:
 		if event.kind in ["piece_locked", "layers_completed", "game_over"]:
 			_wave_identity.clear()
+			_cleanup_pending.clear()
 	if _muted or _gain <= 0.0:
 		return []
 	var now := Time.get_ticks_usec() if now_usec < 0 else now_usec
@@ -128,7 +132,9 @@ func consume(events: Array, now_usec: int = -1, synchronize_completion: bool = f
 			played.append(_policy.event_map[primary.kind].cue)
 	if primary.is_empty() or primary.kind != _policy.terminal_kind:
 		for event in secondary:
-			if _play(event, now): played.append(_policy.event_map[event.kind].cue)
+			if synchronize_completion and event.kind == "board_cleared":
+				_cleanup_pending = {"identity": [first.owner, first.generation, first.attempt], "event": event.duplicate(true)}
+			elif _play(event, now): played.append(_policy.event_map[event.kind].cue)
 	return played
 
 
@@ -178,6 +184,14 @@ func play_completion_wave(identity: Array, wave: int, phase: float) -> bool:
 	return _play({"kind": "layers_completed", "origin": "presentation", "command": "completion_wave"}, Time.get_ticks_usec(), entry, pitch)
 
 
+func finish_completion(identity: Array) -> bool:
+	if _cleanup_pending.is_empty() or _cleanup_pending.identity != identity: return false
+	var event: Dictionary = _cleanup_pending.event
+	_cleanup_pending.clear()
+	if _muted or _gain <= 0.0 or not _ready_audio or _disposed: return false
+	return _play(event, Time.get_ticks_usec())
+
+
 func stop_all() -> void:
 	for voice in _voices:
 		voice.player.stop()
@@ -188,6 +202,7 @@ func stop_all() -> void:
 
 func _on_feedback_cancelled(generation: int, reason: String) -> void:
 	_wave_identity.clear()
+	_cleanup_pending.clear()
 	_floor_generation = generation
 	_last_played.clear()
 	stop_all()
