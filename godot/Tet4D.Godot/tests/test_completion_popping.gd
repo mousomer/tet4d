@@ -127,6 +127,10 @@ func _rendered(config: Dictionary, corpus: Dictionary) -> void:
 		renderer.cancel_completion(2, "pause")
 		_check(renderer.completion_visible_instances() == 0, "pause cancellation")
 		renderer.apply_presentation_profile(profile)
+	var replay := {"case_id": "av4_shared_replay_material", "frame_index": 0, "dimension": 2, "trace_type": "gameplay", "board_shape": [4, 6], "locked_cells": [{"position": [0, 0], "color_id": 1}, {"position": [1, 0], "color_id": 2}], "active_cells": [], "particles": [], "probe_markers": [], "event_markers": []}
+	renderer.render_snapshot(replay)
+	var replay_cells: Array = renderer._cell_root.get_children()
+	_check(replay_cells[0].get_child(0).material_override == replay_cells[1].get_child(0).material_override, "replay retains the original shared fallback material")
 	renderer.queue_free()
 	await tree.process_frame
 

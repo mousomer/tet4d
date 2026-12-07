@@ -183,7 +183,7 @@ PR256 remains unmerged. Exact-cell diagonal popping, held survivors, bounded
 wavefront audio and reduced-motion/lifecycle handling are in implementation.
 Configuration owns every timing/scale/brightness/pitch parameter. Master,
 learning, main and Claude worktrees remain unchanged; AV5 falling is deferred.
-AV4 focused/windowed acceptance passes: 4,375 pop checks (including real GPU
+AV4 focused/windowed acceptance passes: 4,376 pop checks (including real GPU
 instance transforms and AudioStreamPlayer wiring), 149 audio checks, 987 geometry
 checks and 996 native/app checks. Rendered fixtures and measured bounds are in
 `docs/design/av4_rendered_popping_evidence.md`. Canonical/outgoing checks precede

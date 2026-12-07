@@ -184,7 +184,7 @@
       {
         "purpose": "Current migration and handoff state.",
         "role": "restart_handoff",
-        "sha256": "bb3f5bde49901d544b1919d939cd068a503b40259f024d5559e223d0564ea364",
+        "sha256": "6e1b7a4c7cbde556478ccef535fe59c72dcaaf8baa32990dba93a9e9e222028f",
         "source_path": "CURRENT_STATE.md"
       },
       {

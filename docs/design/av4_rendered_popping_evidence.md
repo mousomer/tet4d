@@ -12,7 +12,7 @@ unchanged verified native binary:
 "$GODOT_BIN" --path "$PROJECT_COPY" --script tools/capture_completion_popping.gd -- "$OUTPUT_DIR"
 ```
 
-[Protocol](https://github.com/mousomer/tet4d/blob/516190aba258310d15613856b83cd38f1aed8ea9/godot/Tet4D.Godot/tests/fixtures/av4/render_acceptance.json)
+[Protocol](https://github.com/mousomer/tet4d/blob/681ddff03bd53f9367983d137307a014954e76d3/godot/Tet4D.Godot/tests/fixtures/av4/render_acceptance.json)
 requests 1280×720, matching observed pixels. It supplies 12 warmup frames,
 at least 90 samples and 1 second per off/on workload, and a 20 second deadline.
 The real Metal 4/Forward+ window runs on Apple M1 Pro; shared desktop/GPU
@@ -30,16 +30,16 @@ parts/materials; no per-frame mesh/node reconstruction and no cell-dropping cap.
 
 | Fixture | Cleared cells | Off p50 / p95 ms | On p50 / p95 ms | On max ms | Peak overlay nodes / mesh-part instances |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 2D | 4 | 4.45 / 14.52 | 4.01 / 13.02 | 20.79 | 17 / 68 |
-| 3D | 16 | 3.78 / 17.92 | 3.48 / 14.85 | 19.57 | 126 / 324 |
-| 4D | 48 | 4.11 / 15.95 | 5.09 / 12.52 | 62.13 | 126 / 900 |
+| 2D | 4 | 5.79 / 12.23 | 4.00 / 17.10 | 20.55 | 17 / 68 |
+| 3D | 16 | 5.73 / 13.28 | 8.09 / 16.47 | 21.82 | 126 / 324 |
+| 4D | 48 | 5.89 / 13.81 | 5.98 / 11.65 | 22.42 | 126 / 900 |
 
 Raw intervals and configuration are retained in [compressed samples](evidence/av4/rendered_samples.json.gz),
 with [summary](evidence/av4/rendered_summary.json). Each workload met its sample
 count and duration target. Off means no active effect, with warmed pooled resources
 retained. On repeatedly replaces the completion as needed; resource reuse is
 also asserted in tests. P95 differences here do not establish that effects are
-faster; the 4D on workload includes a62.14ms outlier. Frame intervals are not
+faster; the 4D on workload’s largest interval was 22.42 ms. Frame intervals are not
 GPU execution-time measurements or physical input latency. Dense/default/maximum
 board resource and performance acceptance from AV0/AV9 remains open; its existing
 maximum-density failure is not repaired or hidden by this bounded fixture run.

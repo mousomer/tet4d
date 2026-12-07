@@ -30,18 +30,18 @@
       "peak_visible_instances": 68,
       "native_hash_unchanged": true,
       "off_ms": {
-        "samples": 165,
-        "sample_duration_ms": 1008.029,
-        "p50": 4.449,
-        "p95": 14.515,
-        "max": 20.533
+        "samples": 172,
+        "sample_duration_ms": 1006.765,
+        "p50": 5.79,
+        "p95": 12.226,
+        "max": 17.422
       },
       "on_ms": {
-        "samples": 170,
-        "sample_duration_ms": 1000.253,
-        "p50": 4.0095,
-        "p95": 13.023,
-        "max": 20.794
+        "samples": 158,
+        "sample_duration_ms": 1000.804,
+        "p50": 3.996,
+        "p95": 17.102,
+        "max": 20.551
       }
     },
     {
@@ -57,18 +57,18 @@
       "peak_visible_instances": 324,
       "native_hash_unchanged": true,
       "off_ms": {
-        "samples": 162,
-        "sample_duration_ms": 1001.394,
-        "p50": 3.7815,
-        "p95": 17.916,
-        "max": 27.543
+        "samples": 166,
+        "sample_duration_ms": 1002.024,
+        "p50": 5.7305,
+        "p95": 13.28,
+        "max": 17.783
       },
       "on_ms": {
-        "samples": 172,
-        "sample_duration_ms": 1008.069,
-        "p50": 3.4770000000000003,
-        "p95": 14.845,
-        "max": 19.567
+        "samples": 145,
+        "sample_duration_ms": 1005.73,
+        "p50": 8.087,
+        "p95": 16.469,
+        "max": 21.824
       }
     },
     {
@@ -84,18 +84,18 @@
       "peak_visible_instances": 900,
       "native_hash_unchanged": true,
       "off_ms": {
-        "samples": 164,
-        "sample_duration_ms": 1000.297,
-        "p50": 4.1129999999999995,
-        "p95": 15.946,
-        "max": 21.753
+        "samples": 160,
+        "sample_duration_ms": 1004.371,
+        "p50": 5.890000000000001,
+        "p95": 13.811,
+        "max": 20.927
       },
       "on_ms": {
-        "samples": 151,
-        "sample_duration_ms": 1003.228,
-        "p50": 5.093,
-        "p95": 12.517,
-        "max": 62.135
+        "samples": 160,
+        "sample_duration_ms": 1004.027,
+        "p50": 5.984999999999999,
+        "p95": 11.648,
+        "max": 22.423
       }
     }
   ]

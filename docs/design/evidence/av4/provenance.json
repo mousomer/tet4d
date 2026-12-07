@@ -24,7 +24,7 @@
     "config/audio/sfx.json": "b401eef1459aef3af0b015c07e30c6d88675e14afd06eef98b809e5959c47a4d",
     "godot/Tet4D.Godot/scripts/app/trace_replay_app.gd": "9723584bd4017006cc0529b0db95ac97c34bec3e487fc59019d074f8d88e5140",
     "godot/Tet4D.Godot/scripts/presentation/feedback/completion_pop_timeline.gd": "7e31a1ba29aaa829cb1f4a29aa8b56f77f589a7f35d2bfbcb9d280ceff10c094",
-    "godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd": "a5f0238d8a0dfa9fb2f1d5439dae28a3dae36490ef42e737bfb868742144b1aa",
+    "godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd": "6138ba49ec94d9d79965eca2a78e677c4b748bfff618d0370d62f13ed68f52e2",
     "godot/Tet4D.Godot/scripts/rendering/cell_renderer.gd": "c262b7d75d232f160a71332f944e82229296b53cb54afbc40d000c36f784af1e",
     "godot/Tet4D.Godot/scripts/presentation/audio/live_feedback_audio.gd": "f9a47fbdd25b7c9b74f79171f5597be65569224dcb68c6115a70609de5a7630f",
     "godot/Tet4D.Godot/tools/capture_completion_popping.gd": "e33d640aeee8576cc412a292b767d987e3a81f15f69031fed15729e9210bc23f",

@@ -297,13 +297,14 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 		_last_bounds["min"] -= padding
 		_last_bounds["max"] += padding
 
+	var locked_material := ReplayVisuals.locked_cell_material(_display_mode, _locked_cell_opacity)
 	var probe_before_material := ReplayVisuals.probe_before_material(_display_mode)
 	var probe_after_material := ReplayVisuals.probe_after_material(_display_mode)
 	var event_material := ReplayVisuals.event_marker_material(_display_mode)
 	var receding_layers := SpatialReadability.recession_layers(_presentation.active_layer_indices(), _presentation.is_live)
 
 	for cell in _presentation.locked_cells():
-		var node := _make_locked_cell(cell, _cell_root)
+		var node := _make_locked_cell(cell, _cell_root, locked_material)
 		node.name = "LockedCell"
 		node.set_meta("presentation_role", "locked")
 		var layer := _presentation.layer_index(cell.get("position", []))
@@ -655,11 +656,12 @@ func _rebuild_chart_grid(grid, model) -> void:
 	)
 
 
-func _make_locked_cell(cell: Dictionary, parent: Node3D) -> Node3D:
+func _make_locked_cell(cell: Dictionary, parent: Node3D, locked_material: Material = null) -> Node3D:
 	var node := CellRendererScript.new()
 	node.set_meta("canonical_position", cell.position.duplicate())
 	parent.add_child(node)
-	var locked_material := ReplayVisuals.locked_cell_material(_display_mode, _locked_cell_opacity)
+	if locked_material == null and not _presentation.is_live:
+		locked_material = ReplayVisuals.locked_cell_material(_display_mode, _locked_cell_opacity)
 	var locked_color_id := int(cell.get("color_id", 0))
 	var locked_size := ReplayVisuals.LIVE_3D_LOCKED_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_LOCKED_CELL_SCALE
 	var locked_position := _presentation.render_cell_world_position(cell.get("position", []))
