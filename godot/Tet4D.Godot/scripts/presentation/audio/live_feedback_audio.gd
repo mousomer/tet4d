@@ -226,6 +226,10 @@ func _texture_samples(texture: Dictionary, frames: int, rate: int) -> PackedFloa
 		for index in range(first, mini(frames, first + count)):
 			var age_ms := float(index - first) * 1000.0 / rate
 			var remaining_ms := float(first + count - index - 1) * 1000.0 / rate
+			if burst.has("low_cut_to_hz"):
+				var progress := age_ms / float(burst.duration_ms)
+				low_alpha = 1.0 - exp(-TAU * _swept_cutoff(float(burst.low_cut_hz), float(burst.low_cut_to_hz), progress) / rate)
+				high_alpha = 1.0 - exp(-TAU * _swept_cutoff(float(burst.high_cut_hz), float(burst.high_cut_to_hz), progress) / rate)
 			var source := noise.randf_range(-1.0, 1.0)
 			low += low_alpha * (source - low)
 			high += high_alpha * (source - high)
@@ -234,13 +238,25 @@ func _texture_samples(texture: Dictionary, frames: int, rate: int) -> PackedFloa
 	for fragment in texture.resonances:
 		var first := floori(float(fragment.at_ms) * rate / 1000.0)
 		var count := ceili(float(fragment.duration_ms) * rate / 1000.0)
+		var phase := 0.0
 		for index in range(first, mini(frames, first + count)):
 			var time := float(index - first) / rate
 			# Component end is tapered by its configured decay and cue envelope.
 			var remaining := float(first + count - index - 1) / rate
 			var tail := minf(1.0, remaining * 1000.0 / float(fragment.decay_ms))
-			samples[index] += sin(TAU * float(fragment.frequency_hz) * time) * exp(-time * 1000.0 / fragment.decay_ms) * tail * float(fragment.gain)
+			var angle := TAU * float(fragment.frequency_hz) * time
+			if fragment.has("glide_to_hz"):
+				angle = phase
+				var progress := minf(1.0, time * 1000.0 / float(fragment.glide_ms))
+				phase += TAU * float(fragment.frequency_hz) * pow(float(fragment.glide_to_hz) / float(fragment.frequency_hz), progress) / rate
+			samples[index] += sin(angle) * exp(-time * 1000.0 / fragment.decay_ms) * tail * float(fragment.gain)
 	return samples
+
+
+# Zero cutoff is DC removal disabled; interpolate linearly only for that endpoint.
+func _swept_cutoff(start: float, finish: float, progress: float) -> float:
+	if start == 0.0 or finish == 0.0: return lerpf(start, finish, progress)
+	return start * pow(finish / start, progress)
 
 
 func _valid_texture(texture, duration: float, rate: float) -> bool:
@@ -263,7 +279,12 @@ func _valid_texture(texture, duration: float, rate: float) -> bool:
 			if not _positive(burst.get(key)): return false
 		if not _number(burst.get("low_cut_hz")) or burst.low_cut_hz < 0.0 or burst.low_cut_hz >= burst.high_cut_hz or burst.high_cut_hz >= rate / 2.0:
 			return false
+		if burst.has("low_cut_to_hz") != burst.has("high_cut_to_hz"): return false
+		if burst.has("low_cut_to_hz"):
+			if not _number(burst.low_cut_to_hz) or burst.low_cut_to_hz < 0.0 or not _positive(burst.high_cut_to_hz) or burst.low_cut_to_hz >= burst.high_cut_to_hz or burst.high_cut_to_hz >= rate / 2.0: return false
 	for fragment in texture.resonances:
+		if fragment.has("glide_to_hz") != fragment.has("glide_ms"): return false
+		if fragment.has("glide_to_hz") and (not _positive(fragment.glide_to_hz) or fragment.glide_to_hz >= rate / 2.0 or not _positive(fragment.glide_ms)): return false
 		if not _positive(fragment.get("frequency_hz")) or fragment.frequency_hz >= rate / 2.0: return false
 	return true
 
@@ -316,7 +337,8 @@ func _valid_config(config: Dictionary) -> bool:
 	for entry in policy.event_map.values():
 		if not entry is Dictionary or typeof(entry.get("cue")) != TYPE_STRING or not config.events.get(entry.cue) is Dictionary: return false
 		if not _number(entry.get("priority")) or not _number(entry.get("minimum_interval_ms")) or entry.minimum_interval_ms < 0.0 or typeof(entry.get("secondary")) != TYPE_BOOL: return false
-		var spec: Dictionary = config.events[entry.cue]
+	for spec in config.events.values():
+		if not spec is Dictionary: return false
 		if not _positive(spec.get("frequency_hz")) or not _positive(spec.get("duration_ms")) or not _number(spec.get("amplitude")) or spec.amplitude < 0.0 or spec.amplitude > 1.0: return false
 		for key in ["attack_ms", "release_ms"]:
 			if spec.has(key) and not _positive(spec[key]): return false

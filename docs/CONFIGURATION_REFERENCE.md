@@ -50,28 +50,58 @@ Coverage:
 ### `config/audio/sfx.json`
 Top-level keys: `events`, `godot_playback`, `version`
 Parameters:
-- `events.clear.amplitude`: `0.23` (`float`)
-- `events.clear.attack_ms`: `0.8` (`float`)
-- `events.clear.duration_ms`: `290` (`int`)
-- `events.clear.frequency_hz`: `760.0` (`float`)
-- `events.clear.release_ms`: `22` (`int`)
-- `events.clear.texture.name`: `"layer_crunch"` (`string`)
+- `events.cell_pop.amplitude`: `0.16` (`float`)
+- `events.cell_pop.attack_ms`: `0.6` (`float`)
+- `events.cell_pop.duration_ms`: `95` (`int`)
+- `events.cell_pop.frequency_hz`: `520` (`int`)
+- `events.cell_pop.release_ms`: `18` (`int`)
+- `events.cell_pop.texture.name`: `"cell_pop_bubble"` (`string`)
+- `events.cell_pop.texture.noise_bursts[]`: array[`object`]
+- `events.cell_pop.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `8`
+- `events.cell_pop.texture.noise_bursts[].attack_ms`: varies (`float, int`); examples: `0.3`, `1`
+- `events.cell_pop.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `3`, `14`
+- `events.cell_pop.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `12`, `40`
+- `events.cell_pop.texture.noise_bursts[].gain`: varies (`float, int`); examples: `1`, `0.25`
+- `events.cell_pop.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `9000`, `2400`
+- `events.cell_pop.texture.noise_bursts[].high_cut_to_hz`: `4200` (`int`)
+- `events.cell_pop.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `1800`, `500`
+- `events.cell_pop.texture.noise_bursts[].low_cut_to_hz`: `1000` (`int`)
+- `events.cell_pop.texture.noise_bursts[].release_ms`: varies (`int`); examples: `2`, `5`
+- `events.cell_pop.texture.resonances[]`: array[`object`]
+- `events.cell_pop.texture.resonances[].at_ms`: varies (`int`); examples: `2`, `52`
+- `events.cell_pop.texture.resonances[].decay_ms`: varies (`int`); examples: `20`, `8`
+- `events.cell_pop.texture.resonances[].duration_ms`: varies (`int`); examples: `70`, `22`
+- `events.cell_pop.texture.resonances[].frequency_hz`: varies (`int`); examples: `520`, `1700`
+- `events.cell_pop.texture.resonances[].gain`: varies (`float`); examples: `0.8`, `0.18`
+- `events.cell_pop.texture.resonances[].glide_ms`: varies (`int`); examples: `34`, `12`
+- `events.cell_pop.texture.resonances[].glide_to_hz`: varies (`int`); examples: `1400`, `2500`
+- `events.cell_pop.texture.seed`: `17` (`int`)
+- `events.clear.amplitude`: `0.16` (`float`)
+- `events.clear.attack_ms`: `0.6` (`float`)
+- `events.clear.duration_ms`: `95` (`int`)
+- `events.clear.frequency_hz`: `520` (`int`)
+- `events.clear.release_ms`: `18` (`int`)
+- `events.clear.texture.name`: `"cell_pop_bubble"` (`string`)
 - `events.clear.texture.noise_bursts[]`: array[`object`]
-- `events.clear.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `17`, `43`
-- `events.clear.texture.noise_bursts[].attack_ms`: varies (`float`); examples: `0.4`
-- `events.clear.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `12`, `9`, `8`
-- `events.clear.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `35`, `30`, `38`
-- `events.clear.texture.noise_bursts[].gain`: varies (`float`); examples: `1.0`, `0.82`, `0.7`
-- `events.clear.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `6200`, `7900`, `5600`
-- `events.clear.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `170`, `280`, `140`
-- `events.clear.texture.noise_bursts[].release_ms`: varies (`int`); examples: `3`
+- `events.clear.texture.noise_bursts[].at_ms`: varies (`int`); examples: `0`, `8`
+- `events.clear.texture.noise_bursts[].attack_ms`: varies (`float, int`); examples: `0.3`, `1`
+- `events.clear.texture.noise_bursts[].decay_ms`: varies (`int`); examples: `3`, `14`
+- `events.clear.texture.noise_bursts[].duration_ms`: varies (`int`); examples: `12`, `40`
+- `events.clear.texture.noise_bursts[].gain`: varies (`float, int`); examples: `1`, `0.25`
+- `events.clear.texture.noise_bursts[].high_cut_hz`: varies (`int`); examples: `9000`, `2400`
+- `events.clear.texture.noise_bursts[].high_cut_to_hz`: `4200` (`int`)
+- `events.clear.texture.noise_bursts[].low_cut_hz`: varies (`int`); examples: `1800`, `500`
+- `events.clear.texture.noise_bursts[].low_cut_to_hz`: `1000` (`int`)
+- `events.clear.texture.noise_bursts[].release_ms`: varies (`int`); examples: `2`, `5`
 - `events.clear.texture.resonances[]`: array[`object`]
-- `events.clear.texture.resonances[].at_ms`: varies (`int`); examples: `0`, `17`, `43`
-- `events.clear.texture.resonances[].decay_ms`: varies (`int`); examples: `24`, `19`, `23`
-- `events.clear.texture.resonances[].duration_ms`: varies (`int`); examples: `100`, `70`, `85`
-- `events.clear.texture.resonances[].frequency_hz`: varies (`int`); examples: `270`, `490`, `830`
-- `events.clear.texture.resonances[].gain`: varies (`float`); examples: `0.25`, `0.16`, `0.13`
-- `events.clear.texture.seed`: `73` (`int`)
+- `events.clear.texture.resonances[].at_ms`: varies (`int`); examples: `2`, `52`
+- `events.clear.texture.resonances[].decay_ms`: varies (`int`); examples: `20`, `8`
+- `events.clear.texture.resonances[].duration_ms`: varies (`int`); examples: `70`, `22`
+- `events.clear.texture.resonances[].frequency_hz`: varies (`int`); examples: `520`, `1700`
+- `events.clear.texture.resonances[].gain`: varies (`float`); examples: `0.8`, `0.18`
+- `events.clear.texture.resonances[].glide_ms`: varies (`int`); examples: `34`, `12`
+- `events.clear.texture.resonances[].glide_to_hz`: varies (`int`); examples: `1400`, `2500`
+- `events.clear.texture.seed`: `17` (`int`)
 - `events.drop.amplitude`: `0.11` (`float`)
 - `events.drop.duration_ms`: `70` (`int`)
 - `events.drop.frequency_hz`: `230.0` (`float`)

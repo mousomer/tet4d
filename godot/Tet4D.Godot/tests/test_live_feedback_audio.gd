@@ -31,7 +31,11 @@ func _textures(config: Dictionary) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var audio = Audio.new()
 	tree.root.add_child(audio)
-	_check(audio.configure(config), "crunch and glass texture configuration")
+	_check(audio.configure(config), "bubble and glass texture configuration")
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/av2_legacy_pcm_hashes.json"))
+	for cue in legacy:
+		_check(audio._streams[cue].data.hex_encode().sha256_text() == legacy[cue], "legacy PCM byte compatibility " + cue)
+	_check(config.events.clear == config.events.cell_pop, "clear adopts handed-off bubble-wrap recipe")
 	var cached: Dictionary = {}
 	for cue in audio._streams: cached[cue] = audio._streams[cue].data.duplicate()
 	_check(audio.configure(config), "repeatable texture cache generation")
@@ -40,7 +44,7 @@ func _textures(config: Dictionary) -> void:
 	var changed := config.duplicate(true)
 	changed.events.clear.texture.seed += 1
 	_check(audio.configure(changed), "editable presentation-only seed")
-	_check(audio._streams.clear.data != cached.clear, "seed changes crunchy noise")
+	_check(audio._streams.clear.data != cached.clear, "seed changes bubble noise")
 	_check(audio._streams.game_over.data == cached.game_over and audio._streams.move.data == cached.move, "clear seed cannot affect glass or other cues")
 	for cue in ["clear", "game_over"]:
 		var bytes: PackedByteArray = cached[cue]
@@ -51,6 +55,41 @@ func _textures(config: Dictionary) -> void:
 		tonal.events[cue].erase("texture")
 		_check(audio.configure(tonal), "tonal compatibility remains available")
 		_check(audio._streams[cue].data != bytes, "requested texture replaces previous beep " + cue)
+	var plain := config.duplicate(true)
+	for fragment in plain.events.clear.texture.resonances:
+		fragment.erase("glide_to_hz")
+		fragment.erase("glide_ms")
+	_check(audio.configure(plain) and audio._streams.clear.data != cached.clear, "pitch glide changes bubble PCM")
+	plain = config.duplicate(true)
+	for burst in plain.events.clear.texture.noise_bursts:
+		burst.erase("low_cut_to_hz")
+		burst.erase("high_cut_to_hz")
+	_check(audio.configure(plain) and audio._streams.clear.data != cached.clear, "cutoff sweep changes bubble PCM")
+	for invalid in [0.0, -1.0, INF, NAN, float(config.godot_playback.sample_rate_hz)]:
+		var bad := config.duplicate(true)
+		bad.events.clear.texture.resonances[0].glide_to_hz = invalid
+		_check(not audio.configure(bad), "invalid glide frequency rejected")
+		bad = config.duplicate(true)
+		bad.events.clear.texture.noise_bursts[1].high_cut_to_hz = invalid
+		_check(not audio.configure(bad), "invalid swept upper cutoff rejected")
+	for invalid in [0.0, -1.0, INF, NAN]:
+		var bad := config.duplicate(true)
+		bad.events.clear.texture.resonances[0].glide_ms = invalid
+		_check(not audio.configure(bad), "invalid glide duration rejected")
+	for missing in ["glide_ms", "glide_to_hz"]:
+		var bad := config.duplicate(true)
+		bad.events.clear.texture.resonances[0].erase(missing)
+		_check(not audio.configure(bad), "incomplete glide pair rejected")
+	for missing in ["low_cut_to_hz", "high_cut_to_hz"]:
+		var bad := config.duplicate(true)
+		bad.events.clear.texture.noise_bursts[1].erase(missing)
+		_check(not audio.configure(bad), "incomplete cutoff pair rejected")
+	var bad := config.duplicate(true)
+	bad.events.clear.texture.noise_bursts[1].low_cut_to_hz = bad.events.clear.texture.noise_bursts[1].high_cut_to_hz
+	_check(not audio.configure(bad), "unordered cutoff endpoints rejected")
+	bad = config.duplicate(true)
+	bad.events.cell_pop.texture.resonances[0].glide_ms = 0
+	_check(not audio.configure(bad), "unmapped reserved cue also validated")
 	var malformed := config.duplicate(true)
 	malformed.events.game_over.texture.resonances[0].frequency_hz = float(config.godot_playback.sample_rate_hz)
 	_check(not audio.configure(malformed), "invalid shard spectrum rejected")

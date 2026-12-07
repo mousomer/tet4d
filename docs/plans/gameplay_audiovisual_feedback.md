@@ -109,7 +109,7 @@ configuration authority (include canonical source in export through existing
 bundle machinery). Reuse settings persistence; add master/effects volume and
 mute only as needed. Sound should be restrained and synthetic: move and rotate
 ticks, quiet rate-limited rejected action, low hard-drop impact, lock click,
-Hold cue, crunchy layer removal, level-up and glass-shattering endgame cue.
+Hold cue, bubble-wrap layer completion, level-up and glass-shattering endgame cue.
 Owner amendment (2026-12-07) supersedes the earlier tonal clear/terminal timbres;
 noise/fragment textures remain cached and fully configured in the same SFX file. Automatic gravity
 and repeating soft drop are silent. Avoid duplicate hard-drop/lock sound.

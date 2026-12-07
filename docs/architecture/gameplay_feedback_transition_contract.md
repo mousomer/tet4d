@@ -285,3 +285,18 @@ has zero endpoints. Other cues and AV1 identity/lifecycle/voice policy stay inta
 Repeated configuration must produce identical bytes, a seed edit must change
 texture, and invalid textures must disable audio safely. Recognizability and
 listening quality remain owner acceptance through an updated crunch/glass audition.
+
+## Owner-directed bubble-wrap amendment — 2026-12-07
+
+The owner supersedes the layer crunch with Claude’s selected bubble-wrap recipe.
+The current `layers_completed` event plays this cue once through the existing
+`clear` mapping; no AV4 wavefront is needed to hear layer completion. The identical
+`cell_pop` recipe is reserved for later AV4 use. Endgame glass stays unchanged.
+Optional resonance `glide_to_hz`/`glide_ms` uses exponential frequency interpolation
+and sample-accumulated phase. Optional paired `low_cut_to_hz`/`high_cut_to_hz`
+sweeps noise-band cutoffs exponentially over the burst duration. Positive finite
+glide times and frequencies below Nyquist, and ordered nonnegative cutoff endpoints,
+are required. Missing optional fields preserve existing PCM byte for byte. All
+parameters remain config-owned. Tests cover legacy bytes, sweep/glide audibility,
+invalid fields, bounded repeatable PCM and the real clear-event mapping.
+Per-wavefront pitch ladders/detune remain AV4 scope.
