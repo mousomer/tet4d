@@ -38,10 +38,12 @@ defects need demonstrated fixes or explicit owner acceptance/deferral.
 
 Started on design after PR #252 merged as `27031f74`. The
 [technical inventory and candidate contract](audits/gameplay_feedback_av0_inventory.md)
-records mutation paths, missing native clear receipts, fractional-4D mapping
-and capacity gaps. Source inspection is complete; contract review, new
-receipt/geometry fixtures and rendered performance baseline remain pending.
-AV0 exit is not claimed.
+records mutation paths and the AV0 exit evidence: reviewed contract, reproducible
+clear/lifecycle/point fixtures and a real Metal rendered baseline. AV0 is complete
+as an audit. The [contract](../architecture/gameplay_feedback_transition_contract.md)
+and [baseline](../design/av0_rendered_performance_baseline.md) preserve slow/resource
+failures and bind AV1/3/6 implementation; they do not claim missing APIs already
+exist or effects meet their future acceptance.
 
 Reuse rather than replace:
 - config/audio/sfx.json and src/tet4d/ui/pygame/runtime_ui/audio.py: existing

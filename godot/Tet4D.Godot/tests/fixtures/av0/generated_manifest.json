@@ -1,0 +1,8 @@
+{
+  "config_sha256": "d7466df7a557b1f37d3ea5b7e4cec02b81f48b39302ec3e4f30e53991706d034",
+  "files": {
+    "clear_receipts.json": "872f647dc4ed19e500eb074143cec71939a95d827e011fdd69fc5061d3601850",
+    "performance_boards.json": "892eb86b8293de89591befe15431886ada7bba099114d194c67ddd975258d1d7"
+  },
+  "schema_version": 1
+}

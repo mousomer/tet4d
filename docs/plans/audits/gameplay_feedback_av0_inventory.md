@@ -1,7 +1,7 @@
 # AV0 gameplay feedback: technical inventory and candidate contract
 
 Role: audit
-Status: started; source inventory complete, contract review and execution evidence pending
+Status: AV0 complete — contract reviewed, reproducible fixtures checked, rendered baseline measured with explicit failures
 Baseline: design `27031f74` (merged PR #252); runtime inherited from `0d32cc44`
 Scope owner: [P5 AV0–AV9](../gameplay_audiovisual_feedback.md)
 Design sequence: [approved A/B adoption](../graphical_language_adoption.md)
@@ -9,12 +9,14 @@ Legacy dispositions: [individual audit](design_ab_legacy_requirements.md)
 
 ## Completion boundary
 
-This is the first AV0 work product, not AV0 exit or AV1 implementation.
-It inventories providers/consumers, identifies concrete missing capabilities,
-proposes a bounded transition contract and names reproducible fixture inputs.
-No code, settings, golden traces, generated bundle or gameplay rules change.
-No native authority transfer or runtime acceptance is claimed. Concepts A/B,
-ordinary W slices, existing accessibility and deterministic contracts remain.
+AV0 is complete as an implementation-preparation audit. The
+[reviewed contract](../../architecture/gameplay_feedback_transition_contract.md),
+reproducible fixtures and [rendered baseline](../../design/av0_rendered_performance_baseline.md)
+provide its exit evidence. Missing receipt/mapping implementations and measured
+resource failures are explicit AV1/3/6 requirements, not claimed fixes. Runtime
+behavior/settings/golden schemas remain unchanged. Review is Codex source and
+fixture review; Claude was coordinated and invited, not credited with approval.
+No native authority transfer or visual/platform acceptance is claimed.
 
 Coordination before inspection: agent-board claim
 `m-20261207T001322Z-codex-5aaf1f` names Codex as sole writing session and
@@ -75,10 +77,13 @@ Terminal rendering starts from actual final native locked cells, including
 existing out-of-bounds/failed-spawn behavior; do not assume every failed lock
 inserted a whole piece or correct unrelated native behavior in this work.
 
-## 3. Candidate provider/consumer contract — review required
+## 3. Provider/consumer review disposition
 
-This specifies candidate contents and invariants, not a shipped API/schema.
-Choose final type/accessor and compatibility tests before implementation.
+The [reviewed contract](../../architecture/gameplay_feedback_transition_contract.md)
+resolves the draft below: detached latest-receipt accessor, explicit native
+revision plus app generation/attempt identity, all-survivor coverage, failure
+semantics and cancellation. The original inventory bullets are design inputs;
+the reviewed contract controls the next implementation slice, not a shipped API.
 
 - Native captures one detached, read-only receipt for each attempted native
   mutation at the owning session path. Existing String APIs and snapshots
@@ -177,16 +182,14 @@ maximum capacity are outside the first delivery; boundary bounce is separate.
 Current trace renderer recreates particle nodes on snapshot render; blindly
 reusing it for a persistent field would add churn and multiply meshes.
 
-**Gap AV0-G4:** no fresh effects-off frame-time/resource baseline was measured
-in this source-only tranche. Before AV0 exit, use a separate production build
-on a named device/renderer, both A/B, 2D/3D/4D, 1440×900/1280×720, fresh/saved
-profiles, canonical default and supported maximum/extreme-aspect boards.
-Record exact revision, logical/backing sizes, fixture checksum, occupied count,
-frame-time distribution and observation duration, CPU/GPU/memory/node counts,
-warm-up conditions and tooling. Dense states and paused/static vs sustained
-input are separate samples. Use the same workload later for effects-off/on;
-headless timings are not rendered performance. Do not interfere with the
-owner's currently running main-checkout game to collect these measurements.
+**AV0-G4 disposition:** the [rendered baseline](../../design/av0_rendered_performance_baseline.md)
+now records fifty sampled combinations, six under-target redraw cases and an
+independently reproduced maximum-density allocation failure. GPU timing is
+explicitly unavailable on this Metal build. The prior source-only measurement
+gap is closed as an audit; no performance pass or maximum-density support is
+claimed. Reuse its exact fixture/process protocol for effects-on/off comparison,
+including A/B, reference sizes, default/extreme/max boards, profile states and
+native-input vs synthetic redraw distinctions.
 
 ## 7. Fixture inventory and reproducible follow-up cases
 
@@ -225,15 +228,22 @@ outside first live delivery.
 | Audio/config/store | Existing audio config/export and shell settings owners | Missing events/settings added once, mute/volume persistence, exported assets and listening review |
 | Endgame simulation/resources | Bounded N-D presentation model, separate seed, configured tuning | Reviewed boundary/lifecycle contract, finite deterministic initialization, measured batching/resource baseline; no premature parity claim |
 
-AV0 remains open for: Claude/provider-consumer review of section 3; concrete
-receipt fixture generation; fractional-point/escape contract review and
-fixtures; measured rendered baseline and resource strategy. Baseline S1–S6 and
-named visual/config dispositions from PR252 remain separate acceptance work.
-Do not implement AV1 against assumed receipt fields. Once these contracts are
-reviewed, AV1 can land bounded routing; AV2/AV3–5/AV6–8 follow their declared
-ownership and conflict boundaries. Keep master and learning unchanged.
+AV0 exit evidence is complete: reviewed provider/consumer and presentation-point
+contract, twelve reproducible clear primitive fixtures, eight positive geometry
+cases plus invalid/nonfinite cases, 51 native compatibility transitions, and
+50 real rendered measurements with the independently reproduced maximum-density
+allocation failure retained. Six redraw samples are under-target and GPU timing
+is unavailable; neither is reported as passing performance acceptance.
 
-Verification in this documentation-only start: manifest integrity (`./gov
-check`) and manifest provenance only. No canonical gate, unit/native/Godot
-suite, performance run or rendered acceptance claimed. Runtime changes later
-retain normal verification and human review requirements.
+The [baseline report](../../design/av0_rendered_performance_baseline.md) establishes
+batch/pool and linear-state requirements for later effects; no 512 identity cap
+or silent sampling is approved. AV1 implements the reviewed routing/receipt seam;
+AV3 supplies exact completion integration, and AV6/7 implement continuous point
+mapping and intact-cell rendering. These remaining runtime changes are not AV0
+exit blockers. Baseline S1–S6, P4/future Tron and human sound/visual approval remain
+separate. Master and learning are unchanged.
+
+Verification: manifest integrity and the directly requested fixture/probe/render
+checks are recorded in the baseline report. No full canonical verifier or full
+product-suite result is claimed under the owner's earlier restriction. Future
+runtime implementation retains normal evidence and human acceptance duties.

@@ -11,10 +11,11 @@ phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
 PR #252 merged into design at `27031f74`, recording approved A/B direction
-and P5 AV0–AV9. AV0 started on `codex/av0-feedback-audit`; inventory in
-`docs/plans/audits/gameplay_feedback_av0_inventory.md` records native receipt,
-fractional-4D geometry and resource gaps. Contract review, fixtures and rendered
-baseline remain pending; no runtime changes or AV0 exit claimed. Individual legacy requirement reconciliation is complete in
+and P5 AV0–AV9. AV0 is complete on `codex/av0-feedback-audit` (draft PR #253):
+reviewed transition contract, reproducible fixtures and measured Metal baseline.
+Inventory: `docs/plans/audits/gameplay_feedback_av0_inventory.md`; baseline:
+`docs/design/av0_rendered_performance_baseline.md`. Resource failures/slow
+redraw remain AV1/3/6 constraints; no runtime or visual acceptance claimed. Individual legacy requirement reconciliation is complete in
 `docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
 and runtime/human acceptance remain pending. Only manifest integrity checks
 are requested for this documentation audit; no canonical/product gate claim.
@@ -48,12 +49,12 @@ enforces this.
   "schema_version": 1,
   "status": "active",
   "branch": "codex/av0-feedback-audit",
-  "pull_request": null
+  "pull_request": 253
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV0 documentation inventory started after PR #252 merge. Candidate receipt/geometry contract awaits review; fixtures and rendered performance evidence remain open. No runtime change or AV0 completion claim.
+AV0 audit complete in draft PR #253. Reviewed contract, fixtures and measured baseline retained; AV1/3/6 runtime APIs/rendering and effects acceptance remain open. Master/learning unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
