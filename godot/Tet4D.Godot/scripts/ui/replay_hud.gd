@@ -834,7 +834,7 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		_basis_panel.visible = mode == GameSetupSpecScript.MODE_4D
 	_refresh_piece_control_strip()
 	if _live_view_control_strip != null:
-		_live_view_control_strip.configure(
+		var view_strip_rebuilt: bool = _live_view_control_strip.configure(
 			_live_4d_basis_snapshot if mode == GameSetupSpecScript.MODE_4D else {},
 			_control_frame_snapshot,
 			_hud_density,
@@ -845,11 +845,11 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		)
 		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
 		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
-		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
+		if view_strip_rebuilt:
+			_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
 		_refresh_view_disclosure()
 	_update_camera_guidance(mode)
 	if _inspector_hint_panel != null:
-		_inspector_hint_panel.set_meta("hint_cache_key", "")
 		_update_control_hint_panel(_inspector_hint_panel, mode)
 	_set_live_4d_deck_active(mode in [GameSetupSpecScript.MODE_2D, GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D])
 	_set_live_inspector_density(true)
@@ -1031,12 +1031,15 @@ func _set_live_4d_deck_active(active: bool) -> void:
 func _update_camera_guidance(mode: String) -> void:
 	if _camera_guidance_flow == null:
 		return
+	var items: Array = [] if mode == GameSetupSpecScript.MODE_2D else LiveInputContractScript.camera_helper_items()
+	var guidance_key := JSON.stringify(items)
+	if _camera_guidance_flow.has_meta("guidance_key") and str(_camera_guidance_flow.get_meta("guidance_key")) == guidance_key:
+		return
+	_camera_guidance_flow.set_meta("guidance_key", guidance_key)
 	for child in _camera_guidance_flow.get_children():
 		_camera_guidance_flow.remove_child(child)
 		child.queue_free()
-	if mode == GameSetupSpecScript.MODE_2D:
-		return
-	for item in LiveInputContractScript.camera_helper_items():
+	for item in items:
 		var label := Label.new()
 		label.name = "CameraGuidanceItem"
 		label.text = "%s · %s" % [str(item[0]), str(item[1])]
@@ -2169,7 +2172,6 @@ func set_live_4d_basis_snapshot(snapshot: Dictionary) -> void:
 	if _basis_indicator_label != null:
 		_basis_indicator_label.text = str(snapshot.get("text", "View: +X · +Y · +Z\nSlice: +W · Gravity: Y down"))
 	if _inspector_hint_panel != null and _active_live_mode == GameSetupSpecScript.MODE_4D:
-		_inspector_hint_panel.set_meta("hint_cache_key", "")
 		_update_control_hint_panel(_inspector_hint_panel, "live_4d", _live_4d_game_over, "")
 	_refresh_piece_control_strip()
 	_render_onboarding()
@@ -4063,9 +4065,12 @@ func _update_control_hint_panel(
 	if panel == null:
 		return
 	compact = bool(panel.get_meta("hint_compact", compact))
-	var basis_key := str(_live_4d_basis_snapshot.get("key", "")) if mode == "live_4d" else ""
-	var control_frame_key := str(_control_frame_snapshot) if mode in ["live_2d", "live_3d", "live_4d"] else ""
-	var cache_key := "%s|%s|%s|%s|%s|%s" % [mode, str(warning), warning_text, str(compact), basis_key, control_frame_key]
+	var groups := quick_control_hint_groups(mode) if compact else _control_hint_groups_for_mode(mode)
+	if bool(panel.get_meta("hint_full_help", false)):
+		groups = _full_control_hint_groups(mode)
+	# The key is the rendered content, so a view turn, control-frame change or
+	# rebinding rebuilds the panel and an unchanged gameplay refresh does not.
+	var cache_key := JSON.stringify([mode, warning, warning_text, compact, groups])
 	if str(panel.get_meta("hint_cache_key", "")) == cache_key:
 		return
 	panel.set_meta("hint_cache_key", cache_key)
@@ -4081,9 +4086,6 @@ func _update_control_hint_panel(
 		warning_label.text = "GAME OVER · %s" % _game_over_reason_label(warning_text)
 		warning_label.theme_type_variation = "WarningLabel"
 		panel.add_child(warning_label)
-	var groups := quick_control_hint_groups(mode) if compact else _control_hint_groups_for_mode(mode)
-	if bool(panel.get_meta("hint_full_help", false)):
-		groups = _full_control_hint_groups(mode)
 	for group in groups:
 		panel.add_child(_control_hint_group(group, compact))
 	if is_inside_tree():
