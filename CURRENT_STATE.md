@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av5-falling-cleanup",
-  "pull_request": 258
+  "branch": "claude/hud-refresh-early-out",
+  "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-Current AV5 follow-up: large mixed native debug blocks selectable in3D/4D; ordinary board cells reuse geometry and render via pooled MultiMesh batches. Warming cuts debug refresh about28→14ms in3D and45–50→24ms in4D. Gameplay and animation configs unchanged. Native build/core and focused windowed integration pass; exact-revision full/canonical gates precede delivery. Master, learning and Claude worktrees unchanged.
+HUD refresh follow-up on claude/hud-refresh-early-out, stacked on codex/av5-falling-cleanup 2618ed19 (draft PR 258). A live refresh no longer rebuilds unchanged cockpit control hints, view strip styling or camera guidance: Live 4D HUD refresh about 20→6 ms, Live 3D 10→4.5 ms. Gameplay, animation and renderer code unchanged. Headless run_tests.gd passes in four partitions on a project copy; owner playtest and integration into the AV5 line remain open. When integrating, take the code commit only and keep the AV5 branch's own handoff state. Master, learning and Codex worktrees unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
