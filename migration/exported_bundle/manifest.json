@@ -10,12 +10,17 @@
   "bundle_version": 1,
   "config": {
     "bundle_path": "config/tet4d_config_bundle.json",
-    "combined_digest": "9ae23be8f35be12b98886844a5eba477076feb4eafde0de40f50b31619460f62",
+    "combined_digest": "a925b946c59ec760d28a0693c1d0eb4aa347cc7c12c3a398fc0cbdfbeef92974",
     "files": [
       {
         "category": "audio_defaults",
         "path": "config/audio/sfx.json",
         "sha256": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093"
+      },
+      {
+        "category": "gameplay_defaults",
+        "path": "config/gameplay/debug_blocks.json",
+        "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
       },
       {
         "category": "gameplay_defaults",
@@ -184,13 +189,13 @@
       {
         "purpose": "Current migration and handoff state.",
         "role": "restart_handoff",
-        "sha256": "3699b0590fcba2e87e7ff25a885935cd2f168ac0a57a34d31003841a075df054",
+        "sha256": "89d742492fd31b56da148f829596b8bf0953ed542048d990da019c7d145f412a",
         "source_path": "CURRENT_STATE.md"
       },
       {
         "purpose": "Active migration follow-up tracker.",
         "role": "backlog",
-        "sha256": "de647914353d83eb589a38eddf965171a2707933a8b2aae47b28794b42f6ef08",
+        "sha256": "c8bfb35f01a317ab894d8d8954795802433ca030112ad15c757f57bc8ab27144",
         "source_path": "docs/BACKLOG.md"
       },
       {

@@ -52,12 +52,12 @@ enforces this.
   "schema_version": 1,
   "status": "active",
   "branch": "codex/av5-falling-cleanup",
-  "pull_request": null
+  "pull_request": 258
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV5 survivor falling and cleanup reward are implemented on codex/av5-falling-cleanup, stacked from AV4 516872c3. Fresh native build/core tests and 38 scoring/reference checks pass. Falling uses exact native survivor endpoints; all-clear adds the existing configured 1500-point reward across dimensions and a once-only celebration cue. Windowed/rendered acceptance is recorded in docs/reports/av5; final canonical verification and publication remain pending. Master, learning, main and Claude worktrees unchanged.
+Current AV5 follow-up: large mixed native debug blocks selectable in3D/4D; ordinary board cells reuse geometry and render via pooled MultiMesh batches. Warming cuts debug refresh about28→14ms in3D and45–50→24ms in4D. Gameplay and animation configs unchanged. Native build/core and focused windowed integration pass; exact-revision full/canonical gates precede delivery. Master, learning and Claude worktrees unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and

@@ -12,6 +12,7 @@ Coverage:
 
 ## Included files
 - `config/audio/sfx.json`
+- `config/gameplay/debug_blocks.json`
 - `config/gameplay/piece_sets_nd.json`
 - `config/gameplay/score_analyzer.json`
 - `config/gameplay/tuning.json`
@@ -244,6 +245,16 @@ Parameters:
 - `godot_playback.silent_origins.gravity[]`: array[`string`]; examples: `"piece_moved"`, `"piece_rotated"`, `"action_rejected"`
 - `godot_playback.terminal_kind`: `"game_over"` (`string`)
 - `godot_playback.voice_limit`: `8` (`int`)
+- `version`: `1` (`int`)
+
+### `config/gameplay/debug_blocks.json`
+Top-level keys: `pieces`, `version`
+Parameters:
+- `pieces[]`: array[`object`]
+- `pieces[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces[].height`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces[].name`: varies (`string`); examples: `"DBG_FULL_SLAB"`, `"DBG_THICK_SLAB"`, `"DBG_HALF_BLOCK"`
+- `pieces[].transverse_divisor`: varies (`int`); examples: `1`, `2`, `4`
 - `version`: `1` (`int`)
 
 ### `config/gameplay/piece_sets_nd.json`

@@ -68,6 +68,7 @@ if [[ -z "${PYTHON_BIN:-}" ]]; then
   eval "$("$ROOT_DIR/gov" env)"
 fi
 "$PYTHON_BIN" "$ROOT_DIR/tools/codegen/generate_cleanup_scoring_defaults.py" --check
+"$PYTHON_BIN" "$ROOT_DIR/tools/codegen/generate_debug_blocks.py" --check
 
 cd "$CORE_DIR"
 "${SCONS_CMD[@]}" "${scons_args[@]}" -j "$jobs"

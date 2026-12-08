@@ -86,6 +86,7 @@ func set_isolated_slice(layer: int) -> void:
 		node.visible = selected and (experimental_4d_view != TraceCoordinateMapper.View4D.PROJECTION or not drawn.has(key))
 		if node.visible:
 			drawn[key] = true
+	_sync_board_batches()
 
 
 func _add_inspection_cell(node: Node3D, cell: Dictionary, role: String, edge: float) -> void:
@@ -106,6 +107,89 @@ var _seam_annotations: Node3D
 var _surface_charts: Node3D
 var _grid: GridRenderer
 var _grid_root: Node3D
+var _board_pool: Dictionary = {}
+var _board_used: Dictionary = {}
+var _board_batches: Dictionary = {}
+var _board_batch_root: Node3D
+var _board_context := ""
+
+func _exit_tree() -> void:
+	# Unused pooled cells are detached; the scene tree cannot free them for us.
+	for pool in _board_pool.values():
+		for node in pool:
+			if is_instance_valid(node) and node.get_parent() == null: node.free()
+	_board_pool.clear()
+	_board_batches.clear()
+
+func _reset_board_pool() -> void:
+	for pool in _board_pool.values():
+		for node in pool:
+			if is_instance_valid(node): node.free()
+	_board_pool.clear()
+	_board_used.clear()
+	_board_batches.clear()
+	if _board_batch_root != null: _clear_root(_board_batch_root)
+	if _cell_root != null: _clear_root(_cell_root)
+
+func _acquire_board_cell(key: String) -> Dictionary:
+	var index: int = _board_used.get(key, 0)
+	_board_used[key] = index + 1
+	if not _board_pool.has(key): _board_pool[key] = []
+	var pool: Array = _board_pool[key]
+	if index < pool.size():
+		var existing: Node3D = pool[index]
+		if existing.get_parent() == null: _cell_root.add_child(existing)
+		existing.visible = true
+		existing.set_meta("completion_hidden", false)
+		return {"node": existing, "fresh": false}
+	var node := CellRendererScript.new()
+	_cell_root.add_child(node)
+	node.set_meta("board_batch_key", key)
+	pool.append(node)
+	return {"node": node, "fresh": true}
+
+func _sync_board_batches() -> void:
+	if _board_batch_root == null: _board_batch_root = _ensure_child("BoardBatches")
+	for batch in _board_batches.values(): batch.multimesh.visible_instance_count = 0
+	for key in _board_pool:
+		var pool: Array = _board_pool[key]
+		var count: int = _board_used.get(key, 0)
+		if count == 0: continue
+		var template: Node3D = pool[0]
+		var part_index := 0
+		for part in template.get_children():
+			if not part is MeshInstance3D: continue
+			var part_key: String = key + "/" + str(part_index)
+			part_index += 1
+			if not _board_batches.has(part_key):
+				var batch := MultiMeshInstance3D.new()
+				var instances := MultiMesh.new()
+				instances.transform_format = MultiMesh.TRANSFORM_3D
+				instances.use_colors = true
+				instances.mesh = part.mesh
+				batch.multimesh = instances
+				var material = part.material_override.duplicate()
+				if template._base_colors.has(part.material_override):
+					material.albedo_color = template._base_colors[part.material_override][0]
+					material.emission = template._base_colors[part.material_override][1]
+				material.vertex_color_use_as_albedo = true
+				batch.material_override = material
+				_board_batch_root.add_child(batch)
+				_board_batches[part_key] = batch
+			var batch: MultiMeshInstance3D = _board_batches[part_key]
+			if batch.multimesh.instance_count < count: batch.multimesh.instance_count = count
+			batch.multimesh.visible_instance_count = count
+			for index in count:
+				var node: Node3D = pool[index]
+				var transform: Transform3D = node.transform * part.transform
+				if not node.visible: transform.basis = Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
+				batch.multimesh.set_instance_transform(index, transform)
+				var weight: float = node.presentation_weight()
+				batch.multimesh.set_instance_color(index, Color(weight, weight, weight, 1.0))
+		for index in count:
+			for part in pool[index].get_children():
+				if part is MeshInstance3D: part.visible = false
+
 var _cell_root: Node3D
 var _particle_root: Node3D
 var _marker_root: Node3D
@@ -139,6 +223,7 @@ func apply_presentation_profile(profile) -> bool:
 		return false
 	cancel_completion()
 	_release_completion_pool()
+	_reset_board_pool()
 	_presentation_profile = profile.detached_copy()
 	_apply_profile_values()
 	return true
@@ -201,6 +286,7 @@ func reset_live_4d_fit_envelope() -> void:
 func clear_presentation() -> void:
 	cancel_completion()
 	_release_completion_pool()
+	_reset_board_pool()
 	inspection_cells.clear()
 	_clear_root(_grid_root)
 	_clear_root(_annotation_root)
@@ -270,7 +356,15 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 	current_slice_stride = _presentation.projection.mapper.slice_stride
 	_last_bounds = _presentation.current_bounds()
 	_update_live_4d_fit_envelope(str(snapshot.get("trace_type", "")))
-	_clear_root(_cell_root)
+	var board_context := str(snapshot.get("trace_type", "")) + "/" + str(_presentation.uses_live_exterior_cells)
+	if board_context != _board_context:
+		_reset_board_pool()
+		_board_context = board_context
+	_board_used.clear()
+	for pool in _board_pool.values():
+		for node in pool:
+			node.visible = false
+			if node.get_parent() == _cell_root: _cell_root.remove_child(node)
 	_clear_root(_particle_root)
 	_clear_root(_marker_root)
 
@@ -305,7 +399,17 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 	var receding_layers := SpatialReadability.recession_layers(_presentation.active_layer_indices(), _presentation.is_live)
 
 	for cell in _presentation.locked_cells():
-		var node := _make_locked_cell(cell, _cell_root, locked_material)
+		var acquired := _acquire_board_cell("locked/" + str(cell.get("color_id", 0)))
+		var node: Node3D = acquired.node
+		if acquired.fresh:
+			_cell_root.remove_child(node)
+			_board_pool[node.get_meta("board_batch_key")].pop_back()
+			node.free()
+			node = _make_locked_cell(cell, _cell_root, locked_material)
+			_board_pool["locked/" + str(cell.get("color_id", 0))].append(node)
+		node.position = _presentation.render_cell_world_position(cell.position)
+		node.basis = _presentation.local_render_basis()
+		node.set_meta("canonical_position", cell.position.duplicate())
 		node.name = "LockedCell"
 		node.set_meta("presentation_role", "locked")
 		var layer := _presentation.layer_index(cell.get("position", []))
@@ -316,60 +420,64 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 	_remap_completion()
 
 	for cell in _presentation.ghost_cells():
-		var ghost_node := CellRendererScript.new()
+		var acquired := _acquire_board_cell("ghost/" + str(cell.get("color_id", 0)))
+		var ghost_node: Node3D = acquired.node
 		ghost_node.name = "GhostCell"
 		ghost_node.set_meta("presentation_role", "ghost")
 		ghost_node.set_meta("canonical_position", cell.get("position", []).duplicate())
-		_cell_root.add_child(ghost_node)
 		var ghost_size := ReplayVisuals.LIVE_3D_GHOST_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_GHOST_CELL_SCALE
-		ghost_node.setup(
-			_presentation.render_cell_world_position(cell.get("position", [])),
-			ReplayVisuals.ghost_cell_material(_display_mode, int(cell.get("color_id", 0)), _high_contrast, _ghost_opacity_multiplier),
-			ghost_size,
-			ghost_size,
-			ReplayVisuals.ghost_cell_border_material(_display_mode, _high_contrast),
-			ghost_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight()
-		)
+		if acquired.fresh:
+			ghost_node.setup(
+				_presentation.render_cell_world_position(cell.get("position", [])),
+				ReplayVisuals.ghost_cell_material(_display_mode, int(cell.get("color_id", 0)), _high_contrast, _ghost_opacity_multiplier),
+				ghost_size,
+				ghost_size,
+				ReplayVisuals.ghost_cell_border_material(_display_mode, _high_contrast),
+				ghost_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight()
+			)
+		ghost_node.position = _presentation.render_cell_world_position(cell.get("position", []))
 		ghost_node.basis = _presentation.local_render_basis()
 		_add_inspection_cell(ghost_node, cell, "ghost", ghost_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight())
 
 	var active_cells := _presentation.active_cells()
 	for active_index in range(active_cells.size()):
 		var cell = active_cells[active_index]
-		var node := CellRendererScript.new()
+		var acquired := _acquire_board_cell("active/" + str(cell.get("color_id", 1)) + "/" + str(active_index == 0 and not bool(snapshot.get("practice", false))) + "/" + str(_live_3d_rotation_pulse(snapshot)))
+		var node: Node3D = acquired.node
 		node.name = "ActiveCell"
 		node.set_meta("presentation_role", "active")
 		node.set_meta("canonical_position", cell.get("position", []).duplicate())
-		_cell_root.add_child(node)
 		# Gameplay cells do not carry stable per-cell IDs in the exported traces.
 		# Keep them on the current discrete frame instead of inventing a path.
 		var position := _presentation.render_active_world_position(cell.get("position", []))
 		var active_color_id := int(cell.get("color_id", 1))
 		var active_size := ReplayVisuals.LIVE_3D_ACTIVE_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_ACTIVE_CELL_SCALE
 		var show_origin_marker := active_index == 0 and not bool(snapshot.get("practice", false))
-		if _presentation.uses_live_exterior_cells:
-			node.setup_exterior_block(
-				position,
-				ReplayVisuals.live_3d_active_face_materials(_display_mode, active_color_id, _active_cell_opacity),
-				ReplayVisuals.live_3d_active_cell_border_material(_display_mode),
-				active_size,
-				active_size + ReplayVisuals.LIVE_3D_ACTIVE_CELL_BORDER_DELTA * _edge_weight(),
-				_live_3d_rotation_pulse(snapshot),
-				ReplayVisuals.live_3d_origin_marker_material(_display_mode) if show_origin_marker else null,
-				ReplayVisuals.LIVE_3D_ORIGIN_MARKER_SCALE if show_origin_marker else 0.0
-			)
-		else:
-			node.setup(
-				position,
-				_live_active_material(active_color_id, _presentation.uses_live_exterior_cells, _presentation.is_live),
-				active_size if _presentation.is_live else ReplayVisuals.ACTIVE_GAMEPLAY_CELL_SCALE,
-				active_size if _presentation.is_live else -1.0,
-				_live_active_border_material(_presentation.uses_live_exterior_cells, _presentation.is_live),
-				(active_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight()) if _presentation.is_live else 0.0,
-				ReplayVisuals.live_cell_bevel_materials(_display_mode, active_color_id, true, _active_cell_opacity) if _presentation.is_live else {}
-			)
-		if _presentation.is_live:
-			node.add_halo(ReplayVisuals.live_active_halo_material(_display_mode, active_color_id), active_size * ReplayVisuals.luminous_halo_scale())
+		if acquired.fresh:
+			if _presentation.uses_live_exterior_cells:
+				node.setup_exterior_block(
+					position,
+					ReplayVisuals.live_3d_active_face_materials(_display_mode, active_color_id, _active_cell_opacity),
+					ReplayVisuals.live_3d_active_cell_border_material(_display_mode),
+					active_size,
+					active_size + ReplayVisuals.LIVE_3D_ACTIVE_CELL_BORDER_DELTA * _edge_weight(),
+					_live_3d_rotation_pulse(snapshot),
+					ReplayVisuals.live_3d_origin_marker_material(_display_mode) if show_origin_marker else null,
+					ReplayVisuals.LIVE_3D_ORIGIN_MARKER_SCALE if show_origin_marker else 0.0
+				)
+			else:
+				node.setup(
+					position,
+					_live_active_material(active_color_id, _presentation.uses_live_exterior_cells, _presentation.is_live),
+					active_size if _presentation.is_live else ReplayVisuals.ACTIVE_GAMEPLAY_CELL_SCALE,
+					active_size if _presentation.is_live else -1.0,
+					_live_active_border_material(_presentation.uses_live_exterior_cells, _presentation.is_live),
+					(active_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight()) if _presentation.is_live else 0.0,
+					ReplayVisuals.live_cell_bevel_materials(_display_mode, active_color_id, true, _active_cell_opacity) if _presentation.is_live else {}
+				)
+			if _presentation.is_live:
+				node.add_halo(ReplayVisuals.live_active_halo_material(_display_mode, active_color_id), active_size * ReplayVisuals.luminous_halo_scale())
+		node.position = position
 		node.basis = _presentation.local_render_basis()
 		_add_inspection_cell(node, cell, "active", active_size + ReplayVisuals.LIVE_3D_ACTIVE_CELL_BORDER_DELTA * _edge_weight())
 	set_isolated_slice(isolated_slice)
@@ -582,6 +690,7 @@ func _refresh_settled_weights(force: bool = false) -> void:
 				depth_ranges[layer] = SpatialReadability.depth_range(_presentation.slice_corners(layer), view)
 			weight *= SpatialReadability.depth_weight(SpatialReadability.normalized_depth((node as Node3D).position, view, depth_ranges[layer]))
 		node.set_presentation_weight(SpatialReadability.quantized(weight))
+	_sync_board_batches()
 
 
 # Camera forward expressed in this renderer's board space; zero when the board
@@ -731,6 +840,7 @@ func cancel_completion(_generation: int = 0, _reason: String = "") -> void:
 			if node.has_meta("completion_hidden"):
 				node.visible = true
 				node.remove_meta("completion_hidden")
+	_sync_board_batches()
 
 func _release_completion_pool() -> void:
 	_completion_batches.clear()
@@ -820,6 +930,7 @@ func _remap_completion() -> void:
 		if node.get_meta("presentation_role", "") == "locked" and _completion_destinations.has(str(node.get_meta("canonical_position", []))):
 			node.visible = false
 			node.set_meta("completion_hidden", true)
+	_sync_board_batches()
 
 func completion_visible_instances() -> int:
 	var count := 0

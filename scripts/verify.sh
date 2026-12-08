@@ -201,6 +201,7 @@ run_governance_step "policy_compliance" ./scripts/check_policy_compliance.sh
 run_governance_step "policy_compliance_repo" ./scripts/check_policy_compliance_extensions_repo.sh
 run_governance_step "git_sanitation_repo" ./scripts/check_git_sanitation_repo.sh
 run_step "cleanup_scoring_codegen" "$PYTHON_BIN" tools/codegen/generate_cleanup_scoring_defaults.py --check
+run_step "debug_blocks_codegen" "$PYTHON_BIN" tools/codegen/generate_debug_blocks.py --check
 run_governance_step "topology_contract_codegen" "$PYTHON_BIN" tools/codegen/generate_topology_contract.py --check
 
 run_governance_step "governance" "$PYTHON_BIN" tools/governance/validate_governance.py

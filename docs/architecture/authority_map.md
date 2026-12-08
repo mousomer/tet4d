@@ -227,3 +227,5 @@ Use durable work categories rather than loading every completed slice:
 - Creating a Python mirror solely to satisfy an obsolete oracle requirement.
 - Establishing new native authority without a normative contract and tests.
 - Letting Godot presentation define inherited game-rule semantics.
+
+Large Debug Blocks: native `plain_piece_catalog_nd` owns the new opt-in board-relative debug recipes; `config/gameplay/debug_blocks.json` owns recipe data. Contract and bounded establishment: `docs/architecture/large_debug_blocks.md`. Production/Python authorities are unchanged.

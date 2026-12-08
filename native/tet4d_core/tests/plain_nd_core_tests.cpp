@@ -42,6 +42,42 @@ void require_production_shape(const tet4d::core::PieceShapeND& shape, int dimens
     require(match != catalogue.end(), "ND preview must be an exact production-catalogue shape");
 }
 
+void test_large_debug_blocks() {
+    for (int dimension : {3, 4}) {
+        std::vector<int> dims(dimension, 4);
+        dims[0] = 7;
+        dims[1] = 16;
+        const std::string id = dimension == 3 ? "large_debug_3d" : "large_debug_4d";
+        const auto pieces = tet4d::core::plain_piece_catalog_nd(dimension, id, dims);
+        require(pieces.size() == 4, "debug mixed catalogue must have four recipes");
+        int transverse = 1;
+        for (int axis = 0; axis < dimension; ++axis)
+            if (axis != 1)
+                transverse *= dims[axis];
+        require(pieces[0].blocks.size() == static_cast<std::size_t>(transverse),
+                "slab covers every transverse cell");
+        require(pieces[1].blocks.size() == static_cast<std::size_t>(2 * transverse),
+                "thick slab covers two layers");
+        for (int slab : {0, 1}) {
+            tet4d::core::GameStateND state({dims});
+            state.spawn_piece(pieces[slab]);
+            state.hard_drop();
+            require(state.transition_geometry.layers.size() == static_cast<std::size_t>(slab + 1),
+                    "real debug slab drop clears layers");
+            require(state.transition_geometry.board_cleared,
+                    "slab drop earns native cleanup outcome");
+        }
+        tet4d::core::PlainNDSession session(dimension);
+        tet4d::core::PlainGameSetup setup;
+        setup.mode = dimension == 3 ? "live_3d" : "live_4d";
+        setup.board_shape = dims;
+        setup.piece_set_id = id;
+        require(session.configure(setup), "debug set passes real setup validation");
+        require(session.piece_set_id() == id, "debug setup remains selected");
+        require(!session.peek_next_piece_shape().blocks.empty(), "debug preview is populated");
+    }
+}
+
 void test_production_piece_catalog_registry_is_complete() {
     const auto& catalogs = tet4d::core::production_piece_catalogs_nd();
     require(!catalogs.empty(), "production ND piece-set registry must not be empty");
@@ -1119,6 +1155,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     test_coord_and_board_model();
+    test_large_debug_blocks();
     test_production_piece_catalog_registry_is_complete();
     test_3d_state_stepper();
     test_4d_state_stepper();
