@@ -222,3 +222,35 @@ func basis_key() -> String:
 
 func presentation_coordinate(canonical_coordinate: Array, allow_above_board_y: bool = false) -> Dictionary:
 	return _basis.presentation_coordinate(canonical_coordinate, _board_shape, allow_above_board_y)
+
+
+# Continuous presentation points are deliberately separate from strict cell APIs.
+func decompose_continuous_point(point: Array, dimension: int, singleton_step: Vector3) -> Dictionary:
+	if dimension == 4 and experimental_4d_view != View4D.W_SLICES: return {"ok": false}
+	if point.size() != dimension or _board_shape.size() != dimension or dimension < 2 or dimension > 4 or not singleton_step.is_finite(): return {"ok": false}
+	for value in point:
+		if (typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT) or not is_finite(float(value)): return {"ok": false}
+	var visible: Array = point.duplicate()
+	var scalar := 0.0
+	var anchor := Vector3.ZERO
+	if dimension == 4:
+		var slots: Array = _basis.slots()
+		if not SliceBasis4DScript.is_valid_slots(slots, true): return {"ok": false}
+		var mapped: Array = []
+		for signed_axis in slots:
+			var axis := absi(int(signed_axis)) - 1
+			mapped.append(float(point[axis]) if signed_axis > 0 else float(_board_shape[axis]) - 1.0 - float(point[axis]))
+		visible = mapped.slice(0, 3)
+		scalar = mapped[3]
+		var count := current_layer_count()
+		if count == 1:
+			if singleton_step.length_squared() == 0.0: return {"ok": false}
+			var travel := singleton_step * slice_stride
+			travel.y += travel.x * layer_layout.screen_row_y_per_world_x
+			anchor = slice_anchor(0) + travel * scalar
+		else:
+			var lower := clampi(floori(scalar), 0, count - 2)
+			anchor = slice_anchor(lower).lerp(slice_anchor(lower + 1), scalar - lower)
+	var local := _local_coordinate_3d(visible)
+	if not _local_geometry.accepts_point_input(local): return {"ok": false}
+	return {"ok": true, "centered_local_point": _local_geometry.point_position(local), "anchor": anchor, "layer_scalar": scalar, "visible_point": visible}

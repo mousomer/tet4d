@@ -1,7 +1,8 @@
 extends PanelContainer
 
-# GAME OVER, the final score and how to play again, centred over the live
-# board. The owner dropped the reason line in 56H round 2: "piece out of
+# GAME OVER, the final score with the layers cleared, and how to play again,
+# centred over the live board in three rows. The endgame release plays behind
+# it: the owner restored this layout over AV6's compact top strip (2026-12-09). The owner dropped the reason line in 56H round 2: "piece out of
 # bounds" told the player nothing the frozen board did not.
 # The cockpit's status badge lives in a header the graphical-language layout
 # hides, so without this a finished game only froze. The banner sits on the

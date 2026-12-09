@@ -151,3 +151,28 @@ func interpolate_cell_path(source: Array, destination: Array, progress: float) -
 	var from: Vector3 = projection.oriented_local_point(start.centered_local_point) + start.anchor
 	var to: Vector3 = projection.oriented_local_point(finish.centered_local_point) + finish.anchor
 	return {"ok": true, "world_position": from.lerp(to, progress)}
+
+
+func render_continuous_point(point: Array, singleton_step: Vector3) -> Dictionary:
+	var mapped: Dictionary = projection.mapper.decompose_continuous_point(point, dimension, singleton_step)
+	if not mapped.get("ok", false): return mapped
+	return {"ok": true, "world_position": projection.oriented_local_point(mapped.centered_local_point) + mapped.anchor}
+
+
+# A fractional slice coordinate is shown as the same local point in both neighbouring
+# slices, weighted by proximity, so a cell fades between slices instead of crossing the
+# gap. Slices that do not exist contribute nothing, which fades a cell out past either end.
+func render_continuous_layers(point: Array, singleton_step: Vector3) -> Dictionary:
+	var mapped: Dictionary = projection.mapper.decompose_continuous_point(point, dimension, singleton_step)
+	if not mapped.get("ok", false): return mapped
+	var local: Vector3 = projection.oriented_local_point(mapped.centered_local_point)
+	var count: int = projection.mapper.current_layer_count()
+	if dimension != 4 or count <= 1:
+		return {"ok": true, "copies": [{"world_position": local + mapped.anchor, "weight": 1.0}]}
+	var scalar := float(mapped.layer_scalar)
+	var copies: Array = []
+	for layer in [floori(scalar), floori(scalar) + 1]:
+		var weight := 1.0 - absf(scalar - float(layer))
+		if layer >= 0 and layer < count and weight > 0.0:
+			copies.append({"world_position": local + projection.mapper.slice_anchor(layer), "weight": weight})
+	return {"ok": true, "copies": copies}

@@ -73,7 +73,7 @@ def _bundle(tmp_path: Path) -> Path:
 def test_valid_bundle_resolves_every_property_and_owner(tmp_path: Path) -> None:
     validator = _module()
     result = validator.validate_bundle(_bundle(tmp_path), REGISTRY_PATH)
-    assert result["property_count"] == 36
+    assert result["property_count"] == 37
     assert result["evaluation_count"] == 1
 
 
@@ -86,7 +86,7 @@ def test_layout_preference_is_optional_in_older_exports(tmp_path: Path) -> None:
     path.write_text(json.dumps(preset), encoding="utf-8")
 
     result = _module().validate_bundle(bundle, REGISTRY_PATH)
-    assert result["property_count"] == 35
+    assert result["property_count"] == 36
 
 
 @pytest.mark.parametrize(
@@ -119,4 +119,4 @@ def test_older_exports_may_omit_additive_audio_preferences(tmp_path: Path) -> No
         for setting_id in ("audio.master_volume", "audio.sfx_volume", "audio.mute"):
             del preset[key][setting_id]
     path.write_text(json.dumps(preset), encoding="utf-8")
-    assert _module().validate_bundle(bundle, REGISTRY_PATH)["property_count"] == 33
+    assert _module().validate_bundle(bundle, REGISTRY_PATH)["property_count"] == 34

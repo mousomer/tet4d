@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tet4d_core/endgame_field.hpp"
 #include "tet4d_core/explorer_piece.hpp"
 #include "tet4d_core/plain_2d_session.hpp"
 #include "tet4d_core/plain_nd_session.hpp"
@@ -44,8 +45,8 @@ class Tet4DCoreApi : public RefCounted {
     String stable_hash_text(const String& text) const;
     int64_t add_integers(int64_t a, int64_t b) const;
     double gravity_interval_ms(int64_t level, double base_ms, double min_ms, double exponent) const;
-    int64_t compute_speed_level(int64_t start_level, int64_t lines_cleared,
-                                bool enabled, int64_t lines_per_level) const;
+    int64_t compute_speed_level(int64_t start_level, int64_t lines_cleared, bool enabled,
+                                int64_t lines_per_level) const;
     Array geometry_normalize_blocks(const Array& blocks) const;
     Array geometry_translate_blocks(const Array& blocks, const Array& offset) const;
     Array geometry_rotate_blocks(const Array& blocks, int64_t axis_a, int64_t axis_b,
@@ -95,7 +96,15 @@ class Tet4DCoreApi : public RefCounted {
     String live_status(int64_t dimension) const;
     String live_state_hash(int64_t dimension) const;
 
+    // Detached presentation field. All inputs/results are copied; failure cancels release.
+    Dictionary endgame_begin(const Array& dims, const Array& cells, const Dictionary& config);
+    Dictionary endgame_advance(double seconds);
+    Dictionary endgame_snapshot() const;
+    Dictionary endgame_retire(const Array& ids);
+    void endgame_cancel();
+
   private:
+    tet4d::core::EndgameField endgame_field_;
     template <typename Operation>
     auto with_live_session(int64_t dimension, Operation operation) const;
 

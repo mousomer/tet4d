@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av5-falling-cleanup",
-  "pull_request": 258
+  "branch": "codex/av6-endgame",
+  "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-Current AV5 follow-up: large mixed native debug blocks selectable in3D/4D; ordinary board cells reuse geometry and render via pooled MultiMesh batches. Warming cuts debug refresh about28→14ms in3D and45–50→24ms in4D. Gameplay and animation configs unchanged. Native build/core and focused windowed integration pass; exact-revision full/canonical gates precede delivery. Master, learning and Claude worktrees unchanged.
+AV6 in isolated av5-follow-up checkout, based on AV5 2618ed19. Owner explicitly allows concurrent work while Claude retains HUD optimization. Native fixed-step cell-extent swept field, continuous signed-basis point mapping, batched terminal release and real app/reset tests implemented. Native build/core and fixture/windowed acceptance pass; rendered baseline captured. Full/canonical outgoing verification and draft delivery remain. Escape, topology seams, pairwise collisions/spin and broad capacity/device acceptance deferred. Master/learning/Claude files/worktree untouched.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -120,7 +120,7 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 6.07` (`low`)
+- `tech_debt.score = 6.08` (`low`)
 
 Dominant remaining pressure:
 

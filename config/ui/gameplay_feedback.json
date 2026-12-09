@@ -10,5 +10,29 @@
     "fall_wave_ms": 250.0,
     "fall_duration_ms": 140.0,
     "fall_exponent": 2.0
+  },
+  "slice_transition": {
+    "duration_seconds": 0.12
+  },
+  "endgame_release": {
+    "fixed_step_seconds": 0.016666666666666666,
+    "launch_speed": 4.0,
+    "radial_weight": 0.65,
+    "damping_per_second": 0.0,
+    "restitution": 1.0,
+    "cell_half_extent": 0.5,
+    "max_steps_per_frame": 8,
+    "max_contacts_per_axis": 64,
+    "presentation_seed": 20261208,
+    "retained_volume_fraction": 0.1,
+    "minimum_escaping_fraction": 0.5,
+    "escape_speed_scale": 2.0,
+    "escape_retire_distance": 40.0,
+    "escape_screen_margin_fraction": 0.1,
+    "single_slice_anchor_step": [
+      1.0,
+      0.0,
+      0.0
+    ]
   }
 }

@@ -102,8 +102,8 @@ func _test_registry_driven_component() -> Array:
 	designer.set_runtime_context("live_4d")
 	failures.append_array(_check_generated_controls(designer, registry, "live_4d"))
 	var four_d_ids: Array = designer.deterministic_snapshot().get("applicable_ids", [])
-	if four_d_ids.size() != 25 or four_d_ids.has("slice_set.spacing") or not four_d_ids.has("display.show_w_labels"):
-		failures.append("live 4D Designer should generate 25 applicable controls, excluding inert legacy spacing")
+	if four_d_ids.size() != 26 or four_d_ids.has("slice_set.spacing") or not four_d_ids.has("slice_set.transition") or not four_d_ids.has("display.show_w_labels"):
+		failures.append("live 4D Designer should generate 26 applicable controls, including the slice transition and excluding inert legacy spacing")
 
 	var registry_data := {"schema_version": registry.schema_version, "categories": registry.categories.duplicate(true), "settings": []}
 	for spec in registry.settings:

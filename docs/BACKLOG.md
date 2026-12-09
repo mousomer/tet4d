@@ -61,6 +61,12 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
+- AV6 CI parity repair: keep native trace/export stdout restricted to the
+  selected payload; run endgame tests and boundary fixtures in the default full
+  native suite. Regression coverage checks protocol output and propagating
+  endgame failures. PR #259 delivery still requires green remote checks before
+  integrating the AV stack into design.
+
 - Graphical-language P5 audiovisual feedback (owner approved 2026-12-06):
   [AV0–AV9 plan](plans/gameplay_audiovisual_feedback.md) covers sounds,
   sequential completed-cell popping and same-order survivor falling, and
@@ -949,3 +955,7 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 - Add opt-in Large Debug Blocks in native 3D/4D Change Setup: board-sized slabs and mixed cuboids, config-owned recipes, setup validation and actual clear regression coverage.
 
 - Current-build renderer: reuse ordinary cell geometry and batch compatible mesh parts; preserve speed/animation/appearance and measure debug-block refresh regression.
+
+- AV6: native fixed-step N-D board-confined release, cell-extent swept boundaries and separate continuous signed-basis point mapping; batched intact cells and terminal/lifecycle integration. Escape/topology transport, pairwise collisions and broad capacity/device acceptance remain deferred.
+
+- AV6 owner correction: preserve endgame cell speed by default and verify all-axis extent-aware game-space containment.

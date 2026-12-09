@@ -64,7 +64,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "a925b946c59ec760d28a0693c1d0eb4aa347cc7c12c3a398fc0cbdfbeef92974",
+  "combined_digest": "333c46625fed3251a6931ac36ede707f8663464a04c08a5df2660d7ea912591c",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -165,7 +165,7 @@
     "config/topology/lab_menu.json": "66dca73fdd7d141d6d2d001c1af0da6a5718b5cde6bd01d471502089b468110c",
     "config/tutorial/lessons.json": "54b4c6d166ca55d309d8eeb024a98f7c7c7bb9f6a7444f6170ab35d3cf6538dd",
     "config/tutorial/plan.json": "571f0e443914ff5075b40232d0f23c89ffaed4061328b62dc3e42fe72393318b",
-    "config/ui/gameplay_feedback.json": "04f050ea3caf41f20179b4810cc56e118b717cde147061bc1f4fc64f69d9b07b",
+    "config/ui/gameplay_feedback.json": "4797de9405da990de9a864cf7fbb9b405e03bbab6666d3eb76738e24dfb9c153",
     "config/ui/theme.json": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216"
   },
   "source_files": {
@@ -14703,10 +14703,34 @@
           "static_outline_scale": 1.08,
           "wave_duration_ms": 300.0
         },
+        "endgame_release": {
+          "cell_half_extent": 0.5,
+          "damping_per_second": 0.0,
+          "escape_retire_distance": 40.0,
+          "escape_screen_margin_fraction": 0.1,
+          "escape_speed_scale": 2.0,
+          "fixed_step_seconds": 0.016666666666666666,
+          "launch_speed": 4.0,
+          "max_contacts_per_axis": 64,
+          "max_steps_per_frame": 8,
+          "minimum_escaping_fraction": 0.5,
+          "presentation_seed": 20261208,
+          "radial_weight": 0.65,
+          "restitution": 1.0,
+          "retained_volume_fraction": 0.1,
+          "single_slice_anchor_step": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "slice_transition": {
+          "duration_seconds": 0.12
+        },
         "version": 1
       },
       "payload_included": true,
-      "sha256": "04f050ea3caf41f20179b4810cc56e118b717cde147061bc1f4fc64f69d9b07b"
+      "sha256": "4797de9405da990de9a864cf7fbb9b405e03bbab6666d3eb76738e24dfb9c153"
     },
     "config/ui/theme.json": {
       "category": "ui_defaults",

@@ -360,6 +360,26 @@
       "persist": true
     },
     {
+      "id": "slice_set.transition",
+      "label": "4D Slice Transition",
+      "description": "How a cell passes between W slices when the piece moves along W and in the game-over release: jump at once, fade out of one slice and into the next, or shrink in the slice it leaves and grow in the one it enters.",
+      "category": "display",
+      "value_type": "enum",
+      "control_type": "dropdown",
+      "default": "fade",
+      "options": [
+        {"value": "simple", "label": "Simple"},
+        {"value": "fade", "label": "Fade"},
+        {"value": "resize", "label": "Shrink and Grow"}
+      ],
+      "semantic_owner": "SLICE_SET_PRESENTATION",
+      "accessibility_classification": "aesthetic",
+      "runtime_applicability": ["live_4d"],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true
+    },
+    {
       "id": "environment.background_intensity",
       "label": "World Background Intensity",
       "description": "Adjusts the selected theme's world background without changing the shell palette.",

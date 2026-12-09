@@ -1902,7 +1902,12 @@ func _update_game_over_banner(state_label: String, reason: String) -> void:
 
 
 func _game_over_summary(snapshot: Dictionary) -> String:
-	return "Score %d" % int(snapshot.get("score", 0))
+	return "Score %d · %s %d" % [int(snapshot.get("score", 0)), _clear_name(int(snapshot.get("dimension", 2))), int(snapshot.get("lines", 0))]
+
+
+# What a completed layer is called in each mode; shared by the cockpit stat and the banner.
+static func _clear_name(dimension: int) -> String:
+	return {2: "Lines", 3: "Planes", 4: "Hyperplanes"}.get(dimension, "Clears")
 
 
 # Showing or hiding the guide changes whether gravity advances without any
@@ -1927,7 +1932,7 @@ func _refresh_live_state_display() -> void:
 func _update_live_gameplay_summary(snapshot: Dictionary, mode_label: String, paused: bool) -> void:
 	if _cockpit_footer.visible and not _explorer_cockpit.active:
 		var dimension := int(snapshot.get("dimension", 2))
-		var clear_name: String = {2: "Lines", 3: "Planes", 4: "Hyperplanes"}.get(dimension, "Clears")
+		var clear_name: String = _clear_name(dimension)
 		var state := _live_state_label(bool(snapshot.get("game_over", false)), paused)
 		_cockpit_status.text = "Active: Play %dD · %s · Objective: Clear %s" % [dimension, state, clear_name.to_lower()]
 		_cockpit_stat_labels[0].text = str(int(snapshot.get("score", 0)))

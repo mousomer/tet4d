@@ -374,6 +374,7 @@ These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/co
 - `active_cells.opacity`: default `1.0`; float
 - `ghost.opacity`: default `1.0`; float
 - `slice_set.spacing`: default `1.0`; float
+- `slice_set.transition`: default `"fade"`; enum; options: simple, fade, resize
 - `display.show_w_labels`: default `true`; bool
 - `display.projection_strength`: default `1.0`; float
 
