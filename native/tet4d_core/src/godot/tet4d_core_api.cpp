@@ -422,6 +422,13 @@ Dictionary configure_checked(const Dictionary& setup, const std::string& mode, S
 } // namespace
 
 void Tet4DCoreApi::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("endgame_begin", "dims", "cells", "config"),
+                         &Tet4DCoreApi::endgame_begin);
+    ClassDB::bind_method(D_METHOD("endgame_advance", "seconds"), &Tet4DCoreApi::endgame_advance);
+    ClassDB::bind_method(D_METHOD("endgame_snapshot"), &Tet4DCoreApi::endgame_snapshot);
+    ClassDB::bind_method(D_METHOD("endgame_retire", "ids"), &Tet4DCoreApi::endgame_retire);
+    ClassDB::bind_method(D_METHOD("endgame_cancel"), &Tet4DCoreApi::endgame_cancel);
+
     ClassDB::bind_method(D_METHOD("get_core_version"), &Tet4DCoreApi::get_core_version);
     ClassDB::bind_method(D_METHOD("get_core_status"), &Tet4DCoreApi::get_core_status);
     ClassDB::bind_method(D_METHOD("echo_text", "text"), &Tet4DCoreApi::echo_text);

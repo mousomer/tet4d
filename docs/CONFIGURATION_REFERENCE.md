@@ -2908,7 +2908,7 @@ Parameters:
 - `title`: `"Interactive Tutorial Stage Plan"` (`string`)
 
 ### `config/ui/gameplay_feedback.json`
-Top-level keys: `completion_pop`, `version`
+Top-level keys: `completion_pop`, `endgame_release`, `slice_transition`, `version`
 Parameters:
 - `completion_pop.brightness_gain`: `0.28` (`float`)
 - `completion_pop.fall_duration_ms`: `140.0` (`float`)
@@ -2919,6 +2919,22 @@ Parameters:
 - `completion_pop.static_cue_ms`: `120.0` (`float`)
 - `completion_pop.static_outline_scale`: `1.08` (`float`)
 - `completion_pop.wave_duration_ms`: `300.0` (`float`)
+- `endgame_release.cell_half_extent`: `0.5` (`float`)
+- `endgame_release.damping_per_second`: `0.0` (`float`)
+- `endgame_release.escape_retire_distance`: `40.0` (`float`)
+- `endgame_release.escape_screen_margin_fraction`: `0.1` (`float`)
+- `endgame_release.escape_speed_scale`: `2.0` (`float`)
+- `endgame_release.fixed_step_seconds`: `0.016666666666666666` (`float`)
+- `endgame_release.launch_speed`: `4.0` (`float`)
+- `endgame_release.max_contacts_per_axis`: `64` (`int`)
+- `endgame_release.max_steps_per_frame`: `8` (`int`)
+- `endgame_release.minimum_escaping_fraction`: `0.5` (`float`)
+- `endgame_release.presentation_seed`: `20261208` (`int`)
+- `endgame_release.radial_weight`: `0.65` (`float`)
+- `endgame_release.restitution`: `1.0` (`float`)
+- `endgame_release.retained_volume_fraction`: `0.1` (`float`)
+- `endgame_release.single_slice_anchor_step[]`: array[`float`]; examples: `1.0`, `0.0`
+- `slice_transition.duration_seconds`: `0.12` (`float`)
 - `version`: `1` (`int`)
 
 ### `config/ui/theme.json`

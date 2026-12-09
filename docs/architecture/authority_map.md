@@ -229,3 +229,5 @@ Use durable work categories rather than loading every completed slice:
 - Letting Godot presentation define inherited game-rule semantics.
 
 Large Debug Blocks: native `plain_piece_catalog_nd` owns the new opt-in board-relative debug recipes; `config/gameplay/debug_blocks.json` owns recipe data. Contract and bounded establishment: `docs/architecture/large_debug_blocks.md`. Production/Python authorities are unchanged.
+
+AE-0057 AV6 detached presentation simulation: native EndgameField owns the bounded deterministic release defined in `av6_endgame_release.md`; Godot owns continuous projection and batching. No gameplay or Explorer authority transfer; Python endgame is a reference, without a full-parity claim.

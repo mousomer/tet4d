@@ -265,6 +265,7 @@ func _assert_game_over_banner(failures: Array, app, mode: String) -> void:
 	app._current_snapshot["game_over"] = true
 	app._current_snapshot["game_over_reason"] = "spawn_blocked"
 	app._current_snapshot["score"] = 1234
+	app._current_snapshot["lines"] = 7
 	app._refresh_hud()
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	var board := app._hud._game_viewport_container as Control
@@ -275,8 +276,9 @@ func _assert_game_over_banner(failures: Array, app, mode: String) -> void:
 		failures.append("%s GAME OVER banner must sit inside the board" % mode)
 	if banner.title_text() != "GAME OVER":
 		failures.append("%s banner must read GAME OVER, not %s" % [mode, banner.title_text()])
-	# Owner, 56H round 2: the score replaces the reason.
-	var expected_score := "Score 1234"
+	# Owner, 56H round 2: the score replaces the reason. Owner, 2026-12-09: the same
+	# row also carries the layers cleared, named as the cockpit names them.
+	var expected_score := "Score 1234 · %s 7" % ReplayHudScript._clear_name(int(app._current_snapshot.get("dimension", 2)))
 	if banner.summary_text() != expected_score:
 		failures.append("%s banner must show the final score '%s', not '%s'" % [mode, expected_score, banner.summary_text()])
 	if banner.summary_text().contains(ReplayHudScript._game_over_reason_label("spawn_blocked")):

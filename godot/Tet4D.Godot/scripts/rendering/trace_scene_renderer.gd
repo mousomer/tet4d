@@ -34,6 +34,13 @@ var _event_scale := ReplayVisuals.EVENT_SCALE * _projection_strength
 var _display_mode := str(_presentation_profile.value("theme.name"))
 var _show_w_labels = _presentation_profile.value("display.show_w_labels")
 var _board_detail := str(_presentation_profile.value("display.board_detail"))
+var _slice_transition := str(_presentation_profile.value("slice_set.transition"))
+# Slice transition of the live piece: a pure slice move (Q/E) briefly draws each
+# cell in both the slice it left and the one it entered. Display only; the
+# piece's real position changes at once, and any later move cuts it short.
+var _slice_transition_seconds := 0.0
+var _slice_move: Dictionary = {}
+var _last_active_slices: Array = []
 var _grid_mode := GridDisplayMode.from_value(_presentation_profile.value("display.grid_mode"))
 var _locked_cell_opacity := float(_presentation_profile.value("settled_cells.opacity"))
 var _high_contrast = _presentation_profile.value("accessibility.high_contrast")
@@ -107,6 +114,145 @@ var _seam_annotations: Node3D
 var _surface_charts: Node3D
 var _grid: GridRenderer
 var _grid_root: Node3D
+var _release_api
+var _release_policy: Dictionary = {}
+var _release_state: Dictionary = {}
+var _release_root: Node3D
+var _release_batches: Dictionary = {}
+var _release_parts: Dictionary = {}
+var _release_sources: Dictionary = {}
+var _release_shape: Array = []
+var _release_suspended := false
+
+func begin_endgame(snapshot: Dictionary) -> bool:
+	cancel_endgame()
+	if _reduced_motion or _release_policy.is_empty() or not snapshot.get("game_over", false): return false
+	if not ClassDB.class_exists("Tet4DCoreApi"): return false
+	_release_api = ClassDB.instantiate("Tet4DCoreApi")
+	_release_state = _release_api.endgame_begin(snapshot.get("board_shape", []), snapshot.get("locked_cells", []), _release_policy)
+	if not _release_state.get("ok", false):
+		cancel_endgame()
+		return false
+	_release_shape = snapshot.board_shape.duplicate()
+	for cell in snapshot.locked_cells:
+		_release_sources[int(cell.color_id)] = cell.duplicate(true)
+	_release_root = _ensure_child("EndgameRelease")
+	_release_suspended = false
+	_draw_endgame()
+	return not _release_state.is_empty()
+
+func cancel_endgame(_generation: int = 0, reason: String = "") -> void:
+	if reason == "suspended":
+		_release_suspended = true
+		return
+	if _release_api != null: _release_api.endgame_cancel()
+	_release_api = null
+	_release_state.clear()
+	_release_parts.clear()
+	_release_batches.clear()
+	_release_sources.clear()
+	_release_shape.clear()
+	if _board_batch_root != null: _board_batch_root.visible = true
+	if _release_root != null: _clear_root(_release_root)
+	for pool in _board_pool.values():
+		for node in pool:
+			if node.get_parent() == _cell_root: node.visible = true
+	set_isolated_slice(isolated_slice)
+
+func advance_endgame(delta: float) -> void:
+	if _release_state.is_empty() or _release_suspended: return
+	_release_state = _release_api.endgame_advance(delta)
+	if not _release_state.get("ok", false):
+		cancel_endgame()
+		return
+	_draw_endgame()
+
+func _draw_endgame() -> void:
+	if _release_state.is_empty(): return
+	var step: Array = _release_policy.get("single_slice_anchor_step", [])
+	if step.size() != 3:
+		cancel_endgame()
+		return
+	var singleton := Vector3(float(step[0]), float(step[1]), float(step[2]))
+	var groups: Dictionary = {}
+	# Escaping cells leave the board; once outside the view (plus the configured margin)
+	# they are retired natively so they are neither simulated nor drawn again.
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var view_rect := get_viewport().get_visible_rect() if camera != null else Rect2()
+	var margin := float(_release_policy.escape_screen_margin_fraction)
+	view_rect = view_rect.grow_individual(view_rect.size.x * margin, view_rect.size.y * margin, view_rect.size.x * margin, view_rect.size.y * margin)
+	var gone: Array = []
+	for cell in _release_state.cells:
+		var color_id := int(cell.color_id)
+		var mapped: Dictionary = _presentation.render_continuous_layers(cell.position, singleton)
+		if not mapped.get("ok", false):
+			cancel_endgame()
+			return
+		if camera != null and cell.get("escaping", false):
+			var visible := false
+			for copy in mapped.copies:
+				var world: Vector3 = to_global(copy.world_position)
+				visible = visible or (not camera.is_position_behind(world) and view_rect.has_point(camera.unproject_position(world)))
+			if not visible:
+				gone.append(cell.id)
+				continue
+		var copies: Array = mapped.copies
+		if _slice_transition == "simple":
+			# Simple: the cell sits wholly in its nearest slice and jumps between them.
+			var nearest: Array = copies.filter(func(copy): return copy.weight >= 0.5).map(func(copy): return {"world_position": copy.world_position, "weight": 1.0})
+			copies = nearest.slice(0, 1)
+		if not groups.has(color_id): groups[color_id] = []
+		groups[color_id].append_array(copies)
+	if not gone.is_empty():
+		_release_state = _release_api.endgame_retire(gone)
+	for key in _release_batches:
+		_release_batches[key].multimesh.visible_instance_count = 0
+	for color_id in groups:
+		if not _release_parts.has(color_id):
+			var template := _make_locked_cell(_release_sources[color_id], _release_root)
+			var parts: Array = []
+			for child in template.get_children():
+				if child is MeshInstance3D:
+					# Release batches fade per instance, so they draw with their own copy of
+					# the production material instead of changing the shared one.
+					var material: Material = child.material_override
+					if material is StandardMaterial3D:
+						material = material.duplicate()
+						material.vertex_color_use_as_albedo = true
+						if material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED: material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					parts.append({"mesh": child.mesh, "material": material, "transform": child.transform})
+			_release_root.remove_child(template)
+			template.free()
+			_release_parts[color_id] = parts
+		var parts: Array = _release_parts[color_id]
+		for part_index in parts.size():
+			var part: Dictionary = parts[part_index]
+			var key := str(color_id) + "/" + str(part_index)
+			if not _release_batches.has(key):
+				var batch := MultiMeshInstance3D.new()
+				var instances := MultiMesh.new()
+				instances.transform_format = MultiMesh.TRANSFORM_3D
+				instances.use_colors = true
+				instances.mesh = part.mesh
+				batch.multimesh = instances
+				batch.material_override = part.material
+				_release_root.add_child(batch)
+				_release_batches[key] = batch
+			var batch: MultiMeshInstance3D = _release_batches[key]
+			var count: int = groups[color_id].size()
+			if batch.multimesh.instance_count < count: batch.multimesh.instance_count = count
+			batch.multimesh.visible_instance_count = count
+			for index in count:
+				# The slice weight is shown either as opacity or as size, per the player's
+				# 4D Slice Transition setting; the other property stays at full value.
+				var weight: float = groups[color_id][index].weight
+				var resize := _slice_transition == "resize"
+				batch.multimesh.set_instance_transform(index, Transform3D(_presentation.local_render_basis() * (weight if resize else 1.0), groups[color_id][index].world_position) * part.transform)
+				batch.multimesh.set_instance_color(index, Color(1.0, 1.0, 1.0, 1.0 if resize else weight))
+	for node in _cell_root.get_children(): node.visible = false
+	if _board_batch_root != null: _board_batch_root.visible = false
+	_sync_board_batches()
+
 var _board_pool: Dictionary = {}
 var _board_used: Dictionary = {}
 var _board_batches: Dictionary = {}
@@ -129,6 +275,8 @@ func _reset_board_pool() -> void:
 	_board_used.clear()
 	_board_batches.clear()
 	if _board_batch_root != null: _clear_root(_board_batch_root)
+	_slice_move.clear()
+	_last_active_slices.clear()
 	if _cell_root != null: _clear_root(_cell_root)
 
 func _acquire_board_cell(key: String) -> Dictionary:
@@ -141,6 +289,7 @@ func _acquire_board_cell(key: String) -> Dictionary:
 		if existing.get_parent() == null: _cell_root.add_child(existing)
 		existing.visible = true
 		existing.set_meta("completion_hidden", false)
+		existing.set_meta("slice_transition_weight", 1.0)
 		return {"node": existing, "fresh": false}
 	var node := CellRendererScript.new()
 	_cell_root.add_child(node)
@@ -173,6 +322,8 @@ func _sync_board_batches() -> void:
 					material.albedo_color = template._base_colors[part.material_override][0]
 					material.emission = template._base_colors[part.material_override][1]
 				material.vertex_color_use_as_albedo = true
+				# Live pieces fade between slices through instance alpha.
+				if key.begins_with("active/") and material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED: material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 				batch.material_override = material
 				_board_batch_root.add_child(batch)
 				_board_batches[part_key] = batch
@@ -181,11 +332,16 @@ func _sync_board_batches() -> void:
 			batch.multimesh.visible_instance_count = count
 			for index in count:
 				var node: Node3D = pool[index]
-				var transform: Transform3D = node.transform * part.transform
+				var slice_weight: float = node.get_meta("slice_transition_weight", 1.0)
+				var resize := slice_weight < 1.0 and _slice_transition == "resize"
+				var transform: Transform3D = (Transform3D(node.transform.basis * slice_weight, node.transform.origin) if resize else node.transform) * part.transform
 				if not node.visible: transform.basis = Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
 				batch.multimesh.set_instance_transform(index, transform)
 				var weight: float = node.presentation_weight()
-				batch.multimesh.set_instance_color(index, Color(weight, weight, weight, 1.0))
+				# Halos are camera-facing sprites that ignore instance scale, so in
+				# Shrink and Grow they fade with the cell instead of popping in full size.
+				var fades := slice_weight < 1.0 and (_slice_transition == "fade" or str(part.name) == "Halo")
+				batch.multimesh.set_instance_color(index, Color(weight, weight, weight, slice_weight if fades else 1.0))
 		for index in count:
 			for part in pool[index].get_children():
 				if part is MeshInstance3D: part.visible = false
@@ -206,6 +362,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	advance_slice_move(delta)
+	advance_endgame(delta)
 	advance_completion(delta)
 	_refresh_settled_weights()
 	if _basis_transition_progress >= 1.0:
@@ -221,6 +379,7 @@ func set_display_mode(display_mode: String) -> void:
 func apply_presentation_profile(profile) -> bool:
 	if profile == null or not profile.has_method("contract_conforms") or not profile.contract_conforms():
 		return false
+	cancel_endgame()
 	cancel_completion()
 	_release_completion_pool()
 	_reset_board_pool()
@@ -241,6 +400,7 @@ func _apply_profile_values() -> void:
 	_particle_scale = ReplayVisuals.PARTICLE_SCALE * _projection_strength
 	_event_scale = ReplayVisuals.EVENT_SCALE * _projection_strength
 	_board_detail = str(_presentation_profile.value("display.board_detail"))
+	_slice_transition = str(_presentation_profile.value("slice_set.transition"))
 	_grid_mode = GridDisplayMode.from_value(_presentation_profile.value("display.grid_mode"))
 	_locked_cell_opacity = float(_presentation_profile.value("settled_cells.opacity"))
 	_high_contrast = bool(_presentation_profile.value("accessibility.high_contrast"))
@@ -284,6 +444,7 @@ func reset_live_4d_fit_envelope() -> void:
 # Shell preferences intentionally survive; B/L are restored by the app-owned
 # lifecycle seam immediately after this teardown.
 func clear_presentation() -> void:
+	cancel_endgame()
 	cancel_completion()
 	_release_completion_pool()
 	_reset_board_pool()
@@ -331,6 +492,7 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 	if _completion_timeline.active() and not _completion_context_matches(snapshot):
 		cancel_completion()
 		_release_completion_pool()
+	if not _release_state.is_empty() and (snapshot.get("board_shape", []) != _release_shape or not snapshot.get("game_over", false)): cancel_endgame()
 	var case_id := str(snapshot.get("case_id", ""))
 	var frame_index := int(snapshot.get("frame_index", 0))
 	if case_id != _last_case_id or frame_index < _last_frame_index:
@@ -440,16 +602,29 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 		_add_inspection_cell(ghost_node, cell, "ghost", ghost_size + ReplayVisuals.LIVE_CELL_BORDER_DELTA * _edge_weight())
 
 	var active_cells := _presentation.active_cells()
+	var active_records: Array = []
 	for active_index in range(active_cells.size()):
 		var cell = active_cells[active_index]
-		var acquired := _acquire_board_cell("active/" + str(cell.get("color_id", 1)) + "/" + str(active_index == 0 and not bool(snapshot.get("practice", false))) + "/" + str(_live_3d_rotation_pulse(snapshot)))
-		var node: Node3D = acquired.node
+		var active_key := "active/" + str(cell.get("color_id", 1)) + "/" + str(active_index == 0 and not bool(snapshot.get("practice", false))) + "/" + str(_live_3d_rotation_pulse(snapshot))
+		var position := _presentation.render_active_world_position(cell.get("position", []))
+		var node := _prepare_active_node(_acquire_board_cell(active_key), cell, active_index, snapshot, position)
 		node.name = "ActiveCell"
 		node.set_meta("presentation_role", "active")
 		node.set_meta("canonical_position", cell.get("position", []).duplicate())
-		# Gameplay cells do not carry stable per-cell IDs in the exported traces.
-		# Keep them on the current discrete frame instead of inventing a path.
-		var position := _presentation.render_active_world_position(cell.get("position", []))
+		var active_size := ReplayVisuals.LIVE_3D_ACTIVE_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_ACTIVE_CELL_SCALE
+		_add_inspection_cell(node, cell, "active", active_size + ReplayVisuals.LIVE_3D_ACTIVE_CELL_BORDER_DELTA * _edge_weight())
+		active_records.append({"node": node, "key": active_key, "cell": cell, "index": active_index, "world": position, "layer": _presentation.layer_index(cell.get("position", []))})
+	_update_slice_move(snapshot, is_live_4d, active_records)
+	set_isolated_slice(isolated_slice)
+	_refresh_settled_weights(true)
+	if not _release_state.is_empty(): _draw_endgame()
+	_render_markers_and_particles(snapshot, next_snapshot, alpha, probe_before_material, probe_after_material, event_material)
+
+
+# Gameplay cells do not carry stable per-cell IDs in the exported traces, so a
+# cell is drawn on the current discrete frame; only a pure slice move animates.
+func _prepare_active_node(acquired: Dictionary, cell: Dictionary, active_index: int, snapshot: Dictionary, position: Vector3) -> Node3D:
+		var node: Node3D = acquired.node
 		var active_color_id := int(cell.get("color_id", 1))
 		var active_size := ReplayVisuals.LIVE_3D_ACTIVE_CELL_SCALE if _presentation.uses_live_exterior_cells else ReplayVisuals.LIVE_ACTIVE_CELL_SCALE
 		var show_origin_marker := active_index == 0 and not bool(snapshot.get("practice", false))
@@ -479,10 +654,70 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 				node.add_halo(ReplayVisuals.live_active_halo_material(_display_mode, active_color_id), active_size * ReplayVisuals.luminous_halo_scale())
 		node.position = position
 		node.basis = _presentation.local_render_basis()
-		_add_inspection_cell(node, cell, "active", active_size + ReplayVisuals.LIVE_3D_ACTIVE_CELL_BORDER_DELTA * _edge_weight())
-	set_isolated_slice(isolated_slice)
-	_refresh_settled_weights(true)
+		return node
 
+
+func _update_slice_move(snapshot: Dictionary, is_live_4d: bool, records: Array) -> void:
+	var mapper = _presentation.projection.mapper
+	var allowed: bool = is_live_4d and _slice_transition != "simple" and not _reduced_motion and _slice_transition_seconds > 0.0 \
+		and not bool(snapshot.get("game_over", false)) and isolated_slice < 0 and mapper.experimental_4d_view == TraceCoordinateMapper.View4D.W_SLICES
+	var current: Array = []
+	for record in records:
+		var local: Vector3 = record.world - mapper.slice_anchor(record.layer) if record.layer >= 0 else Vector3.INF
+		current.append({"world": record.world, "layer": record.layer, "local": local})
+	var targets: Array = current.map(func(entry): return entry.world)
+	if allowed and _is_slice_move(_last_active_slices, current):
+		_slice_move = {"from": _last_active_slices.map(func(entry): return entry.world), "to": targets, "elapsed": 0.0, "pairs": []}
+	elif not _slice_move.is_empty() and (not allowed or _slice_move.to != targets):
+		_slice_move.clear()
+	_last_active_slices = current
+	if _slice_move.is_empty(): return
+	var pairs: Array = []
+	for index in records.size():
+		var record: Dictionary = records[index]
+		var source := _prepare_active_node(_acquire_board_cell(record.key), record.cell, record.index, snapshot, _slice_move.from[index])
+		source.name = "ActiveCellSliceSource"
+		source.set_meta("presentation_role", "active_slice_source")
+		pairs.append({"target": record.node, "source": source})
+	_slice_move.pairs = pairs
+	_apply_slice_move_weights()
+
+
+# Every cell changed slice by the same step while keeping its place within the slice.
+func _is_slice_move(previous: Array, current: Array) -> bool:
+	if previous.is_empty() or previous.size() != current.size(): return false
+	var step := 0
+	for index in current.size():
+		var before: Dictionary = previous[index]
+		var after: Dictionary = current[index]
+		if before.layer < 0 or after.layer < 0 or before.layer == after.layer: return false
+		if index == 0: step = after.layer - before.layer
+		elif after.layer - before.layer != step: return false
+		if not before.local.is_equal_approx(after.local): return false
+	return true
+
+
+func advance_slice_move(delta: float) -> void:
+	if _slice_move.is_empty(): return
+	_slice_move.elapsed += delta
+	_apply_slice_move_weights()
+	_sync_board_batches()
+
+
+func _apply_slice_move_weights() -> void:
+	var progress := clampf(float(_slice_move.elapsed) / _slice_transition_seconds, 0.0, 1.0)
+	for pair in _slice_move.pairs:
+		pair.target.set_meta("slice_transition_weight", progress)
+		pair.source.set_meta("slice_transition_weight", 1.0 - progress)
+		if progress >= 1.0: pair.source.visible = false
+	if progress >= 1.0: _slice_move.clear()
+
+
+func slice_move_progress() -> float:
+	return -1.0 if _slice_move.is_empty() else clampf(float(_slice_move.elapsed) / _slice_transition_seconds, 0.0, 1.0)
+
+
+func _render_markers_and_particles(snapshot: Dictionary, next_snapshot: Dictionary, alpha: float, probe_before_material: Material, probe_after_material: Material, event_material: Material) -> void:
 	for marker in _presentation.probe_markers():
 		var marker_node := EventMarkerRendererScript.new()
 		_marker_root.add_child(marker_node)
@@ -797,6 +1032,22 @@ func _make_locked_cell(cell: Dictionary, parent: Node3D, locked_material: Materi
 	return node
 
 func configure_completion(config: Dictionary) -> bool:
+	cancel_endgame()
+	_release_policy.clear()
+	var release = config.get("endgame_release", {})
+	if release is Dictionary:
+		var step = release.get("single_slice_anchor_step", [])
+		var valid: bool = step is Array and step.size() == 3
+		if valid:
+			for value in step: valid = valid and (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and is_finite(float(value))
+		var margin = release.get("escape_screen_margin_fraction")
+		valid = valid and (typeof(margin) == TYPE_INT or typeof(margin) == TYPE_FLOAT) and is_finite(float(margin)) and float(margin) >= 0.0
+		if valid and Vector3(float(step[0]), float(step[1]), float(step[2])).length_squared() > 0.0: _release_policy = release.duplicate(true)
+	_slice_transition_seconds = 0.0
+	var slice_policy = config.get("slice_transition", {})
+	if slice_policy is Dictionary:
+		var seconds = slice_policy.get("duration_seconds")
+		if (typeof(seconds) == TYPE_INT or typeof(seconds) == TYPE_FLOAT) and is_finite(float(seconds)) and float(seconds) > 0.0: _slice_transition_seconds = float(seconds)
 	cancel_completion()
 	_release_completion_pool()
 	return _completion_timeline.configure(config.get("completion_pop", {}))

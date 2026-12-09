@@ -202,10 +202,23 @@ is the second delivery. Particle-particle collisions, alternate topology
 transport, energy diagnostics and alternate relic presets are deferred from
 the first delivery; review optional collisions in AV8 with measured cost.
 
+Amended by the owner (2026-12-08/09; current contract in
+`docs/architecture/av6_endgame_release.md`, which supersedes the text above
+where they differ): every final locked cell enters the effect; at most 10% of
+board volume stays confined and bounces without slowdown (damping 0,
+restitution 1); the remaining cells escape in straight lines and are retired
+once they leave the view. Retirement is a deliberate exit of escaping cells,
+not silent dropping of source cells: no cell is removed, sampled or replaced
+before it leaves. Confined cells never auto-fade. In 4D the selected
+`slice_set.transition` style (`simple`, `fade`, `resize`) controls how cells
+move between slices, in the release and in live play.
+
 ## AV7 — Boundary and rendering modes
 
 A: board-confined release, retaining the board shell and all physical axes.
 B: screen-wide release, cells escape the board into the available viewport;
+(AV6 now delivers a mixed form: escaping cells leave the view while at most
+10% of board volume stays confined; AV7 owns a full screen-wide mode.)
 distinguish physical N-dimensional bounds from visual projection/clipping.
 Use existing board/cell rendering and mapper. Continuous fractional fourth
 coordinate movement must visibly travel between displayed slices, including
@@ -223,10 +236,13 @@ Reuse the existing terminal lifecycle concept (playing, release, persistent
 field, terminal ready) without imposing a delay on Restart/Play Again. Final
 score and restart remain immediately accessible. Cells remain animated until
 leaving/restarting, with configurable damping; do not auto-fade after three
-seconds. Start with a provisional 512 independently simulated cell budget,
-one cell per locked cell where possible. If larger boards exceed the budget,
+seconds (confined cells; escaping cells are retired once they leave the view,
+as in AV6). Start with a provisional 512 independently simulated cell budget,
+one cell per locked cell where possible; the AV6 retention rule already bounds
+long-lived cells to 10% of board volume. If larger boards exceed the budget,
 use batching/LOD and retain all source cell identities; do not silently drop
-cells or replace cubes with generic particles. Any sampling or lower-detail
+cells or replace cubes with generic particles. Retiring an escaped cell after
+it leaves the view is not dropping it. Any sampling or lower-detail
 fallback requires explicit owner review. Existing ParticleRenderer creates
 multiple nodes per particle; profile and reuse geometry via batching/pooling
 where required. Bound work per frame and memory; no unbounded trails, event

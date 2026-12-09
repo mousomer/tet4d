@@ -1,0 +1,41 @@
+{
+  "description": "Expected swept center motion inside physical planes -0.5 and extent-0.5 with half extent0.5; elastic fixture contacts",
+  "cases": [
+    {
+      "name": "upper_contact",
+      "extent": 4,
+      "position": 2.5,
+      "velocity": 2,
+      "seconds": 0.5,
+      "expected_position": 2.5,
+      "expected_velocity": -2
+    },
+    {
+      "name": "lower_contact",
+      "extent": 4,
+      "position": 0.5,
+      "velocity": -2,
+      "seconds": 0.5,
+      "expected_position": 0.5,
+      "expected_velocity": 2
+    },
+    {
+      "name": "multiple_contacts",
+      "extent": 4,
+      "position": 1,
+      "velocity": 10,
+      "seconds": 1,
+      "expected_position": 1,
+      "expected_velocity": -10
+    },
+    {
+      "name": "singleton",
+      "extent": 1,
+      "position": 0,
+      "velocity": 7,
+      "seconds": 1,
+      "expected_position": 0,
+      "expected_velocity": 0
+    }
+  ]
+}
