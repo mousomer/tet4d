@@ -6,6 +6,8 @@ signal live_feedback_events(events: Array)
 
 const LiveFeedbackRouterScript = preload("res://scripts/presentation/feedback/live_feedback_router.gd")
 var _live_feedback_router = LiveFeedbackRouterScript.new()
+const CompletionGeometry = preload("res://scripts/presentation/feedback/live_completion_geometry.gd")
+var _live_completion_geometry = CompletionGeometry.new()
 var _live_feedback_snapshot_valid := false
 const LiveFeedbackAudioScript = preload("res://scripts/presentation/audio/live_feedback_audio.gd")
 var _live_feedback_audio
@@ -252,6 +254,7 @@ func _deferred_ready() -> void:
 	_hud.set_display_mode(_state.display_mode)
 	_hud.apply_shell_settings()
 	_load_bundle()
+	_live_completion_geometry.bind_router(_live_feedback_router)
 	_initialize_live_audio()
 	if not _is_designer_product():
 		if _p4_inspector == null or "--p4-overlap-drill" not in OS.get_cmdline_user_args() or not _start_p4_overlap_drill():
@@ -2005,6 +2008,7 @@ func _clear_live_ui_focus() -> void:
 # Serial transaction: never dispatch twice to obtain a receipt. Presentation
 # failure/empty tokens must not gate gameplay or replace its legacy result.
 func _live_command(mode_name: String, command: String, origin: String = "direct", intent: String = "") -> void:
+	_live_completion_geometry.begin_transaction()
 	_sync_live_feedback_suspension()
 	var before: int = _current_snapshot.get("speed_level", 0) if _live_feedback_snapshot_valid else 0
 	var token: Dictionary = _live_feedback_router.begin_attempt(command, origin, intent)
@@ -2021,7 +2025,12 @@ func _live_command(mode_name: String, command: String, origin: String = "direct"
 	if command == "reset":
 		_begin_live_feedback_session(mode_name)
 	if not events.is_empty():
+		_live_completion_geometry.consume(events, _current_snapshot.get("board_shape", []))
 		live_feedback_events.emit(events)
+
+
+func live_completion_geometry() -> Dictionary:
+	return _live_completion_geometry.snapshot(_live_4d_basis)
 
 
 func _initialize_live_audio() -> void:
@@ -2068,6 +2077,7 @@ func _sync_live_feedback_suspension() -> void:
 
 
 func _exit_tree() -> void:
+	_live_completion_geometry.dispose()
 	_live_feedback_router.dispose()
 
 

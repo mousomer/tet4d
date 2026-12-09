@@ -121,6 +121,11 @@ silent mode and export availability; no gameplay latency.
 
 ## AV3 — Exact completion geometry
 
+Implementation: AV1 native receipts already own the complete data. AV3 adds the
+single-transition detached geometry consumer, current-basis projection and app
+query seam; twelve clear-fixture and real native/app regressions cover it.
+AV4/AV5 animation is not part of this geometry slice.
+
 For board B with gravity axis g, a completed layer is L_k = {x in B: x_g = k}.
 Use the native lock/clear result and its exact pre-clear cell coordinates,
 colors, layer indices and survivor displacements, including the just-locked

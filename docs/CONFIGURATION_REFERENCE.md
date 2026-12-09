@@ -72,7 +72,7 @@ Parameters:
 - `events.cell_pop.texture.resonances[].decay_ms`: varies (`int`); examples: `20`, `8`
 - `events.cell_pop.texture.resonances[].duration_ms`: varies (`int`); examples: `70`, `22`
 - `events.cell_pop.texture.resonances[].frequency_hz`: varies (`int`); examples: `520`, `1700`
-- `events.cell_pop.texture.resonances[].gain`: varies (`float`); examples: `0.8`, `0.18`
+- `events.cell_pop.texture.resonances[].gain`: varies (`float`); examples: `0.381`, `0.086`
 - `events.cell_pop.texture.resonances[].glide_ms`: varies (`int`); examples: `34`, `12`
 - `events.cell_pop.texture.resonances[].glide_to_hz`: varies (`int`); examples: `1400`, `2500`
 - `events.cell_pop.texture.seed`: `17` (`int`)
@@ -98,7 +98,7 @@ Parameters:
 - `events.clear.texture.resonances[].decay_ms`: varies (`int`); examples: `20`, `8`
 - `events.clear.texture.resonances[].duration_ms`: varies (`int`); examples: `70`, `22`
 - `events.clear.texture.resonances[].frequency_hz`: varies (`int`); examples: `520`, `1700`
-- `events.clear.texture.resonances[].gain`: varies (`float`); examples: `0.8`, `0.18`
+- `events.clear.texture.resonances[].gain`: varies (`float`); examples: `0.381`, `0.086`
 - `events.clear.texture.resonances[].glide_ms`: varies (`int`); examples: `34`, `12`
 - `events.clear.texture.resonances[].glide_to_hz`: varies (`int`); examples: `1400`, `2500`
 - `events.clear.texture.seed`: `17` (`int`)

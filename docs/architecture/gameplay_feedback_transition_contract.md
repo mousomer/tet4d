@@ -300,3 +300,28 @@ are required. Missing optional fields preserve existing PCM byte for byte. All
 parameters remain config-owned. Tests cover legacy bytes, sweep/glide audibility,
 invalid fields, bounded repeatable PCM and the real clear-event mapping.
 Per-wavefront pitch ladders/detune remain AV4 scope.
+
+## AV3 — completion geometry consumer
+
+AV1 already captures exact removed cells and all survivor source/destination/color
+records inside native lock/compaction. AV3 adds a detached presentation model over
+those routed outcomes, not another native clearing implementation. It retains
+one latest completion with its owner/generation/attempt identity and board shape;
+new transactions or router invalidation discard it. No effect queue or timer is
+introduced. Repeated reads return detached values and never consume receipts.
+
+The model retains canonical coordinates and layers unchanged, validates bounds
+and cleared-cell layer membership, and projects intact cells using the existing
+SliceBasis4D mapping. 2D adapts to a degenerate Z axis; 3D keeps XYZ; signed 4D
+projection uses canonical extents and the caller’s current basis, preserving
+slice membership and every cell’s original color. Survivor source and destination
+are projected separately; no movement or clear identity is inferred by subtraction.
+The app captures this model before emitting its existing feedback batch and
+exposes a read-only geometry snapshot for AV4/AV5. No visible animation, new
+native mutation, gameplay calculation, configuration tuning, or hash change.
+
+Acceptance: all twelve reviewed clear fixtures, no/single/multiple/nonadjacent
+layers, source/destination overlap, just-locked color conservation, asymmetric
+extents and signed/permuted 4D bases; detached repeated reads, duplicate/stale
+event suppression, bounds failures, lifecycle clearing and actual native/app
+clear integration. AV4 popping and AV5 falling remain separate.

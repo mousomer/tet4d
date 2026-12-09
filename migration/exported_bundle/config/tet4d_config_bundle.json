@@ -62,7 +62,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "bd0a16464d4d57536a5a854a7a6659a35b38712e0cf8564b71f764fae782ec1c",
+  "combined_digest": "b763bc85cb4b2865d5a19898cb3ede5ec13371221ff3619de13f24e87021275f",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -131,7 +131,7 @@
     }
   ],
   "source_file_digests": {
-    "config/audio/sfx.json": "59e2ad57eccb2ac2551b67759370b4c3241d24891e461b78aec78714880e5eb9",
+    "config/audio/sfx.json": "87d25e4296e64e66822da3840253715eac82dc8e8559670f1f5d12f6abd8fd9a",
     "config/gameplay/piece_sets_nd.json": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242",
     "config/gameplay/score_analyzer.json": "eb720c5a9c7b1b2f7f0dce635a82eecbf62a88559437ee990c6828f42610fe42",
     "config/gameplay/tuning.json": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d",
@@ -208,7 +208,7 @@
                   "decay_ms": 20,
                   "duration_ms": 70,
                   "frequency_hz": 520,
-                  "gain": 0.8,
+                  "gain": 0.381,
                   "glide_ms": 34,
                   "glide_to_hz": 1400
                 },
@@ -217,7 +217,7 @@
                   "decay_ms": 8,
                   "duration_ms": 22,
                   "frequency_hz": 1700,
-                  "gain": 0.18,
+                  "gain": 0.086,
                   "glide_ms": 12,
                   "glide_to_hz": 2500
                 }
@@ -263,7 +263,7 @@
                   "decay_ms": 20,
                   "duration_ms": 70,
                   "frequency_hz": 520,
-                  "gain": 0.8,
+                  "gain": 0.381,
                   "glide_ms": 34,
                   "glide_to_hz": 1400
                 },
@@ -272,7 +272,7 @@
                   "decay_ms": 8,
                   "duration_ms": 22,
                   "frequency_hz": 1700,
-                  "gain": 0.18,
+                  "gain": 0.086,
                   "glide_ms": 12,
                   "glide_to_hz": 2500
                 }
@@ -608,7 +608,7 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "59e2ad57eccb2ac2551b67759370b4c3241d24891e461b78aec78714880e5eb9"
+      "sha256": "87d25e4296e64e66822da3840253715eac82dc8e8559670f1f5d12f6abd8fd9a"
     },
     "config/gameplay/piece_sets_nd.json": {
       "category": "gameplay_defaults",
