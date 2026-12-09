@@ -139,6 +139,13 @@ cell identity or movement that is not supported by the owning transition.
 
 ## AV4 — Sequential popping
 
+Implementation: a config-owned single-transition overlay preserves intact cleared
+cells and holds moving survivors at their sources while suppressing destination
+duplicates. Existing cell materials/geometry are reused; current projection is
+reapplied without resetting timing. Synchronized wavefront bubbles replace the
+aggregate completion cue during motion. Reduced Motion uses a static cue and
+one aggregate sound. AV5 survivor movement remains deferred.
+
 Locked cells in completed layers pop in a spatial sequence, not a simultaneous
 flash or generic particle dissolution. A cell briefly expands/brightens and
 disappears as an intact cell; preserve the hue and geometry until removal.

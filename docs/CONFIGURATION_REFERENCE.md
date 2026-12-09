@@ -42,6 +42,7 @@ Coverage:
 - `config/topology/lab_menu.json`
 - `config/tutorial/lessons.json`
 - `config/tutorial/plan.json`
+- `config/ui/gameplay_feedback.json`
 - `config/ui/theme.json`
 - `godot/Tet4D.Godot/config/graphical_language.json`
 
@@ -177,6 +178,11 @@ Parameters:
 - `events.rotate.duration_ms`: `34` (`int`)
 - `events.rotate.frequency_hz`: `540.0` (`float`)
 - `godot_playback.attack_ms`: `4.0` (`float`)
+- `godot_playback.completion_wave.cue`: `"cell_pop"` (`string`)
+- `godot_playback.completion_wave.detune_cents`: `3.0` (`float`)
+- `godot_playback.completion_wave.minimum_interval_ms`: `0.0` (`float`)
+- `godot_playback.completion_wave.seed`: `29` (`int`)
+- `godot_playback.completion_wave.semitones[]`: array[`int`]; examples: `0`, `2`, `4`
 - `godot_playback.event_map.action_rejected.cue`: `"reject"` (`string`)
 - `godot_playback.event_map.action_rejected.minimum_interval_ms`: `250` (`int`)
 - `godot_playback.event_map.action_rejected.priority`: `10` (`int`)
@@ -2871,6 +2877,17 @@ Parameters:
 - `stages[].stage_id`: varies (`string`); examples: `"move_left"`, `"move_right"`, `"move_depth_away"`
 - `stages[].title`: varies (`string`); examples: `"Move Left"`, `"Move Right"`, `"Move Depth Away"`
 - `title`: `"Interactive Tutorial Stage Plan"` (`string`)
+
+### `config/ui/gameplay_feedback.json`
+Top-level keys: `completion_pop`, `version`
+Parameters:
+- `completion_pop.brightness_gain`: `0.28` (`float`)
+- `completion_pop.peak_scale`: `1.16` (`float`)
+- `completion_pop.pop_duration_ms`: `90.0` (`float`)
+- `completion_pop.static_cue_ms`: `120.0` (`float`)
+- `completion_pop.static_outline_scale`: `1.08` (`float`)
+- `completion_pop.wave_duration_ms`: `300.0` (`float`)
+- `version`: `1` (`int`)
 
 ### `config/ui/theme.json`
 Top-level keys: `button`, `panel`, `version`

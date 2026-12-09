@@ -934,3 +934,8 @@ receives the same board-axis action; enforce defined/injective/atomic results.
   detached single-transition presentation model, lifecycle invalidation, current
   signed-basis projection and fixture/native/app acceptance. Carry owner-tuned
   bubble-wrap gains from Claude; AV4 popping and AV5 falling remain separate.
+
+- AV4 sequential popping: implement config-owned travelling intact-cell overlay,
+  pre-clear survivor hold and destination suppression, synchronized bounded
+  wavefront bubble audio, reduced-motion/lifecycle handling and rendered/tests
+  evidence. AV5 animated survivor falling remains a separate next phase.

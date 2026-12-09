@@ -434,6 +434,20 @@
         "minimum_interval_ms": 0,
         "secondary": false
       }
+    },
+    "completion_wave": {
+      "cue": "cell_pop",
+      "semitones": [
+        0,
+        2,
+        4,
+        7,
+        9,
+        12
+      ],
+      "detune_cents": 3.0,
+      "seed": 29,
+      "minimum_interval_ms": 0.0
     }
   }
 }

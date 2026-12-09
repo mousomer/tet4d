@@ -325,3 +325,42 @@ layers, source/destination overlap, just-locked color conservation, asymmetric
 extents and signed/permuted 4D bases; detached repeated reads, duplicate/stale
 event suppression, bounds failures, lifecycle clearing and actual native/app
 clear integration. AV4 popping and AV5 falling remain separate.
+
+## AV4 — sequential intact-cell popping
+
+AV4 consumes AV3’s detached canonical completion. Pooled MultiMesh batches reuse the existing intact-cell mesh parts/materials.
+Per-frame updates change only instance transforms/colors. A single bounded overlay holds
+removed cells and moving survivors at their pre-clear source coordinates. Final
+moving-survivor duplicates are hidden until the effect ends, then settle
+immediately; animated falling is deferred to AV5. Active piece, ghost, input,
+gravity, score and authoritative native state remain current and unblocked.
+
+Rank is the sum of canonical coordinates transverse to gravity, normalized by
+the board’s transverse extents. Tied ranks pop together in stable canonical
+coordinate order; completed layers share the same phase. Current projection
+and local cell basis are reapplied without resetting time on view/camera/layout
+refresh. Each removed cell keeps its materials, bevels, color and geometry,
+briefly expands/brightens, then disappears intact. No particle substitutes.
+
+`config/ui/gameplay_feedback.json` owns wave/pop durations, peak scale, brightness
+and reduced-motion static-cue duration. Defaults are a 300 ms wave and 90 ms pop.
+Reduced Motion uses an unanimated, unbrightened static cue and immediate survivor
+settlement. Switching it on mid-effect finishes the effect. Pause, focus loss,
+guide/UI/Designer/navigation/session disposal cancel overlay and wave audio.
+A new clear replaces the old effect; another lock/terminal outcome finishes it.
+Ordinary active-piece movement does not restart or discard the completion wave.
+
+Normal completion audio suppresses the aggregate clear impact and emits one
+bubble-wrap voice per due wavefront. `config/audio/sfx.json` owns the cue, rising
+pentatonic pitch ladder, small private-seed detune and wave rate policy. Skipped
+frames burn missed waves and emit at most one current wave; there is no catch-up
+queue or per-cell voice allocation. Existing voice priorities/budget, mute/gain
+and lifecycle ownership remain binding. Reduced Motion keeps one aggregate cue.
+
+Acceptance includes exact cells/color/geometry, staged travelling frames, finite
+end/cleanup, multi-layer ties, signed 4D/camera stability, no duplicate survivors,
+rapid replacement, mute/reduced-motion/cancellation and real app/native hash
+invariance. Rendered before/mid/end evidence and measured frame samples are
+reported separately from deterministic tests; broad device acceptance stays open.
+
+Rendered AV4 evidence and measured fixture limits: `docs/design/av4_rendered_popping_evidence.md`.

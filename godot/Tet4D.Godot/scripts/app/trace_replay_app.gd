@@ -2026,6 +2026,18 @@ func _live_command(mode_name: String, command: String, origin: String = "direct"
 		_begin_live_feedback_session(mode_name)
 	if not events.is_empty():
 		_live_completion_geometry.consume(events, _current_snapshot.get("board_shape", []))
+		var terminal := false
+		var locked := false
+		for event in events:
+			terminal = terminal or event.kind == "game_over"
+			locked = locked or event.kind == "piece_locked"
+		var geometry: Dictionary = live_completion_geometry()
+		if terminal:
+			_renderer.cancel_completion()
+		elif not geometry.is_empty():
+			_renderer.begin_completion(geometry)
+		elif locked:
+			_renderer.cancel_completion()
 		live_feedback_events.emit(events)
 
 
@@ -2044,7 +2056,12 @@ func _initialize_live_audio() -> void:
 	if not _live_feedback_audio.configure(config):
 		push_warning("Gameplay audio disabled: %s" % _live_feedback_audio.diagnostic())
 	_live_feedback_audio.apply_settings(_hud.audio_preferences())
-	live_feedback_events.connect(func(events: Array): _live_feedback_audio.consume(events))
+	var feedback_config: Dictionary = sources.get("config/ui/gameplay_feedback.json", {}).get("payload", {})
+	if not _renderer.configure_completion(feedback_config):
+		push_warning("Completion animation disabled: invalid feedback configuration")
+	_live_feedback_router.invalidated.connect(_renderer.cancel_completion)
+	_renderer.completion_wave.connect(_live_feedback_audio.play_completion_wave)
+	live_feedback_events.connect(func(events: Array): _live_feedback_audio.consume(events, -1, _renderer.completion_animated()))
 
 
 func _on_audio_settings_changed(settings: Dictionary) -> void:
