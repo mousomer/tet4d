@@ -19,6 +19,8 @@ struct TransitionSurvivor {
 struct TransitionGeometry {
     bool lock_attempted = false;
     bool lock_completed = false;
+    bool board_cleared = false;
+    int cleanup_bonus = 0;
     std::vector<TransitionCell> inserted_cells;
     int gravity_axis = 1;
     std::vector<int> layers;

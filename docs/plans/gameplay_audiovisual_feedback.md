@@ -162,6 +162,12 @@ bounded overlay; no mutation of live cells or collision data.
 
 ## AV5 — Sequential falling
 
+Implementation extends the existing pooled completion timeline with configured
+survivor fall wave/duration/exponent and strict endpoint interpolation within a
+supported slice. Owner-requested board cleanup reuses the canonical1500-point
+Python rule in native2D/3D/4D, with native reward metadata and a cached celebration
+following visual completion. Score is applied immediately, never by Godot.
+
 Only after all pop animations complete, surviving locked cells that must move
 fall in the same transverse wave order. For survivor x, fall begins at
 T_pop + pop_duration + T_fall * q(x). Same transverse column falls together;

@@ -427,9 +427,11 @@ void Tet4DCoreApi::_bind_methods() {
     ClassDB::bind_method(D_METHOD("echo_text", "text"), &Tet4DCoreApi::echo_text);
     ClassDB::bind_method(D_METHOD("stable_hash_text", "text"), &Tet4DCoreApi::stable_hash_text);
     ClassDB::bind_method(D_METHOD("add_integers", "a", "b"), &Tet4DCoreApi::add_integers);
-    ClassDB::bind_method(D_METHOD("gravity_interval_ms", "level", "base_ms", "min_ms", "exponent"), &Tet4DCoreApi::gravity_interval_ms);
-    ClassDB::bind_method(D_METHOD("compute_speed_level", "start_level", "lines_cleared",
-                                "enabled", "lines_per_level"), &Tet4DCoreApi::compute_speed_level);
+    ClassDB::bind_method(D_METHOD("gravity_interval_ms", "level", "base_ms", "min_ms", "exponent"),
+                         &Tet4DCoreApi::gravity_interval_ms);
+    ClassDB::bind_method(D_METHOD("compute_speed_level", "start_level", "lines_cleared", "enabled",
+                                  "lines_per_level"),
+                         &Tet4DCoreApi::compute_speed_level);
     ClassDB::bind_method(D_METHOD("geometry_normalize_blocks", "blocks"),
                          &Tet4DCoreApi::geometry_normalize_blocks);
     ClassDB::bind_method(D_METHOD("geometry_translate_blocks", "blocks", "offset"),
@@ -496,7 +498,8 @@ void Tet4DCoreApi::_bind_methods() {
     ClassDB::bind_method(D_METHOD("live_apply_command", "dimension", "command"),
                          &Tet4DCoreApi::live_apply_command);
     ClassDB::bind_method(D_METHOD("live_tick", "dimension"), &Tet4DCoreApi::live_tick);
-    ClassDB::bind_method(D_METHOD("live_last_transition_receipt", "dimension"), &Tet4DCoreApi::live_last_transition_receipt);
+    ClassDB::bind_method(D_METHOD("live_last_transition_receipt", "dimension"),
+                         &Tet4DCoreApi::live_last_transition_receipt);
     ClassDB::bind_method(D_METHOD("live_snapshot_json", "dimension"),
                          &Tet4DCoreApi::live_snapshot_json);
     ClassDB::bind_method(D_METHOD("live_next_piece_preview", "dimension"),
@@ -531,12 +534,13 @@ int64_t Tet4DCoreApi::add_integers(int64_t a, int64_t b) const {
     return tet4d::core::add_integers(a, b);
 }
 
-double Tet4DCoreApi::gravity_interval_ms(int64_t level, double base_ms, double min_ms, double exponent) const {
+double Tet4DCoreApi::gravity_interval_ms(int64_t level, double base_ms, double min_ms,
+                                         double exponent) const {
     return tet4d::core::gravity_interval_ms(level, base_ms, min_ms, exponent);
 }
 
-int64_t Tet4DCoreApi::compute_speed_level(int64_t start_level, int64_t lines_cleared,
-                                         bool enabled, int64_t lines_per_level) const {
+int64_t Tet4DCoreApi::compute_speed_level(int64_t start_level, int64_t lines_cleared, bool enabled,
+                                          int64_t lines_per_level) const {
     return tet4d::core::compute_speed_level(start_level, lines_cleared, enabled, lines_per_level);
 }
 
@@ -1139,14 +1143,14 @@ Dictionary Tet4DCoreApi::live_configure_checked(int64_t dimension, const Diction
         return configuration_error_dictionary("$.dimension", "Live dimensions must be 2, 3, or 4.");
     }
     const std::string mode = "live_" + std::to_string(dimension) + "d";
-    return with_live_session(
-        dimension, [&](auto& session) {
-            const auto revision = session.last_transition_receipt().revision;
-            auto result = configure_checked(setup, mode, session);
-            if (!bool(result.get("ok", false)) && session.last_transition_receipt().revision == revision)
-                session.record_configuration_failure();
-            return result;
-        });
+    return with_live_session(dimension, [&](auto& session) {
+        const auto revision = session.last_transition_receipt().revision;
+        auto result = configure_checked(setup, mode, session);
+        if (!bool(result.get("ok", false)) &&
+            session.last_transition_receipt().revision == revision)
+            session.record_configuration_failure();
+        return result;
+    });
 }
 
 bool Tet4DCoreApi::live_2d_configure_fixture_board(int64_t width, int64_t height) {
@@ -1179,9 +1183,11 @@ Array receipt_cells(const std::vector<tet4d::core::TransitionCell>& cells) {
     }
     return result;
 }
-Dictionary receipt_dictionary(const tet4d::core::LiveTransitionReceipt& receipt, int64_t dimension) {
+Dictionary receipt_dictionary(const tet4d::core::LiveTransitionReceipt& receipt,
+                              int64_t dimension) {
     Dictionary result;
-    if (!receipt.valid) return result;
+    if (!receipt.valid)
+        return result;
     result["contract_version"] = 1;
     result["dimension"] = dimension;
     result["revision"] = receipt.revision;
@@ -1195,7 +1201,8 @@ Dictionary receipt_dictionary(const tet4d::core::LiveTransitionReceipt& receipt,
         drop["source"] = board_shape_to_array(receipt.drop_source);
         drop["destination"] = board_shape_to_array(receipt.drop_destination);
         auto displacement = receipt.drop_destination;
-        for (std::size_t axis = 0; axis < displacement.size(); ++axis) displacement[axis] -= receipt.drop_source[axis];
+        for (std::size_t axis = 0; axis < displacement.size(); ++axis)
+            displacement[axis] -= receipt.drop_source[axis];
         drop["displacement"] = board_shape_to_array(displacement);
         result["drop"] = drop;
     }
@@ -1221,6 +1228,8 @@ Dictionary receipt_dictionary(const tet4d::core::LiveTransitionReceipt& receipt,
             survivors.push_back(item);
         }
         completion["survivors"] = survivors;
+        completion["board_cleared"] = geometry.board_cleared;
+        completion["cleanup_bonus"] = geometry.cleanup_bonus;
         result["completion"] = completion;
     }
     if (receipt.command == "hold") {

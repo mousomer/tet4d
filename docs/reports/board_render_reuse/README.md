@@ -1,0 +1,5 @@
+# Ordinary board reuse measurement
+
+Godot4.7.2 / Metal Forward+ / Apple M1 Pro. Same standard 3D/4D boards, normal and large-debug catalogues, repeated app `_refresh_live_snapshot` calls. Raw samples are in before.jsonl and after.jsonl; first after sample includes cold pool construction and is deliberately retained. Warm debug refresh decreases from28–29ms to13.7–13.9ms in3D and45–50ms to23.6–24.2ms in4D. Measured draw calls decrease851→378 and1017→300. These are bounded synchronous refresh measurements, not sustained FPS/device/capacity acceptance. Pooling increases retained geometry memory; it removes repeated geometry allocation and batches actual draws, not all UI/grid costs. No timing configs changed.
+
+Windowed tests exercise geometry identities, actual GPU batch transforms, completion motion, audio/app routing and lifecycle cleanup. Python score-snapshot tests pass in isolation; their120ms wall-clock planner budget caused an earlier failure under concurrent heavy verification. Full gate is run without competing benchmark jobs; no snapshot expectations were changed.

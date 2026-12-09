@@ -20,8 +20,8 @@ func run() -> Array:
 		failures.append("setup preset selector should include the derived Custom identity")
 	if panel._axis_inputs.size() != 4:
 		failures.append("4D setup should render exactly X/Y/Z/W editable fields")
-	if panel._piece_selector.item_count != 3:
-		failures.append("4D setup should expose three audited production piece sets")
+	if panel._piece_selector.item_count != 4:
+		failures.append("4D setup should expose the three production sets plus Large Debug Blocks")
 	if not panel._seed_row.visible:
 		failures.append("fixed-seed setup should show the seed field")
 	if panel.first_focus_control() != panel._board_selector:

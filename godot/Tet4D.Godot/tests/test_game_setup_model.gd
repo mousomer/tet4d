@@ -21,6 +21,16 @@ func run() -> Array:
 		if not model.is_current_valid():
 			failures.append("%s canonical default should pass native admission" % mode)
 
+	for dimension in [3, 4]:
+		var mode := "live_%dd" % dimension
+		model.set_mode(mode)
+		var original := "native_3d" if dimension == 3 else "standard_4d_5"
+		if GameSetupSpecScript.default_piece_set_id(mode) != original:
+			failures.append("debug catalogue must not replace default")
+		if not model.select_piece_set("large_debug_%dd" % dimension) or not model.is_current_valid():
+			failures.append("large debug blocks must be selectable and admitted in " + mode)
+
+	model = GameSetupModelScript.new()
 	model.set_mode(GameSetupSpecScript.MODE_4D)
 	if not model.select_preset("wide_w") or model.selected_shape() != [8, 16, 5, 8]:
 		failures.append("4D Wide W should populate editable dimensions")

@@ -10,12 +10,17 @@
   "bundle_version": 1,
   "config": {
     "bundle_path": "config/tet4d_config_bundle.json",
-    "combined_digest": "94cdb964bf19ab9bc806a038750601f0af8a49d83ec7828cd2e55905f07b7f0b",
+    "combined_digest": "a925b946c59ec760d28a0693c1d0eb4aa347cc7c12c3a398fc0cbdfbeef92974",
     "files": [
       {
         "category": "audio_defaults",
         "path": "config/audio/sfx.json",
-        "sha256": "b401eef1459aef3af0b015c07e30c6d88675e14afd06eef98b809e5959c47a4d"
+        "sha256": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093"
+      },
+      {
+        "category": "gameplay_defaults",
+        "path": "config/gameplay/debug_blocks.json",
+        "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
       },
       {
         "category": "gameplay_defaults",
@@ -170,7 +175,7 @@
       {
         "category": "ui_defaults",
         "path": "config/ui/gameplay_feedback.json",
-        "sha256": "d63202c3284d33c740b92f1dc60e1fa1d97f130af1052789655aa4e0f486fabb"
+        "sha256": "04f050ea3caf41f20179b4810cc56e118b717cde147061bc1f4fc64f69d9b07b"
       },
       {
         "category": "ui_defaults",
@@ -184,13 +189,13 @@
       {
         "purpose": "Current migration and handoff state.",
         "role": "restart_handoff",
-        "sha256": "6e1b7a4c7cbde556478ccef535fe59c72dcaaf8baa32990dba93a9e9e222028f",
+        "sha256": "89d742492fd31b56da148f829596b8bf0953ed542048d990da019c7d145f412a",
         "source_path": "CURRENT_STATE.md"
       },
       {
         "purpose": "Active migration follow-up tracker.",
         "role": "backlog",
-        "sha256": "7dfcda1feb4cb938bfc4aeb4fd1d60a994951782a0fa6b95cc00becebdf0315f",
+        "sha256": "c8bfb35f01a317ab894d8d8954795802433ca030112ad15c757f57bc8ab27144",
         "source_path": "docs/BACKLOG.md"
       },
       {

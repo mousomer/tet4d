@@ -134,7 +134,8 @@ bool PlainNDSession::configure(const PlainGameSetup& requested_setup) {
 void PlainNDSession::reset() {
     receipt_.begin("reset", state_.game_over);
     state_ = GameStateND(board_shape_, 1);
-    piece_sequence_ = setup_.shuffle_bag ? plain_piece_catalog_nd(dimension_, setup_.piece_set_id)
+    piece_sequence_ = setup_.shuffle_bag ? plain_piece_catalog_nd(dimension_, setup_.piece_set_id,
+                                                                  board_shape_.dims)
                                          : legacy_live_piece_sequence_for_dimension(dimension_);
     reset_lifecycle([this] { spawn_next_piece(); });
     receipt_.outcome = "reset";
@@ -144,10 +145,12 @@ void PlainNDSession::reset() {
 
 std::string PlainNDSession::apply_command(const std::string& command) {
     if (command == "reset" || (command == "tick" && !state_.game_over)) {
-        return route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+        return route_command(*this, command, state_.game_over,
+                             [&] { return play_command(command); });
     }
     begin_transition(command);
-    const auto result = route_command(*this, command, state_.game_over, [&] { return play_command(command); });
+    const auto result =
+        route_command(*this, command, state_.game_over, [&] { return play_command(command); });
     finish_transition();
     return result;
 }
@@ -222,7 +225,8 @@ void PlainNDSession::begin_transition(const std::string& command) {
     receipt_.begin(command, state_.game_over);
     state_.transition_geometry = {};
     receipt_.hold_available_before = hold_available();
-    if (command == "hold") receipt_.outgoing_piece = current_piece_name();
+    if (command == "hold")
+        receipt_.outgoing_piece = current_piece_name();
     if (command == "hard_drop" && !state_.game_over && state_.active_piece) {
         const auto landing = state_.hard_drop_destination();
         if (landing) {
@@ -235,13 +239,14 @@ void PlainNDSession::begin_transition(const std::string& command) {
 void PlainNDSession::finish_transition() {
     if (receipt_.outcome.empty()) {
         receipt_.outcome = last_command_status_;
-        if (receipt_.command == "tick") receipt_.outcome = receipt_.pre_terminal ? "rejected" : "accepted";
+        if (receipt_.command == "tick")
+            receipt_.outcome = receipt_.pre_terminal ? "rejected" : "accepted";
     }
     receipt_.post_terminal = state_.game_over;
     receipt_.terminal_reason = state_.game_over_reason;
     receipt_.geometry = std::move(state_.transition_geometry);
     std::sort(receipt_.geometry.inserted_cells.begin(), receipt_.geometry.inserted_cells.end(),
-        [](const auto& a, const auto& b) { return a.position < b.position; });
+              [](const auto& a, const auto& b) { return a.position < b.position; });
     receipt_.hold_accepted = receipt_.command == "hold" && receipt_.outcome == "accepted";
     receipt_.hold_available_after = hold_available();
     if (receipt_.hold_accepted) {

@@ -6,6 +6,9 @@
     "peak_scale": 1.16,
     "brightness_gain": 0.28,
     "static_cue_ms": 120.0,
-    "static_outline_scale": 1.08
+    "static_outline_scale": 1.08,
+    "fall_wave_ms": 250.0,
+    "fall_duration_ms": 140.0,
+    "fall_exponent": 2.0
   }
 }

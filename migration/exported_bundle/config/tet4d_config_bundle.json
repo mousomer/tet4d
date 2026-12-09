@@ -15,6 +15,7 @@
       "config/governance/workspace.lock.json"
     ],
     "gameplay_defaults": [
+      "config/gameplay/debug_blocks.json",
       "config/gameplay/piece_sets_nd.json",
       "config/gameplay/score_analyzer.json",
       "config/gameplay/tuning.json"
@@ -63,7 +64,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "94cdb964bf19ab9bc806a038750601f0af8a49d83ec7828cd2e55905f07b7f0b",
+  "combined_digest": "a925b946c59ec760d28a0693c1d0eb4aa347cc7c12c3a398fc0cbdfbeef92974",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -132,7 +133,8 @@
     }
   ],
   "source_file_digests": {
-    "config/audio/sfx.json": "b401eef1459aef3af0b015c07e30c6d88675e14afd06eef98b809e5959c47a4d",
+    "config/audio/sfx.json": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093",
+    "config/gameplay/debug_blocks.json": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c",
     "config/gameplay/piece_sets_nd.json": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242",
     "config/gameplay/score_analyzer.json": "eb720c5a9c7b1b2f7f0dce635a82eecbf62a88559437ee990c6828f42610fe42",
     "config/gameplay/tuning.json": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d",
@@ -163,7 +165,7 @@
     "config/topology/lab_menu.json": "66dca73fdd7d141d6d2d001c1af0da6a5718b5cde6bd01d471502089b468110c",
     "config/tutorial/lessons.json": "54b4c6d166ca55d309d8eeb024a98f7c7c7bb9f6a7444f6170ab35d3cf6538dd",
     "config/tutorial/plan.json": "571f0e443914ff5075b40232d0f23c89ffaed4061328b62dc3e42fe72393318b",
-    "config/ui/gameplay_feedback.json": "d63202c3284d33c740b92f1dc60e1fa1d97f130af1052789655aa4e0f486fabb",
+    "config/ui/gameplay_feedback.json": "04f050ea3caf41f20179b4810cc56e118b717cde147061bc1f4fc64f69d9b07b",
     "config/ui/theme.json": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216"
   },
   "source_files": {
@@ -172,6 +174,55 @@
       "format": "json",
       "payload": {
         "events": {
+          "board_clear": {
+            "amplitude": 0.22,
+            "attack_ms": 3,
+            "duration_ms": 480,
+            "frequency_hz": 1046.5,
+            "release_ms": 50,
+            "texture": {
+              "name": "board_cleanup_sparkle",
+              "noise_bursts": [],
+              "resonances": [
+                {
+                  "at_ms": 0,
+                  "decay_ms": 50,
+                  "duration_ms": 160,
+                  "frequency_hz": 1046.5,
+                  "gain": 0.7
+                },
+                {
+                  "at_ms": 60,
+                  "decay_ms": 60,
+                  "duration_ms": 180,
+                  "frequency_hz": 1318.51,
+                  "gain": 0.75
+                },
+                {
+                  "at_ms": 120,
+                  "decay_ms": 70,
+                  "duration_ms": 210,
+                  "frequency_hz": 1567.98,
+                  "gain": 0.85
+                },
+                {
+                  "at_ms": 190,
+                  "decay_ms": 95,
+                  "duration_ms": 280,
+                  "frequency_hz": 2093.0,
+                  "gain": 1.0
+                },
+                {
+                  "at_ms": 190,
+                  "decay_ms": 55,
+                  "duration_ms": 180,
+                  "frequency_hz": 4186.0,
+                  "gain": 0.12
+                }
+              ],
+              "seed": 41
+            }
+          },
           "cell_pop": {
             "amplitude": 0.16,
             "attack_ms": 0.6,
@@ -552,6 +603,12 @@
               "priority": 10,
               "secondary": false
             },
+            "board_cleared": {
+              "cue": "board_clear",
+              "minimum_interval_ms": 0,
+              "priority": 110,
+              "secondary": true
+            },
             "game_over": {
               "cue": "game_over",
               "minimum_interval_ms": 0,
@@ -624,7 +681,42 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "b401eef1459aef3af0b015c07e30c6d88675e14afd06eef98b809e5959c47a4d"
+      "sha256": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093"
+    },
+    "config/gameplay/debug_blocks.json": {
+      "category": "gameplay_defaults",
+      "format": "json",
+      "payload": {
+        "pieces": [
+          {
+            "color_id": 1,
+            "height": 1,
+            "name": "DBG_FULL_SLAB",
+            "transverse_divisor": 1
+          },
+          {
+            "color_id": 2,
+            "height": 2,
+            "name": "DBG_THICK_SLAB",
+            "transverse_divisor": 1
+          },
+          {
+            "color_id": 3,
+            "height": 2,
+            "name": "DBG_HALF_BLOCK",
+            "transverse_divisor": 2
+          },
+          {
+            "color_id": 4,
+            "height": 3,
+            "name": "DBG_COLUMN",
+            "transverse_divisor": 4
+          }
+        ],
+        "version": 1
+      },
+      "payload_included": true,
+      "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
     },
     "config/gameplay/piece_sets_nd.json": {
       "category": "gameplay_defaults",
@@ -14602,6 +14694,9 @@
       "payload": {
         "completion_pop": {
           "brightness_gain": 0.28,
+          "fall_duration_ms": 140.0,
+          "fall_exponent": 2.0,
+          "fall_wave_ms": 250.0,
           "peak_scale": 1.16,
           "pop_duration_ms": 90.0,
           "static_cue_ms": 120.0,
@@ -14611,7 +14706,7 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "d63202c3284d33c740b92f1dc60e1fa1d97f130af1052789655aa4e0f486fabb"
+      "sha256": "04f050ea3caf41f20179b4810cc56e118b717cde147061bc1f4fc64f69d9b07b"
     },
     "config/ui/theme.json": {
       "category": "ui_defaults",

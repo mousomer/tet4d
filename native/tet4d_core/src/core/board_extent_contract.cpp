@@ -242,7 +242,7 @@ BoardExtentValidationResult validate_live_board_setup(const BoardExtentValidatio
     } else {
         const BoardShapeND board{shape};
         for (const PieceShapeND& piece :
-             plain_piece_catalog_nd(static_cast<int>(spec->rank), request.piece_set_id)) {
+             plain_piece_catalog_nd(static_cast<int>(spec->rank), request.piece_set_id, shape)) {
             if (!piece_shape_matches_rank(piece, static_cast<int>(spec->rank))) {
                 return rejected(
                     error("piece_dimension_mismatch", "$.piece_set_id",

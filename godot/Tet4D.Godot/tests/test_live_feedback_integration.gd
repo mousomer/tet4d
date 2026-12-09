@@ -171,7 +171,7 @@ func _app_transactions() -> void:
 	app._enter_live_mode("live_2d")
 	events.clear()
 	app._live_command("live_2d", "hard_drop")
-	_check(_kinds(events) == ["piece_dropped", "piece_locked", "layers_completed", "level_changed"], "real native clear through app ordered exactly once")
+	_check(_kinds(events) == ["piece_dropped", "piece_locked", "layers_completed", "board_cleared", "level_changed"], "real native clear through app ordered exactly once")
 	if events.size() == 4:
 		_check(events[2].payload.cleared_cells == events[1].payload.inserted_cells, "app exact clear geometry")
 	# Feedback parse failure must not gate a valid gameplay mutation or use fallback

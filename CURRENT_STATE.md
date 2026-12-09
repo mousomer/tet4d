@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av4-sequential-popping",
-  "pull_request": null
+  "branch": "codex/av5-falling-cleanup",
+  "pull_request": 258
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV3 is ready in PR256 at0712784e. AV4 travelling intact-cell popping is active on codex/av4-sequential-popping, with pooled batches, wave audio and reduced-motion handling. Windowed focused acceptance passes; canonical/outgoing verification precedes stacked draft publication. AV5 falling and broad performance/device acceptance remain open. Master/learning/main unchanged.
+Current AV5 follow-up: large mixed native debug blocks selectable in3D/4D; ordinary board cells reuse geometry and render via pooled MultiMesh batches. Warming cuts debug refresh about28→14ms in3D and45–50→24ms in4D. Gameplay and animation configs unchanged. Native build/core and focused windowed integration pass; exact-revision full/canonical gates precede delivery. Master, learning and Claude worktrees unchanged.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -124,7 +124,7 @@ From `python scripts/arch_metrics.py`:
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.16`
+1. `delivery_size_pressure = 3.17`
 2. `code_balance = 1.91`
 <!-- END GENERATED:current_state_metric_snapshot -->
 
@@ -188,3 +188,11 @@ instance transforms and AudioStreamPlayer wiring), 149 audio checks, 987 geometr
 checks and 996 native/app checks. Rendered fixtures and measured bounds are in
 `docs/design/av4_rendered_popping_evidence.md`. Canonical/outgoing checks precede
 stacked draft publication; PR256 integration and AV5 falling remain separate.
+
+AV5 active on `codex/av5-falling-cleanup`, stacked from AV4 head516872c3 while
+PR256/257 await integration. Native cleanup bonus defaults are generated from
+canonical tuning; fresh native core/build and38 reference checks pass. Survivor
+falling, native cleanup event and delayed celebration are implemented; rendered
+evidence is recorded in docs/reports/av5. Final canonical/outgoing gates precede
+stacked draft publication.
+Master/learning/main/Claude worktrees remain unchanged.

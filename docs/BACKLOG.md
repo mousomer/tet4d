@@ -939,3 +939,13 @@ receives the same board-axis action; enforce defined/injective/atomic results.
   pre-clear survivor hold and destination suppression, synchronized bounded
   wavefront bubble audio, reduced-motion/lifecycle handling and rendered/tests
   evidence. AV5 animated survivor falling remains a separate next phase.
+
+- AV5 survivor falling: implement post-pop canonical transverse fall wave with
+  configured timing/easing, exact native source/destination paths and pooled
+  transforms. Add distinct complete-board cleanup celebration and consistently
+  port the existing configured1500-point cleanup bonus to native2D/3D/4D.
+  Preserve other scoring exclusions and animation-independent native state.
+
+- Add opt-in Large Debug Blocks in native 3D/4D Change Setup: board-sized slabs and mixed cuboids, config-owned recipes, setup validation and actual clear regression coverage.
+
+- Current-build renderer: reuse ordinary cell geometry and batch compatible mesh parts; preserve speed/animation/appearance and measure debug-block refresh regression.

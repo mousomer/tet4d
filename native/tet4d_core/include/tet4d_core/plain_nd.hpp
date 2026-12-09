@@ -1,4 +1,5 @@
 #pragma once
+#include "tet4d_core/generated/cleanup_scoring_defaults.hpp"
 
 #include "tet4d_core/live_transition.hpp"
 
@@ -75,6 +76,7 @@ struct GameStateND {
     bool game_over = false;
     std::string game_over_reason;
     int lock_piece_points = 5;
+    int board_clear_bonus = generated::BOARD_CLEAR_BONUS;
     TransitionGeometry transition_geometry; // Observational; never serialized.
 
     explicit GameStateND(BoardShapeND shape, int gravity_axis = 1);

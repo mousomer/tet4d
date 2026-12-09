@@ -12,6 +12,7 @@ Coverage:
 
 ## Included files
 - `config/audio/sfx.json`
+- `config/gameplay/debug_blocks.json`
 - `config/gameplay/piece_sets_nd.json`
 - `config/gameplay/score_analyzer.json`
 - `config/gameplay/tuning.json`
@@ -51,6 +52,20 @@ Coverage:
 ### `config/audio/sfx.json`
 Top-level keys: `events`, `godot_playback`, `version`
 Parameters:
+- `events.board_clear.amplitude`: `0.22` (`float`)
+- `events.board_clear.attack_ms`: `3` (`int`)
+- `events.board_clear.duration_ms`: `480` (`int`)
+- `events.board_clear.frequency_hz`: `1046.5` (`float`)
+- `events.board_clear.release_ms`: `50` (`int`)
+- `events.board_clear.texture.name`: `"board_cleanup_sparkle"` (`string`)
+- `events.board_clear.texture.noise_bursts[]`: array[`empty`]
+- `events.board_clear.texture.resonances[]`: array[`object`]
+- `events.board_clear.texture.resonances[].at_ms`: varies (`int`); examples: `0`, `60`, `120`
+- `events.board_clear.texture.resonances[].decay_ms`: varies (`int`); examples: `50`, `60`, `70`
+- `events.board_clear.texture.resonances[].duration_ms`: varies (`int`); examples: `160`, `180`, `210`
+- `events.board_clear.texture.resonances[].frequency_hz`: varies (`float`); examples: `1046.5`, `1318.51`, `1567.98`
+- `events.board_clear.texture.resonances[].gain`: varies (`float`); examples: `0.7`, `0.75`, `0.85`
+- `events.board_clear.texture.seed`: `41` (`int`)
 - `events.cell_pop.amplitude`: `0.16` (`float`)
 - `events.cell_pop.attack_ms`: `0.6` (`float`)
 - `events.cell_pop.duration_ms`: `95` (`int`)
@@ -187,6 +202,10 @@ Parameters:
 - `godot_playback.event_map.action_rejected.minimum_interval_ms`: `250` (`int`)
 - `godot_playback.event_map.action_rejected.priority`: `10` (`int`)
 - `godot_playback.event_map.action_rejected.secondary`: `false` (`bool`)
+- `godot_playback.event_map.board_cleared.cue`: `"board_clear"` (`string`)
+- `godot_playback.event_map.board_cleared.minimum_interval_ms`: `0` (`int`)
+- `godot_playback.event_map.board_cleared.priority`: `110` (`int`)
+- `godot_playback.event_map.board_cleared.secondary`: `true` (`bool`)
 - `godot_playback.event_map.game_over.cue`: `"game_over"` (`string`)
 - `godot_playback.event_map.game_over.minimum_interval_ms`: `0` (`int`)
 - `godot_playback.event_map.game_over.priority`: `100` (`int`)
@@ -226,6 +245,16 @@ Parameters:
 - `godot_playback.silent_origins.gravity[]`: array[`string`]; examples: `"piece_moved"`, `"piece_rotated"`, `"action_rejected"`
 - `godot_playback.terminal_kind`: `"game_over"` (`string`)
 - `godot_playback.voice_limit`: `8` (`int`)
+- `version`: `1` (`int`)
+
+### `config/gameplay/debug_blocks.json`
+Top-level keys: `pieces`, `version`
+Parameters:
+- `pieces[]`: array[`object`]
+- `pieces[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces[].height`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces[].name`: varies (`string`); examples: `"DBG_FULL_SLAB"`, `"DBG_THICK_SLAB"`, `"DBG_HALF_BLOCK"`
+- `pieces[].transverse_divisor`: varies (`int`); examples: `1`, `2`, `4`
 - `version`: `1` (`int`)
 
 ### `config/gameplay/piece_sets_nd.json`
@@ -2882,6 +2911,9 @@ Parameters:
 Top-level keys: `completion_pop`, `version`
 Parameters:
 - `completion_pop.brightness_gain`: `0.28` (`float`)
+- `completion_pop.fall_duration_ms`: `140.0` (`float`)
+- `completion_pop.fall_exponent`: `2.0` (`float`)
+- `completion_pop.fall_wave_ms`: `250.0` (`float`)
 - `completion_pop.peak_scale`: `1.16` (`float`)
 - `completion_pop.pop_duration_ms`: `90.0` (`float`)
 - `completion_pop.static_cue_ms`: `120.0` (`float`)

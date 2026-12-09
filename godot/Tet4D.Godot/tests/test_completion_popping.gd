@@ -90,7 +90,7 @@ func _rendered(config: Dictionary, corpus: Dictionary) -> void:
 		var held := 0
 		for survivor in geometry.completion.survivors:
 			if survivor.source != survivor.destination: held += 1
-		_check(renderer._completion_hold_nodes.size() == held, "moving survivors held at exact source; unaffected remain normal")
+		_check(renderer._completion_hold_nodes.size() == held, "moving survivors retain exact source and destination; unaffected remain normal")
 		var hidden := 0
 		for node in renderer._cell_root.get_children():
 			if node.has_meta("completion_hidden"): hidden += 1

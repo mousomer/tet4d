@@ -1,4 +1,5 @@
 #include "tet4d_core/plain_nd.hpp"
+#include "tet4d_core/cleanup_scoring.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -229,7 +230,8 @@ int BoardND::clear_planes(int gravity_axis, TransitionGeometry* capture) {
     }
     if (full_levels.empty()) {
         if (capture) {
-            for (const auto& [coord, value] : cells_) capture->survivors.push_back({coord.values, coord.values, value});
+            for (const auto& [coord, value] : cells_)
+                capture->survivors.push_back({coord.values, coord.values, value});
         }
         return 0;
     }
@@ -238,7 +240,8 @@ int BoardND::clear_planes(int gravity_axis, TransitionGeometry* capture) {
     for (const auto& [coord, value] : cells_) {
         const int level = coord.values[static_cast<std::size_t>(gravity_axis)];
         if (full_levels.find(level) != full_levels.end()) {
-            if (capture) capture->cleared_cells.push_back({coord.values, value});
+            if (capture)
+                capture->cleared_cells.push_back({coord.values, value});
             continue;
         }
         int shift = 0;
@@ -251,7 +254,8 @@ int BoardND::clear_planes(int gravity_axis, TransitionGeometry* capture) {
         next.values[static_cast<std::size_t>(gravity_axis)] = level + shift;
         if (next.values[static_cast<std::size_t>(gravity_axis)] < axis_size) {
             compacted[next] = value;
-            if (capture) capture->survivors.push_back({coord.values, next.values, value});
+            if (capture)
+                capture->survivors.push_back({coord.values, next.values, value});
         }
     }
     cells_ = std::move(compacted);
@@ -431,7 +435,9 @@ int GameStateND::lock_current_piece() {
     transition_geometry.lock_completed = true;
     const int cleared = board.clear_planes(gravity_axis, &transition_geometry);
     lines += cleared;
-    score += lock_piece_points + score_for_clear(cleared);
+    score = award_clear_cleanup(
+        score, static_cast<std::int64_t>(lock_piece_points) + score_for_clear(cleared),
+        board_clear_bonus, cleared, board.cells().empty(), transition_geometry);
     return cleared;
 }
 
