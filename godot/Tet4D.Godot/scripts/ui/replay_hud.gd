@@ -276,6 +276,7 @@ var _last_onboarding_result_signature := ""
 var _screen_focus_targets := {}
 var _screen_last_focus := {}
 var _main_menu_scroll: ScrollContainer
+var _main_menu_subtitle: Label
 var _controls_scroll: ScrollContainer
 var _about_scroll: ScrollContainer
 var _settings_registry = SettingsRegistryScript.new()
@@ -3090,6 +3091,10 @@ func _make_menu_surface(screen: Control, scroll_name: String) -> PanelContainer:
 	panel.name = "%sPanel" % scroll_name
 	surround.add_child(panel)
 	if main_menu:
+		# The main menu card is as wide as its widest line and as tall as its
+		# list, centred in the window, rather than stretched to fill it.
+		panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		scroll.resized.connect(func() -> void: call_deferred("_fit_main_menu"))
 		# Showing the menu resizes nothing, so it must fit when it appears.
 		scroll.visibility_changed.connect(func() -> void: call_deferred("_fit_main_menu"))
@@ -3134,6 +3139,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 	layout.add_child(title)
 	var subtitle := Label.new()
 	subtitle.name = "MainMenuSubtitle"
+	_main_menu_subtitle = subtitle
 	subtitle.text = "A geometry instrument across two, three, and four dimensions."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.theme_type_variation = "SecondaryLabel"
@@ -3207,6 +3213,11 @@ func _build_main_menu_screen(screen: Control) -> void:
 	# Every command retains its full description in the existing tooltip.
 	for command in _main_menu_focus_order:
 		command.text = command.text.get_slice("\n", 0)
+		# One line each, so a card is exactly as wide as its own text.
+		command.autowrap_mode = TextServer.AUTOWRAP_OFF
+		# Natural height too: a tall window centres the list instead of
+		# stretching every card far past its text.
+		command.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		command.custom_minimum_size.y = ShellDesignTokensScript.MENU_PRIMARY_COMMAND_MIN_HEIGHT
 	_configure_main_menu_focus()
 	_screen_focus_targets[SCREEN_MAIN_MENU] = live_button
@@ -3302,7 +3313,6 @@ func _build_browser_screen(screen: Control) -> void:
 
 func _build_settings_screen(screen: Control) -> void:
 	var layout := VBoxContainer.new()
-	layout.set_meta("shell_chrome", true)
 	_fill_parent(layout)
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -3312,6 +3322,7 @@ func _build_settings_screen(screen: Control) -> void:
 	navigation.get_child(0).name = "SettingsScreenTitle"
 	layout.add_child(navigation)
 	_settings_screen_panel = SettingsPanelScript.new()
+	_settings_screen_panel.compact_typography = false
 	_settings_screen_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings_screen_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_settings_screen_panel.registry = _settings_registry
@@ -3762,6 +3773,9 @@ func _fit_main_menu() -> void:
 	if not room.is_equal_approx(_main_menu_fit_room):
 		_main_menu_fit_room = room
 		_main_menu_overflow_scale = 2.0
+	if _fit_main_menu_subtitle(room.x / maxf(_main_menu_fit.fit_scale, 0.01)):
+		call_deferred("_fit_main_menu")
+		return
 	var window_factor := 1.0
 	if DisplayServer.get_name() != "headless":
 		window_factor = menu_window_scale(Vector2(DisplayServer.window_get_size()) / maxf(DisplayServer.screen_get_scale(), 0.01))
@@ -3772,7 +3786,18 @@ func _fit_main_menu() -> void:
 		call_deferred("_fit_main_menu")
 		return
 	var natural := content.get_combined_minimum_size().y
-	var wanted := clampf(floorf(room.y / maxf(natural, 1.0) * 100.0) / 100.0, readable_floor, 1.0)
+	# With room to spare the list magnifies to fill the window (up to the
+	# configured factor) rather than sitting small in the middle; it stops
+	# where its widest command would no longer fit across (the subtitle may
+	# wrap).
+	var fill_limit := float(ShellViewportLayout.text_scaling().get("main_menu", {}).get("maximum_fill_scale", 1.0))
+	var upper := maxf(1.0, minf(fill_limit, floorf(room.x / maxf(_main_menu_command_width(), 1.0) * 100.0) / 100.0))
+	_main_menu_fit.max_fit_scale = upper
+	if current > upper:
+		_main_menu_fit.fit_scale = upper
+		call_deferred("_fit_main_menu")
+		return
+	var wanted := clampf(floorf(room.y / maxf(natural, 1.0) * 100.0) / 100.0, readable_floor, upper)
 	if current < readable_floor:
 		wanted = readable_floor
 	elif natural * current > room.y:
@@ -3849,8 +3874,9 @@ func _sync_design_resolution() -> void:
 # window-to-canvas factor follows whichever axis is tighter in both directions,
 # so a shorter window shrinks menu text as surely as a narrower one. It is
 # recomputed from the reference on every resize, never from the prior scale.
+# Above the reference it grows sublinearly (config/shell_text_scaling.json).
 static func menu_window_scale(window_points: Vector2) -> float:
-	return ShellViewportLayout.window_scale(window_points, MENU_REFERENCE_SIZE, MIN_MENU_WINDOW_SCALE, 1.0)
+	return ShellViewportLayout.menu_scale(window_points, MIN_MENU_WINDOW_SCALE)
 
 
 func _window_ui_scale(points: Vector2) -> float:
@@ -3995,3 +4021,48 @@ func _set_focus_mode_recursive(node: Node, focus_mode: FocusMode) -> void:
 		(node as Control).focus_mode = focus_mode
 	for child in node.get_children():
 		_set_focus_mode_recursive(child, focus_mode)
+
+
+# The subtitle sets the card's width to its own one-line width when that fits
+# the room, and wraps only in a window too narrow for it. Returns true when its
+# width changed, so the caller lets layout settle before fitting the height.
+func _fit_main_menu_subtitle(room_width: float) -> bool:
+	if _main_menu_subtitle == null:
+		return false
+	var chrome := _main_menu_horizontal_chrome()
+	var natural := _main_menu_natural_width() - chrome
+	var wanted := ceilf(clampf(natural, 0.0, maxf(room_width - chrome, 0.0)))
+	if is_equal_approx(_main_menu_subtitle.custom_minimum_size.x, wanted):
+		return false
+	_main_menu_subtitle.custom_minimum_size.x = wanted
+	return true
+
+
+# Padding and margins around the main menu list, in its unscaled units.
+func _main_menu_horizontal_chrome() -> float:
+	var chrome := ShellDesignTokensScript.SPACE_6 * 2.0
+	var surround := _main_menu_fit.content() as MarginContainer
+	var panel := _main_menu_subtitle.get_parent().get_parent().get_parent() as Control if _main_menu_subtitle != null else null
+	if panel != null:
+		chrome += panel.get_theme_stylebox("panel").get_minimum_size().x
+	if surround != null:
+		chrome += surround.get_theme_constant("margin_left") + surround.get_theme_constant("margin_right")
+	return chrome
+
+
+# The width the main menu needs with its subtitle on one line, unscaled.
+func _main_menu_natural_width() -> float:
+	if _main_menu_subtitle == null:
+		return 0.0
+	var font := _main_menu_subtitle.get_theme_font("font")
+	var font_size := _main_menu_subtitle.get_theme_font_size("font_size")
+	return font.get_string_size(_main_menu_subtitle.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + _main_menu_horizontal_chrome()
+
+
+# The width the widest one-line command card needs, with the list's chrome.
+func _main_menu_command_width() -> float:
+	var widest := 0.0
+	for command in _main_menu_focus_order:
+		if command is Control and (command as Control).visible:
+			widest = maxf(widest, (command as Control).get_combined_minimum_size().x)
+	return widest + _main_menu_horizontal_chrome()

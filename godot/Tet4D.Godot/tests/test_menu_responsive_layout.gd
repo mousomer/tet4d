@@ -1,40 +1,60 @@
 extends RefCounted
 
 const HudScript = preload("res://scripts/ui/replay_hud.gd")
+const Layout = preload("res://scripts/ui/shell_viewport_layout.gd")
 
 
 func run() -> Array:
 	var failures: Array = []
-	# Expected factors are the contract written out by hand: the tighter of
-	# width/1280 and height/720, floored at the 18/24 readable-body ratio.
+	# Expected factors are the contract written out by hand: the window's
+	# area ratio a = sqrt(width/1280 * height/720). Below the reference the
+	# scale is a; above it, a ^ exponent up to the configured maximum. The
+	# canvas never drops below the minimum canvas width or height, and the
+	# scale never below the 18/24 readable-body floor.
+	var text_growth: Dictionary = Layout.text_scaling()["menu_text_growth"]
+	var exponent := float(text_growth["exponent"])
+	var maximum := float(text_growth["maximum_scale"])
+	var min_width := float(text_growth["minimum_canvas_width"])
+	var min_height := float(text_growth["minimum_canvas_height"])
 	for sample in [
 		[Vector2(1280, 720), 1.0],
-		[Vector2(1600, 900), 1.0],
-		[Vector2(1920, 1080), 1.0],
-		[Vector2(1920, 720), 1.0],
-		[Vector2(3840, 2160), 1.0],
-		# Width-only and height-only reductions from the reference.
-		[Vector2(1120, 720), 0.875],
-		[Vector2(1280, 600), 600.0 / 720.0],
-		# Wide but short is held by height; narrow but tall by width.
-		[Vector2(1920, 600), 600.0 / 720.0],
-		[Vector2(1700, 560), 560.0 / 720.0],
-		[Vector2(1120, 1000), 0.875],
+		[Vector2(1600, 900), minf(pow(1.25, exponent), maximum)],
+		[Vector2(1920, 1080), minf(pow(1.5, exponent), maximum)],
+		[Vector2(3840, 2160), minf(pow(3.0, exponent), maximum)],
+		[Vector2(12800, 7200), maximum],
+		# A wide or a tall window counts by area, not by its tighter side.
+		[Vector2(1920, 720), minf(pow(sqrt(1.5), exponent), 720.0 / min_height)],
+		[Vector2(1000, 1400), minf(pow(sqrt(1000.0 / 1280.0 * 1400.0 / 720.0), exponent), 1000.0 / min_width)],
+		# Smaller than the reference by area shrinks linearly.
+		[Vector2(1120, 720), sqrt(1120.0 / 1280.0)],
+		[Vector2(1280, 600), sqrt(600.0 / 720.0)],
+		# A tall, narrow window keeps the minimum canvas width.
+		[Vector2(700, 2400), maxf(700.0 / min_width, 0.75)],
 		# Compact windows stop at the 18 px readable-body floor and reflow.
 		[Vector2(720, 600), 0.75],
 		[Vector2(600, 400), 0.75],
 	]:
 		if not is_equal_approx(HudScript.menu_window_scale(sample[0]), sample[1]):
-			failures.append("menu scale must follow the tighter axis in both directions, floor at 18 px body text, and cap at normal size: %s gave %s, want %s" % [sample[0], HudScript.menu_window_scale(sample[0]), sample[1]])
+			failures.append("menu scale must follow window area, grow sublinearly, keep the minimum canvas, and floor at 18 px body text: %s gave %s, want %s" % [sample[0], HudScript.menu_window_scale(sample[0]), sample[1]])
 	var reference_scale := HudScript.menu_window_scale(Vector2(1280, 720))
+	var previous := reference_scale
+	for ratio in [1.1, 1.5, 2.0, 2.5]:
+		var grown := HudScript.menu_window_scale(Vector2(1280, 720) * ratio)
+		if grown <= previous or grown >= ratio:
+			failures.append("menu text must grow with a larger window but more slowly than it: x%s gave %s" % [ratio, grown])
+		previous = grown
 	if HudScript.menu_window_scale(Vector2(1280, 560)) >= reference_scale:
 		failures.append("reducing only the window height must shrink menu text")
 	if HudScript.menu_window_scale(Vector2(1000, 720)) >= reference_scale:
 		failures.append("reducing only the window width must shrink menu text")
-	if HudScript.menu_window_scale(Vector2(2400, 560)) > HudScript.menu_window_scale(Vector2(1280, 560)):
-		failures.append("extra width must not enlarge menu text in a height-limited window")
-	if HudScript.menu_window_scale(Vector2(1000, 1400)) > HudScript.menu_window_scale(Vector2(1000, 720)):
-		failures.append("extra height must not enlarge menu text in a width-limited window")
+	if HudScript.menu_window_scale(Vector2(1000, 1400)) <= HudScript.menu_window_scale(Vector2(1000, 720)):
+		failures.append("a taller window must enlarge menu text")
+	if HudScript.menu_window_scale(Vector2(2400, 720)) <= HudScript.menu_window_scale(Vector2(1280, 720)):
+		failures.append("a wider window must enlarge menu text")
+	for points in [Vector2(700, 2400), Vector2(1000, 3000), Vector2(3000, 560)]:
+		var canvas: Vector2 = points / HudScript.menu_window_scale(points)
+		if canvas.x < minf(min_width, points.x / 0.75) - 0.5 or canvas.y < minf(min_height, points.y / 0.75) - 0.5:
+			failures.append("menu canvas must keep its minimum size: %s gave %s" % [points, canvas])
 	var tree := Engine.get_main_loop() as SceneTree
 	var original_size := tree.root.size
 	var original_content_scale_size := tree.root.content_scale_size
@@ -63,17 +83,19 @@ func run() -> Array:
 		await _resize(tree, Vector2i(1600, 900))
 		if DisplayServer.get_name() != "headless":
 			var growth := _window_text_scale(tree, command, hud, screen) / opening_text_scale
-			if absf(growth - 1.0) > 0.02:
-				failures.append("%s rendered text must retain normal size on a same-aspect 1280x720 to 1600x900 resize, got %s" % [screen, growth])
+			var expected_growth := HudScript.menu_window_scale(Vector2(1600, 900)) / HudScript.menu_window_scale(Vector2(1280, 720))
+			if absf(growth - expected_growth) > 0.02:
+				failures.append("%s rendered text must grow sublinearly, by %s, on a same-aspect 1280x720 to 1600x900 resize, got %s" % [screen, expected_growth, growth])
 			# Headless pins the canvas to the window, so rendered typography is
 			# only observable with a real window. Each step compares the on-screen
 			# command font against the reference measurement, not against the
 			# policy function, so an inert resize path cannot satisfy it.
 			for step in [
-				[Vector2i(1280, 560), 560.0 / 720.0, "height-only reduction"],
-				[Vector2i(1040, 720), 1040.0 / 1280.0, "width-only reduction"],
-				[Vector2i(1700, 560), 560.0 / 720.0, "wide but short window"],
-				[Vector2i(1040, 960), 1040.0 / 1280.0, "narrow but tall window"],
+				# By area: sqrt(w/1280 * h/720), raised to the growth exponent above 1.
+				[Vector2i(1280, 560), sqrt(560.0 / 720.0), "height-only reduction"],
+				[Vector2i(1040, 720), sqrt(1040.0 / 1280.0), "width-only reduction"],
+				[Vector2i(1700, 560), pow(sqrt(1700.0 / 1280.0 * 560.0 / 720.0), exponent), "wide but short window"],
+				[Vector2i(1040, 960), pow(sqrt(1040.0 / 1280.0 * 960.0 / 720.0), exponent), "narrow but tall window"],
 				[Vector2i(720, 600), 0.75, "compact window at the readable floor"],
 				[Vector2i(1280, 720), 1.0, "restored reference window"],
 			]:
