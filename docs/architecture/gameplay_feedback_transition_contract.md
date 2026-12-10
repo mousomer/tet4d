@@ -191,7 +191,7 @@ For signed axis±a and canonical point p, use p_a for positive orientation and
 visible coordinates; the fourth is continuous displayed layer scalar s.
 
 Use the existing centered local geometry and local render orientation L for the
-visible point. Add an anchor computed from existing ordered slice anchors A_i:
+visible point. The single-position API adds an anchor from ordered slice anchors A_i:
 for interior s, interpolate A_floor(s)→A_floor(s)+1. Across a row break the
 anchor follows that segment; this is presentation travel, not a new physical
 adjacency rule. Below/above the range, extrapolate the first/last segment.
@@ -199,6 +199,14 @@ For one slice, use an explicit configured presentation step consistent with the
 slice stride and current layout orientation. No implicit zero-vector fallback.
 Malformed rank/basis/nonfinite values return an explicit error and cancel the
 effect; (0,0,0) remains a legitimate mapped point, never an error sentinel.
+
+The owner-amended AV6 release uses weighted copies at neighbouring existing
+slice anchors instead of travelling through their gaps; `simple`, `fade` and
+`resize` choose how those weights appear. The single-position interpolation API
+remains available to other callers. AV7 boundary selection does not invent new
+slices or screen-edge physical walls; missing slices clip an escaping object.
+See `av6_endgame_release.md` and `av7_av8_boundary_lifecycle.md` for current
+selection, retirement and lifecycle semantics.
 
 Coordinates/velocities stay N-dimensional. Physical board-confined bounce uses
 canonical bounds adjusted for cell half-extent on every physical axis, including

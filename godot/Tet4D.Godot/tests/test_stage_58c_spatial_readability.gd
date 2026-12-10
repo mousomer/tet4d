@@ -309,7 +309,19 @@ static func _weight(renderer: Node, position: Array, role: String = "locked") ->
 
 static func _top_face(renderer: Node, position: Array) -> StandardMaterial3D:
 	var node := _cell(renderer, position)
-	return (node.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
+	# Appearance is shared; inspect the material and instance color actually
+	# submitted by the batch, rather than a hidden per-cell mesh copy.
+	for key in renderer._board_pool:
+		var index: int = renderer._board_pool[key].find(node)
+		if index < 0: continue
+		var batch: MultiMeshInstance3D = renderer._board_batches[str(key) + "/0"]
+		var material: StandardMaterial3D = batch.material_override.duplicate()
+		var weight: float = node.presentation_weight()
+		if DisplayServer.get_name() != "headless": weight = batch.multimesh.get_instance_color(index).r
+		var base: Color = material.albedo_color
+		material.albedo_color = Color(base.r * weight, base.g * weight, base.b * weight, base.a)
+		return material
+	return null
 
 
 static func _lightness(material: StandardMaterial3D) -> float:

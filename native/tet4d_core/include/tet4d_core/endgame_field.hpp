@@ -39,6 +39,7 @@ class EndgameField {
     }
     double time_scale = 0;
     bool active = false;
+    std::size_t source_count = 0;
     // Sweeps one center inside extent-adjusted planes. False rejects the field; no clamping
     // fallback.
     static bool sweep(double& position, double& velocity, double extent, double seconds,
@@ -73,6 +74,7 @@ class EndgameField {
                const ReleaseConfig& policy, std::uint32_t seed) {
         active = false;
         cells.clear();
+        source_count = 0;
         debt = 0;
         compensation = 0;
         if (dims.size() < 2 || dims.size() > 4 || source.empty() || !std::isfinite(policy.step) ||
@@ -166,6 +168,7 @@ class EndgameField {
             for (double& value : candidate[order[i]].velocity)
                 value *= policy.escape_speed;
         }
+        source_count = candidate.size();
         cells = std::move(candidate);
         active = true;
         return true;
@@ -225,16 +228,25 @@ class EndgameField {
     // Drops escaping cells the presentation reports as no longer visible; confined cells and
     // unknown identities are left alone.
     void retire(const std::vector<std::int64_t>& ids) {
+        if (ids.empty() || cells.empty())
+            return;
+        // IDs occupy the original source domain even after removals. A mark table
+        // bounds bulk retirement work without an O(cells * ids) membership scan.
+        std::vector<bool> retiring(source_count, false);
+        for (auto id : ids)
+            if (id >= 0 && static_cast<std::uint64_t>(id) < source_count)
+                retiring[static_cast<std::size_t>(id)] = true;
         cells.erase(std::remove_if(cells.begin(), cells.end(),
-                                   [&ids](const ReleaseCell& cell) {
-                                       return cell.escaping &&
-                                              std::find(ids.begin(), ids.end(), cell.id) !=
-                                                  ids.end();
+                                   [&retiring](const ReleaseCell& cell) {
+                                       return cell.escaping && cell.id >= 0 &&
+                                              static_cast<std::uint64_t>(cell.id) < retiring.size() &&
+                                              retiring[static_cast<std::size_t>(cell.id)];
                                    }),
                     cells.end());
     }
     void cancel() {
         active = false;
+        source_count = 0;
         cells.clear();
         debt = 0;
         compensation = 0;

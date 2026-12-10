@@ -73,7 +73,7 @@ def _bundle(tmp_path: Path) -> Path:
 def test_valid_bundle_resolves_every_property_and_owner(tmp_path: Path) -> None:
     validator = _module()
     result = validator.validate_bundle(_bundle(tmp_path), REGISTRY_PATH)
-    assert result["property_count"] == 37
+    assert result["property_count"] == 38
     assert result["evaluation_count"] == 1
 
 
@@ -86,7 +86,7 @@ def test_layout_preference_is_optional_in_older_exports(tmp_path: Path) -> None:
     path.write_text(json.dumps(preset), encoding="utf-8")
 
     result = _module().validate_bundle(bundle, REGISTRY_PATH)
-    assert result["property_count"] == 36
+    assert result["property_count"] == 37
 
 
 @pytest.mark.parametrize(
@@ -119,4 +119,14 @@ def test_older_exports_may_omit_additive_audio_preferences(tmp_path: Path) -> No
         for setting_id in ("audio.master_volume", "audio.sfx_volume", "audio.mute"):
             del preset[key][setting_id]
     path.write_text(json.dumps(preset), encoding="utf-8")
-    assert _module().validate_bundle(bundle, REGISTRY_PATH)["property_count"] == 34
+    assert _module().validate_bundle(bundle, REGISTRY_PATH)["property_count"] == 35
+
+
+def test_older_exports_may_omit_boundary_preference(tmp_path: Path) -> None:
+    bundle = _bundle(tmp_path)
+    path = bundle / "preset.json"
+    preset = json.loads(path.read_text(encoding="utf-8"))
+    for key in ("properties", "semantic_owners"):
+        del preset[key]["endgame.boundary_mode"]
+    path.write_text(json.dumps(preset), encoding="utf-8")
+    assert _module().validate_bundle(bundle, REGISTRY_PATH)["property_count"] == 37

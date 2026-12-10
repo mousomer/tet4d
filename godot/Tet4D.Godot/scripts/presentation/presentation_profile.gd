@@ -14,7 +14,7 @@ const STYLE_INDEPENDENT_IDS := [
 	"display.projection_strength", "accessibility.show_help_hints",
 	"camera.sensitivity", "camera.invert_y", "diagnostics.show_layout_bounds",
 	"interface.show_onboarding", "slice_set.spacing", "slice_set.transition",
-	"display.hud_density",
+	"display.hud_density", "endgame.boundary_mode",
 	"audio.master_volume", "audio.sfx_volume", "audio.mute",
 ]
 

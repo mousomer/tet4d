@@ -61,6 +61,17 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
+- AV7/AV8 in progress on `codex/av7-av8-boundary-lifecycle`, from design
+  `00027001`: persisted boundary modes (mixed default, confined, escape), linear
+  retirement, hidden-board batch reuse, lifecycle fixtures and rendered resource
+  evidence. Scope/acceptance: `docs/architecture/av7_av8_boundary_lifecycle.md`.
+  Resource evidence: `docs/design/av7_av8_rendered_resources.md` (72 accepted
+  workloads, 216 cleanup cycles; maximum-density 4D remains slow and needs
+  further AV9 throughput/quality work).
+  Owner explicitly authorizes this isolated checkout alongside Claude; master,
+  learning and Claude worktrees remain unchanged. No pairwise collision or
+  hidden source-cell cap is included; visual/capacity acceptance is separate.
+
 - AV6 CI parity repair: keep native trace/export stdout restricted to the
   selected payload; run endgame tests and boundary fixtures in the default full
   native suite. Regression coverage checks protocol output and propagating

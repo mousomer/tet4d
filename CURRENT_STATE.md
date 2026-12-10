@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av6-endgame",
+  "branch": "codex/av7-av8-boundary-lifecycle",
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV6 in isolated av5-follow-up checkout, based on AV5 2618ed19. Owner explicitly allows concurrent work while Claude retains HUD optimization. Native fixed-step cell-extent swept field, continuous signed-basis point mapping, batched terminal release and real app/reset tests implemented. Native build/core and fixture/windowed acceptance pass; rendered baseline captured. Full/canonical outgoing verification and draft delivery remain. Escape, topology seams, pairwise collisions/spin and broad capacity/device acceptance deferred. Master/learning/Claude files/worktree untouched.
+AV7/AV8 implemented in isolated /private/tmp/tet4d-av7-av8 from design 00027001, under the owner-extended concurrent-worktree exception. Persisted mixed/confined/escape policies, stable-ID linear retirement, shared ordinary prototypes, hidden-board update guards and native instance-buffer packing are complete. Native capacity/fixture and real-window buffer/readability plus AV4/AV5 checks pass; all four canonical Godot shards pass (117 registered scripts). Final rendered corpus: 72 sampled workloads, 216 stable cleanup cycles, unchanged native hashes. Maximum dense 4D runs without allocation failure but remains slow (~752-777ms p95); AV9 performance/owner visual acceptance remains open. Contract/report: docs/architecture/av7_av8_boundary_lifecycle.md and docs/design/av7_av8_rendered_resources.md. Outgoing verification/draft delivery is recorded with the PR. Master, learning and Claude worktrees remain unchanged; no merge or cleanup authorized.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
