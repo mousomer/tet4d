@@ -2,8 +2,10 @@ extends SceneTree
 
 const TEST_SCRIPTS := [
 	"res://tests/test_endgame_release.gd",
+	"res://tests/test_endgame_boundary_lifecycle.gd",
 	"res://tests/test_slice_transition.gd",
 	"res://tests/test_board_geometry_reuse.gd",
+	"res://tests/test_hud_refresh_reuse.gd",
 	"res://tests/test_survivor_falling_cleanup.gd",
 	"res://tests/test_completion_popping.gd",
 	"res://tests/test_live_completion_geometry.gd",
@@ -108,6 +110,8 @@ const TEST_SCRIPTS := [
 	"res://tests/test_render_region_fit_lifecycle.gd",
 	"res://tests/test_designer_panel_geometry.gd",
 	"res://tests/test_style_grid_mode_composition.gd",
+	"res://tests/test_in_game_locked_opacity.gd",
+	"res://tests/test_settings_slider_restyle.gd",
 	"res://tests/test_blocked_soft_drop_locking.gd",
 	"res://tests/test_live_viewer_restoration.gd",
 	"res://tests/test_live_2d_shell.gd",

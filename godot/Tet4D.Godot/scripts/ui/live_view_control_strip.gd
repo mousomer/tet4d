@@ -98,7 +98,7 @@ func _init() -> void:
 	content.add_child(_wide_box)
 
 
-func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, density: String = "normal", mode: String = "live_4d", authority = LiveInputContractScript, layout: String = LAYOUT_GRID, practice: bool = false) -> void:
+func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, density: String = "normal", mode: String = "live_4d", authority = LiveInputContractScript, layout: String = LAYOUT_GRID, practice: bool = false) -> bool:
 	var groups: Array = authority.practice_view_control_groups(mode) if practice else authority.view_control_groups(mode, basis_snapshot, control_frame)
 	if layout == LAYOUT_WIDE:
 		groups = groups.filter(func(group): return str(group.get("cockpit_role", "")) in WIDE_ROLES)
@@ -107,7 +107,7 @@ func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, 
 	# to yield identical groups must not keep reporting contract provenance.
 	var next_signature := JSON.stringify([mode, density, source, layout, practice, groups])
 	if next_signature == _signature:
-		return
+		return false
 	_layout = LAYOUT_WIDE if layout == LAYOUT_WIDE else LAYOUT_GRID
 	_practice = practice
 	set_meta("semantic_role", "interactive_view_guidance" if practice else "passive_view_guidance")
@@ -117,6 +117,7 @@ func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, 
 	_source = source
 	_signature = next_signature
 	_rebuild()
+	return true
 
 
 # Collapsible panels show the View toggle as their header; others keep the

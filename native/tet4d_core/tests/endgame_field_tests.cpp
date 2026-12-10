@@ -1,4 +1,5 @@
 #include "tet4d_core/endgame_field.hpp"
+#include "tet4d_core/generated/board_extent_contract_v1.hpp"
 #include <cassert>
 #include <cmath>
 #include <iomanip>
@@ -59,5 +60,68 @@ int main(int argc, char**) {
     p = 1;
     v = 1000;
     assert(!EndgameField::sweep(p, v, 4, 1, 0.5, 1, 1));
+    std::vector<ReleaseCell> dense;
+    for (int x = 0; x < 12; ++x)
+        for (int y = 0; y < 24; ++y)
+            for (int z = 0; z < 8; ++z)
+                dense.push_back({{double(x), double(y), double(z)}, {}, 3});
+    auto escaping = policy;
+    escaping.retained_fraction = 0;
+    escaping.min_escaping = 1;
+    EndgameField field;
+    assert(field.begin({12, 24, 8}, dense, escaping, 17));
+    const auto count = field.source_count;
+    std::vector<std::int64_t> ids{-1, std::numeric_limits<std::int64_t>::max()};
+    for (std::size_t id = 0; id < count; id += 2) {
+        ids.push_back(static_cast<std::int64_t>(id));
+        ids.push_back(static_cast<std::int64_t>(id));
+    }
+    field.retire(ids);
+    assert(field.cells.size() == count / 2);
+    for (std::size_t i = 0; i < field.cells.size(); ++i)
+        assert(field.cells[i].id == static_cast<std::int64_t>(2 * i + 1));
+    field.retire(ids);
+    assert(field.cells.size() == count / 2);
+    field.cancel();
+    assert(field.source_count == 0);
+    assert(field.begin({4, 4}, {{{1, 1}, {}, 3}}, escaping, 17));
+    field.retire({1}); // A previous generation's identity is not in this domain.
+    assert(field.cells.size() == 1);
+    field.retire({0});
+    assert(field.cells.empty());
+    assert(field.begin({12, 24, 8}, dense, policy, 17));
+    ids.clear();
+    for (std::size_t id = 0; id < field.source_count; ++id)
+        ids.push_back(static_cast<std::int64_t>(id));
+    field.retire(ids);
+    assert(field.cells.size() == dense.size()); // Confined identities cannot retire.
+    for (const auto& mode : generated::BOARD_EXTENT_MODE_SPECS) {
+        std::vector<int> dims;
+        for (int axis = 0; axis < mode.rank; ++axis)
+            dims.push_back(static_cast<int>(mode.axis_maxima[axis]));
+        std::vector<ReleaseCell> full;
+        for (std::int64_t index = 0; index < mode.native_maximum_cells; ++index) {
+            std::vector<double> position(mode.rank);
+            auto coordinate = index;
+            for (int axis = static_cast<int>(mode.rank) - 1; axis >= 0; --axis) {
+                position[axis] = static_cast<double>(coordinate % dims[axis]);
+                coordinate /= dims[axis];
+            }
+            full.push_back({std::move(position), {}, 3});
+        }
+        assert(field.begin(dims, full, escaping, 17));
+        assert(field.cells.size() == static_cast<std::size_t>(mode.native_maximum_cells));
+        ids.clear();
+        for (std::int64_t id = 0; id < mode.native_maximum_cells; id += 2)
+            ids.push_back(id);
+        field.retire(ids);
+        assert(field.cells.size() == static_cast<std::size_t>(mode.native_maximum_cells / 2));
+        assert(field.advance(policy.step));
+        for (const auto& cell : field.cells)
+            for (double value : cell.position)
+                assert(std::isfinite(value));
+        field.cancel();
+        assert(field.source_count == 0 && field.cells.empty());
+    }
     std::cout << "AV6 native endgame boundary/determinism tests passed\n";
 }

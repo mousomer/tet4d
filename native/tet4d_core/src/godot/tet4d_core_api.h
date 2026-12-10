@@ -9,6 +9,8 @@
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/transform3d.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/variant.hpp>
 
@@ -101,6 +103,11 @@ class Tet4DCoreApi : public RefCounted {
     Dictionary endgame_advance(double seconds);
     Dictionary endgame_snapshot() const;
     Dictionary endgame_retire(const Array& ids);
+    // Copies already-projected presentation values into Godot's 3D+color buffer.
+    // Owns no simulation state; invalid/nonfinite input returns an empty buffer.
+    PackedFloat32Array endgame_instance_buffer(const Array& copies, const Basis& basis,
+                                              const Transform3D& part, bool resize,
+                                              int64_t capacity) const;
     void endgame_cancel();
 
   private:

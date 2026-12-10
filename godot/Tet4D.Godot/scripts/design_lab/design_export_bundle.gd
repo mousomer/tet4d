@@ -67,6 +67,13 @@ func conform_preset_document(document: Dictionary) -> Dictionary:
 	if profile == null or not profile.contract_conforms():
 		return OperationResult.failure("Design preset properties fail canonical registry validation.")
 	var owners = document.get("semantic_owners")
+	# AV6 exports predate the additive boundary preference. Resolve its default
+	# through the canonical registry without mutating the source artifact.
+	if owners is Dictionary:
+		owners = owners.duplicate(true)
+		var properties = document.get("properties", {})
+		if properties is Dictionary and not properties.has("endgame.boundary_mode") and not owners.has("endgame.boundary_mode"):
+			owners["endgame.boundary_mode"] = _registry.get_spec("endgame.boundary_mode").semantic_owner()
 	if not (owners is Dictionary) or owners.size() != profile.values().size():
 		return OperationResult.failure("Design preset semantic-owner map is incomplete.")
 	for property_id in profile.values().keys():

@@ -143,14 +143,23 @@ panel constraints belong to DesignerPanelSession under the Designer contract.
 
 ## Compact preference editors
 
-Settings (global and Quick Settings) and the presentation Designer use the
-existing compact shell typography: 18-point controls, 16-point supporting
-labels and 24-point named titles, with compact panel/button padding and four-unit layout gaps.
-Lists and dropdown menus use the same compact control size. Rebuilt Designer
-controls and theme changes retain this scope; launcher/menu and gameplay
-guidance typography remain independent. User UI scale and high-contrast focus
-indicators still apply, with scrolling/reflow preserving every setting and
-fixed Close/Back actions.
+Quick Settings and the presentation Designer use the compact shell typography:
+18-point controls, 16-point supporting labels and 24-point named titles, with
+compact panel/button padding and four-unit layout gaps. Lists and dropdown
+menus use the same compact control size. Rebuilt Designer controls and theme
+changes retain this scope; launcher/menu and gameplay guidance typography remain
+independent. The full-screen Settings screen opts out
+(`SettingsPanel.compact_typography = false`, so it carries no `shell_chrome`
+marker) and uses the readable menu sizes, scrolling when its rows exceed the
+window. User UI scale and high-contrast focus indicators still apply, with
+scrolling/reflow preserving every setting and fixed Close/Back actions.
+
+Every Settings surface sizes each control to its content: dropdowns fit their
+longest option, checkboxes are their box, and sliders keep the configured
+`settings_controls.slider_track_width`; the label column takes the rest of the
+row. `SettingsPanel._apply_responsive_layout` tries that fitted row first, then
+the earlier filling, wrapping control beside the label, then stacks the control
+under the label, so narrow panels (280 units) keep their previous behaviour.
 
 ## Responsive panel contract
 
@@ -160,7 +169,8 @@ from their measured minimum widths, compact spacing, then scroll only the
 content that still exceeds the available space. Live cockpit helpers and the
 Main Menu add one step before scrolling, uniform scaling of text and content
 together down to a floor (see "Live cockpit helper panels" below). Fonts keep
-their set sizes; only that scaling shows them smaller. UI scale is a user
+their set sizes; only that scaling shows them smaller (or, for the Main Menu
+with spare room, larger). UI scale is a user
 preference, not a fitting mechanism. Settings, setup, Designer and Design Laboratory consume this policy;
 their Apply/Start, Cancel/Close and Back actions stay reachable outside long
 content. Popups are clamped when opened and when their owning window resizes.
@@ -185,7 +195,7 @@ assertions accompany rendered screenshots; neither substitutes for the other.
 
 | Surface | Shared failure | Correction |
 | --- | --- | --- |
-| Main menu | One tall command list plus nested margins exceeded ordinary client heights. | The single list stays (Play, Play 2D/3D/4D, Change Setup, then LEARN and SYSTEM) with its spacing and font sizes, and scales as a whole to fit the window, to `MENU_FIT_SCALE_FLOOR` (0.5) before it scrolls. |
+| Main menu | One tall command list plus nested margins exceeded ordinary client heights. | The single list stays (Play, Play 2D/3D/4D, Change Setup, then LEARN and SYSTEM) with its spacing and font sizes, and scales as a whole to fit the window, to `MENU_FIT_SCALE_FLOOR` (0.5) before it scrolls. Its panel is as wide as its widest line and as tall as its list; with spare room it magnifies, up to `main_menu.maximum_fill_scale`, instead of stretching its cards. |
 | Settings | Disabled horizontal scrolling propagated fixed label/control minimums: a requested 280 px panel grew to 390 px. | Decouple scroll minimums and reflow measured rows; keep controls at their natural readable height. |
 | Setup | Fixed 720 px content minimum and actions inside the content scroll. | Bound preferred width, reflow fields, and reserve a fixed action footer. |
 | Designer | Nested scrolls and action HBoxes imposed a 539 px width on a requested 400 px editor. | One bounded content scroll, flowing action rows, wrapped labels and fixed close actions. |
@@ -338,8 +348,20 @@ supported viewport sizes, that:
 `ShellViewportLayout` is a pure conversion helper. It owns window-point scale,
 design-resolution rounding, UI-local safe-area insets, usable overlay rectangles
 and root-input to render-pixel deltas. ReplayHud still reads the OS/client state,
-applies extents and margins, persists preferences and routes navigation. Existing
-menu/live reference sizes, scale floors and accepted allocation stay unchanged.
+applies extents and margins, persists preferences and routes navigation. The
+live reference size, scale floors and accepted allocation stay unchanged.
+
+Menu screens use `ShellViewportLayout.menu_scale`: the area ratio
+sqrt(width/1280 × height/720) of the window in points, taken as is below 1 and
+raised to `menu_text_growth.exponent` above it, capped at `maximum_scale`, held
+so the canvas is at least `minimum_canvas_width` × `minimum_canvas_height`, and
+floored at the 18 px readable-body ratio. Gameplay keeps its linear 1280×800
+reference scale between 1× and 2×. The tuning values live in
+`godot/Tet4D.Godot/config/shell_text_scaling.json`, loaded once and validated
+by `ShellViewportLayout.text_scaling()`; an invalid file reports an error and
+falls back to the earlier tighter-axis rule capped at 1×.
+`test_menu_responsive_layout.gd` pins this contract, including rendered text
+sizes in a real window.
 
 `GameplayViewportSurface.root_delta_to_render` uses its current canvas transform,
 logical extent and actual SubViewport size. Root input is already in viewport

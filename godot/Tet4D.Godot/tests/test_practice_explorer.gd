@@ -64,7 +64,9 @@ func run() -> Array:
 			model.target = []
 			app._refresh_practice_snapshot()
 		var active_nodes: Array = app._renderer._cell_root.get_children().filter(func(node): return node.get_meta("presentation_role", "") == "active")
-		_check(active_nodes.size() > 1 and active_nodes[0].get_child_count() == active_nodes[1].get_child_count(), "%dD Explorer does not draw a separate origin dot on its first object cell" % dimension)
+		# Geometry belongs to one appearance prototype; subsequent identities are
+		# lightweight nodes. Both objects must use the same rendered batch key.
+		_check(active_nodes.size() > 1 and active_nodes[0].get_meta("board_batch_key") == active_nodes[1].get_meta("board_batch_key"), "%dD Explorer does not draw a separate origin dot on its first object cell" % dimension)
 		_check(hud._piece_control_strip.is_visible_in_tree() and hud._live_view_control_strip.is_visible_in_tree(), "%dD object helper and unified VIEW helper remain accessible" % dimension)
 		_check(hud._live_view_control_strip.get_parent() == hud._explorer_cockpit.panel.view_controls_host and not hud._live_4d_view_module.visible, "%dD VIEW helper is mounted once with the clickable controls, without a lower duplicate" % dimension)
 		_check(hud._live_view_control_strip.get_combined_minimum_size().y >= hud._live_view_control_strip._groups_box.get_combined_minimum_size().y, "%dD full view helper reports its complete content height to cockpit fitting" % dimension)

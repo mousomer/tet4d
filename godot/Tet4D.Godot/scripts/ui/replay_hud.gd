@@ -171,6 +171,8 @@ var _live_fit_view_button: Button
 var _live_reset_view_button: Button
 var _quick_settings_button: Button
 var _grid_toggle_button: Button
+var _cells_opacity_button: Button
+var _display_controls: InGameDisplayControls
 var _comparison_toggle_button: Button
 var _designer_button: Button
 var _design_menu_header: Control
@@ -238,6 +240,9 @@ var _camera_panel: PanelContainer
 var _current_display_mode := ReplayVisuals.default_display_mode()
 var _style_manager = ShellStyleManagerScript.new()
 var _style_applier = ShellControlStyleApplierScript.new()
+# Theme, UI scale and contrast as last fully applied from a profile. Any other
+# path that changes one of them clears it, so the next profile restyles.
+var _applied_presentation_style_key := ""
 var _current_screen := SCREEN_MAIN_MENU
 var _geometry_diagnostics_enabled := false
 var _keyboard_hints_visible := true
@@ -304,6 +309,7 @@ var _last_onboarding_result_signature := ""
 var _screen_focus_targets := {}
 var _screen_last_focus := {}
 var _main_menu_scroll: ScrollContainer
+var _main_menu_subtitle: Label
 var _controls_scroll: ScrollContainer
 var _controls_grid: GridContainer
 var _controls_title: Label
@@ -437,6 +443,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_settings_registry.load_from_path(SettingsRegistryScript.REGISTRY_PATH)
 	_settings_store = SettingsStoreScript.new(_settings_registry)
+	_display_controls = InGameDisplayControls.load_for(_settings_registry)
 	var initial_window := get_window()
 	if initial_window != null:
 		_observed_window_mode = initial_window.mode
@@ -834,7 +841,7 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		_basis_panel.visible = mode == GameSetupSpecScript.MODE_4D
 	_refresh_piece_control_strip()
 	if _live_view_control_strip != null:
-		_live_view_control_strip.configure(
+		var view_strip_rebuilt: bool = _live_view_control_strip.configure(
 			_live_4d_basis_snapshot if mode == GameSetupSpecScript.MODE_4D else {},
 			_control_frame_snapshot,
 			_hud_density,
@@ -845,11 +852,11 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		)
 		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
 		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
-		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
+		if view_strip_rebuilt:
+			_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
 		_refresh_view_disclosure()
 	_update_camera_guidance(mode)
 	if _inspector_hint_panel != null:
-		_inspector_hint_panel.set_meta("hint_cache_key", "")
 		_update_control_hint_panel(_inspector_hint_panel, mode)
 	_set_live_4d_deck_active(mode in [GameSetupSpecScript.MODE_2D, GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D])
 	_set_live_inspector_density(true)
@@ -1031,12 +1038,15 @@ func _set_live_4d_deck_active(active: bool) -> void:
 func _update_camera_guidance(mode: String) -> void:
 	if _camera_guidance_flow == null:
 		return
+	var items: Array = [] if mode == GameSetupSpecScript.MODE_2D else LiveInputContractScript.camera_helper_items()
+	var guidance_key := JSON.stringify(items)
+	if _camera_guidance_flow.has_meta("guidance_key") and str(_camera_guidance_flow.get_meta("guidance_key")) == guidance_key:
+		return
+	_camera_guidance_flow.set_meta("guidance_key", guidance_key)
 	for child in _camera_guidance_flow.get_children():
 		_camera_guidance_flow.remove_child(child)
 		child.queue_free()
-	if mode == GameSetupSpecScript.MODE_2D:
-		return
-	for item in LiveInputContractScript.camera_helper_items():
+	for item in items:
 		var label := Label.new()
 		label.name = "CameraGuidanceItem"
 		label.text = "%s · %s" % [str(item[0]), str(item[1])]
@@ -1292,6 +1302,7 @@ func _layout_design_laboratory() -> void:
 
 
 func set_display_mode(mode: String) -> void:
+	_applied_presentation_style_key = ""
 	_current_display_mode = ReplayVisuals.normalize_display_mode(mode)
 	_style_manager.set_theme(_current_display_mode)
 	theme = ReplayVisuals.build_theme(_current_display_mode)
@@ -1532,6 +1543,7 @@ func layout_contract_snapshot() -> Dictionary:
 		"live_view_actions_rect": _control_rect(_live_view_actions),
 		"quick_settings_button_rect": _control_rect(_quick_settings_button),
 		"grid_toggle_button_rect": _control_rect(_grid_toggle_button),
+		"cells_opacity_button_rect": _control_rect(_cells_opacity_button),
 		"designer_button_rect": _control_rect(_designer_button),
 		"top_summary_panel_rect": _control_rect(_summary_label.get_parent().get_parent() if _summary_label != null else null),
 		"view_action_menu_visible": _camera_view_action_menu.visible if _camera_view_action_menu != null else false,
@@ -1686,12 +1698,24 @@ func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool
 	)
 	_camera_invert_y = bool(profile.value("camera.invert_y"))
 	_grid_mode = GridDisplayMode.from_value(profile.value("display.grid_mode"))
-	set_display_mode(str(profile.value("theme.name")))
-	_apply_ui_scale(str(profile.value("display.ui_scale")))
+	# Restyling the whole shell costs hundreds of milliseconds, and every
+	# Settings slider tick arrives here. Only the theme, UI scale and contrast
+	# change the shell's styling, so skip the restyle when none of them moved.
+	var style_key := "%s|%s|%s" % [
+		ReplayVisuals.normalize_display_mode(str(profile.value("theme.name"))),
+		str(profile.value("display.ui_scale")),
+		_accessibility_policy.is_high_contrast_enabled(),
+	]
+	var restyle := style_key != _applied_presentation_style_key
+	if restyle:
+		set_display_mode(str(profile.value("theme.name")))
+		_apply_ui_scale(str(profile.value("display.ui_scale")))
 	_apply_hud_density(str(profile.value("display.hud_density")))
 	_style_manager.set_high_contrast_enabled(_accessibility_policy.is_high_contrast_enabled())
 	_apply_cockpit_brightness()
-	_apply_shell_style()
+	if restyle:
+		_apply_shell_style()
+		_applied_presentation_style_key = style_key
 	_set_keyboard_hints_visible(_keyboard_hints_visible)
 	_set_onboarding_visible(bool(profile.value("interface.show_onboarding")))
 	_set_layout_bounds_visible(bool(profile.value("diagnostics.show_layout_bounds")))
@@ -2174,7 +2198,6 @@ func set_live_4d_basis_snapshot(snapshot: Dictionary) -> void:
 	if _basis_indicator_label != null:
 		_basis_indicator_label.text = str(snapshot.get("text", "View: +X · +Y · +Z\nSlice: +W · Gravity: Y down"))
 	if _inspector_hint_panel != null and _active_live_mode == GameSetupSpecScript.MODE_4D:
-		_inspector_hint_panel.set_meta("hint_cache_key", "")
 		_update_control_hint_panel(_inspector_hint_panel, "live_4d", _live_4d_game_over, "")
 	_refresh_piece_control_strip()
 	_render_onboarding()
@@ -2377,6 +2400,7 @@ func _apply_accessibility_settings() -> void:
 		bool(_settings_store.value("accessibility.show_help_hints"))
 	)
 	_keyboard_hints_visible = _accessibility_policy.should_show_help_hints()
+	_applied_presentation_style_key = ""
 	_style_manager.set_high_contrast_enabled(_accessibility_policy.is_high_contrast_enabled())
 	_apply_cockpit_brightness()
 	_apply_shell_style()
@@ -2387,6 +2411,7 @@ func _apply_accessibility_settings() -> void:
 
 
 func _apply_ui_scale(scale_id: String) -> void:
+	_applied_presentation_style_key = ""
 	_ui_scale_factor = ShellPresentationPreferencesScript.ui_scale_factor(scale_id)
 	ThemeDB.fallback_base_scale = _ui_scale_factor
 	if theme != null:
@@ -2447,6 +2472,45 @@ func _toggle_grid_visibility() -> void:
 	grid_mode_changed.emit(_grid_mode)
 
 
+func locked_cell_opacity() -> float:
+	return float(presentation_profile().value(_display_controls.setting_id))
+
+
+# The DISPLAY row's Cells button walks the configured presets from most to
+# least opaque; the live keys nudge by the registry step. Both go through the
+# same persistent-setting path as the Settings slider, so Settings, the
+# Designer and the renderer all see one value. Gameplay state is untouched.
+func cycle_locked_cell_opacity() -> void:
+	if _display_controls == null or not _display_controls.is_usable():
+		return
+	_apply_locked_cell_opacity(_display_controls.next_preset_value(locked_cell_opacity()))
+
+
+func step_locked_cell_opacity(direction: int) -> bool:
+	if _display_controls == null or not _display_controls.is_usable():
+		return false
+	var current := locked_cell_opacity()
+	var target := _display_controls.stepped_value(current, direction)
+	if is_equal_approx(target, current):
+		return false
+	_apply_locked_cell_opacity(target)
+	return true
+
+
+func _apply_locked_cell_opacity(value: float) -> void:
+	_set_persistent_setting(_display_controls.setting_id, value)
+	_update_live_view_action_labels()
+
+
+func _locked_cell_opacity_tooltip() -> String:
+	if _display_controls == null or not _display_controls.is_usable():
+		return ""
+	var names: Array = _display_controls.presets.map(func(preset): return str(preset.label))
+	return "Locked-cell opacity: cycle %s · %s make locked cells more / less see-through" % [
+		" → ".join(names),
+		LiveInputContractScript.pair_display("live_locked_opacity_down", "live_locked_opacity_up")]
+
+
 func _update_live_view_action_labels() -> void:
 	if _comparison_toggle_button != null and _presentation_designer != null:
 		_comparison_toggle_button.visible = _design_affordances_enabled and _presentation_designer.comparison.ready()
@@ -2456,6 +2520,8 @@ func _update_live_view_action_labels() -> void:
 		_quick_settings_button.text = "Hide Quick Settings" if _hud_density == "detailed" else "Show Quick Settings"
 	if _grid_toggle_button != null:
 		_grid_toggle_button.text = "Grid: %s" % GridDisplayMode.to_value(_grid_mode).capitalize()
+	if _cells_opacity_button != null and _display_controls != null and _display_controls.is_usable():
+		_cells_opacity_button.text = _display_controls.button_text(locked_cell_opacity())
 	if _designer_button != null:
 		var designer_state := _presentation_designer.state() if _presentation_designer != null else "hidden"
 		_designer_button.text = "Designer: %s" % ("Open" if designer_state == "hidden" else designer_state.capitalize())
@@ -3308,6 +3374,10 @@ func _make_menu_surface(screen: Control, scroll_name: String) -> PanelContainer:
 	panel.name = "%sPanel" % scroll_name
 	surround.add_child(panel)
 	if main_menu:
+		# The main menu card is as wide as its widest line and as tall as its
+		# list, centred in the window, rather than stretched to fill it.
+		panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		scroll.resized.connect(func() -> void: call_deferred("_fit_main_menu"))
 		# Showing the menu resizes nothing, so it must fit when it appears.
 		scroll.visibility_changed.connect(func() -> void: call_deferred("_fit_main_menu"))
@@ -3424,6 +3494,14 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 	add_child(_cockpit_details_dialog)
 	_cockpit_details_button = _cockpit_button(footer, "Details", _show_cockpit_details)
 	_cockpit_details_button.hide()
+	# Locked-cell opacity applies only in live play, so its button lives only
+	# in the game footer, which is hidden wherever the game cockpit is. It keeps
+	# the footer's plain button style: the taller action-button style, or a
+	# copy in the Replay/Designer DISPLAY row, costs the board its accepted
+	# allocation (Stage 58B, Stage 56G guided 4D).
+	_cells_opacity_button = _cockpit_button(footer, "", cycle_locked_cell_opacity)
+	_cells_opacity_button.name = "LockedCellOpacityToggle"
+	_cells_opacity_button.tooltip_text = _locked_cell_opacity_tooltip()
 	_cockpit_actions = footer
 
 
@@ -3577,6 +3655,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 	layout.add_child(title)
 	var subtitle := Label.new()
 	subtitle.name = "MainMenuSubtitle"
+	_main_menu_subtitle = subtitle
 	subtitle.text = "A geometry instrument across two, three, and four dimensions."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.theme_type_variation = "SecondaryLabel"
@@ -3650,6 +3729,11 @@ func _build_main_menu_screen(screen: Control) -> void:
 	# Every command retains its full description in the existing tooltip.
 	for command in _main_menu_focus_order:
 		command.text = command.text.get_slice("\n", 0)
+		# One line each, so a card is exactly as wide as its own text.
+		command.autowrap_mode = TextServer.AUTOWRAP_OFF
+		# Natural height too: a tall window centres the list instead of
+		# stretching every card far past its text.
+		command.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		command.custom_minimum_size.y = ShellDesignTokensScript.MENU_PRIMARY_COMMAND_MIN_HEIGHT
 	_configure_main_menu_focus()
 	_screen_focus_targets[SCREEN_MAIN_MENU] = live_button
@@ -3745,7 +3829,6 @@ func _build_browser_screen(screen: Control) -> void:
 
 func _build_settings_screen(screen: Control) -> void:
 	var layout := VBoxContainer.new()
-	layout.set_meta("shell_chrome", true)
 	_fill_parent(layout)
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -3755,6 +3838,7 @@ func _build_settings_screen(screen: Control) -> void:
 	navigation.get_child(0).name = "SettingsScreenTitle"
 	layout.add_child(navigation)
 	_settings_screen_panel = SettingsPanelScript.new()
+	_settings_screen_panel.compact_typography = false
 	_settings_screen_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings_screen_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_settings_screen_panel.registry = _settings_registry
@@ -4068,9 +4152,12 @@ func _update_control_hint_panel(
 	if panel == null:
 		return
 	compact = bool(panel.get_meta("hint_compact", compact))
-	var basis_key := str(_live_4d_basis_snapshot.get("key", "")) if mode == "live_4d" else ""
-	var control_frame_key := str(_control_frame_snapshot) if mode in ["live_2d", "live_3d", "live_4d"] else ""
-	var cache_key := "%s|%s|%s|%s|%s|%s" % [mode, str(warning), warning_text, str(compact), basis_key, control_frame_key]
+	var groups := quick_control_hint_groups(mode) if compact else _control_hint_groups_for_mode(mode)
+	if bool(panel.get_meta("hint_full_help", false)):
+		groups = _full_control_hint_groups(mode)
+	# The key is the rendered content, so a view turn, control-frame change or
+	# rebinding rebuilds the panel and an unchanged gameplay refresh does not.
+	var cache_key := JSON.stringify([mode, warning, warning_text, compact, groups])
 	if str(panel.get_meta("hint_cache_key", "")) == cache_key:
 		return
 	panel.set_meta("hint_cache_key", cache_key)
@@ -4086,9 +4173,6 @@ func _update_control_hint_panel(
 		warning_label.text = "GAME OVER · %s" % _game_over_reason_label(warning_text)
 		warning_label.theme_type_variation = "WarningLabel"
 		panel.add_child(warning_label)
-	var groups := quick_control_hint_groups(mode) if compact else _control_hint_groups_for_mode(mode)
-	if bool(panel.get_meta("hint_full_help", false)):
-		groups = _full_control_hint_groups(mode)
 	for group in groups:
 		panel.add_child(_control_hint_group(group, compact))
 	if is_inside_tree():
@@ -4292,6 +4376,9 @@ func _fit_main_menu() -> void:
 	if not room.is_equal_approx(_main_menu_fit_room):
 		_main_menu_fit_room = room
 		_main_menu_overflow_scale = 2.0
+	if _fit_main_menu_subtitle(room.x / maxf(_main_menu_fit.fit_scale, 0.01)):
+		call_deferred("_fit_main_menu")
+		return
 	var window_factor := 1.0
 	if DisplayServer.get_name() != "headless":
 		window_factor = menu_window_scale(Vector2(DisplayServer.window_get_size()) / maxf(DisplayServer.screen_get_scale(), 0.01))
@@ -4302,7 +4389,18 @@ func _fit_main_menu() -> void:
 		call_deferred("_fit_main_menu")
 		return
 	var natural := content.get_combined_minimum_size().y
-	var wanted := clampf(floorf(room.y / maxf(natural, 1.0) * 100.0) / 100.0, readable_floor, 1.0)
+	# With room to spare the list magnifies to fill the window (up to the
+	# configured factor) rather than sitting small in the middle; it stops
+	# where its widest command would no longer fit across (the subtitle may
+	# wrap).
+	var fill_limit := float(ShellViewportLayout.text_scaling().get("main_menu", {}).get("maximum_fill_scale", 1.0))
+	var upper := maxf(1.0, minf(fill_limit, floorf(room.x / maxf(_main_menu_command_width(), 1.0) * 100.0) / 100.0))
+	_main_menu_fit.max_fit_scale = upper
+	if current > upper:
+		_main_menu_fit.fit_scale = upper
+		call_deferred("_fit_main_menu")
+		return
+	var wanted := clampf(floorf(room.y / maxf(natural, 1.0) * 100.0) / 100.0, readable_floor, upper)
 	if current < readable_floor:
 		wanted = readable_floor
 	elif natural * current > room.y:
@@ -4379,8 +4477,9 @@ func _sync_design_resolution() -> void:
 # window-to-canvas factor follows whichever axis is tighter in both directions,
 # so a shorter window shrinks menu text as surely as a narrower one. It is
 # recomputed from the reference on every resize, never from the prior scale.
+# Above the reference it grows sublinearly (config/shell_text_scaling.json).
 static func menu_window_scale(window_points: Vector2) -> float:
-	return ShellViewportLayout.window_scale(window_points, MENU_REFERENCE_SIZE, MIN_MENU_WINDOW_SCALE, 1.0)
+	return ShellViewportLayout.menu_scale(window_points, MIN_MENU_WINDOW_SCALE)
 
 
 # How much the shell is magnified for a window of this size in points: 1.0 up
@@ -4521,3 +4620,48 @@ func _set_focus_mode_recursive(node: Node, focus_mode: FocusMode) -> void:
 		(node as Control).focus_mode = focus_mode
 	for child in node.get_children():
 		_set_focus_mode_recursive(child, focus_mode)
+
+
+# The subtitle sets the card's width to its own one-line width when that fits
+# the room, and wraps only in a window too narrow for it. Returns true when its
+# width changed, so the caller lets layout settle before fitting the height.
+func _fit_main_menu_subtitle(room_width: float) -> bool:
+	if _main_menu_subtitle == null:
+		return false
+	var chrome := _main_menu_horizontal_chrome()
+	var natural := _main_menu_natural_width() - chrome
+	var wanted := ceilf(clampf(natural, 0.0, maxf(room_width - chrome, 0.0)))
+	if is_equal_approx(_main_menu_subtitle.custom_minimum_size.x, wanted):
+		return false
+	_main_menu_subtitle.custom_minimum_size.x = wanted
+	return true
+
+
+# Padding and margins around the main menu list, in its unscaled units.
+func _main_menu_horizontal_chrome() -> float:
+	var chrome := ShellDesignTokensScript.SPACE_6 * 2.0
+	var surround := _main_menu_fit.content() as MarginContainer
+	var panel := _main_menu_subtitle.get_parent().get_parent().get_parent() as Control if _main_menu_subtitle != null else null
+	if panel != null:
+		chrome += panel.get_theme_stylebox("panel").get_minimum_size().x
+	if surround != null:
+		chrome += surround.get_theme_constant("margin_left") + surround.get_theme_constant("margin_right")
+	return chrome
+
+
+# The width the main menu needs with its subtitle on one line, unscaled.
+func _main_menu_natural_width() -> float:
+	if _main_menu_subtitle == null:
+		return 0.0
+	var font := _main_menu_subtitle.get_theme_font("font")
+	var font_size := _main_menu_subtitle.get_theme_font_size("font_size")
+	return font.get_string_size(_main_menu_subtitle.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + _main_menu_horizontal_chrome()
+
+
+# The width the widest one-line command card needs, with the list's chrome.
+func _main_menu_command_width() -> float:
+	var widest := 0.0
+	for command in _main_menu_focus_order:
+		if command is Control and (command as Control).visible:
+			widest = maxf(widest, (command as Control).get_combined_minimum_size().x)
+	return widest + _main_menu_horizontal_chrome()

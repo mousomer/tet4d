@@ -58,8 +58,9 @@ mutation, including checked configuration failures; reads never advance it.
 Legacy command results, snapshots, hashes and RNG behavior stay unchanged.
 The app observes mutation, receipt and parsed snapshot serially, preserves
 origin/intent, queries progression through the existing owner and routes once.
-Pause/focus/guide/navigation/session replacement/destruction invalidate transient
-feedback. No audio or rendering effect is activated by this integration.
+Pause/focus/navigation/session replacement/destruction invalidate transient
+feedback. The first-run guide freezes gravity only: moves the player makes
+while it is open keep their feedback, including the terminal release. No audio or rendering effect is activated by this integration.
 
 Provider/consumer scope and evidence:
 
@@ -168,7 +169,8 @@ uncapped earned levels, default 20 clears and the separate configured speed curv
 | --- | --- |
 | Reset, Restart/Play Again, new configuration, mode/session replacement | Invalidate old generation and cancel all voices/overlays before observing the new session; preserve frozen preferences and existing random/fixed seed policy |
 | Failed configuration or snapshot parse | Cancel stale feedback, retain existing app/native failure behavior; no fallback snapshot synthesized event |
-| Pause, focus loss, guide suspension, menu navigation | Suspend motion and stop transient voices through the owning app policy; resume without replaying missed sound or a backlog of old transitions |
+| Guide open | Gravity is frozen; the player's own moves keep pops, sounds and the terminal release, so a game ended inside the guide still releases |
+| Pause, focus loss, menu navigation | Suspend motion and stop transient voices through the owning app policy; resume without replaying missed sound or a backlog of old transitions |
 | Terminal game_over | Gameplay is frozen, but valid terminal presentation may continue via its own presentation process; score/Restart immediately reachable. Focus/pause/Reduced Motion still apply |
 | New transition while pop/fall active | Finish/shorten old overlay, remove duplicate suppression, then apply new one; no queue accumulation and no input/gravity blocking |
 | Resize or supported basis/view change | Reproject with the current reviewed mapping or cancel cleanly; never replay events or refit from released-cell bounds |
@@ -191,7 +193,7 @@ For signed axis±a and canonical point p, use p_a for positive orientation and
 visible coordinates; the fourth is continuous displayed layer scalar s.
 
 Use the existing centered local geometry and local render orientation L for the
-visible point. Add an anchor computed from existing ordered slice anchors A_i:
+visible point. The single-position API adds an anchor from ordered slice anchors A_i:
 for interior s, interpolate A_floor(s)→A_floor(s)+1. Across a row break the
 anchor follows that segment; this is presentation travel, not a new physical
 adjacency rule. Below/above the range, extrapolate the first/last segment.
@@ -199,6 +201,14 @@ For one slice, use an explicit configured presentation step consistent with the
 slice stride and current layout orientation. No implicit zero-vector fallback.
 Malformed rank/basis/nonfinite values return an explicit error and cancel the
 effect; (0,0,0) remains a legitimate mapped point, never an error sentinel.
+
+The owner-amended AV6 release uses weighted copies at neighbouring existing
+slice anchors instead of travelling through their gaps; `simple`, `fade` and
+`resize` choose how those weights appear. The single-position interpolation API
+remains available to other callers. AV7 boundary selection does not invent new
+slices or screen-edge physical walls; missing slices clip an escaping object.
+See `av6_endgame_release.md` and `av7_av8_boundary_lifecycle.md` for current
+selection, retirement and lifecycle semantics.
 
 Coordinates/velocities stay N-dimensional. Physical board-confined bounce uses
 canonical bounds adjusted for cell half-extent on every physical axis, including
@@ -262,7 +272,7 @@ legacy Python menu defaults retain their existing owner. Audio preferences are
 global controls, excluded from appearance imports/restoration; mute/zero gain
 stops active voices immediately, unmute replays nothing. Settings changes use a
 dedicated signal and do not rebuild layout or restart sessions. Cancellation,
-pause/focus/guide/UI/Designer/navigation/Explorer/replay/destruction stop voices.
+pause/focus/UI/Designer/navigation/Explorer/replay/destruction stop voices.
 Audio data errors disable sound with a diagnostic and cannot gate gameplay.
 
 Acceptance: configuration/bundle availability; cached valid PCM; bounded priority
@@ -346,7 +356,8 @@ briefly expands/brightens, then disappears intact. No particle substitutes.
 and reduced-motion static-cue duration. Defaults are a 300 ms wave and 90 ms pop.
 Reduced Motion uses an unanimated, unbrightened static cue and immediate survivor
 settlement. Switching it on mid-effect finishes the effect. Pause, focus loss,
-guide/UI/Designer/navigation/session disposal cancel overlay and wave audio.
+UI/Designer/navigation/session disposal cancel overlay and wave audio. The
+first-run guide does not: it freezes gravity, not the player's own moves.
 A new clear replaces the old effect; another lock/terminal outcome finishes it.
 Ordinary active-piece movement does not restart or discard the completion wave.
 
