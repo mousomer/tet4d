@@ -123,13 +123,17 @@ var _release_parts: Dictionary = {}
 var _release_sources: Dictionary = {}
 var _release_shape: Array = []
 var _release_suspended := false
+var _release_modes: Dictionary = {}
+var _release_mode := str(_presentation_profile.value("endgame.boundary_mode"))
 
 func begin_endgame(snapshot: Dictionary) -> bool:
 	cancel_endgame()
 	if _reduced_motion or _release_policy.is_empty() or not snapshot.get("game_over", false): return false
 	if not ClassDB.class_exists("Tet4DCoreApi"): return false
+	var policy: Dictionary = preload("res://scripts/presentation/endgame_release_policy.gd").select(_release_policy, _release_modes, _release_mode)
+	if policy.is_empty(): return false
 	_release_api = ClassDB.instantiate("Tet4DCoreApi")
-	_release_state = _release_api.endgame_begin(snapshot.get("board_shape", []), snapshot.get("locked_cells", []), _release_policy)
+	_release_state = _release_api.endgame_begin(snapshot.get("board_shape", []), snapshot.get("locked_cells", []), policy)
 	if not _release_state.get("ok", false):
 		cancel_endgame()
 		return false
@@ -152,6 +156,7 @@ func cancel_endgame(_generation: int = 0, reason: String = "") -> void:
 	_release_batches.clear()
 	_release_sources.clear()
 	_release_shape.clear()
+	if _cell_root != null: _cell_root.visible = true
 	if _board_batch_root != null: _board_batch_root.visible = true
 	if _release_root != null: _clear_root(_release_root)
 	for pool in _board_pool.values():
@@ -242,16 +247,15 @@ func _draw_endgame() -> void:
 			var count: int = groups[color_id].size()
 			if batch.multimesh.instance_count < count: batch.multimesh.instance_count = count
 			batch.multimesh.visible_instance_count = count
-			for index in count:
-				# The slice weight is shown either as opacity or as size, per the player's
-				# 4D Slice Transition setting; the other property stays at full value.
-				var weight: float = groups[color_id][index].weight
-				var resize := _slice_transition == "resize"
-				batch.multimesh.set_instance_transform(index, Transform3D(_presentation.local_render_basis() * (weight if resize else 1.0), groups[color_id][index].world_position) * part.transform)
-				batch.multimesh.set_instance_color(index, Color(1.0, 1.0, 1.0, 1.0 if resize else weight))
-	for node in _cell_root.get_children(): node.visible = false
+			# One engine buffer upload per mesh part; projection/appearance stay here,
+			# while the thin native adapter packs the existing transforms and colors.
+			var buffer: PackedFloat32Array = _release_api.endgame_instance_buffer(groups[color_id], _presentation.local_render_basis(), part.transform, _slice_transition == "resize", batch.multimesh.instance_count)
+			if buffer.is_empty() and count > 0:
+				cancel_endgame()
+				return
+			batch.multimesh.buffer = buffer
+	_cell_root.visible = false
 	if _board_batch_root != null: _board_batch_root.visible = false
-	_sync_board_batches()
 
 var _board_pool: Dictionary = {}
 var _board_used: Dictionary = {}
@@ -295,9 +299,13 @@ func _acquire_board_cell(key: String) -> Dictionary:
 	_cell_root.add_child(node)
 	node.set_meta("board_batch_key", key)
 	pool.append(node)
-	return {"node": node, "fresh": true}
+	# Only the appearance prototype owns mesh-part nodes. Other identities keep
+	# transforms/visibility/inspection state and draw through the same MultiMesh.
+	# Hidden per-cell mesh nodes still consume RenderingServer instance capacity.
+	return {"node": node, "fresh": pool.size() == 1}
 
 func _sync_board_batches() -> void:
+	if not _release_state.is_empty(): return
 	if _board_batch_root == null: _board_batch_root = _ensure_child("BoardBatches")
 	for batch in _board_batches.values(): batch.multimesh.visible_instance_count = 0
 	for key in _board_pool:
@@ -401,6 +409,7 @@ func _apply_profile_values() -> void:
 	_event_scale = ReplayVisuals.EVENT_SCALE * _projection_strength
 	_board_detail = str(_presentation_profile.value("display.board_detail"))
 	_slice_transition = str(_presentation_profile.value("slice_set.transition"))
+	_release_mode = str(_presentation_profile.value("endgame.boundary_mode"))
 	_grid_mode = GridDisplayMode.from_value(_presentation_profile.value("display.grid_mode"))
 	_locked_cell_opacity = float(_presentation_profile.value("settled_cells.opacity"))
 	_high_contrast = bool(_presentation_profile.value("accessibility.high_contrast"))
@@ -908,7 +917,7 @@ func _edge_weight() -> float:
 # the view direction in board space, so they follow camera orbit and
 # presentation rotation without frame-time state.
 func _refresh_settled_weights(force: bool = false) -> void:
-	if _cell_root == null:
+	if _cell_root == null or not _release_state.is_empty():
 		return
 	var view := _board_view_direction()
 	if not force and view.is_equal_approx(_settled_weight_view):
@@ -1034,6 +1043,9 @@ func _make_locked_cell(cell: Dictionary, parent: Node3D, locked_material: Materi
 func configure_completion(config: Dictionary) -> bool:
 	cancel_endgame()
 	_release_policy.clear()
+	_release_modes.clear()
+	var modes = config.get("endgame_boundary_modes", {})
+	if modes is Dictionary: _release_modes = modes.duplicate(true)
 	var release = config.get("endgame_release", {})
 	if release is Dictionary:
 		var step = release.get("single_slice_anchor_step", [])

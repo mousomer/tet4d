@@ -34,8 +34,8 @@ func _test_registry_driven_component() -> Array:
 		return failures
 	var snapshot: Dictionary = designer.deterministic_snapshot()
 	failures.append_array(_check_generated_controls(designer, registry, "live_2d"))
-	if snapshot.get("applicable_ids", []).size() != 22:
-		failures.append("live 2D Designer should generate exactly the registry's 22 applicable parameters")
+	if snapshot.get("applicable_ids", []).size() != 23:
+		failures.append("live 2D Designer should generate exactly the registry's 23 applicable parameters")
 	for hidden_id in [
 		"display.window_mode",
 		"display.windowed_size",
@@ -97,13 +97,13 @@ func _test_registry_driven_component() -> Array:
 
 	designer.set_runtime_context("live_3d")
 	failures.append_array(_check_generated_controls(designer, registry, "live_3d"))
-	if designer.deterministic_snapshot().get("applicable_ids", []).size() != 24:
-		failures.append("live 3D Designer should generate exactly 24 registry-applicable controls")
+	if designer.deterministic_snapshot().get("applicable_ids", []).size() != 25:
+		failures.append("live 3D Designer should generate exactly 25 registry-applicable controls")
 	designer.set_runtime_context("live_4d")
 	failures.append_array(_check_generated_controls(designer, registry, "live_4d"))
 	var four_d_ids: Array = designer.deterministic_snapshot().get("applicable_ids", [])
-	if four_d_ids.size() != 26 or four_d_ids.has("slice_set.spacing") or not four_d_ids.has("slice_set.transition") or not four_d_ids.has("display.show_w_labels"):
-		failures.append("live 4D Designer should generate 26 applicable controls, including the slice transition and excluding inert legacy spacing")
+	if four_d_ids.size() != 27 or four_d_ids.has("slice_set.spacing") or not four_d_ids.has("slice_set.transition") or not four_d_ids.has("display.show_w_labels"):
+		failures.append("live 4D Designer should generate 27 applicable controls, including the slice transition and excluding inert legacy spacing")
 
 	var registry_data := {"schema_version": registry.schema_version, "categories": registry.categories.duplicate(true), "settings": []}
 	for spec in registry.settings:

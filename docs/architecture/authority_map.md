@@ -231,3 +231,8 @@ Use durable work categories rather than loading every completed slice:
 Large Debug Blocks: native `plain_piece_catalog_nd` owns the new opt-in board-relative debug recipes; `config/gameplay/debug_blocks.json` owns recipe data. Contract and bounded establishment: `docs/architecture/large_debug_blocks.md`. Production/Python authorities are unchanged.
 
 AE-0057 AV6 detached presentation simulation: native EndgameField owns the bounded deterministic release defined in `av6_endgame_release.md`; Godot owns continuous projection and batching. No gameplay or Explorer authority transfer; Python endgame is a reference, without a full-parity claim.
+
+AV7/AV8 extends the same AE-0057 boundary through
+`av7_av8_boundary_lifecycle.md`: config selects confined/mixed/escape policies,
+Godot persists the choice and owns projection/lifecycle, and native retirement
+preserves stable source identities. No new gameplay or topology authority.

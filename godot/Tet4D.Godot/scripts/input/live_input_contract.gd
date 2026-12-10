@@ -139,6 +139,10 @@ const ACTION_SPECS := {
 	"view_zw_neg": {"keys": [KEY_5], "display_key": KEY_5},
 	"view_zw_pos": {"keys": [KEY_6], "display_key": KEY_6},
 	"reset": {"keys": [KEY_0], "display_key": KEY_0},
+	# Presentation only, in every live mode: nudge locked-cell opacity by the
+	# registry step. Free of every piece, camera and Explorer binding.
+	"live_locked_opacity_down": {"keys": [KEY_7], "display_key": KEY_7},
+	"live_locked_opacity_up": {"keys": [KEY_8], "display_key": KEY_8},
 }
 
 # One semantic inventory owns every normal-game rotation pair. Consumers use
@@ -256,6 +260,18 @@ static func live_4d_pointer_helper_items() -> Array:
 		[str(CAMERA_CONTROL_SPECS["camera_pan"]["display"]), "Translate framing", {"operation": "Translate"}],
 		[str(CAMERA_CONTROL_SPECS["camera_zoom"]["display"]), "Zoom", {"operation": "Zoom"}],
 	]
+
+
+static func pair_display(first_action: String, second_action: String) -> String:
+	return _pair(first_action, second_action, " / ")
+
+
+# Help-only (no cockpit role), so the locked View strip is unchanged.
+static func _display_help_group() -> Dictionary:
+	return {"group": "Display", "items": [
+		[_pair("live_locked_opacity_down", "live_locked_opacity_up", " / "), "Locked cells more / less see-through"],
+		["Cells button", "Cycle locked-cell opacity presets"],
+	]}
 
 
 static func display_key(action_name: String) -> String:
@@ -472,6 +488,7 @@ static func _live_2d_groups(control_frame: Dictionary = {}) -> Array:
 		# the locked 2D View strip, which holds only Fit and Reset.
 		{"group": "Pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_pause"), "Pause"], [_display_key("live_reset"), "Restart Game"]]},
+		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Play 3D"], ["Esc", "Main Menu"]]},
 	]
 
@@ -498,6 +515,7 @@ static func _live_3d_groups(control_frame: Dictionary = {}) -> Array:
 		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Double-click", "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore canonical view)", {"operation": "Reset"}]]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_3d_pause"), "Pause"], [_display_key("live_3d_reset"), "Restart Game"]]},
+		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Play 4D"], ["Esc", "Main Menu"]]},
 	]
 
@@ -536,6 +554,7 @@ static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dict
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": live_4d_pointer_helper_items()},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_4d_pause"), "Pause"], [_display_key("live_4d_reset"), "Restart Game"]]},
+		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Replay Demos"], ["Esc", "Main Menu"]]},
 	]
 

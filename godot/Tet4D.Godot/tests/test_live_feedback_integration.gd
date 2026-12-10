@@ -142,7 +142,9 @@ func _app_transactions() -> void:
 		_check(app._live_feedback_router.begin_attempt(command, "direct").is_empty(), "pause cancels feedback immediately")
 		app._toggle_live_pause(mode)
 		hud._set_onboarding_visible(true)
-		_check(app._live_feedback_router.begin_attempt(command, "direct").is_empty(), "guide suspension")
+		app._sync_live_feedback_suspension()
+		# The guide freezes gravity only; the player's own moves keep feedback.
+		_check(hud.onboarding_suspends_live_gameplay() and not app._live_feedback_router.begin_attempt(command, "direct").is_empty(), "guide keeps feedback for player moves")
 		hud._set_onboarding_visible(false)
 		hud._live_interaction_owns_input = true
 		app._sync_live_feedback_suspension()

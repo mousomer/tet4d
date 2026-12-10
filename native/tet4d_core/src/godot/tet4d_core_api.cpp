@@ -427,6 +427,7 @@ void Tet4DCoreApi::_bind_methods() {
     ClassDB::bind_method(D_METHOD("endgame_advance", "seconds"), &Tet4DCoreApi::endgame_advance);
     ClassDB::bind_method(D_METHOD("endgame_snapshot"), &Tet4DCoreApi::endgame_snapshot);
     ClassDB::bind_method(D_METHOD("endgame_retire", "ids"), &Tet4DCoreApi::endgame_retire);
+    ClassDB::bind_method(D_METHOD("endgame_instance_buffer", "copies", "basis", "part", "resize", "capacity"), &Tet4DCoreApi::endgame_instance_buffer);
     ClassDB::bind_method(D_METHOD("endgame_cancel"), &Tet4DCoreApi::endgame_cancel);
 
     ClassDB::bind_method(D_METHOD("get_core_version"), &Tet4DCoreApi::get_core_version);

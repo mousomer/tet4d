@@ -380,6 +380,39 @@
       "persist": true
     },
     {
+      "id": "endgame.boundary_mode",
+      "label": "Game Over Motion",
+      "description": "Keep the current mix of bouncing and escaping blocks, confine every block, or let every block escape. Takes effect at the next game over.",
+      "category": "display",
+      "value_type": "enum",
+      "control_type": "dropdown",
+      "default": "mixed",
+      "options": [
+        {
+          "value": "mixed",
+          "label": "Mixed"
+        },
+        {
+          "value": "confined",
+          "label": "Confined"
+        },
+        {
+          "value": "escape",
+          "label": "Escape"
+        }
+      ],
+      "semantic_owner": "SHELL_PRESENTATION",
+      "accessibility_classification": "accessibility_composable",
+      "runtime_applicability": [
+        "live_2d",
+        "live_3d",
+        "live_4d"
+      ],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true
+    },
+    {
       "id": "environment.background_intensity",
       "label": "World Background Intensity",
       "description": "Adjusts the selected theme's world background without changing the shell palette.",

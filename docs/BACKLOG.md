@@ -1,5 +1,20 @@
 # Tet4D Open Work
 
+## Local AV1–AV8 combined preview
+
+- Slider-restyle fix `a981c79d` and Guide/endgame fix `b5f9b6bf` are integrated
+  into the isolated preview. Guide freezes gravity only; player feedback and
+  terminal motion continue, with existing pause/focus/UI suspension preserved.
+
+- Owner-requested isolated integration combines AV7/AV8 `79e3326f` with Claude's
+  committed HUD reuse, locked-cell opacity and latest design-based text scaling.
+- Scope, source revisions, launch command and playable checklist:
+  `docs/design/combined_av1_av8_preview.md`.
+- Combined automated verification and owner playable acceptance are separate;
+  AV9 maximum-density performance stays open. Owner authorized one squashed
+  draft PR into design, superseding #260; no merge or protected-branch change.
+
+
 - Manifest-pack verification failure, PR #247: local macOS evidence accepted a
   JSON int64 boundary fixture that rounded out of range on Linux. Correct the
   gameplay corpus, enforce JSON-safe integer inputs, retain direct native safety
@@ -60,6 +75,17 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   facts)
 
 ## Active Work
+
+- AV7/AV8 in progress on `codex/av7-av8-boundary-lifecycle`, from design
+  `00027001`: persisted boundary modes (mixed default, confined, escape), linear
+  retirement, hidden-board batch reuse, lifecycle fixtures and rendered resource
+  evidence. Scope/acceptance: `docs/architecture/av7_av8_boundary_lifecycle.md`.
+  Resource evidence: `docs/design/av7_av8_rendered_resources.md` (72 accepted
+  workloads, 216 cleanup cycles; maximum-density 4D remains slow and needs
+  further AV9 throughput/quality work).
+  Owner explicitly authorizes this isolated checkout alongside Claude; master,
+  learning and Claude worktrees remain unchanged. No pairwise collision or
+  hidden source-cell cap is included; visual/capacity acceptance is separate.
 
 - AV6 CI parity repair: keep native trace/export stdout restricted to the
   selected payload; run endgame tests and boundary fixtures in the default full

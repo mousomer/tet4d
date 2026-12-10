@@ -2908,7 +2908,7 @@ Parameters:
 - `title`: `"Interactive Tutorial Stage Plan"` (`string`)
 
 ### `config/ui/gameplay_feedback.json`
-Top-level keys: `completion_pop`, `endgame_release`, `slice_transition`, `version`
+Top-level keys: `completion_pop`, `endgame_boundary_modes`, `endgame_release`, `slice_transition`, `version`
 Parameters:
 - `completion_pop.brightness_gain`: `0.28` (`float`)
 - `completion_pop.fall_duration_ms`: `140.0` (`float`)
@@ -2919,6 +2919,10 @@ Parameters:
 - `completion_pop.static_cue_ms`: `120.0` (`float`)
 - `completion_pop.static_outline_scale`: `1.08` (`float`)
 - `completion_pop.wave_duration_ms`: `300.0` (`float`)
+- `endgame_boundary_modes.confined.minimum_escaping_fraction`: `0.0` (`float`)
+- `endgame_boundary_modes.confined.retained_volume_fraction`: `1.0` (`float`)
+- `endgame_boundary_modes.escape.minimum_escaping_fraction`: `1.0` (`float`)
+- `endgame_boundary_modes.escape.retained_volume_fraction`: `0.0` (`float`)
 - `endgame_release.cell_half_extent`: `0.5` (`float`)
 - `endgame_release.damping_per_second`: `0.0` (`float`)
 - `endgame_release.escape_retire_distance`: `40.0` (`float`)

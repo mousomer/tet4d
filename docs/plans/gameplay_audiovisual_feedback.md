@@ -207,13 +207,17 @@ Amended by the owner (2026-12-08/09; current contract in
 where they differ): every final locked cell enters the effect; at most 10% of
 board volume stays confined and bounces without slowdown (damping 0,
 restitution 1); the remaining cells escape in straight lines and are retired
-once they leave the view. Retirement is a deliberate exit of escaping cells,
-not silent dropping of source cells: no cell is removed, sampled or replaced
-before it leaves. Confined cells never auto-fade. In 4D the selected
+at viewport exit or the configured distance cutoff. Retirement is deliberate,
+not silent sampling: no source cell is omitted or replaced at initialization.
+The distance cutoff does not prove viewport exit. Confined cells never auto-fade. In 4D the selected
 `slice_set.transition` style (`simple`, `fade`, `resize`) controls how cells
 move between slices, in the release and in live play.
 
 ## AV7 — Boundary and rendering modes
+
+Implementation scope and acceptance are recorded in
+`docs/architecture/av7_av8_boundary_lifecycle.md`: persisted confined/escape
+selection alongside the unchanged mixed default, with existing slice styles.
 
 A: board-confined release, retaining the board shell and all physical axes.
 B: screen-wide release, cells escape the board into the available viewport;
@@ -230,6 +234,10 @@ not an assertion that a screen edge is a physical 4D boundary. Preserve
 identity across projection changes or cancel cleanly if unsupported.
 
 ## AV8 — Persistent lifecycle, collisions and resource controls
+
+The AV7/AV8 follow-up uses stable-ID bulk retirement and reuses hidden-board
+and release resources, with repeated-cycle and rendered capacity evidence.
+The provisional 512 figure below is historical sizing, not a runtime cap.
 
 Terminal event occurs once; release begins from the actual final locked cells.
 Reuse the existing terminal lifecycle concept (playing, release, persistent

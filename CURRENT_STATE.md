@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av6-endgame",
+  "branch": "codex/av1-av8-combined-preview",
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-AV6 in isolated av5-follow-up checkout, based on AV5 2618ed19. Owner explicitly allows concurrent work while Claude retains HUD optimization. Native fixed-step cell-extent swept field, continuous signed-basis point mapping, batched terminal release and real app/reset tests implemented. Native build/core and fixture/windowed acceptance pass; rendered baseline captured. Full/canonical outgoing verification and draft delivery remain. Escape, topology seams, pairwise collisions/spin and broad capacity/device acceptance deferred. Master/learning/Claude files/worktree untouched.
+Owner-requested combined local preview: /private/tmp/tet4d-combined-preview, codex/av1-av8-combined-preview. AV1–AV8 base 79e3326f plus Claude HUD reuse be0a9eec, opacity e0974b06/e88454c5/6167f467 and latest design-based scaling 16070094/850fa8fa. Conflicting typography metadata preserves scaling and additive AV7 controls; no new typography design. Plan/test order/launch: docs/design/combined_av1_av8_preview.md. Native rebuild and the full repository gate pass. Final canonical and windowed integration results are recorded on the coordination board; see the preview document for the scope and acceptance boundaries. Claude slider fix a981c79d is integrated; follow-up verification is recorded on the board. Claude Guide fix b5f9b6bf is integrated: Guide freezes gravity while player-command feedback and terminal motion continue; pause/focus/UI guards remain. Integration evidence is recorded on the board. Owner authorized one squashed draft PR into design, superseding #260; runtime sources are unchanged from the verified preview. No merge authorized; Claude worktrees, shared main, master and learning unchanged. AV9 maximum-density throughput and owner visual/listening acceptance remain open.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and

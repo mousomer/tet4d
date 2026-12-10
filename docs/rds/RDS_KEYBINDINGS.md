@@ -268,6 +268,11 @@ dimension and in the Explorer.
    planes (XY, YZ, YW) are Explore-only on `Option+1`–`6`, because in Play they
    would tilt gravity (owner, round 2). Help lists all six planes for Explore 4D
    and names the Explore-only turns on the Play 4D card.
+8. `7` / `8` make locked cells more / less see-through (locked-cell opacity,
+   one 5% registry step per press, held keys repeat) in 2D, 3D and 4D play,
+   also while paused. They are presentation only and bound nowhere else; the
+   Godot shell zooms on `-`/`=`, unlike the inherited Pygame 4D `7`/`8` zoom
+   in section 4.3. See `RDS_MENU_STRUCTURE.md`, "In-game locked-cell opacity".
 
 ## 5. Load, Change, Save Workflow
 

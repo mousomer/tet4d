@@ -187,6 +187,22 @@ func _app_terminal(policy: Dictionary) -> void:
   app._live_command(mode,"reset")
   check(app._renderer._release_state.is_empty(),"real app reset cancels release immediately")
   check(not hud._game_over_banner.visible,"restart hides the banner immediately")
+ # The first-run guide freezes gravity but not the player's moves, so a game
+ # can end with the guide open; that game over must still release its cells.
+ app._start_ordinary_live_mode("live_2d",false,false)
+ app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+ hud._set_onboarding_visible(true)
+ app._sync_live_feedback_suspension()
+ check(hud.onboarding_suspends_live_gameplay(),"guide is open for the guided game")
+ for attempt in 200:
+  if app._live_snapshot_game_over(): break
+  app._live_command("live_2d","hard_drop")
+ check(app._live_snapshot_game_over(),"guided game reaches terminal through player moves")
+ check(not app._renderer._release_state.is_empty(),"game over with the guide open starts release")
+ app._process(0.0)
+ check(not app._renderer._release_suspended,"guide does not freeze the release")
+ hud._set_onboarding_visible(false)
+ app._live_command("live_2d","reset")
  scene.queue_free()
  await tree.process_frame
 

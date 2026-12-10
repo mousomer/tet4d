@@ -4,6 +4,48 @@
 #include <new>
 #include <stdexcept>
 namespace godot {
+PackedFloat32Array Tet4DCoreApi::endgame_instance_buffer(const Array& copies, const Basis& basis,
+                                                       const Transform3D& part, bool resize,
+                                                       int64_t capacity) const {
+    // MultiMesh TRANSFORM_3D uses three row-major vec4s; per-instance RGBA is
+    // the fourth vec4. These 16 floats are an engine format, not a tuning limit.
+    constexpr int stride = 16;
+    PackedFloat32Array buffer;
+    if (!endgame_field_.active || capacity < copies.size() || capacity < 0 ||
+        static_cast<uint64_t>(capacity) > endgame_field_.source_count * 2 ||
+        capacity > std::numeric_limits<int32_t>::max() / stride ||
+        !basis.is_finite() || !part.is_finite())
+        return buffer;
+    if (buffer.resize(capacity * stride) != 0)
+        return {};
+    buffer.fill(0);
+    float* data = buffer.ptrw();
+    for (int64_t index = 0; index < copies.size(); ++index) {
+        if (copies[index].get_type() != Variant::DICTIONARY)
+            return {};
+        const Dictionary copy = copies[index];
+        if (!copy.has("world_position") || copy["world_position"].get_type() != Variant::VECTOR3 ||
+            !copy.has("weight") || (copy["weight"].get_type() != Variant::FLOAT &&
+                                   copy["weight"].get_type() != Variant::INT))
+            return {};
+        const Vector3 position = copy["world_position"];
+        const double weight = copy["weight"];
+        if (!position.is_finite() || !std::isfinite(weight) || weight < 0 || weight > 1)
+            return {};
+        const Transform3D transform = Transform3D(basis * (resize ? weight : 1.0), position) * part;
+        if (!transform.is_finite())
+            return {};
+        float* row = data + index * stride;
+        for (int axis = 0; axis < 3; ++axis) {
+            for (int column = 0; column < 3; ++column)
+                row[axis * 4 + column] = transform.basis.get_column(column)[axis];
+            row[axis * 4 + 3] = transform.origin[axis];
+        }
+        row[12] = row[13] = row[14] = 1.0f;
+        row[15] = resize ? 1.0f : static_cast<float>(weight);
+    }
+    return buffer;
+}
 namespace {
 bool number(const Variant& value) {
     return (value.get_type() == Variant::INT || value.get_type() == Variant::FLOAT) &&

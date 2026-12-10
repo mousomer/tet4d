@@ -8,6 +8,10 @@ owns continuous projection and intact-cell batches.
 
 ## Behaviour
 
+AV7/AV8 extends this delivery with persisted confined/escape selection, stable
+bulk retirement and resource/lifecycle evidence; see
+`av7_av8_boundary_lifecycle.md`. Mixed remains the default described below.
+
 **Every final locked cell enters the effect.** Input is the once-only terminal
 snapshot's exact locked cells, canonical shape and an independent presentation
 seed. Each cell launches with configured speed and radial/random mix; positions
@@ -37,8 +41,10 @@ once it is behind the camera or outside the viewport grown by
 `escape_screen_margin_fraction` (0.1); the native field also retires it beyond
 `escape_retire_distance` (40) cells from the board centre, which covers cells
 receding along the view axis. Retirement is deliberate and applies only to
-escaping cells that have left the view (`endgame_retire` ignores confined
-cells); no source cell is dropped, sampled or replaced before it leaves.
+escaping cells (`endgame_retire` ignores confined cells). The distance cutoff
+is a safety condition and does not prove that the cell is off-screen. No source
+cell is sampled, replaced or omitted at initialization; confined cells are not
+retired by viewport or distance conditions.
 Retired cells are neither simulated nor drawn.
 
 **The selected slice style controls 4D presentation.** In the W-slice view a

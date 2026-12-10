@@ -338,7 +338,7 @@ func _update_p4_visibility() -> void:
 
 func _process(delta: float) -> void:
 	if _renderer != null and not _renderer._release_state.is_empty():
-		_renderer._release_suspended = not _is_live_mode() or _live_mode_paused() or not _explorer_window_focused or (_hud != null and (_hud.onboarding_suspends_live_gameplay() or _hud.live_interaction_owns_input()))
+		_renderer._release_suspended = not _is_live_mode() or _live_mode_paused() or not _explorer_window_focused or (_hud != null and _hud.live_interaction_owns_input())
 	_update_p4_visibility()
 	if _pending_fit_view:
 		_fit_view()
@@ -639,6 +639,10 @@ func _handle_live_input(event: InputEvent) -> bool:
 	if _mode == MODE_LIVE_4D and _practice == null:
 		if _handle_live_4d_camera_input(event) or _handle_live_4d_basis_input(event):
 			return true
+	# Presentation only: allowed while paused or over, never touches gameplay.
+	if _event_action_pressed(event, ["live_locked_opacity_down", "live_locked_opacity_up"]):
+		_hud.step_locked_cell_opacity(1 if event.is_action_pressed("live_locked_opacity_up") else -1)
+		return true
 	if _event_action_pressed(event, ["live_pause", _mode + "_pause"]):
 		_toggle_live_pause(_mode)
 		return true
@@ -2093,8 +2097,11 @@ func _begin_live_feedback_session(mode_name: String) -> void:
 
 func _sync_live_feedback_suspension() -> void:
 	var suspended := not _is_live_mode() or _practice != null or _live_mode_paused() or not _explorer_window_focused or _is_designer_product()
+	# The guide only freezes elapsed time (gravity). Moves the player makes
+	# while it is open still run, so their pops, sounds and endgame release
+	# play as usual; otherwise a game could end in the guide with no release.
 	if _hud != null:
-		suspended = suspended or _hud.onboarding_suspends_live_gameplay() or _hud.live_interaction_owns_input()
+		suspended = suspended or _hud.live_interaction_owns_input()
 	_live_feedback_router.set_suspended(suspended)
 
 
