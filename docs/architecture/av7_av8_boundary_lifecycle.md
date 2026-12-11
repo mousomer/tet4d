@@ -108,3 +108,10 @@ identity global transform without reading an unavailable scene-tree transform.
 A valid Godot descriptor may have zero singleton travel when slice spacing is
 zero; preserve the reference projection in that case. The mapper still rejects
 a zero configured singleton direction and native inputs must remain finite.
+
+The off-tree regression must observe engine diagnostics, not only field liveness:
+Godot can log an unavailable-transform error while returning identity and
+continuing the field. Register a scoped Godot Logger around off-tree execution,
+remove it synchronously, then assert no captured engine/script/shader errors.
+Expected error-path diagnostics from other tests must remain unaffected. An
+isolated mutation that removes the transform guard must fail this assertion.

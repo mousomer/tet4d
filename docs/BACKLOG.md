@@ -1,5 +1,13 @@
 # Tet4D Open Work
 
+## AV9 logger regression and publication
+
+- Capture engine errors only during off-tree rendering through OS.add_logger.
+  The prior liveness-only assertion could pass despite the defect.
+- Isolated mutation fails (exit 1); fixed path passes 9,262 batch assertions.
+- Run the owning canonical shard/outgoing gate, then push codex/av9-recovery as
+  requested. Preserve other branches/checkouts; no merge requested.
+
 ## AV9 durable recovery
 
 - Recover lost AV9 source from the session record into persistent storage.

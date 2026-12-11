@@ -107,4 +107,32 @@ source fallback; `FINAL_BACKUP.json` outside the checkout records its checksum,
 commit and restore-check result. The bundle preserves source history, while the
 native binary is rebuilt with the pinned submodule/toolchain. Human listening,
 cell appearance, boundary approval and other-device acceptance remain open.
-No remote push, PR, merge, or changes to Claude/master/learning are included.
+The initial recovery was local. The subsequent owner-authorized branch push
+is recorded below; no PR, merge or Claude/master/learning changes are requested.
+
+
+## Off-tree logger regression follow-up
+
+The original off-tree liveness assertion was insufficient: Godot returned an
+identity transform and logged an engine error while the field stayed active.
+The regression now installs a Godot 4.7 Logger only around the synchronous
+remove/advance/inspect/cleanup operation. It removes the logger before asserting
+that no engine/script/shader errors were captured; other tests retain their
+expected error handling and shard-wide error policy is unchanged.
+
+Mutation proof under `~/.codex/recovery/av9/evidence/logger-regression` uses an
+isolated project copy, identical new test and identical native binary. Removing
+only the transform guard produces the engine error and exactly one test failure
+(exit 1). The fixed renderer passes all 9,262 assertions (exit 0). `fixed.log`,
+`mutant.log` and `mutation-proof.json` retain the evidence. The owning canonical
+shard must pass with its existing expected-error tests, and outgoing repository
+and publication checks apply to the exact pushed revision.
+
+
+Publication receipt requirements: the final local gate is
+`logger-regression/full-gate.log`; the owning canonical shard is
+`logger-regression/godot-shard0.log`. Both must finish successfully on unchanged
+inputs before publication. `logger-regression/publication.json` records the
+pushed commit and live remote SHA; equality is required. Previous performance,
+integration, native and other-shard evidence is reusable because this follow-up
+changes only the test and documentation, not their runtime/verifier inputs.

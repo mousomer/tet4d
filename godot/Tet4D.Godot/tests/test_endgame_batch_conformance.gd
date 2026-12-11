@@ -2,6 +2,14 @@ extends RefCounted
 const Model = preload("res://scripts/presentation/board_presentation_model.gd")
 const Basis4D = preload("res://scripts/presentation/slice_basis_4d.gd")
 const Orientation = preload("res://scripts/presentation/slice_local_orientation.gd")
+class ScopedEngineErrors extends Logger:
+	var errors: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != Logger.ERROR_TYPE_WARNING:
+			errors.append("%s: %s" % [code, rationale])
+
+
 var failures: Array = []
 var checks := 0
 
@@ -154,9 +162,14 @@ func _camera_and_lifecycle(fixture: Dictionary, policy: Dictionary, singleton: V
 	renderer.cancel_endgame()
 	check(not renderer.endgame_active() and renderer._release_state.is_empty(), "cancel clears active state and inspection cache")
 	check(renderer.begin_endgame(snapshot), "off-tree regression starts from a configured renderer")
+	var engine_errors := ScopedEngineErrors.new()
+	OS.add_logger(engine_errors)
 	tree.root.remove_child(renderer)
 	renderer.advance_endgame(float(policy.fixed_step_seconds))
-	check(renderer.endgame_active() and renderer._release_state.get("ok", false), "off-tree batch rendering preserves the field without a camera")
+	var field_preserved: bool = renderer.endgame_active() and renderer._release_state.get("ok", false)
 	renderer.cancel_endgame()
 	renderer.free()
+	OS.remove_logger(engine_errors)
+	check(field_preserved, "off-tree batch rendering preserves the field without a camera")
+	check(engine_errors.errors.is_empty(), "off-tree rendering logged engine errors: %s" % engine_errors.errors)
 	await tree.process_frame
