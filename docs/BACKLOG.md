@@ -1,23 +1,13 @@
 # Tet4D Open Work
 
-## AV9 logger regression and publication
+## AV9 acceptance and review
 
-- Capture engine errors only during off-tree rendering through OS.add_logger.
-  The prior liveness-only assertion could pass despite the defect.
-- Isolated mutation fails (exit 1); fixed path passes 9,262 batch assertions.
-- Run the owning canonical shard/outgoing gate, then push codex/av9-recovery as
-  requested. Preserve other branches/checkouts; no merge requested.
-
-## AV9 durable recovery
-
-- Recover lost AV9 source from the session record into persistent storage.
-- Scope, acceptance and evidence limits: `docs/design/av9_recovery.md`.
-- Fresh native/focused and resource evidence is back: 9,261 batch checks, 38
-  validators, 72 workloads/216 cycles, max 4D p95 24.411–25.707ms, full rendered
-  integration slice. Remaining verifier receipts require successful completion
-  markers under persistent recovery storage; historical results are not reused.
-- Keep source/worktree/bundles outside temporary storage. Explicit game bootstrap
-  launch and backup-restore requirements are recorded in the recovery report.
+- Owner sound/appearance acceptance remains open.
+- Other-device acceptance remains open; same-device automated evidence does not
+  establish acceptance on other hardware.
+- Remote CI and review of PR #262 remain open:
+  https://github.com/mousomer/tet4d/pull/262.
+- Scope and evidence limits: `docs/design/av9_recovery.md`.
 
 
 ## Local AV1–AV8 combined preview
