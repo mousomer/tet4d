@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av1-av8-combined-preview",
+  "branch": "codex/av9-recovery",
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-Owner-requested combined local preview: /private/tmp/tet4d-combined-preview, codex/av1-av8-combined-preview. AV1–AV8 base 79e3326f plus Claude HUD reuse be0a9eec, opacity e0974b06/e88454c5/6167f467 and latest design-based scaling 16070094/850fa8fa. Conflicting typography metadata preserves scaling and additive AV7 controls; no new typography design. Plan/test order/launch: docs/design/combined_av1_av8_preview.md. Native rebuild and the full repository gate pass. Final canonical and windowed integration results are recorded on the coordination board; see the preview document for the scope and acceptance boundaries. Claude slider fix a981c79d is integrated; follow-up verification is recorded on the board. Claude Guide fix b5f9b6bf is integrated: Guide freezes gravity while player-command feedback and terminal motion continue; pause/focus/UI guards remain. Integration evidence is recorded on the board. Owner authorized one squashed draft PR into design, superseding #260; runtime sources are unchanged from the verified preview. No merge authorized; Claude worktrees, shared main, master and learning unchanged. AV9 maximum-density throughput and owner visual/listening acceptance remain open.
+Owner requests push of codex/av9-recovery and correction of the off-tree regression. Scoped OS.add_logger now captures errors during off-tree execution and is removed synchronously. A project copy with only the transform guard reverted fails (exit 1); fixed renderer passes 9,262 checks (exit 0). Evidence: ~/.codex/recovery/av9/evidence/logger-regression. Run the owning canonical Godot shard and exact outgoing repository/publication checks before push. Prior recovered runtime performance/integration receipts remain source-matched; runtime code/native binary are unchanged in this follow-up. No merge or master/learning/Claude edits. Durable source, bundle restore proof and explicit game-bootstrap launch are in docs/design/av9_recovery.md. Human/other-device acceptance remains separate.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -120,11 +120,11 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 6.08` (`low`)
+- `tech_debt.score = 6.09` (`low`)
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.17`
+1. `delivery_size_pressure = 3.18`
 2. `code_balance = 1.91`
 <!-- END GENERATED:current_state_metric_snapshot -->
 

@@ -70,3 +70,48 @@ sizes using the AV0 capacity owner. Failed or unavailable capacity measurements
 remain explicit; frame intervals are not GPU execution time or input latency.
 Full repository/native and canonical Godot verification remain required. Owner
 visual approval of each mode and broad device acceptance remain separate.
+
+## AV9 measured batch execution
+
+Maximum-density profiling separates physics/snapshot export, projection/grouping
+and GPU-buffer packing. The measured baseline retained all 20,736 fixture cells;
+most CPU time was repeated per-part Dictionary decoding and per-cell projection.
+AV9 batches those operations without changing EndgameField, its policy, timestep,
+launch velocities, damping, bounce rules or source order/identities.
+
+Godot continues to own projection: it supplies validated signed axis slots,
+visible center/cell size, local orientation, existing ordered slice anchors and
+singleton travel to a thin native batch evaluator. The evaluator executes the
+same centered-point and adjacent-slice weight formula as the retained Godot
+`render_continuous_layers` oracle. It chooses no topology, layout or camera.
+Viewport retirement still uses the supplied Godot camera's own behind/unproject
+queries and the same expanded rectangle, before simple-mode nearest-copy choice.
+No sampling, LOD, new cap, interpolation policy or motion timing change is allowed.
+
+Projection returns packed positions/float64 weights per color in source order.
+One packing call decodes each group once and produces every existing mesh-part
+buffer. The old single-part API and snapshot/advance accessors remain compatible.
+The renderer advances the same native field in place and snapshots lazily for
+inspection; hot-path active checks must not force a full cell Dictionary export.
+A diagnostic snapshot always reflects the current native state. Cancellation,
+unsupported projection and resize/basis behavior keep their existing contracts.
+
+Conformance must compare batch copies and packed buffers to the retained Godot
+and native reference APIs for 2D/3D/4D, signed bases, singleton/multiple slices,
+all three transition styles, escaped points and invalid inputs. Rendered before/
+after profiling retains every source identity and the same fixed simulation step.
+Full native/Godot gates and remaining AV9 matrix/lifecycle tests remain required;
+human listening/appearance and untested devices are reported separately.
+
+Recovery compatibility checks: an off-tree renderer has no camera and must use
+identity global transform without reading an unavailable scene-tree transform.
+A valid Godot descriptor may have zero singleton travel when slice spacing is
+zero; preserve the reference projection in that case. The mapper still rejects
+a zero configured singleton direction and native inputs must remain finite.
+
+The off-tree regression must observe engine diagnostics, not only field liveness:
+Godot can log an unavailable-transform error while returning identity and
+continuing the field. Register a scoped Godot Logger around off-tree execution,
+remove it synchronously, then assert no captured engine/script/shader errors.
+Expected error-path diagnostics from other tests must remain unaffected. An
+isolated mutation that removes the transform guard must fail this assertion.

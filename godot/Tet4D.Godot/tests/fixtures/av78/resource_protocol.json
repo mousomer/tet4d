@@ -32,5 +32,6 @@
     "maximum_sparse"
   ],
   "step_seconds": 0.016666666666666666,
-  "case_timeout_seconds": 900.0
+  "case_timeout_seconds": 900.0,
+  "cleanup_frames": 12
 }

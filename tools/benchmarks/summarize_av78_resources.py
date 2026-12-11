@@ -25,6 +25,17 @@ def summarize_document(document: dict) -> list[dict]:
     for row in rows:
         if row.get("native_hash_unchanged") is not True:
             raise ValueError("Native hash changed or was not verified")
+        if any(
+            row.get(key) is not True
+            for key in (
+                "identities_unique",
+                "identities_in_source",
+                "source_count_unchanged",
+            )
+        ):
+            raise ValueError("Missing or invalid source-identity evidence")
+        if row["mode"] == "confined" and row["remaining_cells"] != row["source_cells"]:
+            raise ValueError("Confined field lost source identities")
         cycles = row["cycles"]
         if len(cycles) != int(protocol["lifecycle_cycles"]) or any(
             c["before_nodes"] != c["after_nodes"]

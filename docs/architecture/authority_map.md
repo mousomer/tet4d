@@ -236,3 +236,9 @@ AV7/AV8 extends the same AE-0057 boundary through
 `av7_av8_boundary_lifecycle.md`: config selects confined/mixed/escape policies,
 Godot persists the choice and owns projection/lifecycle, and native retirement
 preserves stable source identities. No new gameplay or topology authority.
+
+AV9 executes Godot-owned continuous projection descriptors and multi-part buffer
+packing in the thin native adapter for AE-0057. Godot retains the formulas,
+layout/basis/camera choices and the reference oracle; native field integration
+is unchanged. Batch conformance and lazy snapshot compatibility are defined in
+`av7_av8_boundary_lifecycle.md`; no gameplay/Explorer/Python authority transfer.

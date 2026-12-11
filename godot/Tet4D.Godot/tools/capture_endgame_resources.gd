@@ -9,7 +9,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 3 or DisplayServer.get_name() == "headless":
+	var owner := OS.get_environment("TET4D_AV9_STATE_ROOT").simplify_path().trim_suffix("/")
+	if args.size() != 3 or DisplayServer.get_name() == "headless" or owner.is_empty() or not OS.get_user_data_dir().simplify_path().begins_with(owner + "/"):
 		push_error("Use a rendered window: -- performance_boards.json board_id output.json")
 		quit(2)
 		return
@@ -35,7 +36,10 @@ func _run() -> void:
 	var rows: Array = []
 	for variant in protocol.layouts.size():
 		var requested: Array = protocol.window_sizes[variant % protocol.window_sizes.size()]
+		hud._settings_store.set_value("display.windowed_size", requested)
+		hud._apply_window_mode("windowed")
 		root.size = Vector2i(int(requested[0]), int(requested[1]))
+		root.content_scale_size = root.size
 		for mode in protocol.boundary_modes:
 			var setup: Dictionary = hud.configured_live_setup("live_%dd" % int(chosen.dimension))
 			setup.board_shape = chosen.shape.map(func(value): return int(value))
@@ -51,6 +55,11 @@ func _run() -> void:
 			var profile = app._presentation_profile.with_overrides({"display.cockpit_layout": protocol.layouts[variant], "endgame.boundary_mode": mode, "accessibility.reduced_motion": false})
 			app.apply_presentation_profile(profile)
 			hud._set_onboarding_visible(false)
+			await process_frame
+			if root.size != Vector2i(int(requested[0]), int(requested[1])):
+				push_error("Measured window differs from requested fixture")
+				quit(3)
+				return
 			var renderer = app._renderer
 			renderer.set_process(false)
 			var snapshot: Dictionary = app._current_snapshot.duplicate(true)
@@ -70,6 +79,7 @@ func _run() -> void:
 					push_error("Release failed")
 					quit(3)
 					return
+				var initial_count: int = renderer._release_state.cells.size() if enabled else 0
 				for frame in int(protocol.warmup_frames): await process_frame
 				var started := Time.get_ticks_usec()
 				var previous := started
@@ -84,6 +94,11 @@ func _run() -> void:
 					samples += 1
 				row["remaining_cells" if enabled else "ordinary_nodes"] = renderer._release_state.cells.size() if enabled else int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 				if enabled:
+					var state: Dictionary = renderer._release_state
+					var ids: Array = state.cells.map(func(cell): return int(cell.id))
+					row.identities_unique = ids.size() == _unique_ids(ids).size()
+					row.identities_in_source = ids.all(func(id): return id >= 0 and id < chosen.locked_cells.size())
+					row.source_count_unchanged = initial_count == chosen.locked_cells.size()
 					row.release_batches = renderer._release_batches.size()
 					row.rss_kib = _rss_kib()
 					root.get_texture().get_image().save_png(output.get_basename() + "_" + str(variant) + "_" + str(mode) + ".png")
@@ -103,10 +118,15 @@ func _run() -> void:
 			file.store_string(JSON.stringify({"engine": Engine.get_version_info(), "protocol": protocol, "results": rows}, "  ") + "\n")
 			file.close()
 	scene.queue_free()
-	await process_frame
+	for frame in int(protocol.cleanup_frames): await process_frame
 	quit()
 
 func _rss_kib() -> int:
 	var lines: Array = []
 	if OS.execute("ps", PackedStringArray(["-o", "rss=", "-p", str(OS.get_process_id())]), lines) != 0: return -1
 	return int(str(lines[0]).strip_edges()) if not lines.is_empty() else -1
+
+func _unique_ids(ids: Array) -> Dictionary:
+	var result := {}
+	for id in ids: result[id] = true
+	return result

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const TEST_SCRIPTS := [
+	"res://tests/test_endgame_batch_conformance.gd",
 	"res://tests/test_endgame_release.gd",
 	"res://tests/test_endgame_boundary_lifecycle.gd",
 	"res://tests/test_slice_transition.gd",

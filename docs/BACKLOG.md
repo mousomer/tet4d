@@ -1,5 +1,15 @@
 # Tet4D Open Work
 
+## AV9 acceptance and review
+
+- Owner sound/appearance acceptance remains open.
+- Other-device acceptance remains open; same-device automated evidence does not
+  establish acceptance on other hardware.
+- Remote CI and review of PR #262 remain open:
+  https://github.com/mousomer/tet4d/pull/262.
+- Scope and evidence limits: `docs/design/av9_recovery.md`.
+
+
 ## Local AV1–AV8 combined preview
 
 - Slider-restyle fix `a981c79d` and Guide/endgame fix `b5f9b6bf` are integrated

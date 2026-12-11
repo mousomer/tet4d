@@ -115,8 +115,24 @@ var _surface_charts: Node3D
 var _grid: GridRenderer
 var _grid_root: Node3D
 var _release_api
+var _release_profile_enabled := false
+var _release_profile: Dictionary = {}
 var _release_policy: Dictionary = {}
-var _release_state: Dictionary = {}
+var _release_state_cache: Dictionary = {}
+var _release_state_dirty := false
+var _release_state: Dictionary:
+	get:
+		if _release_state_dirty and _release_api != null:
+			_release_state_cache = _release_api.endgame_snapshot()
+			_release_state_dirty = false
+		return _release_state_cache
+	set(value):
+		_release_state_cache = value
+		_release_state_dirty = false
+
+func endgame_active() -> bool:
+	return _release_api != null and _release_api.endgame_active()
+
 var _release_root: Node3D
 var _release_batches: Dictionary = {}
 var _release_parts: Dictionary = {}
@@ -139,11 +155,13 @@ func begin_endgame(snapshot: Dictionary) -> bool:
 		return false
 	_release_shape = snapshot.board_shape.duplicate()
 	for cell in snapshot.locked_cells:
-		_release_sources[int(cell.color_id)] = cell.duplicate(true)
+		_release_sources[int(cell.color_id)] = cell
+	for color_id in _release_sources:
+		_release_sources[color_id] = _release_sources[color_id].duplicate(true)
 	_release_root = _ensure_child("EndgameRelease")
 	_release_suspended = false
 	_draw_endgame()
-	return not _release_state.is_empty()
+	return endgame_active()
 
 func cancel_endgame(_generation: int = 0, reason: String = "") -> void:
 	if reason == "suspended":
@@ -151,7 +169,7 @@ func cancel_endgame(_generation: int = 0, reason: String = "") -> void:
 		return
 	if _release_api != null: _release_api.endgame_cancel()
 	_release_api = null
-	_release_state.clear()
+	_release_state = {}
 	_release_parts.clear()
 	_release_batches.clear()
 	_release_sources.clear()
@@ -165,15 +183,19 @@ func cancel_endgame(_generation: int = 0, reason: String = "") -> void:
 	set_isolated_slice(isolated_slice)
 
 func advance_endgame(delta: float) -> void:
-	if _release_state.is_empty() or _release_suspended: return
-	_release_state = _release_api.endgame_advance(delta)
-	if not _release_state.get("ok", false):
+	if not endgame_active() or _release_suspended: return
+	var started := Time.get_ticks_usec() if _release_profile_enabled else 0
+	var advanced: bool = _release_api.endgame_advance_in_place(delta)
+	_release_state_dirty = true
+	if _release_profile_enabled: _release_profile.native_us = Time.get_ticks_usec() - started
+	if not advanced:
 		cancel_endgame()
 		return
 	_draw_endgame()
 
 func _draw_endgame() -> void:
-	if _release_state.is_empty(): return
+	var started := Time.get_ticks_usec() if _release_profile_enabled else 0
+	if not endgame_active(): return
 	var step: Array = _release_policy.get("single_slice_anchor_step", [])
 	if step.size() != 3:
 		cancel_endgame()
@@ -186,30 +208,20 @@ func _draw_endgame() -> void:
 	var view_rect := get_viewport().get_visible_rect() if camera != null else Rect2()
 	var margin := float(_release_policy.escape_screen_margin_fraction)
 	view_rect = view_rect.grow_individual(view_rect.size.x * margin, view_rect.size.y * margin, view_rect.size.x * margin, view_rect.size.y * margin)
-	var gone: Array = []
-	for cell in _release_state.cells:
-		var color_id := int(cell.color_id)
-		var mapped: Dictionary = _presentation.render_continuous_layers(cell.position, singleton)
-		if not mapped.get("ok", false):
+	var context: Dictionary = _presentation.continuous_projection_context(singleton, _slice_transition == "simple")
+	var projected: Dictionary = _release_api.endgame_render_groups(context, camera, view_rect, global_transform if camera != null else Transform3D.IDENTITY)
+	if not projected.get("ok", false):
+		cancel_endgame()
+		return
+	groups = projected.groups
+	if _release_profile_enabled: _release_profile.mapping_us = Time.get_ticks_usec() - started
+	if not projected.gone.is_empty():
+		_release_api.endgame_retire_in_place(projected.gone)
+		if not endgame_active():
 			cancel_endgame()
 			return
-		if camera != null and cell.get("escaping", false):
-			var visible := false
-			for copy in mapped.copies:
-				var world: Vector3 = to_global(copy.world_position)
-				visible = visible or (not camera.is_position_behind(world) and view_rect.has_point(camera.unproject_position(world)))
-			if not visible:
-				gone.append(cell.id)
-				continue
-		var copies: Array = mapped.copies
-		if _slice_transition == "simple":
-			# Simple: the cell sits wholly in its nearest slice and jumps between them.
-			var nearest: Array = copies.filter(func(copy): return copy.weight >= 0.5).map(func(copy): return {"world_position": copy.world_position, "weight": 1.0})
-			copies = nearest.slice(0, 1)
-		if not groups.has(color_id): groups[color_id] = []
-		groups[color_id].append_array(copies)
-	if not gone.is_empty():
-		_release_state = _release_api.endgame_retire(gone)
+		_release_state_dirty = true
+	var packed := Time.get_ticks_usec() if _release_profile_enabled else 0
 	for key in _release_batches:
 		_release_batches[key].multimesh.visible_instance_count = 0
 	for color_id in groups:
@@ -230,6 +242,8 @@ func _draw_endgame() -> void:
 			template.free()
 			_release_parts[color_id] = parts
 		var parts: Array = _release_parts[color_id]
+		var transforms: Array = []
+		var capacities: Array = []
 		for part_index in parts.size():
 			var part: Dictionary = parts[part_index]
 			var key := str(color_id) + "/" + str(part_index)
@@ -244,16 +258,18 @@ func _draw_endgame() -> void:
 				_release_root.add_child(batch)
 				_release_batches[key] = batch
 			var batch: MultiMeshInstance3D = _release_batches[key]
-			var count: int = groups[color_id].size()
+			var count: int = groups[color_id].positions.size()
 			if batch.multimesh.instance_count < count: batch.multimesh.instance_count = count
 			batch.multimesh.visible_instance_count = count
-			# One engine buffer upload per mesh part; projection/appearance stay here,
-			# while the thin native adapter packs the existing transforms and colors.
-			var buffer: PackedFloat32Array = _release_api.endgame_instance_buffer(groups[color_id], _presentation.local_render_basis(), part.transform, _slice_transition == "resize", batch.multimesh.instance_count)
-			if buffer.is_empty() and count > 0:
-				cancel_endgame()
-				return
-			batch.multimesh.buffer = buffer
+			transforms.append(part.transform)
+			capacities.append(batch.multimesh.instance_count)
+		var buffers: Array = _release_api.endgame_instance_buffers(groups[color_id].positions, groups[color_id].weights, _presentation.local_render_basis(), transforms, capacities, _slice_transition == "resize")
+		if buffers.size() != parts.size():
+			cancel_endgame()
+			return
+		for part_index in parts.size():
+			_release_batches[str(color_id) + "/" + str(part_index)].multimesh.buffer = buffers[part_index]
+	if _release_profile_enabled: _release_profile.buffers_us = Time.get_ticks_usec() - packed
 	_cell_root.visible = false
 	if _board_batch_root != null: _board_batch_root.visible = false
 
@@ -305,7 +321,7 @@ func _acquire_board_cell(key: String) -> Dictionary:
 	return {"node": node, "fresh": pool.size() == 1}
 
 func _sync_board_batches() -> void:
-	if not _release_state.is_empty(): return
+	if endgame_active(): return
 	if _board_batch_root == null: _board_batch_root = _ensure_child("BoardBatches")
 	for batch in _board_batches.values(): batch.multimesh.visible_instance_count = 0
 	for key in _board_pool:
@@ -501,7 +517,7 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 	if _completion_timeline.active() and not _completion_context_matches(snapshot):
 		cancel_completion()
 		_release_completion_pool()
-	if not _release_state.is_empty() and (snapshot.get("board_shape", []) != _release_shape or not snapshot.get("game_over", false)): cancel_endgame()
+	if endgame_active() and (snapshot.get("board_shape", []) != _release_shape or not snapshot.get("game_over", false)): cancel_endgame()
 	var case_id := str(snapshot.get("case_id", ""))
 	var frame_index := int(snapshot.get("frame_index", 0))
 	if case_id != _last_case_id or frame_index < _last_frame_index:
@@ -626,7 +642,7 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 	_update_slice_move(snapshot, is_live_4d, active_records)
 	set_isolated_slice(isolated_slice)
 	_refresh_settled_weights(true)
-	if not _release_state.is_empty(): _draw_endgame()
+	if endgame_active(): _draw_endgame()
 	_render_markers_and_particles(snapshot, next_snapshot, alpha, probe_before_material, probe_after_material, event_material)
 
 
@@ -917,7 +933,7 @@ func _edge_weight() -> float:
 # the view direction in board space, so they follow camera orbit and
 # presentation rotation without frame-time state.
 func _refresh_settled_weights(force: bool = false) -> void:
-	if _cell_root == null or not _release_state.is_empty():
+	if _cell_root == null or endgame_active():
 		return
 	var view := _board_view_direction()
 	if not force and view.is_equal_approx(_settled_weight_view):

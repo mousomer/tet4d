@@ -28,6 +28,9 @@ def document():
                 "release_batches": 1,
                 "rss_kib": 100,
                 "native_hash_unchanged": True,
+                "identities_unique": True,
+                "identities_in_source": True,
+                "source_count_unchanged": True,
                 "cycles": [
                     {
                         "before_nodes": 3,
@@ -80,4 +83,26 @@ def test_incomplete_or_failed_evidence_is_never_accepted(mutation):
     else:
         row["cycles"][0]["retained_cells"] = 1
     with pytest.raises(ValueError):
+        summarize_document(value)
+
+
+@pytest.mark.parametrize(
+    "key", ["identities_unique", "identities_in_source", "source_count_unchanged"]
+)
+@pytest.mark.parametrize("missing", [False, True])
+def test_invalid_or_missing_identity_evidence_is_rejected(key, missing):
+    value = document()
+    if missing:
+        value["results"][0].pop(key)
+    else:
+        value["results"][0][key] = False
+    with pytest.raises(ValueError, match="identity"):
+        summarize_document(value)
+
+
+def test_confined_field_must_retain_every_source_identity():
+    value = document()
+    value["protocol"]["boundary_modes"] = ["confined"]
+    value["results"][0]["mode"] = "confined"
+    with pytest.raises(ValueError, match="lost source identities"):
         summarize_document(value)
