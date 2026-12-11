@@ -20,14 +20,14 @@ storage. A historical green report cannot replace the missing raw records.
 
 - Reconstruct the recorded AV9 acceptance runners, fixtures and batch execution.
 - Keep gameplay, physics, tuning, animation timings and source identities intact.
-- Use `/Users/omer/.codex/worktrees/av9-recovery/tet4d`, backed by the independent
-  `/Users/omer/.codex/recovery/av9/repository` repository.
+- Use `~/.codex/worktrees/av9-recovery/tet4d`, backed by the independent
+  `~/.codex/recovery/av9/repository` repository.
 - Save a separately verifiable Git bundle in persistent storage before handoff.
 - Rebuild the native extension and rerun required acceptance; historical green
   reports and timings do not establish fresh acceptance after loss of raw data.
 - Leave the main checkout, master, learning and Claude worktrees unchanged.
 
-The recovery record is `/Users/omer/.codex/recovery/av9`: extracted, indexed
+The recovery record is `~/.codex/recovery/av9`: extracted, indexed
 session operations and a guarded replay log. Reconstruction executes only
 selected repository-relative file edits; old shell commands, network actions,
 process termination and temporary profile writes are not replayed. Production

@@ -197,4 +197,4 @@ evidence is recorded in docs/reports/av5. Final canonical/outgoing gates precede
 stacked draft publication.
 Master/learning/main/Claude worktrees remain unchanged.
 
-AV9 recovery: codex/av9-recovery at /Users/omer/.codex/worktrees/av9-recovery/tet4d; independent persistent repository and recovery records at /Users/omer/.codex/recovery/av9. Reconstructed recorded source edits on e893b1f5; 38 Python evidence validators pass. Old temporary checkout/raw acceptance data lost; native rebuild and fresh acceptance remain. Recovery contract: docs/design/av9_recovery.md. Main/master/learning/Claude worktrees unchanged.
+AV9 recovery: codex/av9-recovery at ~/.codex/worktrees/av9-recovery/tet4d; independent persistent repository and recovery records at ~/.codex/recovery/av9. Reconstructed recorded source edits on e893b1f5; 38 Python evidence validators pass. Old temporary checkout/raw acceptance data lost; native rebuild and fresh acceptance remain. Recovery contract: docs/design/av9_recovery.md. Main/master/learning/Claude worktrees unchanged.

@@ -3,7 +3,7 @@
 Owner: `docs/plans/gameplay_audiovisual_feedback.md#av9--integration-and-acceptance`
 and `docs/architecture/gameplay_feedback_transition_contract.md`.
 Base: merged design `e893b1f5` (AV1–AV8 and completed Claude fixes).
-Branch: `codex/av9-recovery`; checkout `/Users/omer/.codex/worktrees/av9-recovery/tet4d`.
+Branch: `codex/av9-recovery`; checkout `~/.codex/worktrees/av9-recovery/tet4d`.
 
 Recovery notice: the old temporary repository and raw results were lost after
 reboot. This source is reconstructed from the session record; fresh acceptance
