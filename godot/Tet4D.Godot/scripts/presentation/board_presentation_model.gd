@@ -176,3 +176,21 @@ func render_continuous_layers(point: Array, singleton_step: Vector3) -> Dictiona
 		if layer >= 0 and layer < count and weight > 0.0:
 			copies.append({"world_position": local + projection.mapper.slice_anchor(layer), "weight": weight})
 	return {"ok": true, "copies": copies}
+
+
+# Godot owns this descriptor; native code only evaluates its prepared arithmetic.
+# Retain render_continuous_layers above as the conformance oracle.
+func continuous_projection_context(singleton_step: Vector3, simple: bool) -> Dictionary:
+	var mapper = projection.mapper
+	var zero: Array = []
+	for axis in dimension: zero.append(0.0)
+	if not mapper.decompose_continuous_point(zero, dimension, singleton_step).get("ok", false): return {}
+	var slots: Array = mapper._basis.slots() if dimension == 4 else ([1, 2, 0] if dimension == 2 else [1, 2, 3])
+	var geometry = mapper._local_geometry
+	var center := Vector3((float(geometry.local_dimensions[0]) - 1.0) * 0.5, (float(geometry.local_dimensions[1]) - 1.0) * 0.5, (float(geometry.local_dimensions[2]) - 1.0) * 0.5)
+	var anchors := PackedVector3Array()
+	for layer in mapper.current_layer_count() if dimension == 4 else 1:
+		anchors.append(mapper.slice_anchor(layer) if dimension == 4 else Vector3.ZERO)
+	var travel: Vector3 = singleton_step * mapper.slice_stride
+	travel.y += travel.x * mapper.layer_layout.screen_row_y_per_world_x
+	return {"slots": PackedInt32Array(slots), "shape": PackedInt32Array(projection.board_shape), "center": center, "scale": geometry.cell_size, "basis": local_render_basis(), "anchors": anchors, "travel": travel, "simple": simple}

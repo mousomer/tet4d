@@ -120,11 +120,11 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 6.08` (`low`)
+- `tech_debt.score = 6.09` (`low`)
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.17`
+1. `delivery_size_pressure = 3.18`
 2. `code_balance = 1.91`
 <!-- END GENERATED:current_state_metric_snapshot -->
 
@@ -196,3 +196,5 @@ falling, native cleanup event and delayed celebration are implemented; rendered
 evidence is recorded in docs/reports/av5. Final canonical/outgoing gates precede
 stacked draft publication.
 Master/learning/main/Claude worktrees remain unchanged.
+
+AV9 recovery: codex/av9-recovery at /Users/omer/.codex/worktrees/av9-recovery/tet4d; independent persistent repository and recovery records at /Users/omer/.codex/recovery/av9. Reconstructed recorded source edits on e893b1f5; 38 Python evidence validators pass. Old temporary checkout/raw acceptance data lost; native rebuild and fresh acceptance remain. Recovery contract: docs/design/av9_recovery.md. Main/master/learning/Claude worktrees unchanged.

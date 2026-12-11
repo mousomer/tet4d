@@ -428,6 +428,11 @@ void Tet4DCoreApi::_bind_methods() {
     ClassDB::bind_method(D_METHOD("endgame_snapshot"), &Tet4DCoreApi::endgame_snapshot);
     ClassDB::bind_method(D_METHOD("endgame_retire", "ids"), &Tet4DCoreApi::endgame_retire);
     ClassDB::bind_method(D_METHOD("endgame_instance_buffer", "copies", "basis", "part", "resize", "capacity"), &Tet4DCoreApi::endgame_instance_buffer);
+    ClassDB::bind_method(D_METHOD("endgame_render_groups", "context", "camera", "view_rect", "global"), &Tet4DCoreApi::endgame_render_groups);
+    ClassDB::bind_method(D_METHOD("endgame_instance_buffers", "positions", "weights", "basis", "parts", "capacities", "resize"), &Tet4DCoreApi::endgame_instance_buffers);
+    ClassDB::bind_method(D_METHOD("endgame_advance_in_place", "seconds"), &Tet4DCoreApi::endgame_advance_in_place);
+    ClassDB::bind_method(D_METHOD("endgame_active"), &Tet4DCoreApi::endgame_active);
+    ClassDB::bind_method(D_METHOD("endgame_retire_in_place", "ids"), &Tet4DCoreApi::endgame_retire_in_place);
     ClassDB::bind_method(D_METHOD("endgame_cancel"), &Tet4DCoreApi::endgame_cancel);
 
     ClassDB::bind_method(D_METHOD("get_core_version"), &Tet4DCoreApi::get_core_version);

@@ -337,7 +337,7 @@ func _update_p4_visibility() -> void:
 
 
 func _process(delta: float) -> void:
-	if _renderer != null and not _renderer._release_state.is_empty():
+	if _renderer != null and _renderer.endgame_active():
 		_renderer._release_suspended = not _is_live_mode() or _live_mode_paused() or not _explorer_window_focused or (_hud != null and _hud.live_interaction_owns_input())
 	_update_p4_visibility()
 	if _pending_fit_view:

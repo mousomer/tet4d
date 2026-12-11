@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -45,6 +46,8 @@ def run(godot: Path, output: Path, board_ids: list[str] | None = None) -> bool:
         "tools/benchmarks/run_av78_resources.py",
         "godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd",
         "godot/Tet4D.Godot/scripts/presentation/endgame_release_policy.gd",
+        "godot/Tet4D.Godot/scripts/presentation/board_presentation_model.gd",
+        "godot/Tet4D.Godot/scripts/rendering/trace_coordinate_mapper.gd",
         "godot/Tet4D.Godot/tools/capture_endgame_resources.gd",
         "godot/Tet4D.Godot/tests/fixtures/av78/resource_protocol.json",
     ]
@@ -72,7 +75,18 @@ def run(godot: Path, output: Path, board_ids: list[str] | None = None) -> bool:
         "boundary": "Synthetic rendered load; not reachable gameplay, device-wide acceptance or GPU latency.",
     }
     (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
-    env = {**os.environ, "HOME": str(output / "home")}
+    home = output / "home"
+    env = dict(
+        os.environ,
+        HOME=str(home),
+        USERPROFILE=str(home),
+        APPDATA=str(home / "appdata"),
+        LOCALAPPDATA=str(home / "localappdata"),
+        XDG_CONFIG_HOME=str(home / "config"),
+        XDG_CACHE_HOME=str(home / "cache"),
+        XDG_DATA_HOME=str(home / "data"),
+        TET4D_AV9_STATE_ROOT=str(output),
+    )
     (output / "home").mkdir()
     results = []
     for board in boards:
@@ -81,6 +95,9 @@ def run(godot: Path, output: Path, board_ids: list[str] | None = None) -> bool:
         result = _measure_group(
             [
                 str(godot),
+                "--audio-driver",
+                "Dummy",
+                "--windowed",
                 "--path",
                 str(ROOT / "godot/Tet4D.Godot"),
                 "--script",
@@ -94,6 +111,13 @@ def run(godot: Path, output: Path, board_ids: list[str] | None = None) -> bool:
             output / f"{board['id']}.log",
             float(protocol["case_timeout_seconds"]),
         )
+        log = (output / f"{board['id']}.log").read_text()
+        if re.search(
+            r"^(SCRIPT ERROR:|ERROR:|WARNING:.*(?:leaked|resources still in use))",
+            log,
+            re.MULTILINE,
+        ):
+            result["failure"] = "Engine error or teardown leak; see process log"
         result.update(
             {"fixture": board["id"], "source_cells": len(board["locked_cells"])}
         )

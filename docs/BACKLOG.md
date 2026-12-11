@@ -1,5 +1,12 @@
 # Tet4D Open Work
 
+## AV9 durable recovery
+
+- Recover lost AV9 source from the session record into persistent storage.
+- Scope, acceptance and evidence limits: `docs/design/av9_recovery.md`.
+- Prior `/private/tmp` raw results are lost; rerun verification before handoff.
+
+
 ## Local AV1–AV8 combined preview
 
 - Slider-restyle fix `a981c79d` and Guide/endgame fix `b5f9b6bf` are integrated

@@ -6,6 +6,11 @@
 #include "tet4d_core/plain_nd_session.hpp"
 
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
+#include <godot_cpp/variant/packed_int64_array.hpp>
+#include <godot_cpp/variant/rect2.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
@@ -108,6 +113,17 @@ class Tet4DCoreApi : public RefCounted {
     PackedFloat32Array endgame_instance_buffer(const Array& copies, const Basis& basis,
                                               const Transform3D& part, bool resize,
                                               int64_t capacity) const;
+    // Execute Godot-owned projection data; camera is borrowed only during this call.
+    // Returns copied packed groups/retirement IDs; malformed descriptors fail closed.
+    Dictionary endgame_render_groups(const Dictionary& context, Camera3D* camera,
+                                    const Rect2& view_rect, const Transform3D& global) const;
+    Array endgame_instance_buffers(const PackedVector3Array& positions,
+                                  const PackedFloat64Array& weights, const Basis& basis,
+                                  const Array& parts, const Array& capacities, bool resize) const;
+    // Same integrator, without exporting a diagnostic Dictionary for every frame.
+    bool endgame_advance_in_place(double seconds);
+    bool endgame_active() const;
+    void endgame_retire_in_place(const PackedInt64Array& ids);
     void endgame_cancel();
 
   private:
