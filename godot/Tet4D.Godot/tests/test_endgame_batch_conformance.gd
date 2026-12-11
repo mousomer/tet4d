@@ -69,6 +69,20 @@ func run() -> Array:
 							for index in group.positions.size(): old_copies.append({"world_position": group.positions[index], "weight": group.weights[index]})
 							for index in parts.size():
 								check(buffers[index].to_byte_array() == fast.endgame_instance_buffer(old_copies, model.local_render_basis(), parts[index], style == "resize", capacities[index]).to_byte_array(), "packed bytes exactly match per-part reference")
+					if shape.size() == 4 and model.projection.mapper.current_layer_count() == 1:
+						var old_stride: float = model.projection.mapper.slice_stride
+						model.projection.mapper.slice_stride = 0.0
+						var collapsed: Dictionary = fast.endgame_render_groups(model.continuous_projection_context(singleton, false), null, Rect2(), Transform3D.IDENTITY)
+						check(collapsed.get("ok", false), "zero-spacing singleton descriptor preserves reference acceptance")
+						if collapsed.get("ok", false):
+							var offsets := {}
+							for cell in fast.endgame_snapshot().cells:
+								var color := int(cell.color_id)
+								var offset: int = offsets.get(color, 0)
+								var reference: Dictionary = model.render_continuous_layers(cell.position, singleton)
+								check(collapsed.groups[color].positions[offset].is_equal_approx(reference.copies[0].world_position), "zero-spacing position matches retained Godot oracle")
+								offsets[color] = offset + 1
+						model.projection.mapper.slice_stride = old_stride
 					var before: Dictionary = fast.endgame_snapshot()
 					check(not fast.endgame_render_groups({}, null, Rect2(), Transform3D.IDENTITY).get("ok", false), "invalid projection fails closed")
 					check(before == fast.endgame_snapshot(), "render query cannot mutate native field")
@@ -139,5 +153,10 @@ func _camera_and_lifecycle(fixture: Dictionary, policy: Dictionary, singleton: V
 	check(renderer._release_state == before, "suspension still freezes exact field")
 	renderer.cancel_endgame()
 	check(not renderer.endgame_active() and renderer._release_state.is_empty(), "cancel clears active state and inspection cache")
-	renderer.queue_free()
+	check(renderer.begin_endgame(snapshot), "off-tree regression starts from a configured renderer")
+	tree.root.remove_child(renderer)
+	renderer.advance_endgame(float(policy.fixed_step_seconds))
+	check(renderer.endgame_active() and renderer._release_state.get("ok", false), "off-tree batch rendering preserves the field without a camera")
+	renderer.cancel_endgame()
+	renderer.free()
 	await tree.process_frame

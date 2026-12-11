@@ -102,3 +102,9 @@ all three transition styles, escaped points and invalid inputs. Rendered before/
 after profiling retains every source identity and the same fixed simulation step.
 Full native/Godot gates and remaining AV9 matrix/lifecycle tests remain required;
 human listening/appearance and untested devices are reported separately.
+
+Recovery compatibility checks: an off-tree renderer has no camera and must use
+identity global transform without reading an unavailable scene-tree transform.
+A valid Godot descriptor may have zero singleton travel when slice spacing is
+zero; preserve the reference projection in that case. The mapper still rejects
+a zero configured singleton direction and native inputs must remain finite.

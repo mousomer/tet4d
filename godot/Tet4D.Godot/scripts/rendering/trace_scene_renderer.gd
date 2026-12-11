@@ -209,7 +209,7 @@ func _draw_endgame() -> void:
 	var margin := float(_release_policy.escape_screen_margin_fraction)
 	view_rect = view_rect.grow_individual(view_rect.size.x * margin, view_rect.size.y * margin, view_rect.size.x * margin, view_rect.size.y * margin)
 	var context: Dictionary = _presentation.continuous_projection_context(singleton, _slice_transition == "simple")
-	var projected: Dictionary = _release_api.endgame_render_groups(context, camera, view_rect, global_transform)
+	var projected: Dictionary = _release_api.endgame_render_groups(context, camera, view_rect, global_transform if camera != null else Transform3D.IDENTITY)
 	if not projected.get("ok", false):
 		cancel_endgame()
 		return

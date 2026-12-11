@@ -289,7 +289,6 @@ Dictionary Tet4DCoreApi::endgame_render_groups(const Dictionary& context, Camera
         seen |= 1 << (std::abs(slot) - 1);
     }
     if (anchors.size() != (dimension == 4 ? shape[std::abs(slots[3]) - 1] : 1)) return failure;
-    if (dimension == 4 && anchors.size() == 1 && travel.length_squared() == 0) return failure;
     for (int64_t i = 0; i < anchors.size(); ++i) if (!anchors[i].is_finite()) return failure;
     if (camera != nullptr && (!std::isfinite(view_rect.position.x) || !std::isfinite(view_rect.position.y) ||
         !std::isfinite(view_rect.size.x) || !std::isfinite(view_rect.size.y) || view_rect.size.x < 0 || view_rect.size.y < 0)) return failure;

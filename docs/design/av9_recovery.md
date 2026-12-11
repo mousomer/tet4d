@@ -6,6 +6,16 @@ The original `67f8ad47` Git object has not survived in this repository; recovery
 reconstructs recorded edits onto the surviving design base `e893b1f5` rather
 than claiming to restore the original commit identity.
 
+## Failure and correction
+
+Codex kept the only AV9 repository and its purported recovery copies/evidence
+under temporary paths, then handed off a local-only commit as recoverable work.
+Codex also supplied a launch command without checking that the checkout still
+existed after reboot. These were storage/handoff failures, not a game defect.
+Recovery uses the approved persistent worktree root, an independent persistent
+repository, a verified full-history bundle and fresh evidence outside temporary
+storage. A historical green report cannot replace the missing raw records.
+
 ## Recovery acceptance
 
 - Reconstruct the recorded AV9 acceptance runners, fixtures and batch execution.
