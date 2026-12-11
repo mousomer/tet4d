@@ -29,7 +29,7 @@ native plain sessions remain the live-state source.
 
 | Action | Meaning |
 | --- | --- |
-| `Tab` | Cycle Replay, Play 2D, Play 3D, and Play 4D |
+| `Tab` | In Play, cycle Play 2D, 3D and 4D; in Explore, cycle Explore 2D, 3D and 4D; from Replay, go to Play 2D. Replay Demos opens only from Advanced / Diagnostics |
 | `Esc` | Return from a live/replay child surface to Main Menu |
 | Reset / Restart | Restart only the current session or replay |
 | Quit | Exit from the explicit Main Menu action |

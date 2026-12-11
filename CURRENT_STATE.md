@@ -50,14 +50,13 @@ enforces this.
 ```json
 {
   "schema_version": 1,
-  "status": "active",
-  "branch": "codex/av9-recovery",
+  "status": "none",
+  "branch": null,
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-Owner requests push of codex/av9-recovery and correction of the off-tree regression. Scoped OS.add_logger now captures errors during off-tree execution and is removed synchronously. A project copy with only the transform guard reverted fails (exit 1); fixed renderer passes 9,262 checks (exit 0). Evidence: ~/.codex/recovery/av9/evidence/logger-regression. Run the owning canonical Godot shard and exact outgoing repository/publication checks before push. Prior recovered runtime performance/integration receipts remain source-matched; runtime code/native binary are unchanged in this follow-up. No merge or master/learning/Claude edits. Durable source, bundle restore proof and explicit game-bootstrap launch are in docs/design/av9_recovery.md. Human/other-device acceptance remains separate.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and

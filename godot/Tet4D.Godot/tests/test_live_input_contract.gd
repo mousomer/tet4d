@@ -63,6 +63,12 @@ func run() -> Array:
 	for forbidden in ["Roll left / right", "Rotate camera"]:
 		if helper.contains(forbidden):
 			failures.append("normal Live 4D helper must not advertise %s" % forbidden)
+	# Tab cycles within the surface; Replay Demos is reached only from Diagnostics.
+	var tab_targets := {"live_2d": "Play 3D", "live_3d": "Play 4D", "live_4d": "Play 2D"}
+	for mode in tab_targets:
+		var navigation := _group_items(LiveInputContractScript.control_hint_groups(mode), "Navigation")
+		if not navigation.has(["Tab", tab_targets[mode]]):
+			failures.append("%s help must show Tab as %s, got %s" % [mode, tab_targets[mode], str(navigation)])
 	for obsolete in ["Shift +", "Middle / Right", "Shift-wheel"]:
 		if helper.to_lower().contains(obsolete.to_lower()):
 			failures.append("helper must not advertise obsolete control: %s" % obsolete)
@@ -113,3 +119,10 @@ func run() -> Array:
 		if fresh.axes.size() != dimension or fresh.session.retry.label != "Retry object":
 			failures.append("Explorer profiles must not share mutable returned data")
 	return failures
+
+
+func _group_items(groups: Array, group_name: String) -> Array:
+	for group in groups:
+		if str(group.get("group", "")) == group_name:
+			return group.get("items", [])
+	return []
