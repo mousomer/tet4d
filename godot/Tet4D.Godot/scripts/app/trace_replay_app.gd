@@ -460,8 +460,7 @@ func _handle_explorer_input(event: InputEvent) -> bool:
 		get_viewport().set_input_as_handled()
 		return true
 	if _event_action_pressed_once(event, ["mode_toggle_replay_live"]):
-		if _mode == MODE_LIVE_4D: _enter_replay_mode()
-		else: _select_play_dimension(MODE_LIVE_3D if _mode == MODE_LIVE_2D else MODE_LIVE_4D)
+		_practice_action("dimension_%d" % _live_dimension(_next_play_mode(_mode)))
 		return true
 	if _event_is_escape(event):
 		_return_to_main_menu()
@@ -631,10 +630,7 @@ func _handle_live_input(event: InputEvent) -> bool:
 		_reset_playback()
 		return true
 	if event.is_action_pressed("mode_toggle_replay_live"):
-		if _mode == MODE_LIVE_4D:
-			_enter_replay_mode()
-		else:
-			_select_play_dimension(MODE_LIVE_3D if _mode == MODE_LIVE_2D else MODE_LIVE_4D)
+		_select_play_dimension(_next_play_mode(_mode))
 		return true
 	if _mode == MODE_LIVE_4D and _practice == null:
 		if _handle_live_4d_camera_input(event) or _handle_live_4d_basis_input(event):
@@ -1826,6 +1822,17 @@ func _start_configured_live_game(
 func _select_play_dimension(mode_name: String) -> void:
 	if _start_ordinary_live_mode(mode_name, false, _waiting_to_start):
 		_remember_launch_view("play")
+
+
+# Tab cycles 2D -> 3D -> 4D -> 2D within the current surface: Play in the
+# cockpit, Explore in the Explorer. Replay Demos is a diagnostic reached only
+# from Advanced / Diagnostics, never by Tab (owner, 2026-12-11).
+func _next_play_mode(mode_name: String) -> String:
+	if mode_name == MODE_LIVE_2D:
+		return MODE_LIVE_3D
+	if mode_name == MODE_LIVE_3D:
+		return MODE_LIVE_4D
+	return MODE_LIVE_2D
 
 
 func _start_ordinary_live_mode(

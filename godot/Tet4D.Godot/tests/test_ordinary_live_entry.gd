@@ -31,6 +31,9 @@ func run() -> Array:
 	_assert_ordinary_live_session(failures, app, TraceReplayAppScript.MODE_LIVE_3D, "Tab from Live 2D")
 	await _toggle_mode(app)
 	_assert_ordinary_live_session(failures, app, TraceReplayAppScript.MODE_LIVE_4D, "Tab from Live 3D")
+	# Replay Demos is reached only from Advanced / Diagnostics, never by Tab from play.
+	await _toggle_mode(app)
+	_assert_ordinary_live_session(failures, app, TraceReplayAppScript.MODE_LIVE_2D, "Tab from Live 4D")
 
 	var menu_setup: Dictionary = app._hud.configured_live_setup(TraceReplayAppScript.MODE_LIVE_3D)
 	app._hud.live_game_start_requested.emit(menu_setup)
@@ -57,6 +60,24 @@ func run() -> Array:
 		failures.append("new play must apply custom clears and progress beyond level ten")
 	if app._live_bridge.gravity_interval_ms(2, 1000, 80, 2) != 250:
 		failures.append("Godot must route nonlinear gravity through the native curve function")
+
+	# In the Explorer, Tab cycles Explore 2D -> 3D -> 4D -> 2D and never leaves
+	# Explore for Play or Replay Demos.
+	app._start_practice(2, false)
+	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	await tree.process_frame
+	if app._practice == null:
+		failures.append("Explore 2D must start for the Tab check")
+	else:
+		for expected_dimension in [3, 4, 2]:
+			await _toggle_mode(app)
+			var entry := "Tab to Explore %dD" % expected_dimension
+			if app._mode == TraceReplayAppScript.MODE_REPLAY:
+				failures.append("%s must not open Replay Demos" % entry)
+				break
+			if app._practice == null or app._practice.dimension() != expected_dimension:
+				failures.append("%s must stay in Explore at %dD, got mode %s" % [entry, expected_dimension, str(app._mode)])
+				break
 
 	app._enter_replay_mode()
 	await tree.process_frame
