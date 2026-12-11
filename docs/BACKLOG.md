@@ -4,7 +4,12 @@
 
 - Recover lost AV9 source from the session record into persistent storage.
 - Scope, acceptance and evidence limits: `docs/design/av9_recovery.md`.
-- Prior `/private/tmp` raw results are lost; rerun verification before handoff.
+- Fresh native/focused and resource evidence is back: 9,261 batch checks, 38
+  validators, 72 workloads/216 cycles, max 4D p95 24.411–25.707ms, full rendered
+  integration slice. Remaining verifier receipts require successful completion
+  markers under persistent recovery storage; historical results are not reused.
+- Keep source/worktree/bundles outside temporary storage. Explicit game bootstrap
+  launch and backup-restore requirements are recorded in the recovery report.
 
 
 ## Local AV1–AV8 combined preview

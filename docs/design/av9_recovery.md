@@ -43,8 +43,68 @@ work; recovery does not silently adopt new rendering or transparency behavior.
 
 ## Evidence status
 
-The reconstructed Python validator suite passes 38 cases. Native build,
-Godot integration, rendered performance, canonical shards and full repository
-verification must be recorded freshly before playable acceptance is claimed.
+The reconstructed Python validator suite passes 38 cases. The native extension
+build and 9,261 batch assertions plus focused release/lifecycle checks pass,
+with no errors or leaks in the focused log. Fresh acceptance is defined by the receipt requirements below; started or
+partial logs never establish success.
 The old 22.7–24.5 ms p95 report is historical and its raw results are unavailable.
 Owner sound/appearance and other devices remain separate acceptance.
+
+## Launch the game build
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot \
+  --path "$HOME/.codex/worktrees/av9-recovery/tet4d/godot/Tet4D.Godot" \
+  --scene res://scenes/game_bootstrap.tscn
+```
+
+The explicit bootstrap selects the game product. The project default scene is
+the replay/Designer shell, so the launch command must select the game scene.
+The source checkout, its backing Git repository and recovery bundles are all
+under the persistent home directory. Test profiles and fresh raw evidence are
+under `~/.codex/recovery/av9/evidence`; canonical verifier scratch copies are
+throwaway and are never the only source or evidence copy.
+
+
+## Fresh recovery evidence
+
+All receipt paths below are relative to `~/.codex/recovery/av9/evidence`.
+Fresh resource evidence validates 72 workloads and 216 repeated cleanup cycles.
+Maximum-density 4D p95 is 24.411–25.707 ms across the six declared mode/layout
+pairs; both confined layouts retain all 20,736 source identities. These are
+synthetic, same-device Metal measurements, not input-latency, a universal 60-fps
+claim or acceptance on other hardware. Physics/tuning/gameplay and completion
+animation source files remain unchanged from `e893b1f5`.
+
+The full rendered integration slice validates 48 contexts / 96 effects-off/on
+runs with matching gameplay hashes and cleanup. The same complete headless
+slice and remaining canonical regressions have their own receipts below.
+The 38 Python validator cases and strict focused Godot run are recorded in
+`validators.log` and `focused.log`; the latter covers 9,261 batch assertions,
+the off-tree/zero-spacing regressions and existing release/lifecycle tests.
+
+| Check | Receipt | Acceptance requirement |
+| --- | --- | --- |
+| Rendered resource corpus | `resources/summary.json`, provenance, `evidence_manifest.json` | 72 rows, stable identities/hashes and 216 cleanup cycles |
+| Full Metal integration | `integration-rendered/summary.json`, `manifest.json` | 48 contexts, 96 effect runs, requested slice passed, full slice true |
+| Full headless integration | `integration-headless/summary.json`, `manifest.json` | Same complete slice and independent validator success |
+| Canonical Godot | `godot-shard0.log` through `godot-shard3.log` | All four successful completion markers; together 121 registered scripts and required topology/startup checks |
+| Native suite | `native-suite.log` | All suite markers including four endgame fixture cases |
+| Exact game command | `game-launch.log` | Successful process exit, no script/engine errors or shutdown leaks |
+| Final repository gate | `recovery-final-full-gate.log` | `verify: OK`, exit zero, clean committed input tree |
+
+Source/binary fingerprints and integrity manifests must match the restored
+implementation. The raw results live in persistent home storage. The early
+sanitation/handoff failures and intermediate gate logs remain separately named
+for diagnosis; they are not accepted as passing receipts. Locally unavailable
+clang-format and the missing clang-tidy compilation database remain explicit
+advisory skips. The canonical editor snapshot-directory advisory is distinct
+from exit-time leaks; integration/resource processes reject errors/leaks.
+
+Keep both the worktree and its backing repository. A separately verified
+full-history `~/.codex/recovery/av9/final-recovery.bundle` is the independent
+source fallback; `FINAL_BACKUP.json` outside the checkout records its checksum,
+commit and restore-check result. The bundle preserves source history, while the
+native binary is rebuilt with the pinned submodule/toolchain. Human listening,
+cell appearance, boundary approval and other-device acceptance remain open.
+No remote push, PR, merge, or changes to Claude/master/learning are included.

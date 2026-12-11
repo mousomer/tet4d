@@ -51,13 +51,13 @@ enforces this.
 {
   "schema_version": 1,
   "status": "active",
-  "branch": "codex/av1-av8-combined-preview",
+  "branch": "codex/av9-recovery",
   "pull_request": null
 }
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-Owner-requested combined local preview: /private/tmp/tet4d-combined-preview, codex/av1-av8-combined-preview. AV1–AV8 base 79e3326f plus Claude HUD reuse be0a9eec, opacity e0974b06/e88454c5/6167f467 and latest design-based scaling 16070094/850fa8fa. Conflicting typography metadata preserves scaling and additive AV7 controls; no new typography design. Plan/test order/launch: docs/design/combined_av1_av8_preview.md. Native rebuild and the full repository gate pass. Final canonical and windowed integration results are recorded on the coordination board; see the preview document for the scope and acceptance boundaries. Claude slider fix a981c79d is integrated; follow-up verification is recorded on the board. Claude Guide fix b5f9b6bf is integrated: Guide freezes gravity while player-command feedback and terminal motion continue; pause/focus/UI guards remain. Integration evidence is recorded on the board. Owner authorized one squashed draft PR into design, superseding #260; runtime sources are unchanged from the verified preview. No merge authorized; Claude worktrees, shared main, master and learning unchanged. AV9 maximum-density throughput and owner visual/listening acceptance remain open.
+AV9 restored on codex/av9-recovery in ~/.codex/worktrees/av9-recovery/tet4d, backed by independent ~/.codex/recovery/av9/repository. Recorded source edits recovered on e893b1f5; 000f816d corrects off-tree and zero-spacing compatibility. Original temporary repository/raw evidence lost; no original-commit identity claim. Native extension rebuilt; focused 9,261 checks and 38 Python validators, 72 resource workloads/216 cycles, and full 48-context rendered slice have fresh evidence. Maximum 4D p95 24.411–25.707ms; confined A/B retain all 20,736 cells. Final headless/canonical/native/repository receipts and required completion markers are in docs/design/av9_recovery.md; partial logs never establish acceptance. Final source fallback: ~/.codex/recovery/av9/final-recovery.bundle and FINAL_BACKUP.json. Launch explicitly selects res://scenes/game_bootstrap.tscn; project default is Designer. Remaining human/other-device acceptance is separate. Main/master/learning and Claude worktrees unchanged; no publication/merge requested.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -196,5 +196,3 @@ falling, native cleanup event and delayed celebration are implemented; rendered
 evidence is recorded in docs/reports/av5. Final canonical/outgoing gates precede
 stacked draft publication.
 Master/learning/main/Claude worktrees remain unchanged.
-
-AV9 recovery: codex/av9-recovery at ~/.codex/worktrees/av9-recovery/tet4d; independent persistent repository and recovery records at ~/.codex/recovery/av9. Reconstructed recorded source edits on e893b1f5; 38 Python evidence validators pass. Old temporary checkout/raw acceptance data lost; native rebuild and fresh acceptance remain. Recovery contract: docs/design/av9_recovery.md. Main/master/learning/Claude worktrees unchanged.
