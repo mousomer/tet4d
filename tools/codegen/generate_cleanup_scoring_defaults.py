@@ -15,7 +15,8 @@ OUTPUT = (
 
 
 def render() -> str:
-    data = SOURCE.read_bytes()
+    # Digest git's LF content: a CRLF checkout (Windows autocrlf) must match too.
+    data = SOURCE.read_bytes().replace(b"\r\n", b"\n")
     value = json.loads(data)["clear_scoring"]["board_clear_bonus"]
     if (
         isinstance(value, bool)
