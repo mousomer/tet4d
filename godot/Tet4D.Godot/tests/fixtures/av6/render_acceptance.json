@@ -1,0 +1,24 @@
+{
+  "window_size": [
+    1280,
+    720
+  ],
+  "dimensions": [
+    2,
+    3,
+    4
+  ],
+  "warmup_frames": 12,
+  "sample_frames": 120,
+  "sample_min_seconds": 1.0,
+  "sample_deadline_seconds": 20.0,
+  "capture_frames": 180,
+  "capture_every_frames": 10,
+  "step_seconds": 0.016666666666666666,
+  "max_fixture_drops": 200,
+  "preview_window_size": [
+    1920,
+    1080
+  ],
+  "preview_capture_every_frames": 2
+}

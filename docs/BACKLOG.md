@@ -1,5 +1,29 @@
 # Tet4D Open Work
 
+## AV9 acceptance and review
+
+- Owner sound/appearance acceptance remains open.
+- Other-device acceptance remains open; same-device automated evidence does not
+  establish acceptance on other hardware.
+- PR #262 is merged into design (`5aa0283f`) and ships in 0.10.0.
+- Scope and evidence limits: `docs/design/av9_recovery.md`.
+
+
+## Local AV1–AV8 combined preview
+
+- Slider-restyle fix `a981c79d` and Guide/endgame fix `b5f9b6bf` are integrated
+  into the isolated preview. Guide freezes gravity only; player feedback and
+  terminal motion continue, with existing pause/focus/UI suspension preserved.
+
+- Owner-requested isolated integration combines AV7/AV8 `79e3326f` with Claude's
+  committed HUD reuse, locked-cell opacity and latest design-based text scaling.
+- Scope, source revisions, launch command and playable checklist:
+  `docs/design/combined_av1_av8_preview.md`.
+- Combined automated verification and owner playable acceptance are separate;
+  AV9 maximum-density performance stays open. Owner authorized one squashed
+  draft PR into design, superseding #260; no merge or protected-branch change.
+
+
 - Manifest-pack verification failure, PR #247: local macOS evidence accepted a
   JSON int64 boundary fixture that rounded out of range on Linux. Correct the
   gameplay corpus, enforce JSON-safe integer inputs, retain direct native safety
@@ -7,22 +31,25 @@
   (default 20 clears, no gameplay level cap, separate configurable speed curve)
   remains in progress on design/master; learning is excluded.
 
-- Owner playtest: confirm restored level progression and gravity acceleration
-  in ordinary 2D/3D/4D games. Native calculation follows the Python leveling
-  oracle; Godot uses it for the current-level HUD and cadence. Delivery targets:
-  design and master. Learning remains educational-only. Progression settings are implemented under Game Setup → Advanced Game; delivery verification is in progress.
-
 - Outgoing verification: validate the actual pushed tree, reuse a matching local
   full-gate success while refreshing publication checks, and reject mismatched
   checkouts. Contract and proof limits: `docs/governance/VERIFICATION.md`.
 
-Updated: 2026-12-03
+Updated: 2026-12-05
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
+
+- Owner playtest: confirm restored level progression and gravity acceleration
+  in ordinary 2D/3D/4D games. The native calculation follows the Python leveling
+  oracle; Godot uses it for the current-level HUD and cadence. Delivery targets
+  are design and master; learning remains educational-only. Progression settings are implemented under Game Setup → Advanced Game; delivery verification is in progress.
 
 Git branch/worktree cleanup follows the sanitation exemption in
 `docs/governance/VERIFICATION.md`. The pre-push hook exempts branch-deletion-only
 pushes; accompanying content changes retain their normal gate. Recovery copies
 preserve unfinished work and agent logs outside tracked source.
+
+Replay-spacing acceptance compares each host with canonical geometry for its
+own board extents, while retaining the live/replay/live restoration checks.
 
 Branch creation/reuse and publication require a distinct purpose note under
 `docs/governance/CHANGE_GOVERNANCE.md`. Permanent reasons live in the README;
@@ -58,9 +85,83 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
+- AV7/AV8 in progress on `codex/av7-av8-boundary-lifecycle`, from design
+  `00027001`: persisted boundary modes (mixed default, confined, escape), linear
+  retirement, hidden-board batch reuse, lifecycle fixtures and rendered resource
+  evidence. Scope/acceptance: `docs/architecture/av7_av8_boundary_lifecycle.md`.
+  Resource evidence: `docs/design/av7_av8_rendered_resources.md` (72 accepted
+  workloads, 216 cleanup cycles; maximum-density 4D remains slow and needs
+  further AV9 throughput/quality work).
+  Owner explicitly authorizes this isolated checkout alongside Claude; master,
+  learning and Claude worktrees remain unchanged. No pairwise collision or
+  hidden source-cell cap is included; visual/capacity acceptance is separate.
+
+- AV6 CI parity repair: keep native trace/export stdout restricted to the
+  selected payload; run endgame tests and boundary fixtures in the default full
+  native suite. Regression coverage checks protocol output and propagating
+  endgame failures. PR #259 delivery still requires green remote checks before
+  integrating the AV stack into design.
+
+- Graphical-language P5 audiovisual feedback (owner approved 2026-12-06):
+  [AV0–AV9 plan](plans/gameplay_audiovisual_feedback.md) covers sounds,
+  sequential completed-cell popping and same-order survivor falling, and
+  persistent intact-cell endgame release (board-confined, then screen-wide).
+  AV0 complete: [technical inventory](plans/audits/gameplay_feedback_av0_inventory.md),
+  [reviewed contract](architecture/gameplay_feedback_transition_contract.md),
+  reproducible clear/lifecycle/geometry fixtures and
+  [rendered baseline](design/av0_rendered_performance_baseline.md).
+  AV1 merged through PR #254 at `27ae5fa2`: native receipts, once-only app
+  routing and lifecycle checks passed local and remote CI. AV2 starts on
+  `codex/av2-sound`: config-owned cached synthetic cues, bounded priority/rate
+  policy, persisted Audio controls and lifecycle cancellation. Owner-directed
+  layer bubble-wrap/endgame glass textures replace the two tonal cues. Automated
+  evidence is recorded in its PR; listening/platform acceptance remains open.
+  AV6/7 continuous mapping/rendering remain implementation work. Maximum-density 4D hit a reproduced engine allocation
+  limit; forced dense redraw is slow. Batch/pool updates without dropping cell
+  identities, profile again with effects, and retain unavailable GPU timing and
+  under-sampled cases explicitly. Applicable baseline acceptance stays separate.
+- Design reconciliation (owner 2026-12-06): A default and B selectable are
+  approved for this stage; supersede the old 190/200 decision. Review legacy
+  requirements and adapt acceptance under the graphical adoption plan; no
+  blanket legacy 56H/56I gate.
+  Individual review is now recorded in
+  [the legacy audit](plans/audits/design_ab_legacy_requirements.md) (L/H/V/E/C IDs);
+  adapted baseline sheet S1–S6 remains unexecuted. C01/C02/C04/C05 visual
+  dispositions and C06 configuration disposition remain open; C03 Designer
+  snapshot refresh stays outside ordinary Play/P5 unless that path is touched.
+  Audit completion does not close AV0 or claim human/runtime acceptance.
+
+- Review Concept B at 440 × 330 points with larger five-slice labels and the
+  keyboard-accessible board and objective details.
+
+- P3 compact cockpit: review the small-window grouped Concept A legend and
+  verify navigation, status actions and helper scrolling on small displays.
+  Include live camera fitting in flicker regression coverage.
+
+- P3 Settings: cover saved-theme reselection through the real dropdown after
+  Apply Live changes the presentation.
+
+- P4 experimental build, pending owner playtest: test whether exact slice
+  identification during live 4D Play works in the tesseract and 3D
+  projection views, including occluded and overlapping cells. Keep W
+  slices as the default and evaluate each candidate independently against
+  the pass and stop rules in `docs/plans/graphical_language_adoption.md`.
+
+- P3 review: recover board height, lock standard-window legend visibility,
+  highlight Start and retain full-size Ready and seeded midgame evidence for
+  both layouts, with vertical spatial key pairs and inline glyphs in A, board-first brightness, and the
+  grouped legend in B.
+  Preserve live-only tighter W spacing and the 1280 × 720 3D allocation
+  floor when integrating the reviewed cockpit refinements.
+
+- Graphical language P3 is implemented on design: review direct cockpit launch,
+  fresh Play · 2D, restored Play/Explore mode and dimension, explicit Start,
+  and both Concept A/B layouts against the real captures and adoption plan.
+  Explorer 2D shared-mapper reconnection is integrated; manual review remains.
+
 - Visual cleanup and branch reconciliation: follow
-  `docs/plans/visual_cleanup_completion.md` for record correction, master-to-design
-  integration, Stage 59 and remaining baseline defects, human acceptance and
+  `docs/plans/visual_cleanup_completion.md`: records are reconciled and master is
+  integrated into design. Stage 59 and remaining baseline defects, human acceptance and
   delivery. P4 is experimental implementation pending owner playtest, not an
   accepted replacement for W-slice identity. Preserve Tron elements as a future
   graphical language (owner direction 2026-12-03); Luminous integration and
@@ -75,6 +176,18 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   to 1.8.1: wrapped/Glob probes, cross-profile duplicate identity, argument-role
   run matching and mandatory remote head binding. Publish governance-only bytes;
   require the unchanged full product gate and preserve fleet audit/trust gaps.
+- [x] Adopt canonical governance distribution 1.8.4 / runtime 1.0.4 for Tet4D through the guarded registry and installer.
+- [x] Extract the Explorer cockpit owner in Phase 3. Compare all visible control rectangles across the four reference layouts.
+
+- [x] Share Godot operation result construction and storage directory creation across presentation and Design Lab.
+
+- [x] Share plain native session lifecycle and hash serialization while preserving the dimension-specific gameplay and trace contract.
+
+- [x] Consolidate Godot native live-session bindings across dimensions. Keep the plain 2D and ND core paths and their trace contracts.
+
+- [x] Share Godot live-mode lifecycle, command and snapshot routing. Preserve configured board extents on snapshot parse errors and save validated setup through shared file replacement.
+
+- [x] Remove confirmed unused code and superseded test-only adapters. Cover pause routing, overlay rendering, numeric editing, presentation profiles, and Explorer storage and export through their current paths. The Unity replay spike is retired.
 
 - [x] Install canonical distribution 1.8.1 / runtime 1.0.1 through guarded
   direct-checkout receipts. The unchanged full product verifier gates acceptance;
@@ -85,6 +198,15 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 - [x] Adopt no-autonomous-polling completion policy (distribution 1.6.2 / runtime 0.9.2): `synchronous-completion-v2`, pack-managed Claude/Codex PreToolUse guard, `gov ci-status`, local vs remote evidence separation.
 - [ ] Owner: trust the Codex project hook (`/hooks`) so Codex enforces the guard; untrusted hooks are skipped.
+- [x] Align shared MOVE projections and signed ROTATE helper axes with camera-relative dispatch in every Explorer dimension; mapped-vector, signed-axis and per-input flash regressions plus full repository verification pass.
+
+- [x] Unify camera-relative rotation defaults and keyboard/button mapping across all Explorer dimensions. Every 3D/4D plane/sign passes keyboard/button native-pose checks after camera/basis changes; Explorer, cockpit lock and full repository verification pass.
+
+- [x] Route 2D Explorer keyboard/button rotations and glyph directions through the shared camera-relative mapper; front/back keyboard/button regressions, cockpit lock and full repository verification pass.
+
+- [x] Repair Explorer camera-relative movement: remove the 2D descriptor/helper bypasses, route clickable moves through the shared dispatcher, and map Y through the existing signed vertical axis; retain explicit rotation-plane controls. Explorer/cockpit, 322-case Live translation regression and full repository verification pass.
+
+- [x] Repair Explorer 2D using shared compact menu sizing and camera-projected MOVE/ROTATE helpers; remove duplicate Up/Down guidance while retaining Z/X keyboard aliases. Automated Explorer fit, cockpit lock and full Godot verification pass; owner visual acceptance remains pending.
 
 - [x] Adopt shared completion policy (distribution 1.5.0 / runtime 0.8.0): manifest binding, resolver provenance, canonical skills and regression protection; preserve fleet exclusions and deferred telemetry.
 
@@ -159,7 +281,7 @@ documentation/priority decision, not approval to deploy a study or backend.
 - [x] P1T / T1 Session 3 design: `docs/architecture/explorer_topology_catalog_certification_contract.md` owns identities, catalog/status schema and independent quotient evidence; `tests/fixtures/explorer_topology/` owns the representative data and transport specifications; `docs/architecture/explorer_topology_t2_transfer_preparation.md` owns the nonterminal bounded transfer package. No runtime or certification promotion.
 - [x] P1T / T1 Correction 4A: owner accepted PR #176's stable-ID pivot correction and authorized integration of #172 → #173 → #174 → #175 → #176 on 2026-11-06. Independent adversarial review findings are reconciled for this merge: P1 resolved; remaining P2 issues explicitly deferred as nonblocking. No new schema refactor or review cycle is required for this integration. T1 mathematical regression evidence only; runtime conformance remains unrun.
 - [ ] P1T / T1 Correction 4B — deferred, nonblocking P2: legacy sphere-like catalog label/status, reachable L-tromino collision evidence, enumeration evidence claims and bounded schema/data duplication findings from PR #175 review. Owner accepted these deferrals for stack integration; no profile-meaning or historical-golden changes implied.
-- [ ] Explorer cockpit unification: Phases 0–2 are implemented and verified in this Explorer delivery (behavior lock, shared descriptor, Explorer-owned actions, unified dispatch and independent held-key lifecycle). Focused key/rebinding/repeat/GUI/Play-isolation evidence passes against the reviewed baseline fixture. Follow `docs/plans/explorer_cockpit_unification.md` for Phase 3 cockpit extraction, Phase 4 Space tab and Phase 5 keys/3D basis; those phases and human acceptance remain open.
+- [ ] Explorer cockpit unification: Phases 0–3 are implemented on design (behavior lock, shared descriptor, Explorer-owned actions, unified dispatch and independent held-key lifecycle). Focused key/rebinding/repeat/GUI/Play-isolation evidence passes against the reviewed baseline fixture. Phase 3 extracts the cockpit owner; remaining phases complete shared View, Piece and Space structure. Follow `docs/plans/explorer_cockpit_unification.md` for the remaining visible changes and human acceptance.
 - [x] 2D Explorer interaction follow-up: shared 3D-subset X/Y bindings and R/T rotation; piece-only refresh; primary topology selector with candidate native cylinder/torus translation and the then-unavailable twisted seams/non-bounded rotation. The successor surface slice implements those capabilities; terminal transfer remains open.
 - [x] Bounded Explorer dimension access: expose 2D alongside 3D/4D using the existing flat renderer, native classic catalogue and bounded geometry queries; retain gravity-free input and Retry/Play isolation. T2 topology presets and authority transfer remain separate open work.
 - [ ] P1T / T2 implementation acceptance: T2A/T2B translation remains the baseline. The owner-authorized 2D surface slice (`docs/architecture/explorer_surface_runtime.md`) adds native Möbius/Klein and experimental projective transport, coherent rotations, recorded Undo, native neighbors and the compatibility two-chart S² preset. RDS §2.5 brings the single-square positive adjacent-edge Sphere into normal selection and removes rigidity/physical-inverse traversal gates while retaining destination injectivity. Full T2B/T2C acceptance, external state serialization, mathematical certification review, human acceptance and terminal scoped transfer remain open. AE-0056 establishes only the new closed disk-double mechanics; inherited transfer remains open. General multi-domain T6 and S³/S⁴ remain separate. Historical Python comparisons and legacy sphere IDs are preserved.
@@ -295,6 +417,9 @@ gates pass; evidence is in the external scaffold correction report. User manual
 review accepts the board-lattice renderer correction. Renderer work is closed;
 opacity, colour, scale, camera and depth tuning belong to later stages.
 
+P1 Luminous review follow-up in PR #202 covers transparent edge compositing
+and screenshot write failures. Owner visual acceptance remains open.
+
 ### Stage 57 gameplay ergonomics
 
 - [x] 57A: retain compact mode-specific gameplay guidance, resolve effective
@@ -339,7 +464,7 @@ opacity, colour, scale, camera and depth tuning belong to later stages.
 - The historical 1440×900 Live 3D rail-scroll follow-up was implemented by
   `574f8900` on 2026-10-25. Master guards no scrolling at 1440×900 and 1280×720;
   design's A/B test asserts no scrolling at 1440×900. Close the stale board card
-  after this record-cleanup delivery passes verification; review the 1280×720
+  after the verified record cleanup; review the 1280×720
   design fallback separately under `docs/plans/visual_cleanup_completion.md`.
 
 - [x] 58A audit (2026-10-12): production shell renders of canonical 3D
@@ -413,9 +538,10 @@ as edge-state files and records their distinct operational roles. Backlog is
 conditional routed open-work authority; current-state is restart/staged-handoff
 context. Raw size is descriptive rather than a task-quality penalty. The
 backlog has no size limit: it is measured and reported, and items leave it when
-completed or obsolete. `CURRENT_STATE.md` keeps its 150-line handoff-usability
-guard. Claims about actual agent-context pressure still need real task
-trajectories with resolver and bounded-read evidence.
+completed or obsolete. `CURRENT_STATE.md` has a 200-line handoff-usability
+guard to leave room for restart details. Claims about actual agent-context
+pressure still need real task trajectories with resolver and bounded-read
+evidence.
 
 The PR118-baseline migration-bundle check separately reproduces stale generated metadata,
 including the old `da6e2dd6...` policy digest. Regeneration also adds governance
@@ -502,15 +628,17 @@ is not a canonical design workflow and its generated captures remain untracked.
 
 ### Stage 56 cockpit completion
 
-Task contract: `docs/tasks/live_4d_cockpit_convergence.md`. Stage 56H is the
-next acceptance boundary.
+Legacy task contract: `docs/tasks/live_4d_cockpit_convergence.md`. For design,
+review applicable acceptance requirements under the graphical adoption plan;
+Stage 56 chronology below is retained as evidence, not a serial gate.
 
 Complete the accepted cockpit direction through serial green stages. Stage
 56A repaired the Live-4D orientation rosette as a passive consumer of the
 existing `B + L + ControlFrameMapping` presentation snapshot. Stage 56B now
 provides deterministic viewport-aware, activity-independent slice tiling and
 records bounded repair 56B-R for settled HUD viewport ownership and manual-fit
-preservation. Stage 56C now renders PIECE and VIEW as shared passive semantic
+preservation. The 56B regression now waits for viewport settlement before
+checking that a real piece drop leaves tiling unchanged. Stage 56C now renders PIECE and VIEW as shared passive semantic
 rows whose labels are injected from `LiveInputContract` across all densities.
 Stage 56D extracts the Header, PrimaryBoardSurface, and three-module
 ControlDeck allocation into the authority-free `LiveCockpit` shell. Stage 56E
@@ -553,9 +681,9 @@ magnification reference alongside the menu's 1280×720 pt reference.
 Helper keycaps/actions remain at least 22 px in every density; internal help
 scrolling preserves NEXT/HOLD visibility. Check the larger typography during
 the outstanding manual acceptance.
-Stage 56H is a gameplay/product acceptance checkpoint,
-not a release gate; Stage 56I polish, the 190/200 A/B choice, and cockpit
-refinement continue after it.
+Stage 56H historically defined a gameplay/product acceptance checkpoint,
+not a release gate. For design, the 190/200 choice is superseded by approved
+Concepts A/B; review remaining polish against the current adoption plan.
 Stage 56H-R3 and the R1.3 guide-state follow-up are implemented together:
 NEXT/HOLD fit one unscrolled deck row at 1440×900 in 2D/3D/4D (R3.1), the
 primary live line carries only player state (R3.2), the game product hides
@@ -814,6 +942,16 @@ receives the same board-axis action; enforce defined/injective/atomic results.
   full-verifier evidence is recorded in the typography integration note.
 - [ ] T2S human square/aspect/seam comprehension and formal T2 transfer remain open.
 
+### Shared no-polling governance migration
+
+- [x] Install the owner-allowlisted distribution 1.6.2 / runtime 0.9.2 bindings
+  with the unchanged native verifier and environment. Preserve current product
+  work, mutable product authorities, telemetry decisions, external/blocked
+  locations and execution holds. Product acceptance requires fresh snapshot-bound
+  full-verifier evidence, retained separately from installation receipts.
+- [ ] Review native hook trust and live runtime enforcement on each supported
+  harness; installed configuration and synthetic checks cannot establish it.
+
 ### Explorer topology selection recovery (2026-11-16)
 
 - [x] Remove the post-Möbius seam selection dead end: select the destination
@@ -832,3 +970,27 @@ receives the same board-axis action; enforce defined/injective/atomic results.
   and topology gates; closing a superseded PR does not satisfy these duties.
 - Governance #178 is integrated separately; fleet-wide adoption/evidence and
   owner hook trust remain distinct from repository merge verification.
+
+- AV3 exact completion geometry: native provider already delivered in AV1; add
+  detached single-transition presentation model, lifecycle invalidation, current
+  signed-basis projection and fixture/native/app acceptance. Carry owner-tuned
+  bubble-wrap gains from Claude; AV4 popping and AV5 falling remain separate.
+
+- AV4 sequential popping: implement config-owned travelling intact-cell overlay,
+  pre-clear survivor hold and destination suppression, synchronized bounded
+  wavefront bubble audio, reduced-motion/lifecycle handling and rendered/tests
+  evidence. AV5 animated survivor falling remains a separate next phase.
+
+- AV5 survivor falling: implement post-pop canonical transverse fall wave with
+  configured timing/easing, exact native source/destination paths and pooled
+  transforms. Add distinct complete-board cleanup celebration and consistently
+  port the existing configured1500-point cleanup bonus to native2D/3D/4D.
+  Preserve other scoring exclusions and animation-independent native state.
+
+- Add opt-in Large Debug Blocks in native 3D/4D Change Setup: board-sized slabs and mixed cuboids, config-owned recipes, setup validation and actual clear regression coverage.
+
+- Current-build renderer: reuse ordinary cell geometry and batch compatible mesh parts; preserve speed/animation/appearance and measure debug-block refresh regression.
+
+- AV6: native fixed-step N-D board-confined release, cell-extent swept boundaries and separate continuous signed-basis point mapping; batched intact cells and terminal/lifecycle integration. Escape/topology transport, pairwise collisions and broad capacity/device acceptance remain deferred.
+
+- AV6 owner correction: preserve endgame cell speed by default and verify all-axis extent-aware game-space containment.

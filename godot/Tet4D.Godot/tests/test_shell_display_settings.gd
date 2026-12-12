@@ -93,14 +93,14 @@ func run() -> Array:
 		failures.append("field recovery must preserve the separate onboarding preference")
 	if partial.value("accessibility.high_contrast") != true:
 		failures.append("valid accessibility fields should survive invalid display fields")
-	partial.set_value("theme.name", "plain")
+	partial.set_value("theme.name", "diagnostic")
 	partial.set_value("display.ui_scale", "extra_large")
 	partial.set_value("accessibility.show_help_hints", false)
 	partial.set_value("replay.playback_speed", 2.0)
 	if not partial.reset_categories_to_defaults(["display", "theme", "camera"]):
 		failures.append("display reset should persist canonical category defaults")
 	var reset = StoreScript.new(registry, TEST_PATH)
-	if reset.value("theme.name") != "plain" or reset.value("display.hud_density") != "standard" or reset.value("camera.invert_y") != false:
+	if reset.value("theme.name") != "luminous" or reset.value("display.hud_density") != "standard" or reset.value("camera.invert_y") != false:
 		failures.append("display reset should restore display, theme, and camera defaults")
 	if reset.value("display.ui_scale") != "extra_large":
 		failures.append("display reset must preserve accessibility-owned UI scale")
@@ -253,13 +253,13 @@ func _check_window_shortcut() -> Array:
 	event.keycode = KEY_ENTER
 	event.physical_keycode = KEY_ENTER
 	event.alt_pressed = true
-	app._enter_live_4d_mode()
-	var hash_before := str(app._live_bridge.live_4d_state_hash())
+	app._enter_live_mode("live_4d")
+	var hash_before := str(app._live_bridge.live_state_hash(4))
 	event.pressed = true
 	app._input(event)
 	if hud._settings_store.value("display.window_mode") != "windowed":
 		failures.append("Alt+Enter must leave fullscreen during live gameplay")
-	if str(app._live_bridge.live_4d_state_hash()) != hash_before:
+	if str(app._live_bridge.live_state_hash(4)) != hash_before:
 		failures.append("window mode shortcut must not mutate gameplay")
 	var reopened = StoreScript.new(_shortcut_registry(), TEST_PATH)
 	if reopened.value("display.window_mode") != "windowed":

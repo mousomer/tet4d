@@ -1,11 +1,18 @@
 # Visual cleanup completion
 
 Role: planning
-Status: stage 0 records reconciled and board synchronized; integration and human acceptance pending
+Status: records reconciled; master integrated into design; human acceptance pending
 Source of truth: this file for the bounded cleanup sequence and delivery gates
 Last updated: 2026-12-03
 
 ## Decision and scope
+
+Owner update (2026-12-06): both current Concepts A/B are approved for this
+stage. The adoption plan controls design sequencing. This cleanup plan
+retains applicable defects and baseline evidence; legacy Stage 56/58/59 rows
+must be reviewed against current design rather than carried forward as a
+serial gate. The original 190/200 choice is superseded. No runtime or platform
+acceptance is implied by layout approval.
 
 The owner wants to retain Tron elements as a future graphical language.
 Luminous and Concepts A/B remain the design integration baseline. Retiring the
@@ -14,9 +21,13 @@ legacy theme ID does not discard the Tron direction. The owning visual rule is
 spec and adoption plan continue to own its detailed layout and material rules.
 No new palette, effect, theme ID, or rendered acceptance is approved by this plan.
 
-This plan closes the bounded Stage 56H/58/59 and graphical-language integration
-work. It does not declare the wider product, research programme, platform matrix,
-or structural cleanup ledger complete. Codex and Claude share this delivery.
+This plan dispositions the applicable bounded Stage 56H/58/59 and
+graphical-language integration requirements individually, rather than closing
+those historical stages wholesale. The [legacy audit](audits/design_ab_legacy_requirements.md)
+maps every remaining cleanup row C01–C06 and the current baseline sheet S1–S6.
+Current visual/human acceptance remains pending. This does not declare the
+wider product, research programme, platform matrix or structural cleanup ledger
+complete. Codex and Claude share this delivery.
 
 Branch record: reuse `claude/backlog-board-refresh`, based on and targeting
 `master`, for backlog/board reconciliation and this owner-direction record.
@@ -35,7 +46,7 @@ and unrelated statuses were preserved. Repository definitions mirror that result
   scrolling defect. Master tests no scrolling at 1440x900 and 1280x720.
   Design exercises A/B at both sizes but asserts no scrolling only at 1440x900.
 - Remove that stale open defect from the backlog, retaining the fix reference.
-  The card's final closure follows successful verification of the shared PR.
+  Claude closed the original card; the record-cleanup full gate passes.
 - Keep Stage 59 open. Existing tests cover label anchoring and identity; they
   do not establish that historical rotated-view detachment/clipping is resolved.
 - Describe P4 as implemented experimentally on design, pending owner playtest,
@@ -60,12 +71,17 @@ Bring forward the remaining legacy learning-file removals, README routing and
 master-targeted CI guard with its deletion allowance. Confirm the maintained
 learning branch contains the material before removing design's copies.
 
-The audited tips were master `baff9b11` and design `a2161d86`. Their trial merge
-conflicted in CURRENT_STATE, BACKLOG, both plain-session headers and source files,
-and the Godot API header/source: eight files. Recompute the conflict list for the
-actual delivery tips. Preserve design's shared session lifecycle, serialization
-helpers and dimension-dispatched API; regenerate metrics from the resulting tree.
-Reconcile the newer Tron direction into design's visual spec and adoption plan.
+Integration uses master `abacca74` and design `a2161d86`, after verifying the
+record cleanup. The actual merge has 13 conflicted files: seven documentation
+files and six native session/API files. Native conflicts preserve design's
+shared lifecycle, serialization helpers and dimension-dispatched API unchanged.
+Documentation combines current master guards and cleanup with design's cockpit,
+P4, compact-window and replay-geometry scope. Generated metrics are regenerated
+from the merged tree. All 23 removed learning paths exist on the maintained
+`learning` branch at `b5f0d98d`; its independently versioned material is retained.
+The newer Tron direction is recorded in the visual specification and adoption
+plan without restoring retired theme IDs. Integration verification is required
+before the merge commit and publication.
 
 Exit: master is an ancestor of design; all intended design behavior survives;
 native/API/parity and CI-routing checks plus the canonical full gate pass.
@@ -105,8 +121,8 @@ helper column, Stage 59 rotations, both layouts and the visual rows above.
 Compare fresh and saved profiles, High Contrast and Reduced Motion. Record
 device, revision, fixture and result for each failed or accepted item.
 
-Exit: the owner signs off the applicable Stage 56H/58/59 rows, or explicitly
-defers named rows. macOS acceptance does not close the Windows/Linux card.
+Exit: the owner signs off the reviewed applicable baseline rows (including
+adapted Stage 56H/58/59 requirements), or explicitly defers named rows. macOS acceptance does not close the Windows/Linux card.
 Automated geometry, historical acceptance and owner playtesting stay distinct.
 
 ## 4. Deliver and close the cleanup

@@ -9,7 +9,9 @@ const SpatialReadability = preload("res://scripts/presentation/spatial_readabili
 const TraceSceneRendererScript = preload("res://scripts/rendering/trace_scene_renderer.gd")
 
 const FACES := ["top", "front", "right", "left", "back", "bottom"]
-const THEMES := ["plain", "diagnostic", "tron"]
+# Luminous active faces are emission-only, so this albedo check covers the
+# lit Diagnostic materials.
+const THEMES := ["diagnostic"]
 # Material lightness (OKHSL) the active face must keep over the same face of a
 # same-colour settled cell, for every palette colour, face and theme.
 const ACTIVE_OVER_SETTLED_MIN_MARGIN := 0.08
@@ -307,7 +309,19 @@ static func _weight(renderer: Node, position: Array, role: String = "locked") ->
 
 static func _top_face(renderer: Node, position: Array) -> StandardMaterial3D:
 	var node := _cell(renderer, position)
-	return (node.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
+	# Appearance is shared; inspect the material and instance color actually
+	# submitted by the batch, rather than a hidden per-cell mesh copy.
+	for key in renderer._board_pool:
+		var index: int = renderer._board_pool[key].find(node)
+		if index < 0: continue
+		var batch: MultiMeshInstance3D = renderer._board_batches[str(key) + "/0"]
+		var material: StandardMaterial3D = batch.material_override.duplicate()
+		var weight: float = node.presentation_weight()
+		if DisplayServer.get_name() != "headless": weight = batch.multimesh.get_instance_color(index).r
+		var base: Color = material.albedo_color
+		material.albedo_color = Color(base.r * weight, base.g * weight, base.b * weight, base.a)
+		return material
+	return null
 
 
 static func _lightness(material: StandardMaterial3D) -> float:

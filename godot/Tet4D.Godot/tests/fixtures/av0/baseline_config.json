@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "seed": 1337,
+  "warmup_frames": 6,
+  "sample_frames": 60,
+  "sample_seconds": 1.0,
+  "maximum_sample_seconds": 20.0,
+  "settle_frames": 12,
+  "window_sizes": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "layouts": [
+    "concept_a",
+    "concept_b"
+  ],
+  "colors": 7,
+  "dense_modulus": 4,
+  "sparse_modulus": 97,
+  "extreme_shapes": {
+    "2": [
+      4,
+      30
+    ],
+    "3": [
+      4,
+      24,
+      2
+    ],
+    "4": [
+      4,
+      24,
+      2,
+      12
+    ]
+  },
+  "workloads": [
+    "static",
+    "refresh"
+  ],
+  "command_samples": {
+    "2": [
+      "move_left",
+      "move_right"
+    ],
+    "3": [
+      "move_x_neg",
+      "move_x_pos"
+    ],
+    "4": [
+      "move_w_neg",
+      "move_w_pos"
+    ]
+  },
+  "reference_shapes": {
+    "2": [
+      4,
+      6
+    ],
+    "3": [
+      4,
+      6,
+      2
+    ],
+    "4": [
+      4,
+      6,
+      2,
+      3
+    ]
+  },
+  "clear_levels": [
+    [],
+    [
+      5
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      2,
+      5
+    ]
+  ],
+  "survivors_y": [
+    0,
+    3
+  ],
+  "fixture_color_cycle": 7
+}

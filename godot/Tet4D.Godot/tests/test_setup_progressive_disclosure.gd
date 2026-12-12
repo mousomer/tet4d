@@ -654,7 +654,11 @@ func _check_progression_recovery(failures: Array) -> void:
 			failures.append("%s: invalid clears must block Start" % mode)
 		if model.last_valid_entries()[mode]["lines_per_level"] != previous["lines_per_level"]:
 			failures.append("%s: invalid clears must retain last-valid preferences" % mode)
-		panel.reveal_problem_control().pressed.emit()
+		var reveal_button := panel.find_child("RevealProblemButton", true, false) as Button
+		if reveal_button == null:
+			failures.append("%s: Show Problem must remain available" % mode)
+		else:
+			reveal_button.pressed.emit()
 		await _settle(tree)
 		if not panel.is_section_expanded(panel.SECTION_ADVANCED) or tree.root.gui_get_focus_owner() != panel._clears_input:
 			failures.append("%s: Reveal problem must expose and focus the clears entry" % mode)

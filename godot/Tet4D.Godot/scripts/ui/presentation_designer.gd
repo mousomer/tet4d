@@ -1151,6 +1151,9 @@ func _rebuild_registry_controls() -> void:
 		return
 	var specs_by_owner: Dictionary = {}
 	for spec in _registry.settings:
+		# Global shell controls are not appearance parameters in Designer.
+		if spec.data.get("ui_contexts", []) == ["global_settings"]:
+			continue
 		if not spec.applies_at_runtime(_runtime_context):
 			continue
 		var owner: String = spec.semantic_owner()

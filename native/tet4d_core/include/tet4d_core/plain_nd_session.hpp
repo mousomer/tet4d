@@ -1,16 +1,15 @@
 #pragma once
 
-#include "tet4d_core/plain_game_setup.hpp"
+#include "tet4d_core/detail/plain_session_lifecycle.hpp"
 #include "tet4d_core/plain_nd.hpp"
 
-#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace tet4d::core {
 
-class PlainNDSession {
+class PlainNDSession : private detail::PlainSessionLifecycle<PieceShapeND> {
   public:
     explicit PlainNDSession(int dimension);
     // The only public parameterized construction path. Returns nullopt when the
@@ -21,6 +20,15 @@ class PlainNDSession {
     bool configure(const BoardShapeND& board_shape);
     bool configure(const PlainGameSetup& setup);
     void reset();
+    // Borrowed metadata until next mutation/destruction; reads are idempotent.
+    const LiveTransitionReceipt& last_transition_receipt() const { return receipt_; }
+    // Replaces presentation metadata only; preserves the existing session on failure.
+    void record_configuration_failure() {
+        receipt_.begin("configure", state_.game_over);
+        receipt_.outcome = "configuration_failed";
+        receipt_.post_terminal = state_.game_over;
+        receipt_.terminal_reason = state_.game_over_reason;
+    }
     std::string apply_command(const std::string& command);
     std::string tick();
     std::string snapshot_json() const;
@@ -46,25 +54,17 @@ class PlainNDSession {
 
     int dimension_ = 3;
     BoardShapeND board_shape_;
-    PlainGameSetup setup_;
-    PythonRandom rng_;
     GameStateND state_;
+    LiveTransitionReceipt receipt_;
+    void begin_transition(const std::string& command);
+    void finish_transition();
     std::vector<PieceShapeND> piece_sequence_;
-    std::vector<PieceShapeND> piece_bag_;
-    std::string last_command_;
-    std::string last_command_status_;
-    int command_count_ = 0;
-    std::size_t next_piece_index_ = 0;
-    std::optional<PieceShapeND> held_piece_;
-    bool hold_available_ = true;
 
-    void refill_piece_bag();
     PieceShapeND draw_next_piece_shape();
     void spawn_next_piece();
-    bool apply_hold();
+    detail::CommandOutcome play_command(const std::string& command);
     std::string current_piece_name() const;
     std::string next_piece_name() const;
-    std::string command_status(const std::string& command) const;
 };
 
 bool is_supported_live_nd_board_shape(int dimension, const BoardShapeND& board_shape);

@@ -4,6 +4,11 @@ Role: current authority for Godot product-shell visual design
 
 ## Direction
 
+Luminous and the Concept A/B cockpit are the integrated design baseline under
+`docs/design/graphical_language/README.md`. The earlier calm-instrument prose
+below is historical direction; semantic roles, typography, spacing and
+accessibility remain applicable.
+
 ### Owner direction and branch reconciliation (2026-12-03)
 
 Preserve elements of Tron as a future graphical language. Retirement of the
@@ -23,11 +28,9 @@ slice identity, accessible state cues, and deterministic gameplay remain
 acceptance constraints. New visual languages use the shared presentation
 system rather than duplicating gameplay or cockpit layout ownership.
 
-The earlier direction and theme inventory below describe the current master
-baseline. The design branch's `docs/plans/graphical_language_adoption.md` and
-`docs/design/graphical_language/README.md` govern its Luminous adoption. Reconcile
-those documents with this newer retention decision during integration; do not
-restore the old theme ID or undo its migration merely to preserve Tron ideas.
+The graphical-language specification and adoption plan retain the newer Tron
+retention decision. Do not restore the retired theme ID or undo its migration
+merely to preserve Tron ideas.
 The bounded delivery sequence is in
 `docs/plans/visual_cleanup_completion.md`.
 
@@ -45,16 +48,16 @@ default grammar.
 
 ## Theme purposes
 
-The persisted theme IDs remain `plain`, `diagnostic`, and `tron`.
+The current persisted theme IDs are `luminous` and `diagnostic`. P3 retires
+`plain` and `tron`; saved values migrate through the existing settings owner.
+Tron Grid Flow is a separate style mapped to Luminous.
 
 | ID | Display purpose |
 | --- | --- |
-| `plain` | Default Instrument presentation: calm, dark, and generally usable |
+| `luminous` | Default owner graphical language: translucent cells, active-piece halo, navy board |
 | `diagnostic` | High-clarity inspection with stronger structural separation |
-| `tron` | Optional Vector Arcade presentation with more energy and colour |
 
-High Contrast composes with all three identities. It is an accessibility
-override, not a replacement theme.
+High Contrast composes with both identities as an accessibility override.
 
 ## Semantic roles
 

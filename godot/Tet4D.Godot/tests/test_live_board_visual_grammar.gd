@@ -25,8 +25,8 @@ func run() -> Array:
 		failures.append("absolute translation must remain canonical under Back yaw")
 	if ReplayVisuals.presentation_parameter_default("settled_cells.opacity") != 0.75 or ReplayVisuals.presentation_parameter_minimum("settled_cells.opacity") != 0.35 or ReplayVisuals.presentation_parameter_maximum("settled_cells.opacity") != 1.0:
 		failures.append("locked-cell opacity authority must retain its documented default and range")
-	var normal_grid := ReplayVisuals.board_scaffold_material(ReplayVisuals.DISPLAY_MODE_PLAIN)
-	var contrast_grid := ReplayVisuals.board_scaffold_material(ReplayVisuals.DISPLAY_MODE_PLAIN)
+	var normal_grid := ReplayVisuals.board_scaffold_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC)
+	var contrast_grid := ReplayVisuals.board_scaffold_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC)
 	if normal_grid.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
 		failures.append("rear scaffold alpha must be operational")
 	if normal_grid.albedo_color.a > 0.6 or contrast_grid.albedo_color.a > 0.6:

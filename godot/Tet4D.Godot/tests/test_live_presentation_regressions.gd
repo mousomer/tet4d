@@ -18,9 +18,9 @@ func run() -> Array:
 
 func _assert_structural_material_contract(failures: Array) -> void:
 	for role_case in [
-		{"name": "locked", "materials": ReplayVisuals.live_3d_locked_face_materials(ReplayVisuals.DISPLAY_MODE_TRON, 3, 0.92), "alpha": 0.92},
-		{"name": "locked alternate translucent style", "materials": ReplayVisuals.live_3d_locked_face_materials(ReplayVisuals.DISPLAY_MODE_PLAIN, 3, 0.78), "alpha": 0.78},
-		{"name": "active", "materials": ReplayVisuals.live_3d_active_face_materials(ReplayVisuals.DISPLAY_MODE_PLAIN, 3, 0.70), "alpha": 0.70},
+		{"name": "locked", "materials": ReplayVisuals.live_3d_locked_face_materials(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 3, 0.92), "alpha": 0.92},
+		{"name": "locked alternate translucent style", "materials": ReplayVisuals.live_3d_locked_face_materials(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 3, 0.78), "alpha": 0.78},
+		{"name": "active", "materials": ReplayVisuals.live_3d_active_face_materials(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 3, 0.70), "alpha": 0.70},
 	]:
 		for face_name in ["top", "front", "right", "left", "back", "bottom"]:
 			var material := role_case["materials"].get(face_name) as StandardMaterial3D
@@ -30,7 +30,7 @@ func _assert_structural_material_contract(failures: Array) -> void:
 				failures.append("%s structural %s face must retain requested translucency" % [role_case["name"], face_name])
 			elif material.depth_draw_mode != BaseMaterial3D.DEPTH_DRAW_ALWAYS:
 				failures.append("%s structural %s face must use the approved depth-writing path" % [role_case["name"], face_name])
-	var ghost := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_TRON, 3, false)
+	var ghost := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 3, false)
 	if ghost.depth_draw_mode == BaseMaterial3D.DEPTH_DRAW_ALWAYS:
 		failures.append("Ghost must remain distinct from structural active/locked depth writing")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/built_in_style_catalog.json"))
@@ -107,12 +107,12 @@ func _assert_screen_space_drag_and_fit(failures: Array) -> void:
 		failures.append("production app is missing for Live-4D screen-space regression")
 		root.queue_free()
 		return
-	app._enter_live_4d_mode()
+	app._enter_live_mode("live_4d")
 	await tree.process_frame
 	await tree.process_frame
 	var basis_before: Array = app._live_4d_basis.slots()
-	var native_before: String = app._live_bridge.live_4d_snapshot_json()
-	var hash_before := str(app._live_bridge.live_4d_state_hash())
+	var native_before: String = app._live_bridge.live_snapshot_json(4)
+	var hash_before := str(app._live_bridge.live_state_hash(4))
 	app._camera_rig.set_presentation_preferences(1.0, false, 0.0)
 	var right_delta := _drag_probe_delta(app, Vector2(8.0, 0.0))
 	var left_delta := _drag_probe_delta(app, Vector2(-8.0, 0.0))
@@ -135,7 +135,7 @@ func _assert_screen_space_drag_and_fit(failures: Array) -> void:
 	app._fit_view()
 	if app._camera_rig.presentation_snapshot() != first_fit:
 		failures.append("repeated Live-4D Fit must be idempotent")
-	if app._live_4d_basis.slots() != basis_before or app._live_bridge.live_4d_snapshot_json() != native_before or str(app._live_bridge.live_4d_state_hash()) != hash_before:
+	if app._live_4d_basis.slots() != basis_before or app._live_bridge.live_snapshot_json(4) != native_before or str(app._live_bridge.live_state_hash(4)) != hash_before:
 		failures.append("drag and Fit must not change exact B or deterministic gameplay identity")
 	_assert_required_bounds_fit(failures, app)
 	await _assert_fit_aspect_matrix(failures, app._renderer.current_bounds())

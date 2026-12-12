@@ -3,12 +3,19 @@ extends RefCounted
 class_name SettingsStore
 
 const PersistentFileReplacementScript = preload("res://scripts/persistence/persistent_file_replacement.gd")
+const ShellStyleManagerScript = preload("res://scripts/ui/style/shell_style_manager.gd")
 
-const SCHEMA_VERSION := 3
-const MIGRATABLE_SCHEMA_VERSIONS := [1, 2, SCHEMA_VERSION]
+const SCHEMA_VERSION := 4
+const MIGRATABLE_SCHEMA_VERSIONS := [1, 2, 3, SCHEMA_VERSION]
+# Schema 4 made Luminous the default theme, and graphical-language P3 retired
+# the "plain" and "tron" themes. A saved retired theme, from any schema, loads
+# as the theme ShellStyleManager names for it instead of failing validation.
+const THEME_SETTING_ID := "theme.name"
 const DEFAULT_PATH := "user://shell_settings.json"
 const LEGACY_HINT_SETTING_ID := "controls_help.show_keyboard_hints"
 const HINT_SETTING_ID := "accessibility.show_help_hints"
+# Schema 3 replaced the legacy keyboard-hint setting with the accessibility one.
+const HINT_MIGRATION_SCHEMA_VERSION := 3
 
 var _registry
 var _storage_path := DEFAULT_PATH
@@ -59,9 +66,13 @@ func load_settings() -> void:
 	if not parsed.has("settings") or not (parsed.get("settings") is Dictionary):
 		_recover_all("Settings values must be an object; defaults used.")
 		return
-	var stored: Dictionary = parsed.get("settings")
+	var stored: Dictionary = (parsed.get("settings") as Dictionary).duplicate(true)
 	var schema_version := int(schema_value)
-	if schema_version < SCHEMA_VERSION and stored.has(LEGACY_HINT_SETTING_ID):
+	var saved_theme = stored.get(THEME_SETTING_ID)
+	if ShellStyleManagerScript.is_retired_theme(saved_theme):
+		stored[THEME_SETTING_ID] = ShellStyleManagerScript.replacement_for_retired_theme(saved_theme)
+		_diagnostics.append("Saved %s theme is retired and moved to the %s theme." % [saved_theme, stored[THEME_SETTING_ID]])
+	if schema_version < HINT_MIGRATION_SCHEMA_VERSION and stored.has(LEGACY_HINT_SETTING_ID):
 		var hint_spec = _registry.get_spec(HINT_SETTING_ID)
 		var hint_value: Dictionary = hint_spec.validated_value(stored.get(LEGACY_HINT_SETTING_ID)) if hint_spec != null else {}
 		if bool(hint_value.get("ok", false)):
@@ -69,7 +80,7 @@ func load_settings() -> void:
 		else:
 			_diagnostics.append("Invalid legacy keyboard-hint setting replaced by its accessibility default.")
 	for setting_id in stored.keys():
-		if str(setting_id) == LEGACY_HINT_SETTING_ID and schema_version < SCHEMA_VERSION:
+		if str(setting_id) == LEGACY_HINT_SETTING_ID and schema_version < HINT_MIGRATION_SCHEMA_VERSION:
 			continue
 		var spec = _registry.get_spec(str(setting_id))
 		if spec == null or not spec.is_persistent():
@@ -81,7 +92,7 @@ func load_settings() -> void:
 		else:
 			_diagnostics.append("Invalid setting %s replaced by its default." % spec.id())
 	_load_state = "loaded" if schema_version == SCHEMA_VERSION else "migrated_v%s" % schema_version
-	_diagnostics.push_front("Shell settings loaded." if schema_version == SCHEMA_VERSION else "Shell settings schema %s migrated to schema 3 in memory." % schema_version)
+	_diagnostics.push_front("Shell settings loaded." if schema_version == SCHEMA_VERSION else "Shell settings schema %s migrated to schema %s in memory." % [schema_version, SCHEMA_VERSION])
 
 
 func value(setting_id: String):

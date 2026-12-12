@@ -15,6 +15,10 @@ var bounds: Dictionary = {"ok": false}
 var applies_local_orientation := false
 
 
+func rendered_layer_count() -> int:
+	return mapper.current_layer_count() if dimension >= 4 and mapper.experimental_4d_view != TraceCoordinateMapper.View4D.PROJECTION else 1
+
+
 func configure(
 	snapshot: Dictionary,
 	basis = null,
@@ -41,7 +45,7 @@ func _configure_canonical_fit_scoring() -> void:
 	# Canonical L=identity keeps allocation stable during rotation. Use the same
 	# fitted camera and required attachments as content_slice_boxes()/Fit.
 	var extent: Vector3 = local["max"] - local["min"]
-	extent += Vector3(2.0 * ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD, ReplayVisuals.W_SLICE_LABEL_VERTICAL_BOUNDS_PAD + ReplayVisuals.ABOVE_BOARD_ACTIVE_BOUNDS_PAD, 2.0 * ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD)
+	extent += Vector3(2.0 * mapper.label_side_pad, ReplayVisuals.W_SLICE_LABEL_VERTICAL_BOUNDS_PAD + ReplayVisuals.ABOVE_BOARD_ACTIVE_BOUNDS_PAD, 2.0 * mapper.label_side_pad)
 	var camera_basis := CameraRigScript._fit_camera_basis(CameraRigScript.LIVE_4D_DISPLAY_YAW_RAD, CameraRigScript.LIVE_4D_DISPLAY_PITCH_RAD, 0.0)
 	var projected_extent := Vector2(camera_basis.x.abs().dot(extent), camera_basis.y.abs().dot(extent))
 	var layout = mapper.layer_layout
@@ -101,10 +105,6 @@ func oriented_local_point(centered_point: Vector3) -> Vector3:
 	return local_render_basis() * centered_point
 
 
-func oriented_local_vector(local_vector: Vector3) -> Vector3:
-	return local_render_basis() * local_vector
-
-
 func local_render_basis() -> Basis:
 	return local_orientation.passive_render_basis() if applies_local_orientation else Basis.IDENTITY
 
@@ -146,10 +146,10 @@ func slice_corners(layer_index: int) -> Array:
 # so it renders level, which makes the union's extreme corners phantom - no
 # geometry occupies leftmost-X together with topmost-Y. Fitting the union
 # therefore solves for a span the render never draws.
-func content_slice_boxes() -> Array:
+func content_slice_boxes(include_fit_padding: bool = true) -> Array:
 	if board_shape.is_empty():
 		return []
-	var layer_count := mapper.current_layer_count() if dimension >= 4 else 1
+	var layer_count := rendered_layer_count()
 	var boxes: Array = []
 	for layer_index in range(layer_count):
 		var layer_bounds := oriented_slice_bounds(layer_index)
@@ -157,20 +157,20 @@ func content_slice_boxes() -> Array:
 			continue
 		var box_min: Vector3 = layer_bounds.get("min", Vector3.ZERO)
 		var box_max: Vector3 = layer_bounds.get("max", Vector3.ZERO)
-		if dimension >= 4:
+		if dimension >= 4 and include_fit_padding:
 			# Each slice carries its own W label below and to the near edge, and
 			# active pieces rise above the board. Padding PER SLICE keeps those
 			# attachments on screen without recreating the phantom corners that
 			# padding the collection AABB produces.
 			box_min = Vector3(
-				box_min.x - ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD,
+				box_min.x - mapper.label_side_pad,
 				box_min.y - ReplayVisuals.W_SLICE_LABEL_VERTICAL_BOUNDS_PAD,
-				box_min.z - ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+				box_min.z - mapper.label_side_pad
 			)
 			box_max = Vector3(
-				box_max.x + ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD,
+				box_max.x + mapper.label_side_pad,
 				box_max.y + ReplayVisuals.ABOVE_BOARD_ACTIVE_BOUNDS_PAD,
-				box_max.z + ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+				box_max.z + mapper.label_side_pad
 			)
 		boxes.append({"min": box_min, "max": box_max})
 	return boxes
@@ -179,7 +179,7 @@ func content_slice_boxes() -> Array:
 func _collection_bounds() -> Dictionary:
 	if board_shape.is_empty():
 		return {"ok": false}
-	var layer_count := mapper.current_layer_count() if dimension >= 4 else 1
+	var layer_count := rendered_layer_count()
 	var first_bounds := oriented_slice_bounds(0)
 	if not bool(first_bounds.get("ok", false)):
 		return {"ok": false}
@@ -200,10 +200,10 @@ func _collection_bounds() -> Dictionary:
 			maxf(max_world.z, layer_max.z)
 		)
 	if dimension >= 4:
-		min_world.x -= ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+		min_world.x -= mapper.label_side_pad
 		min_world.y -= ReplayVisuals.W_SLICE_LABEL_VERTICAL_BOUNDS_PAD
-		min_world.z -= ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
-		max_world.x += ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+		min_world.z -= mapper.label_side_pad
+		max_world.x += mapper.label_side_pad
 		max_world.y += ReplayVisuals.ABOVE_BOARD_ACTIVE_BOUNDS_PAD
-		max_world.z += ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+		max_world.z += mapper.label_side_pad
 	return {"ok": true, "min": min_world, "max": max_world}

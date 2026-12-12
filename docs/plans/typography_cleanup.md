@@ -187,3 +187,12 @@ handoff/evidence wording is checked separately as documentation-only bookkeeping
 
 Configurable progression places its toggle and integer entry in Advanced Game.
 The collapsed ordinary surface and its existing typography lock remain unchanged.
+
+## AV7 boundary preference integration
+
+The owner-authorized AV7/AV8 implementation adds the Game Over Motion dropdown
+in Settings and Designer. Its baseline update is restricted to 14 existing
+fingerprint multiplicities at the two locked sizes (one new preference and its
+normal Designer controls). Face, glyphs, themes, fingerprint keys and rendered
+font sizes are unchanged; no blanket re-baseline or typography redesign is
+included. The normal lock must pass after this narrow structural update.

@@ -375,3 +375,23 @@ anchors/basis, labels, mode and material inputs. Camera and active-slice changes
 toggle cached faces/navigation without rebuilding geometry. Piece state,
 score, topology and RNG never enter the key. Refreshes preserve interpolated
 view-settle pose. Tron animation remains independent of GridMode.
+
+## AV2 global audio preferences
+
+The shell registry adds `audio.master_volume`, `audio.sfx_volume` and
+`audio.mute` in the Audio category, with `SHELL_PRESENTATION` ownership and
+local-shell persistence. Additive fields use existing schema4 old-file defaults.
+They apply immediately through a dedicated HUD signal without layout rebuilding.
+Both style imports and full design restoration preserve these global controls;
+a saved appearance cannot unmute the game. They never enter native setup/hash.
+Cue synthesis and playback policy are owned by `config/audio/sfx.json`, exported
+through the existing config bundle. Listening acceptance is separate from tests.
+
+Older schema1 appearance exports may omit these three additive global audio
+preferences; the export validator still validates any present values/owners and
+all existing required appearance properties. Designer excludes registry entries
+explicitly scoped only to global Settings. The AV2 typography fixture amendment
+adds only Settings control counts (one header, three labels/descriptions and two
+numeric values per locked size); existing face, role, size, weight and Designer
+fingerprints remain locked. This is the bounded control addition authorized by
+the reviewed AV2 plan, not a typography redesign.

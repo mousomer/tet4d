@@ -348,7 +348,7 @@ Board orbit, zoom, projection, and overlay controls.
 
 ## Godot shell settings
 
-These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/config/shell_settings_registry.json` and saved in `user://shell_settings.json`. Schema version `3` migrates valid schema-version-1 and schema-version-2 choices field by field, including the legacy keyboard-hint preference. Game setup remains separate in `user://game_setup.json`.
+These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/config/shell_settings_registry.json` and saved in `user://shell_settings.json`. Schema version `4` migrates valid schema-version-1 and schema-version-2 choices field by field, including the legacy keyboard-hint preference. Game setup remains separate in `user://game_setup.json`.
 
 `Reset Display Settings` restores only Display, Theme, and Camera preferences. `Reset Accessibility Settings` restores only High Contrast, Reduced Motion, and Show Help and Control Hints. Replay and onboarding choices are preserved by both actions.
 
@@ -362,6 +362,7 @@ These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/co
 - `display.window_mode`: default `"windowed"`; enum; options: windowed, fullscreen
 - `display.windowed_size`: default `[1280, 720]`; size; min [634, 660]; max [16384, 16384]
 - `display.hud_density`: default `"standard"`; enum; options: compact, standard, detailed
+- `display.cockpit_layout`: default `"concept_a"`; enum; options: concept_a, concept_b
 - `display.board_detail`: default `"standard"`; enum; options: minimal, standard, full
 - `ghost.enabled`: default `true`; bool
 - `settled_cells.opacity`: default `0.75`; float
@@ -373,6 +374,8 @@ These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/co
 - `active_cells.opacity`: default `1.0`; float
 - `ghost.opacity`: default `1.0`; float
 - `slice_set.spacing`: default `1.0`; float
+- `slice_set.transition`: default `"fade"`; enum; options: simple, fade, resize
+- `endgame.boundary_mode`: default `"mixed"`; enum; options: mixed, confined, escape
 - `display.show_w_labels`: default `true`; bool
 - `display.projection_strength`: default `1.0`; float
 
@@ -382,7 +385,7 @@ These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/co
 - `environment.background_animation_mode`: default `"none"`; enum; options: none, tron_grid_flow
 - `environment.background_animation_intensity`: default `0.55`; float
 - `environment.background_animation_speed`: default `1.0`; float
-- `theme.name`: default `"plain"`; enum; options: diagnostic, plain, tron
+- `theme.name`: default `"luminous"`; enum; options: diagnostic, luminous
 
 ### Interface
 
@@ -399,3 +402,9 @@ These Godot-owned presentation preferences are declared in `godot/Tet4D.Godot/co
 
 - `camera.sensitivity`: default `"standard"`; enum; options: low, standard, high
 - `camera.invert_y`: default `false`; bool
+
+### Audio
+
+- `audio.master_volume`: default `0.8`; float
+- `audio.sfx_volume`: default `0.7`; float
+- `audio.mute`: default `false`; bool

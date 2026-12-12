@@ -15,6 +15,7 @@
       "config/governance/workspace.lock.json"
     ],
     "gameplay_defaults": [
+      "config/gameplay/debug_blocks.json",
       "config/gameplay/piece_sets_nd.json",
       "config/gameplay/score_analyzer.json",
       "config/gameplay/tuning.json"
@@ -59,10 +60,11 @@
       "config/tutorial/plan.json"
     ],
     "ui_defaults": [
+      "config/ui/gameplay_feedback.json",
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "d055afa68da8e8f6fdffee4addf01f811f68885a30fec7588f728aa9ef91aa98",
+  "combined_digest": "388fea3616b2d39d2259269f2147f440879a0ab438a51a54f4eb1a10d5b99250",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -131,7 +133,8 @@
     }
   ],
   "source_file_digests": {
-    "config/audio/sfx.json": "51fe79da76d6bd5207e1c791b9a9dccf56884d3937d7a71591276f028290e7f3",
+    "config/audio/sfx.json": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093",
+    "config/gameplay/debug_blocks.json": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c",
     "config/gameplay/piece_sets_nd.json": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242",
     "config/gameplay/score_analyzer.json": "eb720c5a9c7b1b2f7f0dce635a82eecbf62a88559437ee990c6828f42610fe42",
     "config/gameplay/tuning.json": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d",
@@ -157,11 +160,12 @@
     "config/project/policy/manifests/replay_manifest.json": "04bd5feb7c312f94043585b09eb62d5707075861c13660697f4599b14ae81395",
     "config/project/policy/manifests/sanitation_references.json": "5034a7dcbb7c4c3678c6412719d4f5163edb9358b53269524844ebcb8e47f44c",
     "config/project/policy/manifests/secret_scan.json": "719c0d7f5792df85d3d7a773a90703c1bd9c46b88c101aa072fe5ed3f9c3414c",
-    "config/project/policy_pack.json": "d57704e6a424ddfad504e75d393fd9c53ec684538cf898dec6c13391ad0a8828",
+    "config/project/policy_pack.json": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c",
     "config/topology/designer_presets.json": "aa580530ae440285615e6f4d27f168a637efd481dfe688de4580fdfd16957a6a",
     "config/topology/lab_menu.json": "66dca73fdd7d141d6d2d001c1af0da6a5718b5cde6bd01d471502089b468110c",
     "config/tutorial/lessons.json": "54b4c6d166ca55d309d8eeb024a98f7c7c7bb9f6a7444f6170ab35d3cf6538dd",
     "config/tutorial/plan.json": "571f0e443914ff5075b40232d0f23c89ffaed4061328b62dc3e42fe72393318b",
+    "config/ui/gameplay_feedback.json": "a3ef5ef3430feb182b085bc68f58e355b8dd6b1a88c50fc533865d7d0d2a12bb",
     "config/ui/theme.json": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216"
   },
   "source_files": {
@@ -170,10 +174,164 @@
       "format": "json",
       "payload": {
         "events": {
+          "board_clear": {
+            "amplitude": 0.22,
+            "attack_ms": 3,
+            "duration_ms": 480,
+            "frequency_hz": 1046.5,
+            "release_ms": 50,
+            "texture": {
+              "name": "board_cleanup_sparkle",
+              "noise_bursts": [],
+              "resonances": [
+                {
+                  "at_ms": 0,
+                  "decay_ms": 50,
+                  "duration_ms": 160,
+                  "frequency_hz": 1046.5,
+                  "gain": 0.7
+                },
+                {
+                  "at_ms": 60,
+                  "decay_ms": 60,
+                  "duration_ms": 180,
+                  "frequency_hz": 1318.51,
+                  "gain": 0.75
+                },
+                {
+                  "at_ms": 120,
+                  "decay_ms": 70,
+                  "duration_ms": 210,
+                  "frequency_hz": 1567.98,
+                  "gain": 0.85
+                },
+                {
+                  "at_ms": 190,
+                  "decay_ms": 95,
+                  "duration_ms": 280,
+                  "frequency_hz": 2093.0,
+                  "gain": 1.0
+                },
+                {
+                  "at_ms": 190,
+                  "decay_ms": 55,
+                  "duration_ms": 180,
+                  "frequency_hz": 4186.0,
+                  "gain": 0.12
+                }
+              ],
+              "seed": 41
+            }
+          },
+          "cell_pop": {
+            "amplitude": 0.16,
+            "attack_ms": 0.6,
+            "duration_ms": 95,
+            "frequency_hz": 520,
+            "release_ms": 18,
+            "texture": {
+              "name": "cell_pop_bubble",
+              "noise_bursts": [
+                {
+                  "at_ms": 0,
+                  "attack_ms": 0.3,
+                  "decay_ms": 3,
+                  "duration_ms": 12,
+                  "gain": 1,
+                  "high_cut_hz": 9000,
+                  "low_cut_hz": 1800,
+                  "release_ms": 2
+                },
+                {
+                  "at_ms": 8,
+                  "attack_ms": 1,
+                  "decay_ms": 14,
+                  "duration_ms": 40,
+                  "gain": 0.25,
+                  "high_cut_hz": 2400,
+                  "high_cut_to_hz": 4200,
+                  "low_cut_hz": 500,
+                  "low_cut_to_hz": 1000,
+                  "release_ms": 5
+                }
+              ],
+              "resonances": [
+                {
+                  "at_ms": 2,
+                  "decay_ms": 20,
+                  "duration_ms": 70,
+                  "frequency_hz": 520,
+                  "gain": 0.381,
+                  "glide_ms": 34,
+                  "glide_to_hz": 1400
+                },
+                {
+                  "at_ms": 52,
+                  "decay_ms": 8,
+                  "duration_ms": 22,
+                  "frequency_hz": 1700,
+                  "gain": 0.086,
+                  "glide_ms": 12,
+                  "glide_to_hz": 2500
+                }
+              ],
+              "seed": 17
+            }
+          },
           "clear": {
-            "amplitude": 0.13,
-            "duration_ms": 110,
-            "frequency_hz": 760.0
+            "amplitude": 0.16,
+            "attack_ms": 0.6,
+            "duration_ms": 95,
+            "frequency_hz": 520,
+            "release_ms": 18,
+            "texture": {
+              "name": "cell_pop_bubble",
+              "noise_bursts": [
+                {
+                  "at_ms": 0,
+                  "attack_ms": 0.3,
+                  "decay_ms": 3,
+                  "duration_ms": 12,
+                  "gain": 1,
+                  "high_cut_hz": 9000,
+                  "low_cut_hz": 1800,
+                  "release_ms": 2
+                },
+                {
+                  "at_ms": 8,
+                  "attack_ms": 1,
+                  "decay_ms": 14,
+                  "duration_ms": 40,
+                  "gain": 0.25,
+                  "high_cut_hz": 2400,
+                  "high_cut_to_hz": 4200,
+                  "low_cut_hz": 500,
+                  "low_cut_to_hz": 1000,
+                  "release_ms": 5
+                }
+              ],
+              "resonances": [
+                {
+                  "at_ms": 2,
+                  "decay_ms": 20,
+                  "duration_ms": 70,
+                  "frequency_hz": 520,
+                  "gain": 0.381,
+                  "glide_ms": 34,
+                  "glide_to_hz": 1400
+                },
+                {
+                  "at_ms": 52,
+                  "decay_ms": 8,
+                  "duration_ms": 22,
+                  "frequency_hz": 1700,
+                  "gain": 0.086,
+                  "glide_ms": 12,
+                  "glide_to_hz": 2500
+                }
+              ],
+              "seed": 17
+            }
           },
           "drop": {
             "amplitude": 0.11,
@@ -221,9 +379,175 @@
             "frequency_hz": 520.0
           },
           "game_over": {
-            "amplitude": 0.14,
-            "duration_ms": 220,
-            "frequency_hz": 130.0
+            "amplitude": 0.24,
+            "attack_ms": 0.5,
+            "duration_ms": 1000,
+            "frequency_hz": 130.0,
+            "release_ms": 45,
+            "texture": {
+              "name": "endgame_glass",
+              "noise_bursts": [
+                {
+                  "at_ms": 0,
+                  "attack_ms": 0.2,
+                  "decay_ms": 7,
+                  "duration_ms": 30,
+                  "gain": 1.0,
+                  "high_cut_hz": 14000,
+                  "low_cut_hz": 600,
+                  "release_ms": 3
+                },
+                {
+                  "at_ms": 11,
+                  "attack_ms": 0.4,
+                  "decay_ms": 12,
+                  "duration_ms": 42,
+                  "gain": 0.75,
+                  "high_cut_hz": 17500,
+                  "low_cut_hz": 1700,
+                  "release_ms": 3
+                },
+                {
+                  "at_ms": 38,
+                  "attack_ms": 0.4,
+                  "decay_ms": 9,
+                  "duration_ms": 30,
+                  "gain": 0.42,
+                  "high_cut_hz": 16000,
+                  "low_cut_hz": 2400,
+                  "release_ms": 3
+                },
+                {
+                  "at_ms": 85,
+                  "attack_ms": 0.4,
+                  "decay_ms": 8,
+                  "duration_ms": 28,
+                  "gain": 0.24,
+                  "high_cut_hz": 18500,
+                  "low_cut_hz": 3100,
+                  "release_ms": 3
+                },
+                {
+                  "at_ms": 156,
+                  "attack_ms": 0.4,
+                  "decay_ms": 7,
+                  "duration_ms": 22,
+                  "gain": 0.15,
+                  "high_cut_hz": 18000,
+                  "low_cut_hz": 3500,
+                  "release_ms": 3
+                }
+              ],
+              "resonances": [
+                {
+                  "at_ms": 0,
+                  "decay_ms": 58,
+                  "duration_ms": 230,
+                  "frequency_hz": 2310,
+                  "gain": 0.24
+                },
+                {
+                  "at_ms": 4,
+                  "decay_ms": 43,
+                  "duration_ms": 185,
+                  "frequency_hz": 3670,
+                  "gain": 0.2
+                },
+                {
+                  "at_ms": 11,
+                  "decay_ms": 36,
+                  "duration_ms": 160,
+                  "frequency_hz": 5190,
+                  "gain": 0.17
+                },
+                {
+                  "at_ms": 24,
+                  "decay_ms": 28,
+                  "duration_ms": 120,
+                  "frequency_hz": 7160,
+                  "gain": 0.14
+                },
+                {
+                  "at_ms": 48,
+                  "decay_ms": 65,
+                  "duration_ms": 245,
+                  "frequency_hz": 2930,
+                  "gain": 0.13
+                },
+                {
+                  "at_ms": 77,
+                  "decay_ms": 24,
+                  "duration_ms": 105,
+                  "frequency_hz": 8420,
+                  "gain": 0.09
+                },
+                {
+                  "at_ms": 112,
+                  "decay_ms": 56,
+                  "duration_ms": 220,
+                  "frequency_hz": 4480,
+                  "gain": 0.11
+                },
+                {
+                  "at_ms": 169,
+                  "decay_ms": 43,
+                  "duration_ms": 185,
+                  "frequency_hz": 6130,
+                  "gain": 0.09
+                },
+                {
+                  "at_ms": 235,
+                  "decay_ms": 64,
+                  "duration_ms": 245,
+                  "frequency_hz": 3340,
+                  "gain": 0.08
+                },
+                {
+                  "at_ms": 318,
+                  "decay_ms": 30,
+                  "duration_ms": 130,
+                  "frequency_hz": 9270,
+                  "gain": 0.055
+                },
+                {
+                  "at_ms": 405,
+                  "decay_ms": 49,
+                  "duration_ms": 200,
+                  "frequency_hz": 5740,
+                  "gain": 0.05
+                },
+                {
+                  "at_ms": 537,
+                  "decay_ms": 66,
+                  "duration_ms": 250,
+                  "frequency_hz": 3850,
+                  "gain": 0.035
+                },
+                {
+                  "at_ms": 704,
+                  "decay_ms": 39,
+                  "duration_ms": 165,
+                  "frequency_hz": 7820,
+                  "gain": 0.025
+                }
+              ],
+              "seed": 131
+            }
+          },
+          "hold": {
+            "amplitude": 0.09,
+            "duration_ms": 65,
+            "frequency_hz": 640.0
+          },
+          "level_up": {
+            "amplitude": 0.11,
+            "duration_ms": 180,
+            "frequency_hz": 660.0,
+            "harmonics": [
+              1.0,
+              1.25,
+              1.5
+            ]
           },
           "lock": {
             "amplitude": 0.12,
@@ -245,16 +569,154 @@
             "duration_ms": 26,
             "frequency_hz": 460.0
           },
+          "reject": {
+            "amplitude": 0.035,
+            "duration_ms": 28,
+            "frequency_hz": 150.0
+          },
           "rotate": {
             "amplitude": 0.1,
             "duration_ms": 34,
             "frequency_hz": 540.0
           }
         },
+        "godot_playback": {
+          "attack_ms": 4.0,
+          "completion_wave": {
+            "cue": "cell_pop",
+            "detune_cents": 3.0,
+            "minimum_interval_ms": 0.0,
+            "seed": 29,
+            "semitones": [
+              0,
+              2,
+              4,
+              7,
+              9,
+              12
+            ]
+          },
+          "event_map": {
+            "action_rejected": {
+              "cue": "reject",
+              "minimum_interval_ms": 250,
+              "priority": 10,
+              "secondary": false
+            },
+            "board_cleared": {
+              "cue": "board_clear",
+              "minimum_interval_ms": 0,
+              "priority": 110,
+              "secondary": true
+            },
+            "game_over": {
+              "cue": "game_over",
+              "minimum_interval_ms": 0,
+              "priority": 100,
+              "secondary": false
+            },
+            "layers_completed": {
+              "cue": "clear",
+              "minimum_interval_ms": 0,
+              "priority": 90,
+              "secondary": false
+            },
+            "level_changed": {
+              "cue": "level_up",
+              "minimum_interval_ms": 0,
+              "priority": 80,
+              "secondary": true
+            },
+            "piece_dropped": {
+              "cue": "drop",
+              "minimum_interval_ms": 0,
+              "priority": 60,
+              "secondary": false
+            },
+            "piece_held": {
+              "cue": "hold",
+              "minimum_interval_ms": 0,
+              "priority": 40,
+              "secondary": false
+            },
+            "piece_locked": {
+              "cue": "lock",
+              "minimum_interval_ms": 0,
+              "priority": 50,
+              "secondary": false
+            },
+            "piece_moved": {
+              "cue": "move",
+              "minimum_interval_ms": 50,
+              "priority": 20,
+              "secondary": false
+            },
+            "piece_rotated": {
+              "cue": "rotate",
+              "minimum_interval_ms": 40,
+              "priority": 30,
+              "secondary": false
+            }
+          },
+          "release_ms": 14.0,
+          "repeat_interval_only": [
+            "piece_moved"
+          ],
+          "sample_rate_hz": 44100,
+          "silent_commands": {
+            "repeat": [
+              "soft_drop"
+            ]
+          },
+          "silent_origins": {
+            "gravity": [
+              "piece_moved",
+              "piece_rotated",
+              "action_rejected"
+            ]
+          },
+          "terminal_kind": "game_over",
+          "voice_limit": 8
+        },
         "version": 1
       },
       "payload_included": true,
-      "sha256": "51fe79da76d6bd5207e1c791b9a9dccf56884d3937d7a71591276f028290e7f3"
+      "sha256": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093"
+    },
+    "config/gameplay/debug_blocks.json": {
+      "category": "gameplay_defaults",
+      "format": "json",
+      "payload": {
+        "pieces": [
+          {
+            "color_id": 1,
+            "height": 1,
+            "name": "DBG_FULL_SLAB",
+            "transverse_divisor": 1
+          },
+          {
+            "color_id": 2,
+            "height": 2,
+            "name": "DBG_THICK_SLAB",
+            "transverse_divisor": 1
+          },
+          {
+            "color_id": 3,
+            "height": 2,
+            "name": "DBG_HALF_BLOCK",
+            "transverse_divisor": 2
+          },
+          {
+            "color_id": 4,
+            "height": 3,
+            "name": "DBG_COLUMN",
+            "transverse_divisor": 4
+          }
+        ],
+        "version": 1
+      },
+      "payload_included": true,
+      "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
     },
     "config/gameplay/piece_sets_nd.json": {
       "category": "gameplay_defaults",
@@ -10022,7 +10484,7 @@
       "format": "json",
       "payload_included": false,
       "payload_omitted_reason": "Governance policy pack is indexed by digest; source file remains the machine-readable authority.",
-      "sha256": "d57704e6a424ddfad504e75d393fd9c53ec684538cf898dec6c13391ad0a8828"
+      "sha256": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c"
     },
     "config/topology/designer_presets.json": {
       "category": "topology_defaults",
@@ -14225,6 +14687,61 @@
       },
       "payload_included": true,
       "sha256": "571f0e443914ff5075b40232d0f23c89ffaed4061328b62dc3e42fe72393318b"
+    },
+    "config/ui/gameplay_feedback.json": {
+      "category": "ui_defaults",
+      "format": "json",
+      "payload": {
+        "completion_pop": {
+          "brightness_gain": 0.28,
+          "fall_duration_ms": 140.0,
+          "fall_exponent": 2.0,
+          "fall_wave_ms": 250.0,
+          "peak_scale": 1.16,
+          "pop_duration_ms": 90.0,
+          "static_cue_ms": 120.0,
+          "static_outline_scale": 1.08,
+          "wave_duration_ms": 300.0
+        },
+        "endgame_boundary_modes": {
+          "confined": {
+            "minimum_escaping_fraction": 0.0,
+            "retained_volume_fraction": 1.0
+          },
+          "escape": {
+            "minimum_escaping_fraction": 1.0,
+            "retained_volume_fraction": 0.0
+          },
+          "mixed": {}
+        },
+        "endgame_release": {
+          "cell_half_extent": 0.5,
+          "damping_per_second": 0.0,
+          "escape_retire_distance": 40.0,
+          "escape_screen_margin_fraction": 0.1,
+          "escape_speed_scale": 2.0,
+          "fixed_step_seconds": 0.016666666666666666,
+          "launch_speed": 4.0,
+          "max_contacts_per_axis": 64,
+          "max_steps_per_frame": 8,
+          "minimum_escaping_fraction": 0.5,
+          "presentation_seed": 20261208,
+          "radial_weight": 0.65,
+          "restitution": 1.0,
+          "retained_volume_fraction": 0.1,
+          "single_slice_anchor_step": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "slice_transition": {
+          "duration_seconds": 0.12
+        },
+        "version": 1
+      },
+      "payload_included": true,
+      "sha256": "a3ef5ef3430feb182b085bc68f58e355b8dd6b1a88c50fc533865d7d0d2a12bb"
     },
     "config/ui/theme.json": {
       "category": "ui_defaults",

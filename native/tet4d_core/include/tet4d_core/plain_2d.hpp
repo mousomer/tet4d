@@ -1,4 +1,7 @@
 #pragma once
+#include "tet4d_core/generated/cleanup_scoring_defaults.hpp"
+
+#include "tet4d_core/live_transition.hpp"
 
 #include <map>
 #include <optional>
@@ -40,7 +43,8 @@ class Board2D {
     const std::map<Coord2D, int>& cells() const;
     bool has_cell(const Coord2D& coord) const;
     void set_cell(const Coord2D& coord, int value);
-    int clear_full_lines();
+    // Optional borrowed output, valid only for this call; unchanged clear semantics.
+    int clear_full_lines(TransitionGeometry* capture = nullptr);
 
   private:
     int width_;
@@ -57,13 +61,16 @@ struct GameState2D {
     bool game_over = false;
     std::string game_over_reason;
     int lock_piece_points = 5;
+    int board_clear_bonus = generated::BOARD_CLEAR_BONUS;
+    TransitionGeometry transition_geometry; // Observational; never serialized.
 
     GameState2D(int width, int height);
     std::vector<Coord2D> active_cells() const;
     bool can_exist(const ActivePiece2D& piece) const;
     bool try_move(int dx, int dy);
     bool try_soft_drop();
-    void try_rotate(int delta_steps);
+    // Optional borrowed output reports native acceptance; no legacy return change.
+    void try_rotate(int delta_steps, bool* accepted = nullptr);
     // Pure observational landing query shared with hard_drop().
     std::optional<ActivePiece2D> hard_drop_destination() const;
     void hard_drop();

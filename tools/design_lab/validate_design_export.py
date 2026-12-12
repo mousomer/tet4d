@@ -56,7 +56,7 @@ def validate_bundle(bundle_dir: Path, registry_path: Path) -> dict[str, Any]:
 
 def load_registry_specs(registry: dict[str, Any]) -> dict[str, dict[str, Any]]:
     settings = registry.get("settings")
-    if registry.get("schema_version") != 3 or not isinstance(settings, list):
+    if registry.get("schema_version") != 4 or not isinstance(settings, list):
         raise ValidationError("canonical settings registry is unsupported")
     specs: dict[str, dict[str, Any]] = {}
     for raw in settings:
@@ -99,9 +99,18 @@ def validate_preset(
         )
     expected_ids = set(specs)
     actual_ids = set(properties)
-    if actual_ids != expected_ids:
-        unknown = sorted(actual_ids - expected_ids)
-        missing_properties = sorted(expected_ids - actual_ids)
+    unknown = sorted(actual_ids - expected_ids)
+    # Earlier schema-1 exports predate these additive shell preferences.
+    # They never redefine appearance ownership; present values still validate.
+    optional_shell_preferences = {
+        "endgame.boundary_mode",
+        "display.cockpit_layout",
+        "audio.master_volume",
+        "audio.sfx_volume",
+        "audio.mute",
+    }
+    missing_properties = sorted(expected_ids - actual_ids - optional_shell_preferences)
+    if unknown or missing_properties:
         raise ValidationError(
             "preset.json: property inventory mismatch"
             f"; unknown={unknown}; missing={missing_properties}"

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "lifecycle_fixture": "res://tests/fixtures/av0/lifecycle.json",
+  "layouts": [
+    "concept_a",
+    "concept_b"
+  ],
+  "window_sizes": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "profiles": [
+    "fresh",
+    "saved"
+  ],
+  "groups": [
+    {
+      "id": "baseline",
+      "accessibility": [
+        "standard"
+      ],
+      "boundary_modes": [
+        "mixed"
+      ],
+      "windows": "all",
+      "profiles": "all"
+    },
+    {
+      "id": "accessibility",
+      "accessibility": [
+        "high_contrast",
+        "reduced_motion"
+      ],
+      "boundary_modes": [
+        "mixed"
+      ],
+      "windows": [
+        0
+      ],
+      "profiles": [
+        "saved"
+      ]
+    },
+    {
+      "id": "boundary",
+      "accessibility": [
+        "standard"
+      ],
+      "boundary_modes": [
+        "confined",
+        "escape"
+      ],
+      "windows": [
+        1
+      ],
+      "profiles": [
+        "fresh"
+      ]
+    }
+  ],
+  "warmup_frames": 3,
+  "cleanup_frames": 12,
+  "sample_frames": 12,
+  "sample_seconds": 0.25,
+  "maximum_sample_seconds": 5.0,
+  "case_timeout_seconds": 120,
+  "audio_driver": "Dummy",
+  "uncovered": [
+    "Full factorial combinations of accessibility, boundary mode and saved profiles",
+    "Default/dense/maximum-board performance and AV9 throughput acceptance",
+    "Human sound quality, event synchronization, popping/falling order and boundary appearance approval",
+    "Camera/basis changes, replay/live transitions and platform/device acceptance beyond existing regression evidence",
+    "Multi-layer survivor endpoints and complete-board cleanup in every matrix context",
+    "Pause/focus/navigation, in-flight preferences, mute/rate limits and unattended Guide gravity in every context beyond existing focused regressions"
+  ]
+}

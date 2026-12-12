@@ -10,13 +10,34 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Configurable progression: saved per-mode controls default to 20 clears; earned levels are uncapped, gravity exponent/base/floor live in tuning.json. Native overflow tests use compiler limits in code; clears bounds live in config. Verification/delivery in progress on codex/configurable-progression; learning excluded.
-Shared Claude/Codex cleanup: `docs/plans/visual_cleanup_completion.md` records
-the owner's 2026-12-03 decision to preserve a future Tron graphical language.
-The live board is synchronized; branch integration and human acceptance remain pending.
-P4 is experimental; it does not close the baseline W-label issue.
-Explorer cockpit Phases 0–2 and the CI repair in PR #185 are integrated. The debug reconnection shipped in PR #184. 2D keyboard movement uses the shared mapper; tests pin camera-relative defaults and rear-view relative/absolute dispatch. Manual screen review remains pending.
-Further Explorer work and human acceptance follow `docs/plans/explorer_cockpit_unification.md` and the current backlog; do not treat completed reconnection or CI repairs as active work.
+PR #252 merged into design at `27031f74`, recording approved A/B direction
+and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
+reviewed contract, fixtures and measured baseline. PR #254 merged into design
+as `27ae5fa2`, completing verified AV1 native receipt/app routing integration.
+PR #255 merged into design as `afb14b1e`, delivering AV2: cached config-driven PCM cues, bounded
+priority/rate policy and persisted Audio controls. Layer removal now targets
+bubble-wrap popping and endgame glass shattering per owner direction. Listening/platform acceptance
+and visual effects remain open. Master/learning and the main checkout unchanged.
+Individual legacy requirement reconciliation is complete in
+`docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
+and runtime/human acceptance remain pending. Only manifest integrity checks
+are requested for this documentation audit; no canonical/product gate claim.
+Level progression is restored independently on `design` and `master`.
+Learning remains educational-only, as requested. The native calculation follows the existing
+Python oracle; Godot consumes it for current-level HUD and cadence. Owner
+playtest remains open. Scope and contract: `docs/BACKLOG.md` and
+`docs/architecture/plain_game_setup_completion.md`.
+Outgoing verification and reusable evidence follow `docs/governance/VERIFICATION.md`.
+Master is integrated into design. Remaining shared Claude/Codex visual cleanup
+follows `docs/plans/visual_cleanup_completion.md`. Records mirror the board; integrated
+native lifecycle, serialization helpers and dimension-dispatched API are retained.
+Design keeps Luminous and Concept A/B, direct cockpit launch and compact-window
+refinements. P4 remains opt-in experimental work pending owner playtest; Stage 59
+W-label identity and human visual acceptance remain open. Future Tron language
+is planned independently of the retired theme ID.
+Explorer cockpit Phases 0–3, PR #185 CI repair, PR #184 debug reconnection and
+2D shared-mapper keyboard movement are integrated. Remaining phases and human
+acceptance follow `docs/plans/explorer_cockpit_unification.md` and the backlog.
 Explorer T2A implements the native bounded/cylinder/torus translation candidate and permanent preservation suite described in `docs/architecture/explorer_topology_t2a_native_transport.md`. T1 PRs #172–#176 are the accepted baseline; remaining Correction 4B P2 findings stay deferred. T2B is integrated; the owner-authorized 2D surface candidate adds Möbius/Klein/projective, coherent rotations/Undo and compatibility two-chart S² under `docs/architecture/explorer_surface_runtime.md`. The topology-first amendment selects single-square `sphere_adjacent_positive` and probe semantics for Klein/RP²/S² (RDS §2.5); physical inverse recovery and geometric coherence do not gate translation; destination injectivity remains mandatory. Complete T2/T6 acceptance remains open. Runtime authority has not transferred. See `docs/BACKLOG.md` and `docs/architecture/explorer_topology_t2_transfer_preparation.md`.
 Bounded practice now exposes 2D through the flat live renderer and existing
 native geometry/pose queries; T2 topology transport and transfer remain open.
@@ -36,7 +57,6 @@ enforces this.
 ```
 <!-- END HANDOFF:state -->
 <!-- BEGIN HANDOFF:notes -->
-No active handoff.
 <!-- END HANDOFF:notes -->
 ## Current Authority
 - Workspace/project routing: `.governance/workspace.json` and
@@ -54,7 +74,7 @@ No active handoff.
 
 ## Next Acceptance Boundary
 
-Cockpit Phases 0–2 are integrated; the Phase 3 cockpit-owner extraction remains under the plan.
+Cockpit Phases 0–3 are integrated on design; remaining acceptance follows the plan.
 Bounded MVP novice acceptance and T2 acceptance/authority transfer remain separate open gates.
 Designer text-size review and replay toolbar assessment remain separate; 58B scale stays frozen.
 Stage 58C.7 is owner-accepted with documented tradeoffs; see
@@ -99,12 +119,12 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 5.96` (`low`)
+- `tech_debt.score = 6.09` (`low`)
 
 Dominant remaining pressure:
 
 1. `delivery_size_pressure = 3.18`
-2. `code_balance = 1.79`
+2. `code_balance = 1.91`
 <!-- END GENERATED:current_state_metric_snapshot -->
 
 <!-- BEGIN GENERATED:current_state_drift_watch -->
@@ -115,11 +135,11 @@ Generated from `tools/governance/check_drift_protection.py` and `config/project/
 Top 8 live Python hotspots by real LOC:
 
 1. `tests/unit/engine/test_topology_lab_menu.py`: `3804` real LOC
-2. `tests/unit/render/test_locked_cell_explosion.py`: `3782` real LOC
-3. `src/tet4d/ui/pygame/locked_cell_explosion/surface.py`: `3194` real LOC
+2. `tests/unit/render/test_locked_cell_explosion.py`: `3783` real LOC
+3. `src/tet4d/ui/pygame/locked_cell_explosion/surface.py`: `3153` real LOC
 4. `tools/governance/validate_project_contracts.py`: `2754` real LOC
 5. `tools/workspace_governance/operation_supervisor.py`: `2222` real LOC
-6. `src/tet4d/ui/pygame/front4d_render.py`: `2153` real LOC
+6. `src/tet4d/ui/pygame/front4d_render.py`: `2133` real LOC
 7. `tools/workspace_governance/validators/core.py`: `2122` real LOC
 8. `scripts/arch_metrics.py`: `1899` real LOC
 
@@ -138,8 +158,6 @@ Tutorial wording drift guard:
 2. Tutorial overlay must keep `Do this:`, `Tip:`, and `USE:` tokens.
 <!-- END GENERATED:current_state_drift_watch -->
 
-Explorer topology-switch repair (2026-11-16): seam-crossed Mobius/other poses now recover the Retry baseline atomically when a different space is chosen, with visible feedback. Compatible poses stay in place. Explorer regressions, cockpit/typography locks and full repository gate pass; prior integration and cellwise authority retained.
-
 ## Restart Checklist
 
 1. Confirm the branch and worktree before editing.
@@ -148,3 +166,32 @@ Explorer topology-switch repair (2026-11-16): seam-crossed Mobius/other poses no
 3. Recompute the migration coverage and size boundaries if the baseline moved.
 4. Run focused governance checks, generated-document checks, sanitation,
    `git diff --check`, and the full gate before completion.
+
+AV3 starts on `codex/av3-completion-geometry`, based on that merge. Claude released
+its claim and handed off owner-tuned bubble gains; commit `c5444ff4` carries them
+without changing Claude’s worktree. AV3 retains exact native completion geometry
+and projects it through existing signed basis mapping for later AV4/AV5 consumers.
+Branch target is design; master/learning/main remain untouched.
+Focused AV3 evidence: 987 geometry checks, 996 native/app checks and 144 audio
+checks passed in an isolated project. Canonical and exact outgoing verification
+remain required before publication. No AV4 animation or AV3 visual acceptance
+is claimed by this model-only slice.
+
+AV4 active on `codex/av4-sequential-popping`, stacked from AV3 head0712784e while
+PR256 remains unmerged. Exact-cell diagonal popping, held survivors, bounded
+wavefront audio and reduced-motion/lifecycle handling are in implementation.
+Configuration owns every timing/scale/brightness/pitch parameter. Master,
+learning, main and Claude worktrees remain unchanged; AV5 falling is deferred.
+AV4 focused/windowed acceptance passes: 4,376 pop checks (including real GPU
+instance transforms and AudioStreamPlayer wiring), 149 audio checks, 987 geometry
+checks and 996 native/app checks. Rendered fixtures and measured bounds are in
+`docs/design/av4_rendered_popping_evidence.md`. Canonical/outgoing checks precede
+stacked draft publication; PR256 integration and AV5 falling remain separate.
+
+AV5 active on `codex/av5-falling-cleanup`, stacked from AV4 head516872c3 while
+PR256/257 await integration. Native cleanup bonus defaults are generated from
+canonical tuning; fresh native core/build and38 reference checks pass. Survivor
+falling, native cleanup event and delayed celebration are implemented; rendered
+evidence is recorded in docs/reports/av5. Final canonical/outgoing gates precede
+stacked draft publication.
+Master/learning/main/Claude worktrees remain unchanged.

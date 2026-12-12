@@ -1,0 +1,102 @@
+{
+  "protocol": {
+    "capture_step_ms": 16.6666666666667,
+    "cases": [
+      "clear_2d_5",
+      "clear_3d_2_5",
+      "clear_4d_2_5"
+    ],
+    "sample_deadline_seconds": 20.0,
+    "sample_frames": 90.0,
+    "sample_min_seconds": 1.0,
+    "version": 1.0,
+    "warmup_frames": 12.0,
+    "window_size": [
+      1280.0,
+      720.0
+    ]
+  },
+  "results": [
+    {
+      "case": "clear_2d_5",
+      "dimension": 2,
+      "cleared_cells": 4,
+      "survivors": 0,
+      "actual_window_size": [
+        1280,
+        720
+      ],
+      "peak_overlay_nodes": 17,
+      "peak_visible_instances": 68,
+      "native_hash_unchanged": true,
+      "off_ms": {
+        "samples": 172,
+        "sample_duration_ms": 1006.765,
+        "p50": 5.79,
+        "p95": 12.226,
+        "max": 17.422
+      },
+      "on_ms": {
+        "samples": 158,
+        "sample_duration_ms": 1000.804,
+        "p50": 3.996,
+        "p95": 17.102,
+        "max": 20.551
+      }
+    },
+    {
+      "case": "clear_3d_2_5",
+      "dimension": 3,
+      "cleared_cells": 16,
+      "survivors": 2,
+      "actual_window_size": [
+        1280,
+        720
+      ],
+      "peak_overlay_nodes": 126,
+      "peak_visible_instances": 324,
+      "native_hash_unchanged": true,
+      "off_ms": {
+        "samples": 166,
+        "sample_duration_ms": 1002.024,
+        "p50": 5.7305,
+        "p95": 13.28,
+        "max": 17.783
+      },
+      "on_ms": {
+        "samples": 145,
+        "sample_duration_ms": 1005.73,
+        "p50": 8.087,
+        "p95": 16.469,
+        "max": 21.824
+      }
+    },
+    {
+      "case": "clear_4d_2_5",
+      "dimension": 4,
+      "cleared_cells": 48,
+      "survivors": 2,
+      "actual_window_size": [
+        1280,
+        720
+      ],
+      "peak_overlay_nodes": 126,
+      "peak_visible_instances": 900,
+      "native_hash_unchanged": true,
+      "off_ms": {
+        "samples": 160,
+        "sample_duration_ms": 1004.371,
+        "p50": 5.890000000000001,
+        "p95": 13.811,
+        "max": 20.927
+      },
+      "on_ms": {
+        "samples": 160,
+        "sample_duration_ms": 1004.027,
+        "p50": 5.984999999999999,
+        "p95": 11.648,
+        "max": 22.423
+      }
+    }
+  ]
+}

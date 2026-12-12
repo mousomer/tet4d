@@ -1,0 +1,3884 @@
+{
+  "cases": [
+    {
+      "dimension": 2,
+      "expected": {
+        "cleared_cells": [],
+        "count": 0,
+        "layers": [],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              0
+            ],
+            "source": [
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              3
+            ],
+            "source": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_2d_none",
+      "just_locked_cells": [],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 2,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              5
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              1,
+              5
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              2,
+              5
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              3,
+              5
+            ]
+          }
+        ],
+        "count": 1,
+        "layers": [
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              1
+            ],
+            "source": [
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              4
+            ],
+            "source": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_2d_5",
+      "just_locked_cells": [
+        {
+          "color_id": 7,
+          "position": [
+            3,
+            5
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            5
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            1,
+            5
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            2,
+            5
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 2,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              4
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              5
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              4
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              1,
+              5
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              4
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              5
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              4
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5
+            ]
+          }
+        ],
+        "count": 2,
+        "layers": [
+          4,
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              2
+            ],
+            "source": [
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              5
+            ],
+            "source": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_2d_4_5",
+      "just_locked_cells": [
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            4
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            4
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            5
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            4
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            1,
+            5
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            4
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            5
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 2,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 3,
+            "position": [
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              5
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              1,
+              5
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              2
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              5
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              2
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5
+            ]
+          }
+        ],
+        "count": 2,
+        "layers": [
+          2,
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              2
+            ],
+            "source": [
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "destination": [
+              0,
+              4
+            ],
+            "source": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_2d_2_5",
+      "just_locked_cells": [
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            2
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            3
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            5
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            1,
+            5
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            5
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 3,
+      "expected": {
+        "cleared_cells": [],
+        "count": 0,
+        "layers": [],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              3,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_3d_none",
+      "just_locked_cells": [],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 3,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              1,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5,
+              1
+            ]
+          }
+        ],
+        "count": 1,
+        "layers": [
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              1,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              4,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_3d_5",
+      "just_locked_cells": [
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5,
+            1
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            5,
+            0
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 3,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              4,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              4,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              0,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              0,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              1,
+              4,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              1,
+              4,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              1,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              1,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              2,
+              4,
+              0
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              2,
+              4,
+              1
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              2,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              3,
+              4,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              4,
+              1
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              3,
+              5,
+              1
+            ]
+          }
+        ],
+        "count": 2,
+        "layers": [
+          4,
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              2,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              5,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_3d_4_5",
+      "just_locked_cells": [
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            4,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            3,
+            5,
+            1
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            4,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            0,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            1,
+            4,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            1,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            2,
+            4,
+            1
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            2,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            3,
+            4,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5,
+            0
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 3,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 3,
+            "position": [
+              0,
+              2,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              2,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              0,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              0,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              1,
+              2,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              1,
+              2,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              1,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              1,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              2,
+              2,
+              0
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              2,
+              2,
+              1
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              2,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              5,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              3,
+              2,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              2,
+              1
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              3,
+              5,
+              1
+            ]
+          }
+        ],
+        "count": 2,
+        "layers": [
+          2,
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              2,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "destination": [
+              0,
+              4,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_3d_2_5",
+      "just_locked_cells": [
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            3,
+            5,
+            1
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            0,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            1,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            2,
+            5,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            5,
+            1
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5,
+            0
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 4,
+      "expected": {
+        "cleared_cells": [],
+        "count": 0,
+        "layers": [],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              3,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_4d_none",
+      "just_locked_cells": [],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3,
+            0,
+            0
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2,
+        3
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 4,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              0,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              0,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              0,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              0,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              1,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              1,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              1,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              1,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              1,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              2,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              2,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              2,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              2,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              3,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              3,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              3,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              3,
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "count": 1,
+        "layers": [
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              4,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_4d_5",
+      "just_locked_cells": [
+        {
+          "color_id": 6,
+          "position": [
+            3,
+            5,
+            1,
+            2
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            0,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            0,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            0,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            1,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            1,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            1,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            1,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            1,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            2,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            2,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            2,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            2,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            2,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            3,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            3,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            3,
+            5,
+            1,
+            1
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2,
+        3
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 4,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              4,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              4,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              0,
+              4,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              0,
+              4,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              0,
+              4,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              0,
+              4,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              0,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              0,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              0,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              0,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              1,
+              4,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              1,
+              4,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              1,
+              4,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              1,
+              4,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              4,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              1,
+              4,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              1,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              1,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              1,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              1,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              1,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              2,
+              4,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              4,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              4,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              2,
+              4,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              2,
+              4,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              2,
+              4,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              2,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              2,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              2,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              2,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              3,
+              4,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              3,
+              4,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              3,
+              4,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              3,
+              4,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              3,
+              4,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              4,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              3,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              3,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              3,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              3,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              3,
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "count": 2,
+        "layers": [
+          4,
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              2,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "destination": [
+              0,
+              5,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_4d_4_5",
+      "just_locked_cells": [
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            3,
+            5,
+            1,
+            2
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            0,
+            4,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            0,
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            0,
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            0,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            0,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            0,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            1,
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            1,
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            1,
+            4,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            1,
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            1,
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            1,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            1,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            1,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            1,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            1,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            2,
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            4,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            2,
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            2,
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            2,
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            2,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            2,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            2,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            2,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            3,
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            3,
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            3,
+            4,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            3,
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            3,
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            3,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            3,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            3,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            3,
+            5,
+            1,
+            1
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2,
+        3
+      ],
+      "source_kind": "post_lock_board_primitive"
+    },
+    {
+      "dimension": 4,
+      "expected": {
+        "cleared_cells": [
+          {
+            "color_id": 3,
+            "position": [
+              0,
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              2,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              2,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              0,
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              0,
+              2,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              0,
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              0,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              0,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              0,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              0,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              0,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              0,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              1,
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              1,
+              2,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              1,
+              2,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              1,
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              2,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              1,
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              1,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              1,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              1,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              1,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              1,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              1,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              2,
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              2,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              2,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              2,
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              2,
+              2,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              2,
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              2,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              2,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              2,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              2,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              2,
+              5,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              3,
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              3,
+              2,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              3,
+              2,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              3,
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              3,
+              2,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 3,
+            "position": [
+              3,
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "color_id": 4,
+            "position": [
+              3,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 5,
+            "position": [
+              3,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "color_id": 6,
+            "position": [
+              3,
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "color_id": 7,
+            "position": [
+              3,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "color_id": 1,
+            "position": [
+              3,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "color_id": 2,
+            "position": [
+              3,
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "count": 2,
+        "layers": [
+          2,
+          5
+        ],
+        "survivors": [
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              2,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color_id": 2,
+            "destination": [
+              0,
+              4,
+              0,
+              0
+            ],
+            "source": [
+              0,
+              3,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "gravity_axis": 1,
+      "id": "clear_4d_2_5",
+      "just_locked_cells": [
+        {
+          "color_id": 3,
+          "position": [
+            3,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            3,
+            5,
+            1,
+            2
+          ]
+        }
+      ],
+      "pre_lock_cells": [
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            0,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            0,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            0,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            0,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            0,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            0,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            0,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            0,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            0,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            1,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            1,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            1,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            1,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            1,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            1,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            1,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            1,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            1,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            1,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            2,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            2,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            2,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            2,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            2,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 3,
+          "position": [
+            2,
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            2,
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            3,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            3,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            3,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            3,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 2,
+          "position": [
+            3,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "color_id": 4,
+          "position": [
+            3,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "color_id": 5,
+          "position": [
+            3,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "color_id": 6,
+          "position": [
+            3,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "color_id": 7,
+          "position": [
+            3,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "color_id": 1,
+          "position": [
+            3,
+            5,
+            1,
+            1
+          ]
+        }
+      ],
+      "shape": [
+        4,
+        6,
+        2,
+        3
+      ],
+      "source_kind": "post_lock_board_primitive"
+    }
+  ],
+  "contract_version": 1,
+  "oracle": "BoardND.clear_planes"
+}

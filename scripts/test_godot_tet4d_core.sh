@@ -165,4 +165,10 @@ else
   "$TEST_TOPOLOGY_TRANSPORT_BIN"
 	"$TEST_BOARD_EXTENT_BIN"
   "$TEST_EXPLORER_PIECE_BIN"
+  # Export/parity modes above are machine-readable protocols. Keep independent
+  # suite summaries out of their stdout; endgame conformance belongs to the full run.
+  "$CXX_BIN" -std=c++17 -Wall -Wextra -Werror -I"$CORE_DIR/include" \
+    "$CORE_DIR/tests/endgame_field_tests.cpp" -o "$BUILD_DIR/endgame_field_tests"
+  "$BUILD_DIR/endgame_field_tests"
+  "$PYTHON_BIN" "$ROOT_DIR/tools/migration/verify_endgame_fixtures.py" "$BUILD_DIR/endgame_field_tests"
 fi

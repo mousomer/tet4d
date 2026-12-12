@@ -91,7 +91,7 @@ the panel, the helper deck and the keyboard dispatcher all consume.
 | Reset view | 0 | 0 | 0 |
 | Zoom | −/= | −/= | −/= |
 | Look yaw/pitch | — | O/L, I/K | O/L, I/K |
-| View turns | — | **none** | 1–6 (XZ/XW/ZW), Shift+1–6 (XY/YZ/YW) |
+| View turns | — | **none** | 1–6 (XZ/XW/ZW), Option+1–6 (XY/YZ/YW) |
 | Slice inspect | — | — | [ / ] |
 | Z and X keys | swallowed (Live 2D rotate) | move Y | move Y |
 
@@ -199,7 +199,7 @@ Phase 5.
 | --- | --- | --- | --- |
 | Move Y up / down | Z / X, W / S, ↑ / ↓ | Z / X | Z / X |
 | Fit view | 9, double-click | 9, double-click | 9, double-click |
-| View turns | — | Shift+1/2 XY, 1/2 XZ, Shift+3/4 YZ | as 3D, plus 3/4 XW, 5/6 ZW, Shift+5/6 YW |
+| View turns | — | Option+1/2 XY, 1/2 XZ, Option+3/4 YZ | as 3D, plus 3/4 XW, 5/6 ZW, Option+5/6 YW |
 
 PageUp/PageDown are retired from Explorer in every dimension, including
 legacy aliases. Z/X replace them as the common Y movement pair; 2D retains
@@ -228,17 +228,14 @@ use the same dispatcher and held-repeat lifecycle. Modal input ownership wins. `
 
 ## Phases
 
-Current execution status (2026-11-15, later): Phase 4 items 2–3 (Space tab in
-every dimension, re-baselined lock) and Phase 5 items 1, 2 and 4 (Z/X Y keys,
-PageUp/PageDown retired, Fit on 9, key docs) are implemented in the working
-tree, together with one helper legend structure for 2D/3D/4D and a Space-tab
-board size control. Phase 3 (structure owner extraction) and Phase 5 item 3
-(3D view turns) remain open. Earlier status: Phases 0–2 are implemented and verified in this delivery. Phase 2 has independent Explorer action
-IDs, unified dispatch and held-key lifecycle coverage. Phase 3 structure
-ownership and Phases 4–6 visible changes/documentation/acceptance remain open.
-The measured state above is the pre-refactor baseline, not a claim that the
-accepted key and tab changes have landed. Human `EXPLORER_LEARNING_READY`
-acceptance remains pending independently of these refactors.
+Current execution status: Phase 4 closes the shared View, Piece and Space
+structure and keeps the existing per-dimension placement. Every dimension
+consumes the same topology inventory, with the Explorer descriptor deciding
+which options are enabled. The reviewed Space lock fixture already captures
+this structure and stays in place. Phases 0–3 established the lock, descriptor,
+independent input dispatch and cockpit owner. Phase 5 items 1, 2 and 4 are
+implemented. Phase 5 item 3 (3D view turns) and human
+`EXPLORER_LEARNING_READY` acceptance remain open.
 
 Each phase lands as its own PR. Phases 0–3 are refactors: the key→command
 matrix, tab/scroll state and every rectangle must stay identical. Node
@@ -329,13 +326,15 @@ Exit: Phase 0 matrix unchanged; ordinary Live tests unchanged.
 
 ### Phase 3 — Structure owner (pure refactor)
 
-1. Extract `ExplorerCockpit` (panel + its helper deck rows) from
-   `replay_hud.gd`; the HUD creates it once and places it.
-2. Rename the host so Explorer no longer lives in `_live_4d_state_module`
-   (S3). Placement stays exactly as today.
+1. `ExplorerCockpit` owns the Explorer panel lifecycle and mounts the shared
+   view helper in the existing View tab. The HUD owns deck placement and the
+   shared piece and view controls, so Live and Explorer retain their node identities.
+2. The HUD refers to the existing placement slot as `_piece_state_module`.
+   The scene node name and geometry stay stable for the cockpit lock.
 
 Exit: Phase 0 matrix and all rectangles unchanged at 1280×800, 1280×720,
-1440×900 and a narrow window.
+1440×900 and a narrow window. The headless comparison covered 1280×800,
+1280×720, 1440×900 and 700×480 in all three dimensions and all three tabs.
 
 ### Phase 4 — Unified structure (visible; Q1, Q5)
 
@@ -359,8 +358,8 @@ Exit: Phase 0 matrix and all rectangles unchanged at 1280×800, 1280×720,
    list in Explorer, while ordinary Live 2D Z/X still rotate.
 2. Fit (K2, Q3): `explorer_fit_view` on `9` in every dimension, with the
    keycap in each VIEW helper; double-click stays; 2D F→Fit is removed.
-3. 3D view turns (K3, Q4): XY/XZ/YZ quarter turns on Shift+1/2, 1/2 and
-   Shift+3/4, through the 4D exact-turn path with a 3D basis. Test identity,
+3. 3D view turns (K3, Q4): XY/XZ/YZ quarter turns on Option+1/2, 1/2 and
+   Option+3/4, through the 4D exact-turn path with a 3D basis. Test identity,
    inverse and four-turn return, object coordinates unchanged, Reset View
    restoring identity, and that ordinary Live 3D gains no view turns.
    Before implementation, extend the owning architecture contract,
@@ -413,8 +412,8 @@ and phase-specific test migrations. It supersedes the former Q2 alias text.
   to Reset on `0` and is unbound today. 2D Explorer's F→Fit is retired so F
   means nothing in 2D and rotate XZ− in 3D/4D.
 - **Q4 3D view turns — added.** 3D Explorer gains XY/XZ/YZ quarter turns on the
-  4D keys for the same planes: Shift+1/2 XY, plain 1/2 XZ, Shift+3/4 YZ.
-  Plain 3–6 and Shift+5/6 stay W-only and do nothing in 3D. The turns are
+  4D keys for the same planes: Option+1/2 XY, plain 1/2 XZ, Option+3/4 YZ.
+  Plain 3–6 and Option+5/6 stay W-only and do nothing in 3D. The turns are
   presentation-only, with the 4D inverse/four-turn identity rules.
 - **Q5 Topology tab — shown in every dimension.** A Space tab holds the
   topology selector in 2D, 3D and 4D. 3D/4D list Bounded as selectable and
@@ -460,8 +459,8 @@ move, hold/release opposite movement keys, rotate, Retry, replace with Space/P,
 change view and return from Main Menu. Focus another app while holding a move;
 return and confirm the object waits for a fresh press. Check that Space does
 not also activate a focused GUI button. Runtime rebinding remains a test seam;
-this phase adds no user-facing binding editor or saved profiles. Phase 5 key
-changes, the Space tab, 3D view turns and novice learning acceptance stay open.
+this phase adds no user-facing binding editor or saved profiles. 3D view turns
+and novice learning acceptance remain open.
 
 
 ## Arrow-focus correction (2026-11-15)

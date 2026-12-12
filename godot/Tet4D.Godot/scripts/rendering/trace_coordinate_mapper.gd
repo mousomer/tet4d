@@ -7,11 +7,16 @@ const AdaptiveLayerLayoutScript = preload("res://scripts/presentation/adaptive_l
 const LocalBoardPresentationGeometryScript = preload("res://scripts/presentation/local_board_presentation_geometry.gd")
 const SliceBasis4DScript = preload("res://scripts/presentation/slice_basis_4d.gd")
 
+enum View4D { W_SLICES, TESSERACT, PROJECTION }
+
+var experimental_4d_view: int = View4D.W_SLICES
 var slice_stride := 6.0
 var _board_shape: Array = []
 var _visible_board_shape: Array = []
 var _basis = SliceBasis4DScript.identity()
 var layer_layout = AdaptiveLayerLayoutScript.new()
+# Fit clearance beside the outer slices. The game cockpit sets a smaller one.
+var label_side_pad := ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
 var _local_geometry = LocalBoardPresentationGeometryScript.new()
 
 
@@ -108,10 +113,6 @@ func centered_local_point(visible_coordinates: Array) -> Vector3:
 	return _local_geometry.point_position(_local_coordinate_3d(visible_coordinates))
 
 
-func centered_local_cell(visible_coordinates: Array, allow_above_board_y: bool = false) -> Vector3:
-	return _local_geometry.cell_position(_local_coordinate_3d(visible_coordinates), allow_above_board_y)
-
-
 func _local_coordinate_3d(visible_coordinates: Array) -> Array:
 	var local_coordinate := visible_coordinates.duplicate()
 	while local_coordinate.size() < 3:
@@ -123,11 +124,14 @@ func compose_anchored_point(centered_local_point_value: Vector3, anchor: Vector3
 	return centered_local_point_value + anchor
 
 
-func w_offset(w_index: float) -> float:
-	return slice_anchor(int(round(w_index))).x
-
-
 func slice_anchor(layer_index: int) -> Vector3:
+	match experimental_4d_view:
+		View4D.TESSERACT:
+			# Keep neighbouring slice volumes close enough to overlap.
+			var offset := float(layer_index) - (float(current_layer_count()) - 1.0) * 0.5
+			return offset * Vector3(0.8, 0.45, -0.65)
+		View4D.PROJECTION:
+			return Vector3.ZERO
 	return layer_layout.anchor_for_layer(layer_index)
 
 
@@ -178,12 +182,12 @@ func board_bounds(board_shape: Array, dimension: int, basis = null) -> Dictionar
 		min_pos = Vector3(minf(min_pos.x, layer_min.x), minf(min_pos.y, layer_min.y), minf(min_pos.z, layer_min.z))
 		max_pos = Vector3(maxf(max_pos.x, layer_max.x), maxf(max_pos.y, layer_max.y), maxf(max_pos.z, layer_max.z))
 	if dimension >= 4:
-		min_pos.x -= ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+		min_pos.x -= label_side_pad
 		min_pos.y -= ReplayVisuals.W_SLICE_LABEL_VERTICAL_BOUNDS_PAD
-		min_pos.z -= ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
-		max_pos.x += ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+		min_pos.z -= label_side_pad
+		max_pos.x += label_side_pad
 		max_pos.y += ReplayVisuals.ABOVE_BOARD_ACTIVE_BOUNDS_PAD
-		max_pos.z += ReplayVisuals.W_SLICE_LABEL_BOUNDS_PAD
+		max_pos.z += label_side_pad
 	return {"ok": true, "min": min_pos, "max": max_pos}
 
 
@@ -218,3 +222,35 @@ func basis_key() -> String:
 
 func presentation_coordinate(canonical_coordinate: Array, allow_above_board_y: bool = false) -> Dictionary:
 	return _basis.presentation_coordinate(canonical_coordinate, _board_shape, allow_above_board_y)
+
+
+# Continuous presentation points are deliberately separate from strict cell APIs.
+func decompose_continuous_point(point: Array, dimension: int, singleton_step: Vector3) -> Dictionary:
+	if dimension == 4 and experimental_4d_view != View4D.W_SLICES: return {"ok": false}
+	if point.size() != dimension or _board_shape.size() != dimension or dimension < 2 or dimension > 4 or not singleton_step.is_finite(): return {"ok": false}
+	for value in point:
+		if (typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT) or not is_finite(float(value)): return {"ok": false}
+	var visible: Array = point.duplicate()
+	var scalar := 0.0
+	var anchor := Vector3.ZERO
+	if dimension == 4:
+		var slots: Array = _basis.slots()
+		if not SliceBasis4DScript.is_valid_slots(slots, true): return {"ok": false}
+		var mapped: Array = []
+		for signed_axis in slots:
+			var axis := absi(int(signed_axis)) - 1
+			mapped.append(float(point[axis]) if signed_axis > 0 else float(_board_shape[axis]) - 1.0 - float(point[axis]))
+		visible = mapped.slice(0, 3)
+		scalar = mapped[3]
+		var count := current_layer_count()
+		if count == 1:
+			if singleton_step.length_squared() == 0.0: return {"ok": false}
+			var travel := singleton_step * slice_stride
+			travel.y += travel.x * layer_layout.screen_row_y_per_world_x
+			anchor = slice_anchor(0) + travel * scalar
+		else:
+			var lower := clampi(floori(scalar), 0, count - 2)
+			anchor = slice_anchor(lower).lerp(slice_anchor(lower + 1), scalar - lower)
+	var local := _local_coordinate_3d(visible)
+	if not _local_geometry.accepts_point_input(local): return {"ok": false}
+	return {"ok": true, "centered_local_point": _local_geometry.point_position(local), "anchor": anchor, "layer_scalar": scalar, "visible_point": visible}

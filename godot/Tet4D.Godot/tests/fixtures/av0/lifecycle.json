@@ -1,0 +1,50 @@
+{
+  "seed": 1337,
+  "dimensions": [
+    2,
+    3,
+    4
+  ],
+  "commands": [
+    "move_left",
+    "move_right",
+    "hold",
+    "hold",
+    "not_a_command",
+    "tick",
+    "hard_drop",
+    "tick",
+    "reset",
+    "tick"
+  ],
+  "nd_aliases": {
+    "move_left": "move_x_neg",
+    "move_right": "move_x_pos"
+  },
+  "terminal_command": "hard_drop",
+  "terminal_attempt_limit": 80,
+  "post_terminal_commands": [
+    "tick",
+    "hold",
+    "not_a_command"
+  ],
+  "snapshot_reads": 3,
+  "shapes": {
+    "2": [
+      4,
+      6
+    ],
+    "3": [
+      4,
+      6,
+      2
+    ],
+    "4": [
+      4,
+      6,
+      2,
+      3
+    ]
+  },
+  "initial_speed_level": 1
+}

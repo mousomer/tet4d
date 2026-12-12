@@ -1,13 +1,21 @@
 #pragma once
 
+#include "tet4d_core/endgame_field.hpp"
 #include "tet4d_core/explorer_piece.hpp"
 #include "tet4d_core/plain_2d_session.hpp"
 #include "tet4d_core/plain_nd_session.hpp"
 
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
+#include <godot_cpp/variant/packed_int64_array.hpp>
+#include <godot_cpp/variant/rect2.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/transform3d.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/variant.hpp>
 
@@ -44,8 +52,8 @@ class Tet4DCoreApi : public RefCounted {
     String stable_hash_text(const String& text) const;
     int64_t add_integers(int64_t a, int64_t b) const;
     double gravity_interval_ms(int64_t level, double base_ms, double min_ms, double exponent) const;
-    int64_t compute_speed_level(int64_t start_level, int64_t lines_cleared,
-                                bool enabled, int64_t lines_per_level) const;
+    int64_t compute_speed_level(int64_t start_level, int64_t lines_cleared, bool enabled,
+                                int64_t lines_per_level) const;
     Array geometry_normalize_blocks(const Array& blocks) const;
     Array geometry_translate_blocks(const Array& blocks, const Array& offset) const;
     Array geometry_rotate_blocks(const Array& blocks, int64_t axis_a, int64_t axis_b,
@@ -75,48 +83,54 @@ class Tet4DCoreApi : public RefCounted {
     String get_plain_nd_parity_status() const;
     String export_plain_nd_trace_json(const String& case_id) const;
     bool get_plain_nd_required_field_parity(const String& case_id) const;
-    bool live_2d_configure(const Dictionary& setup);
-    Dictionary live_2d_configure_checked(const Dictionary& setup);
+    bool live_configure(int64_t dimension, const Dictionary& setup);
+    Dictionary live_configure_checked(int64_t dimension, const Dictionary& setup);
     // Fixture seam: changes only the board of the unconfigured session, keeping its
     // fixed (unshuffled) piece order, so recorded traces stay independent of the
     // product default board.
     bool live_2d_configure_fixture_board(int64_t width, int64_t height);
-    void live_2d_reset();
-    String live_2d_apply_command(const String& command);
-    String live_2d_tick();
-    String live_2d_snapshot_json() const;
-    Dictionary live_2d_next_piece_preview() const;
-    Dictionary live_2d_held_piece_preview() const;
-    bool live_2d_hold_available() const;
-    Dictionary live_2d_hard_drop_destination() const;
-    String live_2d_status() const;
-    String live_2d_state_hash() const;
-    bool live_3d_configure(const Dictionary& setup);
-    Dictionary live_3d_configure_checked(const Dictionary& setup);
-    void live_3d_reset();
-    String live_3d_apply_command(const String& command);
-    String live_3d_tick();
-    String live_3d_snapshot_json() const;
-    Dictionary live_3d_next_piece_preview() const;
-    Dictionary live_3d_held_piece_preview() const;
-    bool live_3d_hold_available() const;
-    Dictionary live_3d_hard_drop_destination() const;
-    String live_3d_status() const;
-    String live_3d_state_hash() const;
-    bool live_4d_configure(const Dictionary& setup);
-    Dictionary live_4d_configure_checked(const Dictionary& setup);
-    void live_4d_reset();
-    String live_4d_apply_command(const String& command);
-    String live_4d_tick();
-    String live_4d_snapshot_json() const;
-    Dictionary live_4d_next_piece_preview() const;
-    Dictionary live_4d_held_piece_preview() const;
-    bool live_4d_hold_available() const;
-    Dictionary live_4d_hard_drop_destination() const;
-    String live_4d_status() const;
-    String live_4d_state_hash() const;
+    void live_reset(int64_t dimension);
+    String live_apply_command(int64_t dimension, const String& command);
+    String live_tick(int64_t dimension);
+    // Detached latest receipt; idempotent and outside gameplay identity. Empty on
+    // exhausted metadata. Invalid dimensions return explicit failure, no session.
+    Dictionary live_last_transition_receipt(int64_t dimension) const;
+    String live_snapshot_json(int64_t dimension) const;
+    Dictionary live_next_piece_preview(int64_t dimension) const;
+    Dictionary live_held_piece_preview(int64_t dimension) const;
+    bool live_hold_available(int64_t dimension) const;
+    Dictionary live_hard_drop_destination(int64_t dimension) const;
+    String live_status(int64_t dimension) const;
+    String live_state_hash(int64_t dimension) const;
+
+    // Detached presentation field. All inputs/results are copied; failure cancels release.
+    Dictionary endgame_begin(const Array& dims, const Array& cells, const Dictionary& config);
+    Dictionary endgame_advance(double seconds);
+    Dictionary endgame_snapshot() const;
+    Dictionary endgame_retire(const Array& ids);
+    // Copies already-projected presentation values into Godot's 3D+color buffer.
+    // Owns no simulation state; invalid/nonfinite input returns an empty buffer.
+    PackedFloat32Array endgame_instance_buffer(const Array& copies, const Basis& basis,
+                                              const Transform3D& part, bool resize,
+                                              int64_t capacity) const;
+    // Execute Godot-owned projection data; camera is borrowed only during this call.
+    // Returns copied packed groups/retirement IDs; malformed descriptors fail closed.
+    Dictionary endgame_render_groups(const Dictionary& context, Camera3D* camera,
+                                    const Rect2& view_rect, const Transform3D& global) const;
+    Array endgame_instance_buffers(const PackedVector3Array& positions,
+                                  const PackedFloat64Array& weights, const Basis& basis,
+                                  const Array& parts, const Array& capacities, bool resize) const;
+    // Same integrator, without exporting a diagnostic Dictionary for every frame.
+    bool endgame_advance_in_place(double seconds);
+    bool endgame_active() const;
+    void endgame_retire_in_place(const PackedInt64Array& ids);
+    void endgame_cancel();
 
   private:
+    tet4d::core::EndgameField endgame_field_;
+    template <typename Operation>
+    auto with_live_session(int64_t dimension, Operation operation) const;
+
     std::unique_ptr<tet4d::core::ExplorerPieceRuntime> explorer_runtime_;
     mutable tet4d::core::Plain2DSession live_2d_session_;
     mutable tet4d::core::PlainNDSession live_3d_session_{3};
