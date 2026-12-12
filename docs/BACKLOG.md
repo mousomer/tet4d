@@ -5,8 +5,7 @@
 - Owner sound/appearance acceptance remains open.
 - Other-device acceptance remains open; same-device automated evidence does not
   establish acceptance on other hardware.
-- Remote CI and review of PR #262 remain open:
-  https://github.com/mousomer/tet4d/pull/262.
+- PR #262 is merged into design (`5aa0283f`) and ships in 0.10.0.
 - Scope and evidence limits: `docs/design/av9_recovery.md`.
 
 
