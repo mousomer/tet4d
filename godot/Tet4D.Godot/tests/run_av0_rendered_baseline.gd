@@ -35,7 +35,7 @@ func _run() -> void:
 	_app.set_process(false)
 	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir().path_join("av0"))
 	_hud._set_onboarding_visible(false)
-	
+
 	for board in board_data.boards:
 		var selected := OS.get_environment("TET4D_AV0_ONLY_BOARDS")
 		if not selected.is_empty() and not str(board.id) in selected.split(","):
