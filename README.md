@@ -67,11 +67,11 @@ pass `res://scenes/designer_bootstrap.tscn` instead. On a new machine, follow
 
 Godot provides:
 
-- `Replay Demos` under `Advanced / Diagnostics` for exported gameplay,
-  topology, and endgame traces
 - `Live Plain 2D`
 - `Live Plain 3D`
 - `Live Plain 4D`
+- `Replay Demos` for exported gameplay, topology, and endgame traces, in the
+  Designer shell only (`Advanced / Diagnostics`); the game has no replay screen
 
 Godot does not currently host the Topology Playground. That remains a Python
 reference/tooling path outside the professional-core release gate.

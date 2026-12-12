@@ -189,13 +189,13 @@
       {
         "purpose": "Current migration and handoff state.",
         "role": "restart_handoff",
-        "sha256": "37a2781ae076c4021aa2ebda0d5f6ad24d12f3368065d43fa87d40c86fb085ec",
+        "sha256": "5458b48671eafe80fee7616ddf0aaf0ae49d496fcb943804116ca1323c044e29",
         "source_path": "CURRENT_STATE.md"
       },
       {
         "purpose": "Active migration follow-up tracker.",
         "role": "backlog",
-        "sha256": "3f4e2f3f01c18f401922ea6d238b5edfaf0089991bbe71e1010347c506036d1b",
+        "sha256": "4f2742fa768d262fa7c69947e0d92d8e8f05b1abee92c2bcc96c0c332aab9f4a",
         "source_path": "docs/BACKLOG.md"
       },
       {

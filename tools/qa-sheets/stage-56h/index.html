@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 56H Playtest Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE: a calm instrument checklist for the owner's playtest, in the Tet4D board's own dress.
+   IDEA: the QA sheet kit (video-game-development, workflow/qa-sheet/): one column of test cards under a sticky tally.
+   PICTURE: the launch recipes up top, then the cards; each card names the recipe that opens its state.
+   COLOUR and TYPE: the board's tokens (deep navy, cyan title, xyzw axis hues); Chakra Petch + Barlow.
+   LAYOUT: one 860px column; stacks naturally on a phone. Results save to the artifact db (collection results). */
+:root {
+  --bg: #05080E; --panel: #0C1422; --panel-2: #111D2F; --slot: #1E3A4F; --line: #26475A;
+  --fg: #E8F2FF; --muted: #8FA1B4; --title: #2FB7C8; --link: #7DD3FC;
+  --pass: #7ED6A5; --fail: #E06C75; --skip: #8FA1B4;
+  --pass-bg: rgba(126, 214, 165, .14); --fail-bg: rgba(224, 108, 117, .16);
+  --x: #EF6B66; --y: #79C98D; --z: #6F9EE8; --w: #F5BD4F;
+  --display: "Chakra Petch", "Bahnschrift", "DIN Alternate", system-ui, sans-serif;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--body); margin: 0; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 64px; }
+h1 { font: 700 clamp(2rem, 5vw, 2.6rem)/1.05 var(--display); color: var(--title); margin: 0 0 6px; text-wrap: balance; }
+.axes { margin-left: 10px; font: 600 .9rem var(--mono); vertical-align: middle; }
+.axes i { font-style: normal; color: var(--c); margin-right: 3px; }
+.lede { color: var(--muted); max-width: 66ch; margin: 0 0 18px; }
+.lede b { color: var(--fg); font-weight: 600; }
+.notes { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; display: grid; gap: 4px; font-size: .92rem; color: var(--muted); margin-bottom: 18px; }
+.notes b { color: var(--fg); font-weight: 600; }
+.notes code, .rows code { font: 500 .85em var(--mono); color: var(--fg); }
+.recipes { display: grid; gap: 10px; margin-bottom: 22px; }
+.recipe { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--title)); border-radius: 4px; padding: 10px 12px; display: grid; gap: 6px; scroll-margin-top: 90px; }
+.recipe.flash { outline: 2px solid var(--title); }
+.recipe .rh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.recipe .rid { font: 600 .82rem var(--mono); color: var(--c, var(--title)); }
+.recipe .rn { font-weight: 600; }
+.recipe .rd { color: var(--muted); font-size: .88rem; }
+.cmd { display: flex; gap: 8px; align-items: flex-start; }
+.cmd pre { flex: 1; margin: 0; overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px; font: 500 .8rem/1.45 var(--mono); color: var(--fg); white-space: pre; }
+.copy { flex: none; font: 600 .8rem var(--body); color: var(--fg); background: var(--slot); border: 1px solid var(--line); border-radius: 3px; padding: 8px 12px; min-height: 36px; cursor: pointer; }
+.tally { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px; border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.meter { flex: 1 1 220px; height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; display: flex; }
+.meter i { display: block; height: 100%; }
+.meter .p { background: var(--pass); } .meter .f { background: var(--fail); } .meter .s { background: var(--skip); }
+.counts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.counts .cp { color: var(--pass); } .counts .cf { color: var(--fail); } .counts .cs { color: var(--skip); } .counts .cu { color: var(--muted); }
+.filters { display: flex; gap: 6px; }
+.filters button { font: 500 .85rem var(--body); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--slot); color: var(--fg); border-color: var(--title); }
+.save-note { width: 100%; font-size: .82rem; color: var(--muted); }
+.save-note[data-state="error"] { color: var(--fail); }
+h2 { font: 700 1.45rem/1.2 var(--display); margin: 30px 0 4px; color: var(--fg); }
+h2.ws { color: var(--title); }
+.section-note { color: var(--muted); margin: 0 0 12px; font-size: .92rem; max-width: 66ch; }
+.list { display: grid; gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; display: grid; gap: 6px; }
+.card[data-status="pass"] { border-color: color-mix(in srgb, var(--pass) 55%, var(--line)); }
+.card[data-status="fail"] { border-color: color-mix(in srgb, var(--fail) 70%, var(--line)); }
+.card[data-status="skip"] { border-style: dashed; }
+.card[data-status="skip"] .rows { opacity: .55; }
+.card[hidden] { display: none !important; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.num { font: 500 .8rem var(--mono); color: var(--muted); }
+.name { font: 600 1.05rem var(--body); color: var(--title); }
+.go { font: 600 .8rem var(--mono); color: var(--c, var(--link)); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; cursor: pointer; }
+.go:hover, .go:focus-visible { border-color: var(--c, var(--link)); outline: none; }
+.rows { display: grid; gap: 2px; }
+.rows p { margin: 0; }
+.lbl { font-size: .74rem; letter-spacing: .04em; color: var(--muted); margin-right: 6px; font-weight: 600; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; flex: none; }
+.seg button { font: 600 .9rem var(--body); background: transparent; color: var(--muted); border: 0; padding: 9px 16px; min-height: 40px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg .pass[aria-pressed="true"] { background: var(--pass-bg); color: var(--pass); }
+.seg .fail[aria-pressed="true"] { background: var(--fail-bg); color: var(--fail); }
+button.skip { flex: none; font: 600 .9rem var(--body); background: transparent; color: var(--muted); border: 1px dashed var(--line); border-radius: 3px; padding: 9px 14px; min-height: 40px; cursor: pointer; }
+button.skip[aria-pressed="true"] { color: var(--fg); border-style: solid; border-color: var(--skip); background: rgba(143, 161, 180, .16); }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--title); outline-offset: 1px; }
+textarea { flex: 1 1 240px; min-height: 40px; resize: vertical; font: 16px/1.4 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px; }
+textarea::placeholder { color: var(--muted); opacity: .8; }
+.card[data-status="fail"] textarea:placeholder-shown { border-color: var(--fail); }
+.saved { font-size: .78rem; color: var(--muted); align-self: center; min-width: 5ch; }
+.save-act { font: 600 .82rem var(--body); color: var(--fg); background: var(--slot); border: 1px solid var(--title); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="notes" id="notes"></div>
+  <h2 class="ws" id="recipes-title">Launch recipes</h2>
+  <p class="section-note" id="recipes-note"></p>
+  <div class="recipes" id="recipes"></div>
+  <div class="tally" aria-live="polite">
+    <div class="meter" role="img" id="meter" aria-label="Progress"><i class="p" id="mp"></i><i class="f" id="mf"></i><i class="s" id="ms"></i></div>
+    <div class="counts"><span class="cp" id="np"></span><span class="cf" id="nf"></span><span class="cs" id="ns"></span><span class="cu" id="nu"></span></div>
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="untested" aria-pressed="false">Untested</button>
+      <button type="button" data-f="fail" aria-pressed="false">Failed</button>
+    </div>
+    <div class="save-note" id="saveNote">Connecting to saved results…</div>
+  </div>
+  <main id="sections"></main>
+</div>
+
+<script>
+{
+// ---- The sheet's content (author-written HTML). Test ids are stable: never reuse one the owner has marked. ----------
+// tet4d has no web build, so a test names a launch recipe (`recipe`) instead of a link into the build.
+const L = '~/workspace/personal/repos/tet4d-wt/stage-56h-test-sheet/tools/qa-sheets/stage-56h/launch.sh';
+const T = '~/workspace/personal/repos/tet4d';
+const M = '~/workspace/personal/repos/tet4d-wt/master-56h';
+const R3 = '~/workspace/personal/repos/tet4d-wt/56h-round3';
+const R4 = '~/workspace/personal/repos/tet4d-wt/56h-restart-flash';
+const SHEET = {
+  title: 'Stage 56H playtest',
+  storageKey: 'tet4d-56h-qa',
+  lede: 'The human playability checkpoint for the integrated <b>design</b> build. Round 4 checks the two-box fix (PR #248) and Codex\'s level progression on one branch. Round 3 checked the round-2 fixes (PR #246). Round 2 retests the round-1 fixes and asks your calls on the questions the plan leaves open; round 1, with its pass over <b>master</b>, stays below. Each card names the launch recipe that opens its state. Mark it <b>Pass</b> or <b>Fail</b> (or <b>Skip</b> when it does not apply) and say why when it fails. Results save as you go and Claude reads them back.',
+  notes: [
+    '<b>Round 4 · 2026-12-06.</b> Branch <code>claude/56h-restart-flash</code> at <code>fe1d4535</code> (PR #248), launched with recipe <b>R4</b>. It holds the round-3 fixes (PR #246), Codex\'s level progression (design <code>576f4fc3</code>) and the fix for the two-box stage your recording showed: after Tab in Play 4D had opened the replay viewer, Restart drew the replay\'s 4D trace for a moment. Round 4 cards come first.',
+    '<b>Round 3 · 2026-12-05.</b> Branch <code>claude/56h-round3</code> at <code>95da9e6e</code> (PR #246), launched with recipe <b>R3</b>: 2D keeps W/↑ and S/↓ as rotations, 2D double-click resets the view, the 3D guide asks for every key, GAME OVER shows the score, and Help lists the Explore 4D view planes. Round 3 cards come first; rounds 2 and 1 stay below as history.',
+    '<b>Round 2 · 2026-12-05.</b> Design <code>52fc53de</code>, with the round-1 fixes merged: the guide\'s last steps (#238), settings that stay put (#239), Explorer view turns on Option (#240), the GAME OVER banner (#241), Help per dimension (#242), one key one meaning (#243) and a new order on Restart in a random game (#244). Round 2\'s cards come first. Round 1\'s cards and your marks stay below as history: do not re-mark them.',
+    '<b>Revision.</b> The launcher prints the branch and revision it runs: if it shows another revision, or warns about uncommitted godot/native changes, note it on the first round 2 card.',
+    '<b>Keys, now the same in every dimension.</b> R and T rotate (in 2D, T is clockwise and R counter-clockwise), Shift soft-drops, Backspace restarts and P pauses. Ctrl with the arrow keys switches macOS desktops, so use Shift. Quit the game with Cmd+Q between launches.',
+    '<b>Two entry contracts, kept apart.</b> Design opens the cockpit, restores your last Play/Explore mode and dimension, and waits for Start in Play. Master boots straight into Live 2D, with the Main Menu behind Esc. Master cards are only in round 1.',
+    '<b>Not on this sheet:</b> the P4 slice-inspector experiment (its own playtest), Windows/Linux (their own card) and the Designer product.',
+  ],
+  recipesNote: 'Run <b>S</b> once per session in Terminal, then the recipe a card names. Sizes are window points on a Retina display; add <code>--scale 1</code> on a 1× monitor.',
+  recipes: [
+    { id: 'S', c: 'var(--title)', name: 'Setup, once per session', desc: 'Your main checkout on design, native library rebuilt if needed.',
+      cmd: `L=${L}\nT=${T}\ncd $T && git switch design && git pull --ff-only && ./scripts/build_godot_tet4d_core.sh` },
+    { id: 'D1', c: 'var(--z)', name: 'Design · fresh profile · 1440×900', desc: 'A first run every time: nothing remembered.',
+      cmd: '$L --checkout $T --profile fresh --size 1440x900' },
+    { id: 'D2', c: 'var(--z)', name: 'Design · fresh profile · 1280×720', desc: 'The smaller reference size.',
+      cmd: '$L --checkout $T --profile fresh --size 1280x720' },
+    { id: 'D3', c: 'var(--y)', name: 'Design · kept test profile · 1440×900', desc: 'Remembers between launches, apart from your own. The first time, or to start over, use qa-reset.',
+      cmd: '$L --checkout $T --profile qa-reset --size 1440x900   # first time\n$L --checkout $T --profile qa --size 1440x900         # later launches' },
+    { id: 'D4', c: 'var(--w)', name: 'Design · your saved profile', desc: 'Your real settings and window size.',
+      cmd: '$L --checkout $T --profile saved' },
+    { id: 'R3', c: 'var(--title)', name: 'Round 3 branch · fresh profile · 1440×900', desc: 'The PR #246 worktree. The first line imports the project once; it leaves untracked .uid/.import files, so a warning about them is expected.',
+      cmd: `godot --headless --editor --path ${R3}/godot/Tet4D.Godot --quit   # once\n$L --checkout ${R3} --profile fresh --size 1440x900` },
+    { id: 'R4', c: 'var(--title)', name: 'Round 4 branch · fresh profile · 1440×900', desc: 'The PR #248 worktree. The first line imports the project once; it leaves untracked .uid/.import files, so a warning about them is expected.',
+      cmd: `godot --headless --editor --path ${R4}/godot/Tet4D.Godot --quit   # once\n$L --checkout ${R4} --profile fresh --size 1440x900` },
+    { id: 'M1', c: 'var(--x)', name: 'Master · fresh profile · 1440×900', desc: 'Needs its own checkout and native build (the first two lines, once).',
+      cmd: `git -C $T worktree add --detach ${M} origin/master\ncd ${M} && git submodule update --init --recursive && ./scripts/build_godot_tet4d_core.sh && godot --headless --editor --path godot/Tet4D.Godot --quit\n$L --checkout ${M} --profile fresh --size 1440x900` },
+  ],
+  sections: [
+    { title: 'Round 4 · the two-box stage and levels', note: 'Recipe R4 for every card. Mark these only; rounds 3, 2 and 1 stay as they are.', tests: [
+      { id: 'r4a00', recipe: 'R4', name: 'Test session', test: 'Run S once if you have not today, then both lines of R4. In this card\'s note, write the revision line the launcher printed.', expect: 'The launcher prints <code>claude/56h-restart-flash @ fe1d4535</code> and the game window opens. A warning that only names untracked .uid/.import files is expected.' },
+      { id: 'r4a01', recipe: 'R4', name: 'Restart after the replay viewer · 3D', test: 'Choose Play and 4D, start, and press Tab: the replay viewer opens. Choose 3D in the top bar, start, and hard-drop three pieces. Click Restart Game. Drop three more pieces and press Backspace.', expect: 'Both restarts go straight to a new 3D game on the tall 3D board. The small W slice cubes never appear, not even for a moment.' },
+      { id: 'r4a02', recipe: 'R4', name: 'Restart after the replay viewer · 2D and 4D', test: 'Repeat r4a01 with 2D, then with 4D, in place of 3D. Then Change Setup → Advanced Game → Randomness: True Random and repeat it in 3D once more.', expect: 'Every restart shows only the new game on its own board. No 4D replay board appears in 2D, and in 4D the board keeps its own size.' },
+      { id: 'r4a03', recipe: 'R4', name: 'Level goes up in 2D', test: 'Play 2D and clear 10 lines. Watch Level and how fast pieces fall.', expect: 'Level reads 1 for the first 9 lines and 2 from the tenth; pieces fall visibly faster from then on. Each further 10 lines adds a level, up to 10.' },
+      { id: 'r4a04', recipe: 'R4', name: 'Level goes up in 3D and 4D', test: 'Change Setup to a small 3D board (it makes planes quicker to clear), play and clear 10 planes. Then the same in 4D.', expect: 'As in 2D: Level 2 after 10 cleared planes, and pieces fall faster.' },
+      { id: 'r4a05', recipe: 'R4', name: 'Restart resets the level', test: 'After reaching Level 2 in any dimension, press Backspace.', expect: 'The new game starts at Level 1 with the slower fall, and the score is 0.' },
+    ] },
+    { title: 'Round 3 · the round-2 fixes', note: 'Recipe R3 for every card. Mark these only; rounds 2 and 1 stay as they are.', tests: [
+      { id: 'r3a00', recipe: 'R3', name: 'Test session', test: 'Run S once if you have not today, then both lines of R3. In this card\'s note, write the revision line the launcher printed.', expect: 'The launcher prints <code>claude/56h-round3 @ 95da9e6e</code> and the game window opens. A warning that only names untracked .uid/.import files is expected.' },
+      { id: 'r3a01', recipe: 'R3', name: '2D rotation keys', test: 'In a 2D game press W, ↑ and T one at a time, then S, ↓ and R. Read the legend.', expect: 'W, ↑ and T rotate clockwise; S, ↓ and R counter-clockwise. The legend shows ↑ W for Right (CW) and ↓ S for Left (CCW), on one row with nothing shrunk or cut off.' },
+      { id: 'r3a02', recipe: 'R3', name: '2D double-click resets', test: 'In a 2D game, zoom, pan and tilt the board with the mouse, then double-click it. Then press the Fit View button after zooming.', expect: 'Double-click returns the flat, fitted board, exactly as 0 does. The Fit View button only refits the framing.' },
+      { id: 'r3a03', recipe: 'R3', name: '3D guide, every key', test: 'Choose 3D, press Enter and follow the guide, trying to skip ahead with only one key per step.', expect: 'Each step waits until you have used every key it names and lists the ones still to try: Move (all four directions), Rotate (R/T, F/G, V/B), Drop and hold (Shift, C, Space), Move the view (orbit, pan and zoom), then System controls (P, Backspace or Esc).' },
+      { id: 'r3a04', recipe: 'R3', name: 'GAME OVER shows the score', test: 'In 2D, 3D and 4D, score a few points, then hard-drop until the stack tops out.', expect: 'The banner reads GAME OVER, then Score with the same number as the Score panel, then the Backspace / Play Again line. No reason such as “piece out of bounds”.' },
+      { id: 'r3a05', recipe: 'R3', name: 'Help in Explore 4D', test: 'Choose Explore and 4D, then Help in the top bar.', expect: 'The title ends Explore 4D and one card is shown. Its View rotation · all six planes group has XY, YZ and YW on Alt+1/Alt+2, Alt+3/Alt+4, Alt+5/Alt+6, and XZ, XW and ZW on 1/2, 3/4, 5/6.' },
+      { id: 'r3a06', recipe: 'R3', name: 'Help in Play 4D', test: 'In a Play 4D game, open Help.', expect: 'Besides the 1–6 view turns, an Explore-only view turns row names Alt+1 … Alt+6 for the XY, YZ and YW turns.' },
+      { id: 'r3a07', recipe: 'R3', name: 'The two-box stage', test: 'Play 3D, orbit the camera, then switch to 2D or 4D from the top bar; also try Backspace afterwards. If the board shows as two boxes, take a screenshot (Cmd+Shift+4).', expect: 'No two-box stage. If it appears, mark Fail and put the screenshot path in the note with what you pressed just before: it did not reproduce in any automated run.' },
+    ] },
+    { title: 'Round 2 · start-up and the guide', note: 'The guide used to stop on its last step (#238). Use a fresh profile so it appears.', tests: [
+      { id: 'r2a00', recipe: 'S', name: 'Test session', test: 'Run S, then D1. In this card\'s note, write your Mac, display and the revision line the launcher printed.', expect: 'The launcher prints <code>design @ 52fc53de</code> with no uncommitted-changes warning, and the game window opens.' },
+      { id: 'r2a01', recipe: 'D1', name: '2D guide to the end', test: 'Press Enter to start 2D and do what each guide step asks: move, rotate with T or R, drop. On the last step, System controls, press P (or Backspace, or Esc).', expect: 'Each step advances when you do what it asks. The last step closes the guide after one of P, Backspace or Esc, and the game keeps answering every key afterwards.' },
+      { id: 'r2a02', recipe: 'D1', name: '3D guide to the end', test: 'Choose 3D in the top bar, press Enter and follow the guide: move, rotate, then orbit, pan or zoom the view with the mouse.', expect: 'The last step, Move the view, closes the guide after one mouse camera move, and the game keeps answering every key afterwards.' },
+    ] },
+    { title: 'Round 2 · one key, one meaning', note: 'Round 1 found R restarting 2D while it rotates in 3D and 4D (c04). Now each key does one thing everywhere (#243).', tests: [
+      { id: 'r2b01', recipe: 'D1', name: '2D keys', test: 'In a 2D game: T, R, hold Shift, Space, C, P twice, then Backspace.', expect: 'T rotates clockwise, R counter-clockwise, Shift soft-drops while held, Space hard-drops, C holds, P pauses and resumes, Backspace starts a new game. R never restarts.' },
+      { id: 'r2b02', recipe: 'D1', name: 'Keys that do nothing in 2D', test: 'In a 2D game, press W, S, ↑, ↓, Z, X and F, one at a time.', expect: 'None of them moves, rotates or drops the piece, restarts, or changes the view. (They move along Z in 3D/4D and along Y in Explore.)' },
+      { id: 'r2b03', recipe: 'D1', name: 'Fit View in 2D', test: 'In a 2D game, zoom or pan the view with the mouse, then double-click the board.', expect: 'The double-click fits the whole board back in view.' },
+      { id: 'r2b04', recipe: 'D1', name: 'The same keys in 3D and 4D', test: 'In 3D, then 4D: R, T, hold Shift, P twice, Backspace.', expect: 'R and T rotate in the XY plane, Shift soft-drops, P pauses and resumes, Backspace starts a new game: the same as in 2D.' },
+      { id: 'r2b05', recipe: 'D1', name: 'The legend says so', test: 'Read the 2D control legend beside the board.', expect: 'It shows T and R for rotation, Shift for soft drop, Space, C, P and Backspace, and no W, Up, Z, X or S.' },
+      { id: 'r2b06', recipe: 'D1', name: 'Explore: P and Space', test: 'Choose Explore and 3D. Press P, then Space.', expect: 'P does not replace the piece. Space replaces it with the next catalogue piece.' },
+      { id: 'r2b07', recipe: 'D1', name: 'Explore view turns on Option', test: 'Choose Explore and 4D. Press Option+1 to Option+6, then hold Shift and press 1–6.', expect: 'Each Option+number turns the view (#240). Shift+number does nothing.' },
+    ] },
+    { title: 'Round 2 · restart, game over and Help', tests: [
+      { id: 'r2c01', recipe: 'D1', name: 'GAME OVER banner', test: 'In 2D, 3D and 4D: hard-drop until the stack tops out. Then press Play Again; on the next game over, press Backspace instead.', expect: 'A banner over the board reads GAME OVER, gives the reason, and names Backspace and Play Again (#241). Both start a new game, and the banner leaves.' },
+      { id: 'r2c02', recipe: 'D3', name: 'Restart a random game', test: 'Change Setup → Advanced Game → Randomness: True Random. Start, note the first four pieces, press Backspace, note them again; restart once more.', expect: 'Each restart deals a different order, with the same board and setup (#244).' },
+      { id: 'r2c03', recipe: 'D3', name: 'Restart a fixed-seed game', test: 'Change Setup → Advanced Game → Randomness: Fixed Seed. Start, note the first four pieces, then restart twice with Backspace.', expect: 'Every restart deals the same order.' },
+      { id: 'r2c04', recipe: 'D1', name: 'Help from a game', test: 'In a 2D game, click Help in the top bar. Close it; repeat from a 3D game and a 4D game.', expect: 'Help shows only the current dimension (the title ends Play 2D, Play 3D or Play 4D) with every control: movement, rotation, drop, Hold, framing, the mouse camera, pause and restart, navigation, and in 4D the exact view rotations (#242). The keys listed match what they do.' },
+      { id: 'r2c05', recipe: 'D1', name: 'Help from the Main Menu', test: 'Press Esc for the Main Menu, then How to Play (H).', expect: 'All three dimensions are shown.' },
+    ] },
+    { title: 'Round 2 · settings', note: 'Round 1 skipped i02 because the settings list jumped when an option changed (#239).', tests: [
+      { id: 'r2d01', recipe: 'D3', name: 'Settings stay put', test: 'Open Settings → Theme and change several options, including ones lower in the list, with the mouse and with the keyboard.', expect: 'The list does not jump or scroll away. The option you changed stays where it was and keeps the focus.' },
+      { id: 'r2d02', recipe: 'D3', name: 'Grid Flow background', test: 'Settings → Theme → World Background Animation: Grid Flow. Play 4D for a minute.', expect: 'The background stays behind the board and never competes with the pieces or the slice labels.' },
+    ] },
+    { title: 'Round 2 · your calls', note: 'Questions the 56H plan leaves to you. <b>Pass</b> keeps it as it is; <b>Fail</b> means change it, and the note says how.', tests: [
+      { id: 'r2e01', recipe: 'D1', name: 'Hold once per piece', test: 'You noted in b04 that C works only once per piece: a second C does nothing until the next piece. That is the usual rule, which stops endless swapping.', expect: 'Pass: keep one hold per piece. Fail: allow consecutive holds, and say how they should work.' },
+      { id: 'r2e02', recipe: 'D1', name: 'Time to adjust on landing', test: 'Land several pieces and slide or rotate them while they rest.', expect: 'Pass: the time before a resting piece locks is enough. Fail: moving it should reset or extend that time, and say by how much.' },
+      { id: 'r2e03', recipe: 'D1', name: 'Speed during a game', test: 'Play a 2D game for a few minutes, clearing lines.', expect: 'Pass: the speed behaves as you want during one game. Fail: say whether, and how fast, it should rise with lines or level.' },
+      { id: 'r2e04', recipe: 'D1', name: 'The board comes first', test: 'Play a minute each in 2D, 3D and 4D.', expect: 'Pass: the board reads as the main object, ahead of the cockpit around it. Fail: say what draws the eye away.' },
+      { id: 'r2e05', recipe: 'D1', name: 'Depth in 3D and 4D', test: 'Play 3D and 4D, placing pieces at the back as well as the front.', expect: 'Pass: you can judge depth well enough to play. Fail: the next stage (56I) needs stronger depth cues; say where you lost track.' },
+    ] },
+    { title: 'Round 1 · design · start-up and entry', note: 'Round 1, 2026-12-04, design <code>38558150</code>: your marks, kept as history. Some cards describe that build\'s keys (b01, c03 and c04 used R to restart 2D).', tests: [
+      { id: 'a00', recipe: 'S', name: 'Test session', test: 'Run S, then D1. In this card\'s note, write your Mac, display and the revision line the launcher printed.', expect: 'The launcher prints <code>design @ 38558150</code> with no uncommitted-changes warning, and the game window opens.' },
+      { id: 'a01', recipe: 'D1', name: 'First launch', test: 'Launch D1 and look before touching anything.', expect: 'A 1440×900 window with the whole header visible. The top bar shows Tet4D, Play, Explore, Settings, Help and 2D / 3D / 4D, with Play and 2D selected. The guided onboarding is shown. The board waits at READY with a <b>Start · Enter</b> button, and no piece falls.' },
+      { id: 'a02', recipe: 'D1', name: 'The guide holds the game', test: 'Leave the onboarding guide open for 10 seconds, then follow or close it.', expect: 'Nothing falls and the status never reads RUNNING while the guide is open.' },
+      { id: 'a03', recipe: 'D1', name: 'Start', test: 'Press Enter (or click Start · Enter).', expect: 'The game starts: status RUNNING, a piece falls at a steady pace, and Score, Lines and Level are visible.' },
+      { id: 'a04', recipe: 'D3', name: 'Reopens in Play · 4D', test: 'With qa-reset: choose 4D in Play, quit, then relaunch with qa.', expect: 'It reopens in Play · 4D at READY and waits for Start. No piece falls until Enter.' },
+      { id: 'a05', recipe: 'D3', name: 'Reopens in Explore · 3D', test: 'Choose Explore and 3D, quit, then relaunch with qa.', expect: 'It reopens in Explore · 3D, without gravity.' },
+      { id: 'a06', recipe: 'D4', name: 'Your saved profile', test: 'Launch D4.', expect: 'Your own layout, theme and window size apply. It reopens in your last Play/Explore mode and dimension. The first-run guide does not appear if you turned it off before.' },
+    ] },
+    { title: 'Round 1 · design · movement, rotation and Hold', note: 'Start a game in each dimension from the top bar.', tests: [
+      { id: 'b01', recipe: 'D1', name: '2D controls', test: 'In 2D: ←/→ or A/D to move, ↑, W or X to rotate clockwise, Z to rotate counter-clockwise, ↓ or S to soft drop, Space to hard drop. Hold ← for a second.', expect: 'Each press acts once; holding repeats smoothly. The ghost shows the landing place, and a hard drop lands exactly on it.' },
+      { id: 'b02', recipe: 'D1', name: '3D controls', test: 'In 3D: A/D and W/S to move, R/T, F/G and V/B to rotate, Shift to soft drop, Space to hard drop.', expect: 'Every key does what the control legend says, in the direction it shows.' },
+      { id: 'b03', recipe: 'D1', name: '4D controls', test: 'In 4D: Q/E to move along W, Y/U, H/J and N/M for the W rotations, plus the 3D keys.', expect: 'The piece moves between W slices and the active-slice frames follow it. Each rotation matches its legend label.' },
+      { id: 'b04', recipe: 'D1', name: 'Hold', test: 'Press C during a piece, then C again on a later piece. Do this in 2D, 3D and 4D.', expect: 'The first C stores the piece in HOLD and brings the next one. The later C swaps the held piece back. HOLD and NEXT are visible without scrolling.' },
+      { id: 'b05', recipe: 'D1', name: 'Landing and lock', test: 'Rest a piece on the floor: hold soft drop there for 3 seconds, then on another piece tap left/right while it rests.', expect: 'A resting piece locks within about a second. Holding soft drop does not keep it floating, and a short adjustment is still possible before it locks.' },
+      { id: 'b06', recipe: 'D1', name: 'Clearing', test: 'Complete a row in 2D, and a layer in 3D or 4D.', expect: 'It clears, the stack drops, and Lines and Score go up.' },
+    ] },
+    { title: 'Round 1 · design · pause, restart and setup', tests: [
+      { id: 'c01', recipe: 'D1', name: 'Pause', test: 'Press P during play, wait 5 seconds, press P again.', expect: 'The piece freezes and the status reads PAUSED; the second P resumes play.' },
+      { id: 'c02', recipe: 'D1', name: 'Pause when the window loses focus', test: 'During play, Cmd+Tab to another app for 5 seconds, then come back.', expect: 'The game is paused when you return and stays paused until you press P.' },
+      { id: 'c03', recipe: 'D1', name: 'Restart in 2D', test: 'Mid-game in 2D, press R, then try the Restart Game button too.', expect: 'Each starts a new game with the same setup and a score of 0.' },
+      { id: 'c04', recipe: 'D1', name: 'Restart in 3D and 4D', test: 'Mid-game in 3D and in 4D, press Backspace. Also press R.', expect: 'Backspace starts a new game with the same setup. R only rotates the piece and never restarts.' },
+      { id: 'c05', recipe: 'D1', name: 'Play Again', test: 'Let a game end: hard-drop until the stack tops out.', expect: 'GAME OVER shows with its reason, the button reads Play Again, and pressing it starts a fresh game with the same setup.' },
+      { id: 'c06', recipe: 'D1', name: 'New Random Game', test: 'Start a New Random Game twice and note the first few pieces.', expect: 'The two games deal different piece orders.' },
+      { id: 'c07', recipe: 'D3', name: 'Change Setup', test: 'Open Change Setup, change the board size and the speed, start, then quit and relaunch with qa.', expect: 'The new game uses the new size and speed, and the relaunched game keeps them.' },
+    ] },
+    { title: 'Round 1 · design · guides and help', tests: [
+      { id: 'd01', recipe: 'D1', name: 'Help', test: 'Open Help from the top bar in 2D, 3D and 4D, then close it.', expect: 'It lists the controls of the current dimension, and they match what the keys do. Closing it returns to the same game state.' },
+      { id: 'd02', recipe: 'D1', name: 'Control legend', test: 'Read the on-screen control legend in each dimension.', expect: 'Every label is complete (none cut off) and matches its key.' },
+      { id: 'd03', recipe: 'D1', name: 'Hints off and on', test: 'Settings → Accessibility → Show Help and Control Hints: off, then on.', expect: 'Off hides the hints and gives the board the room; on brings them back.' },
+      { id: 'd04', recipe: 'D3', name: 'Onboarding again', test: 'Settings → Interface → Show guided onboarding: on. Start 4D.', expect: 'The guide appears. Each step can be completed or skipped, and no piece falls while it is open.' },
+    ] },
+    { title: 'Round 1 · design · layouts A and B, and resizing', note: 'Settings → Display → Cockpit Layout. Check each case in 2D, 3D and 4D with a game running.', tests: [
+      { id: 'e01', recipe: 'D1', name: 'Concept A at 1440×900', test: 'Choose Concept A · Footer Controls.', expect: 'The board is the main object. NEXT, HOLD, the score and the legend are all visible, with no scrollbars and no clipped or overlapping text.' },
+      { id: 'e02', recipe: 'D1', name: 'Concept B at 1440×900', test: 'Choose Concept B · Header Stats.', expect: 'As for A: board first, everything visible, no scrollbars, nothing clipped.' },
+      { id: 'e03', recipe: 'D2', name: 'Concept A at 1280×720', test: 'Choose Concept A.', expect: 'Everything visible and readable without scrollbars; nothing overlaps.' },
+      { id: 'e04', recipe: 'D2', name: 'Concept B at 1280×720', test: 'Choose Concept B.', expect: 'Everything visible and readable without scrollbars; nothing overlaps.' },
+      { id: 'e05', recipe: 'D1', name: 'Live resize', test: 'While playing 4D, drag the window corner from large to small and back, slowly and then quickly.', expect: 'The layout refits without overlap or a flicker loop, the board stays centred, and the piece keeps falling normally.' },
+      { id: 'e06', recipe: 'D1', name: 'Smallest window', test: 'Shrink the window as far as it goes.', expect: 'It stops at a minimum size where everything is still readable, without overlap.' },
+      { id: 'e07', recipe: 'D1', name: 'Fullscreen', test: 'Press F11 (or Alt+Enter), play a few pieces, then press it again.', expect: 'The cockpit fills the screen and then returns to the same windowed size and layout.' },
+    ] },
+    { title: 'Round 1 · design · repeated 4D hard drops at 1280×720', note: 'The helper column is the side column with the legend and piece panels.', tests: [
+      { id: 'f01', recipe: 'D2', name: 'Steady helper column · A', test: 'Concept A, 4D: hard-drop (Space) 20 pieces in quick succession.', expect: 'The helper column keeps its size and position: no jumping, shrinking or flicker. The board does not refit or jump.' },
+      { id: 'f02', recipe: 'D2', name: 'Steady helper column · B', test: 'Concept B, 4D: hard-drop 20 pieces in quick succession.', expect: 'As for A: steady columns, no refit of the board.' },
+      { id: 'f03', recipe: 'D2', name: 'Through game over', test: 'Keep hard-dropping until GAME OVER, then press Play Again.', expect: 'The columns stay steady through game over and the restart.' },
+    ] },
+    { title: 'Round 1 · design · Stage 59 slice labels under rotation', note: 'Play · 4D with 4D Slice Labels on (the default). The view keys: 1–6 turn the view, I/K pitch, O/L yaw, − and = zoom, 0 resets.', tests: [
+      { id: 'g01', recipe: 'D1', name: 'Default view', test: 'Start a 4D game and read the slice labels.', expect: 'Each W slice has exactly one label, beside its own slice, fully inside the viewport and readable.' },
+      { id: 'g02', recipe: 'D1', name: 'View turns', test: 'Press each of 1–6 several times, one key at a time, then 0.', expect: 'After every turn each label still names the slice it sits next to. None detaches, overlaps another or is clipped.' },
+      { id: 'g03', recipe: 'D1', name: 'Orbit, near-axis and from behind', test: 'Pitch with I/K and yaw with O/L until you look almost along an axis, and then from behind the board.', expect: 'As for the view turns: labels stay with their slices and inside the viewport.' },
+      { id: 'g04', recipe: 'D1', name: 'Zoom', test: 'Zoom out fully with −, then in with =.', expect: 'Labels stay attached and inside the viewport; zoomed out they stay readable or step aside cleanly, never overlapping.' },
+      { id: 'g05', recipe: 'D3', name: 'Five and seven slices', test: 'Change Setup: set the W size to 5 and repeat the view turns; then 7.', expect: 'The same as with the default size, for every slice.' },
+      { id: 'g06', recipe: 'D2', name: 'Layout B at 1280×720', test: 'Concept B, 4D: repeat the view turns and a full zoom-out.', expect: 'Labels stay with their slices, readable and inside the smaller viewport.' },
+    ] },
+    { title: 'Round 1 · design · profiles and accessibility', tests: [
+      { id: 'h01', recipe: 'D1', name: 'Fresh against saved', test: 'Compare a D1 start with a D4 start.', expect: 'The fresh start shows the guide and the defaults (Concept A, Luminous); the saved start shows your choices. Neither carries over anything from the other.' },
+      { id: 'h02', recipe: 'D3', name: 'High Contrast', test: 'Settings → Accessibility → High Contrast: on. Play a little in 2D, 3D and 4D.', expect: 'Text, edges and the active piece stand out more. The slice labels and the legend stay readable, and nothing disappears.' },
+      { id: 'h03', recipe: 'D3', name: 'Reduced Motion', test: 'Settings → Accessibility → Reduced Motion: on. Play a little.', expect: 'No animated background or animated transitions; gameplay is unchanged.' },
+      { id: 'h04', recipe: 'D3', name: 'They are remembered', test: 'With both on, quit and relaunch with qa.', expect: 'High Contrast and Reduced Motion are still on.' },
+    ] },
+    { title: 'Round 1 · design · visual baseline', tests: [
+      { id: 'i01', recipe: 'D1', name: 'Dark active hues', test: 'In 3D or 4D, watch blue, red and purple pieces come down onto settled cells of the same colour.', expect: 'The active piece is always clearly distinguishable from settled cells of its own colour.' },
+      { id: 'i02', recipe: 'D1', name: 'Grid Flow background', test: 'Settings → Theme → World Background Animation: Grid Flow. Play 4D for a minute.', expect: 'The background stays behind the board and never competes with the pieces or the slice labels.' },
+    ] },
+    { title: 'Round 1 · master · menu and quick entry', note: 'Recipe M1 only. Master has no cockpit: it boots into Live 2D, and the Main Menu sits behind Esc.', tests: [
+      { id: 'j01', recipe: 'M1', name: 'Quick entry', test: 'Launch M1.', expect: 'The launcher prints <code>HEAD @ 80a32909</code>. A 1440×900 window opens straight into a Live 2D game with the header fully visible.' },
+      { id: 'j02', recipe: 'M1', name: 'Main Menu', test: 'Press Esc.', expect: 'The Main Menu offers Play, Play 2D/3D/4D, Change Setup, Explorer, How to Play, Settings and Quit. Design Laboratory is not offered in the game build.' },
+      { id: 'j03', recipe: 'M1', name: 'Enter plays', test: 'From the Main Menu, press Enter.', expect: 'A game of the current setup starts (2D Standard 10 × 20 by default).' },
+      { id: 'j04', recipe: 'M1', name: 'Play 4D from the menu', test: 'Main Menu → Play 4D.', expect: 'A 4D game with the real piece set starts, with NEXT and HOLD visible at 1440×900.' },
+      { id: 'j05', recipe: 'M1', name: 'Pause, restart, Play Again', test: 'Repeat the design pause and restart checks (P; R in 2D, Backspace in 3D and 4D; a game over).', expect: 'The same results as on design: pause freezes, restart keeps the setup, and Play Again appears at game over.' },
+    ] },
+  ],
+};
+// ------------------------------------------------------------------------------------------------------------------
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+document.title = 'Stage 56H Playtest Sheet';
+$('title').innerHTML = esc(SHEET.title) + '<span class="axes" aria-hidden="true"><i style="--c:var(--x)">x</i><i style="--c:var(--y)">y</i><i style="--c:var(--z)">z</i><i style="--c:var(--w)">w</i></span>';
+$('lede').innerHTML = SHEET.lede;
+$('notes').innerHTML = SHEET.notes.map((n) => `<span>${n}</span>`).join('');
+$('recipes-note').innerHTML = SHEET.recipesNote;
+const recipeById = {};
+$('recipes').innerHTML = SHEET.recipes.map((r) => {
+  recipeById[r.id] = r;
+  return `<section class="recipe" id="recipe-${r.id}" style="--c:${r.c}"><div class="rh"><span class="rid">${r.id}</span><span class="rn">${esc(r.name)}</span><span class="rd">${esc(r.desc)}</span></div>
+    <div class="cmd"><pre>${esc(r.cmd)}</pre><button type="button" class="copy" data-r="${r.id}">Copy</button></div></section>`;
+}).join('');
+document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(recipeById[b.dataset.r].cmd); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Select and copy'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+}));
+function showRecipe(id) {
+  const el = $('recipe-' + id); if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400);
+}
+
+const state = {}, cards = {};          // id -> { status, comment, at }; id -> card
+let filter = 'all', store = null;      // store: the db collection, or null (kept on this device)
+
+function build() {
+  const root = $('sections');
+  let n = 0;
+  for (const sec of SHEET.sections) {
+    const h = document.createElement('h2'); h.textContent = sec.title; root.append(h);
+    if (sec.note) { const p = document.createElement('p'); p.className = 'section-note'; p.innerHTML = sec.note; root.append(p); }
+    const list = document.createElement('div'); list.className = 'list'; root.append(list);
+    for (const t of sec.tests) {
+      n += 1;
+      const r = recipeById[t.recipe];
+      const card = document.createElement('article'); card.className = 'card'; card.id = t.id;
+      card.innerHTML = `<div class="head"><span class="num">${String(n).padStart(2, '0')}</span><span class="name"></span><button type="button" class="go" style="--c:${r.c}" title="${esc(r.name)}">${r.id} · ${esc(r.name)}</button></div>
+        <div class="rows"><p><span class="lbl">Test</span><span class="t"></span></p><p><span class="lbl">Expect</span><span class="e"></span></p></div>`;
+      card.querySelector('.name').textContent = t.name;
+      card.querySelector('.go').addEventListener('click', () => showRecipe(r.id));
+      card.querySelector('.t').innerHTML = t.test; card.querySelector('.e').innerHTML = t.expect;
+      const v = document.createElement('div'); v.className = 'verdict';
+      v.innerHTML = `<div class="seg" role="group" aria-label="Result"><button type="button" class="pass" aria-pressed="false">Pass</button><button type="button" class="fail" aria-pressed="false">Fail</button></div>
+        <button type="button" class="skip" aria-pressed="false" title="This test does not apply">Skip</button>
+        <textarea rows="1" placeholder="Note (say why when it fails)" aria-label="Note for ${esc(t.name)}"></textarea><span class="saved" id="${t.id}-saved"></span>`;
+      card.append(v); list.append(card); cards[t.id] = card;
+      for (const st of ['pass', 'fail', 'skip']) v.querySelector('.' + st).addEventListener('click', () => setStatus(t.id, st));
+      const ta = v.querySelector('textarea');
+      let timer = null;
+      ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => setComment(t.id, ta.value), 700); });
+      ta.addEventListener('blur', () => { clearTimeout(timer); setComment(t.id, ta.value); });
+    }
+  }
+  document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('.filters button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  }));
+}
+
+function render() {
+  let p = 0, f = 0, k = 0, u = 0;
+  for (const id in cards) {
+    const s = state[id] || {}, card = cards[id], st = s.status || '';
+    if (st === 'pass') p++; else if (st === 'fail') f++; else if (st === 'skip') k++; else u++;
+    card.dataset.status = st;
+    for (const x of ['pass', 'fail', 'skip']) card.querySelector('.' + x).setAttribute('aria-pressed', String(st === x));
+    const ta = card.querySelector('textarea');
+    if (document.activeElement !== ta && ta.value !== (s.comment || '')) ta.value = s.comment || '';
+    card.hidden = (filter === 'untested' && !!st) || (filter === 'fail' && st !== 'fail');
+  }
+  const total = Math.max(1, p + f + k + u);
+  $('mp').style.width = `${(p / total) * 100}%`;
+  $('mf').style.width = `${(f / total) * 100}%`;
+  $('ms').style.width = `${(k / total) * 100}%`;
+  $('meter').setAttribute('aria-label', `${p} passed, ${f} failed, ${k} skipped, ${u} untested`);
+  $('np').textContent = `${p} pass`;
+  $('nf').textContent = `${f} fail`;
+  $('ns').textContent = `${k} skipped`;
+  $('nu').textContent = `${u} untested`;
+}
+
+function note(text, err) { const el = $('saveNote'); el.textContent = text; el.dataset.state = err ? 'error' : ''; }
+function flash(id, text) { const el = $(id + '-saved'); if (el) el.textContent = text; }
+const LOCAL = SHEET.storageKey;
+const pending = new Set();        // ids marked here and not yet in the db
+let unsub = null, slow = 0, tries = 0, retryT = 0;
+function keepLocal() {
+  try { localStorage.setItem(LOCAL, JSON.stringify(state)); localStorage.setItem(LOCAL + '-pending', JSON.stringify([...pending])); } catch {}
+}
+function loadLocal() {
+  try { Object.assign(state, JSON.parse(localStorage.getItem(LOCAL) || '{}')); } catch {}
+  try { for (const id of JSON.parse(localStorage.getItem(LOCAL + '-pending') || '[]')) pending.add(id); } catch {}
+}
+function action(label, fn) {
+  let b = $('saveAct');
+  if (!label) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'saveAct'; b.type = 'button'; b.className = 'save-act'; $('saveNote').after(b); }
+  b.textContent = label; b.onclick = fn;
+}
+const why = (e) => (e && (e.code || e.message)) || 'no answer';
+
+async function write(id) {
+  const s = state[id] || {};
+  if (!store) { pending.add(id); keepLocal(); flash(id, 'Kept on this device'); return; }
+  pending.add(id); keepLocal();
+  flash(id, 'Saving…');
+  try {
+    await store.doc(id).set({ status: s.status || '', comment: s.comment || '', updatedAt: s.at || new Date().toISOString() });
+    pending.delete(id); keepLocal(); flash(id, 'Saved');
+  } catch (e) {
+    flash(id, 'Kept on this device');
+    if (e && e.code === 'invalid_argument') note('You can view results but not change them.', true);
+    else note(`Could not save (${why(e)}). Your marks are kept on this device and are sent when the page connects again.`, true);
+  }
+}
+function setStatus(id, st) {
+  const s = state[id] = { ...(state[id] || {}) };
+  s.status = s.status === st ? '' : st;          // tap again to clear
+  s.at = new Date().toISOString();
+  render(); write(id);
+  if (s.status === 'fail') cards[id].querySelector('textarea').focus();
+}
+function setComment(id, text) {
+  const s = state[id] = { ...(state[id] || {}) };
+  if ((s.comment || '') === text) return;
+  s.comment = text; s.at = new Date().toISOString(); render(); write(id);
+}
+
+// The db's snapshot wins over this device's copy, except a mark still pending here, and, on the first answer, a mark
+// made here later than the db's (or one the db does not have at all): those are sent.
+function connect(db) {
+  if (unsub) { try { unsub(); } catch {} unsub = null; }
+  store = null;
+  const col = db.collection('results');
+  try {
+    unsub = col.onSnapshot((snap) => {
+      clearTimeout(slow); action(null);
+      const first = !store; store = col;
+      const seen = new Set();
+      for (const d of snap.docs) {
+        const b = d.data(), mine = state[d.id]; seen.add(d.id);
+        if (pending.has(d.id) && mine) continue;
+        if (first && mine && mine.at && (!b.updatedAt || mine.at > b.updatedAt)) { pending.add(d.id); continue; }
+        state[d.id] = { status: b.status || '', comment: b.comment || '', at: b.updatedAt || '' };
+      }
+      if (first) for (const [id, s] of Object.entries(state)) if (cards[id] && !seen.has(id) && (s.status || s.comment)) pending.add(id);
+      render(); keepLocal();
+      if (first) for (const id of [...pending]) { if (cards[id]) write(id); else pending.delete(id); }
+      note((first && tries ? 'Connected again. ' : '') + 'Results save automatically. Tap a verdict again to clear it; Skip marks a test that does not apply.');
+      if (first) tries = 0;
+    }, (e) => {
+      clearTimeout(slow); clearTimeout(retryT); store = null;
+      if (why(e) === 'revoked') { note('This page lost its access to its saved results (revoked). Your marks are kept on this device; reload the page to send them.', true); action(null); return; }
+      tries += 1;
+      const wait = [2, 5, 10, 20, 30][Math.min(tries, 5) - 1];
+      note(`Lost the connection to saved results (${why(e)}); reconnecting in ${wait} s. Your marks are kept on this device.`, true);
+      action('Reconnect now', () => { clearTimeout(retryT); note('Connecting to saved results…'); action(null); connect(db); });
+      retryT = setTimeout(() => { action(null); connect(db); }, wait * 1000);
+    });
+  } catch (e) {
+    note(`Could not connect to saved results (${why(e)}). Your marks are kept on this device.`, true);
+    action('Try again', () => { note('Connecting to saved results…'); action(null); connect(db); });
+    return;
+  }
+  clearTimeout(slow);
+  slow = setTimeout(() => stuck(db), 6000);
+}
+async function stuck(db) {
+  if (store) return;
+  let p = null, st = null;
+  try { p = await window.claude.use('permissions'); st = p ? await p.state('db') : null; } catch {}
+  if (store) return;
+  note(`Still connecting to saved results${st ? ` (permission: ${st})` : ''}. Your marks are kept on this device and are saved when it connects.`, st === 'denied');
+  if (p && st === 'prompt') action('Allow saving', async () => { try { await p.request(['db']); } catch {} note('Connecting to saved results…'); action(null); connect(db); });
+  else if (p && st === 'denied') action('Open permissions', async () => { try { await p.manage(); } catch {} note('Connecting to saved results…'); action(null); connect(db); });
+  else action('Try again', () => { note('Connecting to saved results…'); action(null); connect(db); });
+}
+
+loadLocal();
+let built = true;
+try { build(); render(); }
+catch (e) { built = false; note(`This sheet did not finish loading (${e && e.message}); marks are kept on this device only. Tell Claude.`, true); }
+if (built) (async () => {
+  let db = null, err = null;
+  slow = setTimeout(() => note('Still waiting for the page to answer. Your marks are kept on this device and are saved when it connects.'), 10000);
+  try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { err = e; }
+  clearTimeout(slow);
+  if (!db) {
+    note(err ? `Saved results are unavailable here (${why(err)}); marks are kept on this device only.` : 'Saved results are unavailable here; marks are kept on this device only.');
+    return;
+  }
+  connect(db);
+})();
+}
+</script>
+</body>
+</html>

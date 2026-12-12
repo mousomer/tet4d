@@ -5,11 +5,11 @@ professional-core product shell.
 
 It currently supports:
 
-- `Replay Demos` under `Advanced / Diagnostics` for exported gameplay,
-  topology, and endgame traces
 - `Live Plain 2D`
 - `Live Plain 3D`
 - `Live Plain 4D`
+- `Replay Demos` for exported gameplay, topology, and endgame traces, in the
+  Designer product only (`Advanced / Diagnostics`)
 - `Design Laboratory` for deterministic scenario/style evaluation, capture,
   scored records, and proposal export
 
@@ -251,7 +251,9 @@ accessibility, arbitrary colour settings, and topology remain deferred.
 ## Notes
 
 - `Advanced / Diagnostics -> Replay Demos` retains the trace-inspection surface
-  without presenting it as a primary play choice.
+  in the Designer product. The game product (`game_bootstrap.tscn`) hides the
+  card, its How to Play entry and its About copy; recorded traces and the
+  deterministic parity checks are unchanged.
 - `Live Plain 2D` is the easiest first play mode.
 - `Live Plain 3D` and `Live Plain 4D` are accepted playable shells, but they are still plain bounded modes rather than the full topology toolchain.
 - Bundle assets under `res://assets/tet4d_bundle/` are copied inputs, not semantic authority.
