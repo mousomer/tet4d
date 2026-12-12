@@ -67,19 +67,19 @@ func run() -> Array:
 
 
 func _test_visual_material_consumers(failures: Array) -> void:
-	var grid := ReplayVisuals.live_board_grid_material(ReplayVisuals.DISPLAY_MODE_PLAIN, false, 0.55)
+	var grid := ReplayVisuals.live_board_grid_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, false, 0.55)
 	_assert_near(failures, grid.albedo_color.a, 0.55, "grid material opacity")
-	var boundary := ReplayVisuals.board_outline_material(ReplayVisuals.DISPLAY_MODE_PLAIN, false, 0.63)
+	var boundary := ReplayVisuals.board_outline_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, false, 0.63)
 	_assert_near(failures, boundary.albedo_color.a, 0.63, "boundary material opacity")
-	var active := ReplayVisuals.live_3d_active_face_materials(ReplayVisuals.DISPLAY_MODE_PLAIN, 2, 0.65)
+	var active := ReplayVisuals.live_3d_active_face_materials(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 2, 0.65)
 	_assert_near(failures, active.get("top").albedo_color.a, 0.65, "active-face opacity")
-	var ghost_default := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_PLAIN, 2, false, 1.0)
-	var ghost_variant := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_PLAIN, 2, false, 1.25)
+	var ghost_default := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 2, false, 1.0)
+	var ghost_variant := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 2, false, 1.25)
 	_assert_near(failures, ghost_variant.albedo_color.a, ghost_default.albedo_color.a * 1.25, "Ghost opacity multiplier")
-	var contrast_ghost_default := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_PLAIN, 2, true, 1.0)
-	var contrast_ghost_low := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_PLAIN, 2, true, 0.25)
+	var contrast_ghost_default := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 2, true, 1.0)
+	var contrast_ghost_low := ReplayVisuals.ghost_cell_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, 2, true, 0.25)
 	_assert_near(failures, contrast_ghost_low.albedo_color.a, contrast_ghost_default.albedo_color.a, "High Contrast Ghost minimum")
-	var contrast_grid := ReplayVisuals.live_board_grid_material(ReplayVisuals.DISPLAY_MODE_PLAIN, true, 0.10)
+	var contrast_grid := ReplayVisuals.live_board_grid_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC, true, 0.10)
 	if contrast_grid.albedo_color.a < ReplayVisuals.GRID_HIGH_CONTRAST_ALPHA:
 		failures.append("high contrast should compose with, and strengthen, low grid opacity")
 

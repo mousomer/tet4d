@@ -1,5 +1,7 @@
 #include "tet4d_core/plain_piece_catalog.hpp"
 
+#include "tet4d_core/generated/debug_blocks.hpp"
+#include <algorithm>
 #include <initializer_list>
 #include <utility>
 
@@ -118,7 +120,38 @@ const std::vector<ProductionPieceSetND>& production_piece_catalogs_nd() {
     return catalogs;
 }
 
-std::vector<PieceShapeND> plain_piece_catalog_nd(int dimension, std::string_view piece_set_id) {
+std::vector<PieceShapeND> plain_piece_catalog_nd(int dimension, std::string_view piece_set_id,
+                                                 const std::vector<int>& board_shape) {
+    const bool debug = (dimension == 3 && piece_set_id == "large_debug_3d") ||
+                       (dimension == 4 && piece_set_id == "large_debug_4d");
+    if (debug) {
+        if (board_shape.size() != static_cast<std::size_t>(dimension) ||
+            std::any_of(board_shape.begin(), board_shape.end(), [](int n) { return n <= 0; }))
+            return {};
+        std::vector<PieceShapeND> pieces;
+        for (const auto& recipe : generated::DEBUG_BLOCKS) {
+            std::vector<int> spans = board_shape;
+            for (int axis = 0; axis < dimension; ++axis) {
+                spans[axis] = axis == 1 ? std::min(spans[axis], recipe.height)
+                                        : 1 + (spans[axis] - 1) / recipe.transverse_divisor;
+            }
+            PieceShapeND piece{recipe.name, {}, recipe.color_id};
+            std::vector<int> cell(dimension, 0);
+            bool done = false;
+            while (!done) {
+                piece.blocks.push_back({cell});
+                for (int axis = 0; axis < dimension; ++axis) {
+                    if (++cell[axis] < spans[axis])
+                        break;
+                    cell[axis] = 0;
+                    if (axis == dimension - 1)
+                        done = true;
+                }
+            }
+            pieces.push_back(std::move(piece));
+        }
+        return pieces;
+    }
     for (const ProductionPieceSetND& catalog : production_piece_catalogs_nd()) {
         if (catalog.dimension == dimension && catalog.piece_set_id == piece_set_id) {
             return catalog.pieces;
@@ -139,11 +172,14 @@ bool is_supported_live_piece_set(int dimension, std::string_view piece_set_id) {
     if (dimension == 2) {
         return piece_set_id == "classic";
     }
-    return !plain_piece_catalog_nd(dimension, piece_set_id).empty();
+    return (dimension == 3 && piece_set_id == "large_debug_3d") ||
+           (dimension == 4 && piece_set_id == "large_debug_4d") ||
+           !plain_piece_catalog_nd(dimension, piece_set_id).empty();
 }
 
 bool is_known_live_piece_set(std::string_view piece_set_id) {
-    if (piece_set_id == "classic") {
+    if (piece_set_id == "classic" || piece_set_id == "large_debug_3d" ||
+        piece_set_id == "large_debug_4d") {
         return true;
     }
     for (const ProductionPieceSetND& catalog : production_piece_catalogs_nd()) {

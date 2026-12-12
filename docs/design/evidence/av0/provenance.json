@@ -1,0 +1,27 @@
+{
+  "source_commit": "dc07b41009c406dd54bc5e90c3547cf87011fa42",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "extension_sha256": "48deff2f178c468710dc427bfcfe597d39c137cd9e80aa956aea4e3e3096593d",
+  "os": "macOS 27.2.1",
+  "device": "Apple M1 Pro (Apple7)",
+  "display_server": "macOS",
+  "rendering_method": "forward_plus",
+  "backing_scale": 2.0,
+  "effects": "not implemented; off",
+  "canonical_verifier": "not run under owner instruction",
+  "executed_harness_sha256": {
+    "primary": "37f25259204b0ec8f235f1dcb6f7f713b96352219f9d07f386e338089ff20850",
+    "remaining": "d35dd0079e58d199b253d66ce69dc679547e462d79277d2c03142b8c53bfd100"
+  },
+  "raw_segment_sha256": {
+    "primary": "a1f5a1800354772d90f2fd4add58732889b5eea1b37c2e56aad2e5bd9aae9eb2",
+    "remaining": "c1a31e103d8e31d042a5ff7aefafbf31dc1a8abc27a8d77c184b35e59ab3f4ac"
+  },
+  "capture_conditions": "Separate production scene and settings namespace; existing owner game left running; shared desktop contention not controlled. GPU timer API returned zero and is unavailable, not zero GPU cost. Representative paired size/layout matrix, not a full Cartesian comparison.",
+  "fresh_profile_meaning": "factory-default preference branch, not pristine OS-user first-launch acceptance",
+  "shader_warmup_frames": 6,
+  "ram_bytes": 34359738368,
+  "measurement_protocol": "tests/fixtures/av0/measurement_groups.json",
+  "fixture_config_sha256": "d7466df7a557b1f37d3ea5b7e4cec02b81f48b39302ec3e4f30e53991706d034",
+  "reproduction_process_groups_sha256": "07dd703a47b69d1672e286232700ab888a76d9348a7e269093105d4a95005090"
+}

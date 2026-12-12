@@ -11,6 +11,7 @@ const SettingControlFactoryScript = preload("res://scripts/ui/settings/setting_c
 const ShellStyleManagerScript = preload("res://scripts/ui/style/shell_style_manager.gd")
 const ShellControlStyleApplierScript = preload("res://scripts/ui/style/shell_control_style_applier.gd")
 const ResponsivePanelPolicyScript = preload("res://scripts/ui/responsive_panel_policy.gd")
+const ShellViewportLayoutScript = preload("res://scripts/ui/shell_viewport_layout.gd")
 
 signal setting_changed(setting_id: String, value)
 signal playback_speed_changed(value: float)
@@ -44,15 +45,21 @@ var _controls_by_id: Dictionary = {}
 var _rows_by_id: Dictionary = {}
 var _category_headers_by_id: Dictionary = {}
 var _updating_controls := false
+var _anchor_control: Control = null
+var _anchor_offset := 0.0
+var _anchor_serial := 0
 var _focus_controls: Array[Control] = []
 var _focus_specs: Dictionary = {}
 var _status_label: Label
 var _scroll: ScrollContainer
 var _presentation_context := "global_settings"
+# Side panels (the Designer, Quick Settings) use compact chrome text. The
+# full-screen Settings turns this off and uses the readable menu sizes.
+var compact_typography := true
 
 
 func _ready() -> void:
-	set_meta("shell_chrome", true)
+	set_meta("shell_chrome", compact_typography)
 	if registry.settings.is_empty():
 		registry.load_from_path(SettingsRegistryScript.REGISTRY_PATH)
 	if store == null:
@@ -123,10 +130,6 @@ func reset_accessibility_settings_to_defaults() -> void:
 	refresh_all_controls()
 	settings_reset.emit()
 	apply_initial_settings()
-
-
-func set_diagnostics_visible(visible: bool) -> void:
-	pass
 
 
 func set_display_mode(mode: String) -> void:
@@ -263,12 +266,16 @@ func _setting_row(spec) -> Control:
 	description.theme_type_variation = "DimLabel"
 	text_box.add_child(description)
 	var control := _control_factory.build_control(spec, store.value(spec.id()), _on_control_value_changed)
+	# Each control is as wide as its own content, and the label column takes
+	# the rest of the row: a dropdown fits its longest option, a checkbox is
+	# just its box, and a slider (which has no text) keeps a configured track.
+	# In a row too narrow for that, the control fills and wraps as before,
+	# beside the label if it fits and under it if not.
 	if control is OptionButton:
-		(control as OptionButton).fit_to_longest_item = false
-		(control as OptionButton).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ResponsivePanelPolicyScript.bind_popup((control as OptionButton).get_popup(), self)
-	control.custom_minimum_size = Vector2(96, 0)
-	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_set_control_fitted(control, true)
+	if not control is CheckBox:
+		control.custom_minimum_size = Vector2(96, 0)
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_controls_by_id[spec.id()] = control
 	_rows_by_id[spec.id()] = row
@@ -284,11 +291,24 @@ func _setting_row(spec) -> Control:
 func _on_control_value_changed(setting_id: String, value) -> void:
 	if _updating_controls:
 		return
-	if store.set_value(setting_id, value):
-		var canonical_value = store.value(setting_id)
+	var changed: bool = store.set_value(setting_id, value)
+	var canonical_value = store.value(setting_id)
+	# Apply Live and the Designer can show a value without saving it, so the
+	# player may pick the value that is already saved. That choice must still
+	# reach the live presentation; only an invalid choice is dropped.
+	if changed or _is_saved_value(setting_id, value, canonical_value):
+		_hold_focus_anchor()
 		_update_control(setting_id, canonical_value)
 		_emit_setting(setting_id, canonical_value)
 	_update_status()
+
+
+func _is_saved_value(setting_id: String, value, saved_value) -> bool:
+	var spec = registry.get_spec(setting_id) if registry != null else null
+	if spec == null:
+		return false
+	var validated: Dictionary = spec.validated_value(value)
+	return bool(validated.get("ok", false)) and validated.get("value") == saved_value
 
 
 func _emit_setting(setting_id: String, value) -> void:
@@ -450,7 +470,14 @@ func _apply_responsive_layout() -> void:
 		var row_content := row_control.get_node("SettingRowContent") as BoxContainer
 		var panel_padding := row_control.get_theme_stylebox("panel").get_minimum_size().x
 		var content_width := maxf(0.0, available.x - _scroll.get_v_scroll_bar().size.x - panel_padding)
+		var control := row_content.get_child(row_content.get_child_count() - 1) as Control
+		_set_control_fitted(control, true)
 		ResponsivePanelPolicyScript.reflow_row(row_content, content_width)
+		if row_content.vertical:
+			# Too narrow for the fitted control: fall back to the earlier
+			# fill-and-wrap control, side by side if that fits, else stacked.
+			_set_control_fitted(control, false)
+			ResponsivePanelPolicyScript.reflow_row(row_content, content_width)
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and _scroll.is_ancestor_of(focused):
 		call_deferred("_ensure_focus_visible", focused)
@@ -472,6 +499,60 @@ func _ensure_focus_visible(control: Control) -> void:
 		_scroll.ensure_control_visible(control)
 
 
+# A change (a theme above all) can resize every row above the control the
+# player just used. This remembers where that control sits on screen, then
+# scrolls the list so it stays there until the layout settles: a frame that
+# needs no correction, or a list that cannot scroll further. A slider drag
+# sends many changes; the position from the first one is kept until then.
+func _hold_focus_anchor() -> void:
+	if _scroll == null or not is_inside_tree():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused == null or not _scroll.is_ancestor_of(focused):
+		return
+	if focused != _anchor_control:
+		_anchor_control = focused
+		_anchor_offset = focused.global_position.y - _scroll.global_position.y
+	_anchor_serial += 1
+	_restore_focus_anchor(_anchor_serial)
+
+
+func _restore_focus_anchor(serial: int) -> void:
+	while true:
+		await get_tree().process_frame
+		if serial != _anchor_serial:
+			return
+		if _scroll == null or not is_instance_valid(_anchor_control) or not _anchor_control.is_visible_in_tree():
+			break
+		var scale_y := _scroll.get_global_transform().get_scale().y
+		if scale_y <= 0.0:
+			break
+		var drift := _anchor_control.global_position.y - _scroll.global_position.y - _anchor_offset
+		var steps := int(round(drift / scale_y))
+		if steps == 0:
+			break
+		var scroll_before := _scroll.scroll_vertical
+		_scroll.scroll_vertical += steps
+		if _scroll.scroll_vertical == scroll_before:
+			break
+	if serial == _anchor_serial:
+		_anchor_control = null
+
+
 func _update_status() -> void:
 	if _status_label != null and store != null:
 		_status_label.text = store.status_text()
+
+
+func _set_control_fitted(control: Control, fitted: bool) -> void:
+	if control == null:
+		return
+	control.size_flags_horizontal = Control.SIZE_SHRINK_END if fitted else Control.SIZE_EXPAND_FILL
+	if control is OptionButton:
+		var dropdown := control as OptionButton
+		dropdown.fit_to_longest_item = fitted
+		dropdown.autowrap_mode = TextServer.AUTOWRAP_OFF if fitted else TextServer.AUTOWRAP_WORD_SMART
+	var slider := control.get_node_or_null("Slider") as HSlider
+	if slider != null:
+		var controls: Dictionary = ShellViewportLayoutScript.text_scaling().get("settings_controls", {})
+		slider.custom_minimum_size.x = float(controls.get("slider_track_width", 0.0)) if fitted else 0.0

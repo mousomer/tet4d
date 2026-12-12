@@ -521,7 +521,7 @@ func _test_designer_boundary(registry) -> Array:
 		designer.set_runtime_context(mode)
 		designer.load_saved_profile(saved_id)
 		var snapshot: Dictionary = designer.deterministic_snapshot()
-		var expected_count := 22 if mode == "live_2d" else 24 if mode == "live_3d" else 25
+		var expected_count := 23 if mode == "live_2d" else 25 if mode == "live_3d" else 27
 		if snapshot.get("applicable_ids", []).size() != expected_count or designer.working_profile().values() != library.load_profile(saved_id).get("profile").values():
 			failures.append("%s load should preserve the full payload while exposure remains registry-applicable" % mode)
 	designer.set_library_expanded(true)
@@ -542,7 +542,7 @@ func _assert_group_reset_baseline(designer, library, operation: String) -> Array
 	var baseline = designer.working_profile()
 	var reference_before: Dictionary = designer.reference_profile().snapshot()
 	var writes_before := int(library.deterministic_snapshot().get("write_count", -1))
-	var other_theme := "plain" if baseline.value("theme.name") == "tron" else "tron"
+	var other_theme := "luminous" if baseline.value("theme.name") == "diagnostic" else "diagnostic"
 	designer.set_parameter_value("theme.name", other_theme)
 	designer.set_parameter_value("ghost.enabled", not bool(baseline.value("ghost.enabled")))
 	designer.set_parameter_value("ghost.opacity", 1.1)
@@ -653,14 +653,14 @@ func _test_live_integration(registry) -> Array:
 		return ["profile-library integration requires ReplayHud and TraceReplayApp"]
 	var library = LibraryScript.new(registry, INTEGRATION_DIRECTORY)
 	hud._presentation_designer.configure(registry, library)
-	app._enter_live_4d_mode()
+	app._enter_live_mode("live_4d")
 	await tree.process_frame
 	hud._open_presentation_designer()
 	await tree.process_frame
 	var designer = hud._presentation_designer
 	var game_before: Dictionary = app._current_snapshot.duplicate(true)
 	var setup_before: Dictionary = app._active_live_setup.duplicate(true)
-	var state_hash_before := str(app._live_bridge.live_4d_state_hash())
+	var state_hash_before := str(app._live_bridge.live_state_hash(4))
 	var settings_before: Dictionary = hud._settings_store.deterministic_snapshot()
 	var basis_before: Array = app._live_4d_basis.slots()
 	var orientation_before: Dictionary = app._live_4d_local_orientation.snapshot()
@@ -674,7 +674,7 @@ func _test_live_integration(registry) -> Array:
 	if not bool(designer.load_saved_profile(stored_id).get("ok", false)):
 		failures.append("production Designer should load a named profile through its bounded apply seam")
 	await tree.process_frame
-	if app._current_snapshot != game_before or app._active_live_setup != setup_before or str(app._live_bridge.live_4d_state_hash()) != state_hash_before:
+	if app._current_snapshot != game_before or app._active_live_setup != setup_before or str(app._live_bridge.live_state_hash(4)) != state_hash_before:
 		failures.append("profile save/edit/load must preserve deterministic game snapshot, setup, and state hash")
 	if hud._settings_store.deterministic_snapshot() != settings_before:
 		failures.append("named profile lifecycle must not rewrite ordinary shell settings")

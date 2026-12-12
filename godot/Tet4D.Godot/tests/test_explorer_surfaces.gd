@@ -166,7 +166,7 @@ func _check_surface_annotations(bridge) -> void:
 			var model = preload("res://scripts/presentation/board_presentation_model.gd").new()
 			model.configure(snapshot)
 			var annotations = preload("res://scripts/rendering/explorer_seam_annotations.gd").new()
-			annotations.rebuild(snapshot, model, "plain")
+			annotations.rebuild(snapshot, model, "luminous")
 			check(annotations.visible and annotations.get_child_count() == 4, "all four paired edges stay annotated without crossing or diagnostics")
 			for index in admitted.seams.size():
 				var seam: Dictionary = admitted.seams[index]
@@ -177,9 +177,9 @@ func _check_surface_annotations(bridge) -> void:
 				check(destination.get_meta("tangent_sign") == seam.tangent_sign, "arrow direction reads native tangent sign")
 				check(source.get_child(0).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 8, "edge and arrowhead geometry is present")
 			var generation: int = annotations.generation
-			annotations.rebuild(snapshot, model, "plain")
+			annotations.rebuild(snapshot, model, "luminous")
 			check(annotations.generation == generation, "normal movement retains annotation nodes")
-			annotations.rebuild({"dimension": 2, "board_shape": [side, side]}, model, "plain")
+			annotations.rebuild({"dimension": 2, "board_shape": [side, side]}, model, "luminous")
 			check(not annotations.visible and annotations.get_child_count() == 0, "leaving identified surfaces removes annotations")
 			annotations.free()
 

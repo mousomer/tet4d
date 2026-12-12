@@ -19,7 +19,7 @@ Define a unified, readable, and keyboard/controller-first menu structure for:
 8. Audio, display, and analytics settings (including fullscreen/windowed mode)
 9. Helper panel information hierarchy and control-guide visuals, including the
    frozen topology-playground visible shell
-10. Migration-shell evaluation constraints for replay-only Unity/Godot spikes
+10. Migration-shell evaluation constraints for Godot replay
     where engine UI may be assessed for menu, settings, diagnostics, and
     display quality without becoming gameplay or config authority
 
@@ -49,6 +49,13 @@ Primary implementation and maintenance files:
 23. `config/help/topics.json`
 24. `config/help/action_map.json`
 
+## Godot game startup
+
+The Godot game opens directly into its cockpit. A fresh profile opens Play
+in 2D. Subsequent launches restore the last Play or Explore view and
+dimension. Play waits at a ready board for Start before gravity and piece
+actions begin. The Designer uses its own bootstrap.
+
 ## 2. Design Goals
 
 1. Readable at a glance, with clear hierarchy and focus state.
@@ -62,13 +69,18 @@ Primary implementation and maintenance files:
 8. Favor a restrained Tron-1982-inspired presentation without reducing
    readability or keyboard-first clarity.
 
-The Godot Settings screens (including Quick Settings) and presentation Designer
-use a compact preference-editor density: 18-point controls, 16-point supporting
-text, compact padding and four-unit gaps. Designer lists and dropdown menus
-follow the smaller control typography. This is scoped to preference editors;
-launcher and gameplay helper text keep their existing scale. UI scaling,
-contrast, keyboard focus, scrolling and fixed Close/Back affordances remain
-available.
+The full-screen Godot Settings screen uses the readable menu sizes (24-point
+controls and labels, 22-point supporting text) and scrolls when its rows do
+not fit. Quick Settings and the presentation Designer, which sit in side
+panels, keep a compact preference-editor density: 18-point controls, 16-point
+supporting text, compact padding and four-unit gaps; Designer lists and
+dropdown menus follow the smaller control typography. In every Settings
+surface each control is as wide as its content (a dropdown fits its longest
+option, a checkbox is its box, a slider keeps a configured track) and the label
+column takes the rest of the row; a row too narrow for that falls back to a
+filling, wrapping control beside the label, then under it. Launcher and
+gameplay helper text keep their own scale. UI scaling, contrast, keyboard
+focus, scrolling and fixed Close/Back affordances remain available.
 
 ## 3. Research Basis (Best Practices)
 
@@ -343,12 +355,16 @@ disabled control emits no activation.
 1. Default body text should target at least 18 px equivalent in current window scale.
    Godot menu/help body text uses 24 logical pixels and supporting text uses 22;
    display scaling and the persisted UI-scale preference apply on top.
-   Menu screens scale from the 1280×720 point opening window by the tighter
-   window axis in both directions: a narrower or a shorter window shrinks menu
-   text, and extra width never enlarges it while height is the limit. Menu
-   scaling floors at 0.75× (24 px body renders at the 18 px target) and caps at
-   1×; larger windows provide more layout room without enlarging menu text,
-   and smaller windows keep the floor size and reflow/scroll. Main-menu fitting
+   Menu screens (Main Menu, Settings and the other menus) scale from the
+   1280×720 point opening window by the window's area: the geometric mean of
+   width/1280 and height/720, so a tall window enlarges text as much as an
+   equally large wide one. Below the reference the scale is that ratio; above
+   it, text grows more slowly than the window (the ratio raised to a configured
+   exponent, 0.5) up to a configured maximum (1.75×). The menu canvas never
+   becomes narrower or shorter than a configured minimum (720×540), so rows
+   still fit across. Menu scaling floors at 0.75× (24 px body renders at the
+   18 px target); smaller windows keep the floor size and reflow/scroll. These
+   values live in `godot/Tet4D.Godot/config/shell_text_scaling.json`. Main-menu fitting
    must also preserve the 18 px body floor after window and UI scaling. Live/replay uses
    a 1280×800 point reference, scaled by the tighter axis between 1× and 2×, so
    magnified rails and Designer chrome retain their required logical height. Initial
@@ -359,11 +375,16 @@ disabled control emits no activation.
    keycaps size from their font metrics and operation labels wrap rather than
    truncate. Fitting (below) may then show a whole helper panel or the Main
    Menu uniformly smaller, text and content together, down to its floor.
-   Main and Advanced menu panels grow with the available window width and
-   height, with bounded outer margins. Command rows share extra vertical space
-   and wrap descriptions. The Main Menu scales as a whole to fit the window,
-   down to `MENU_FIT_SCALE_FLOOR`, and scrolls only below that floor; the
-   Advanced menu remains reachable by scrolling in compact windows.
+   The Advanced menu panel grows with the available window width and height,
+   with bounded outer margins; its command rows share extra vertical space and
+   wrap descriptions, and it remains reachable by scrolling in compact windows.
+   The Main Menu panel is as wide as its widest line and as tall as its list,
+   centred in the window; its one-line command cards keep their natural size
+   rather than stretching. The Main Menu scales as a whole to fit the window:
+   down to `MENU_FIT_SCALE_FLOOR` when space is short (scrolling only below
+   that floor), and up to the configured `maximum_fill_scale` (1.5×) when space
+   is spare, limited by the width its widest command needs (the subtitle may
+   wrap), so a tall window shows a larger menu instead of a small one.
    At maximum UI scale the scroll surface stays inside the physical window;
    shell minimums must not enlarge the transformed layout beyond its viewport.
    Guidance panels retain a 170 px minimum when the usable area permits, with compact padding so the larger
@@ -413,7 +434,9 @@ disabled control emits no activation.
    rotation, drop, Hold, Pause and Restart; 4D-only actions stay out of 2D.
    Restart remains directly available by its configured action and gameplay
    button from playing, paused and game-over states, returning directly to play
-   with the same native session setup and effective seed. New Game is also
+   with the same native session setup. A fixed-seed game restarts with the same
+   effective seed; a true-random game deals a new order on every Restart (a
+   fresh native effective seed, owner decision at the Stage 56H playtest). New Game is also
    directly available for every mode: fixed-seed setup reproduces its seed;
    true-random setup obtains a fresh native effective seed. Both preserve the
    detached presentation design and bypass menus. Change Setup remains explicit.
@@ -892,6 +915,29 @@ Execution artifact:
 6. The right helper in the modern playground is keys-first and minimal, not a
    second menu, and diagnostics stay on secondary surfaces rather than
    replacing the operational sidebar.
+
+### In-game locked-cell opacity
+
+Locked-cell opacity (`settled_cells.opacity`) is adjustable without leaving
+play. A `Cells: NN%` button sits in the game cockpit footer beside Restart
+Game, New Game and Change Setup, in the footer's plain button style. It exists
+only there: the setting applies only to live play, the Replay/Designer shell
+keeps its slider in Quick Settings and the Designer, and a copy in its DISPLAY
+row would wrap that row and squeeze the guided Live 4D board (Stage 56G), just
+as the taller action-button style would cost the 3D board its Stage 58B
+allocation. Each press steps to the next preset
+below the current value — Solid 100%, Standard 75%, See-through 50%, Ghostly
+35% — and wraps from the least opaque back to Solid. `7` / `8` make locked
+cells more / less see-through by the registry step (5%), stopping at the
+registry range (35–100%); they work in every live mode, also while paused or
+after game over. Presets and the button label live in
+`godot/Tet4D.Godot/config/in_game_display_controls.json`; the range and step
+come from the setting's registry spec, so the in-game control and the Settings
+slider always agree. Both write the same persistent setting: Settings,
+Quick Settings, the Designer and the renderer show the new value within one
+frame, and gameplay state, RNG and the state hash are unchanged. Help lists the
+keys in a Display group that has no cockpit role, so the locked View strip is
+unchanged. `tests/test_in_game_locked_opacity.gd` enforces this contract.
 
 ### Stage 56H live presentation controls
 

@@ -193,7 +193,7 @@ func _face_snapshot() -> Dictionary:
 
 func _theme_snapshot() -> Dictionary:
 	var result := {}
-	for mode in ["plain", "tron", "diagnostic"]:
+	for mode in ["luminous", "diagnostic"]:
 		var theme: Theme = ReplayVisuals.build_theme(mode)
 		result[mode] = {"default_font_size": theme.default_font_size, "default_font": theme.default_font.get_font_name() if theme.default_font != null else ""}
 	return result

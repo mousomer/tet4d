@@ -78,6 +78,20 @@ general planning redirection or repo-wide ownership notes.
   2D/3D/4D and its key→command behaviour lock.
 - Owner decisions Q1–Q5 (placement, keys, Fit, 3D view turns, Space tab) accepted 2026-11-11.
 
+### `graphical_language_adoption.md`
+- Role: `spec`; status: `active`.
+- Owns the phased adoption (P0–P5) of the owner's graphical language: board
+  skin, shell skin, then the cockpit and menu redesign.
+- The target look itself is owned by `docs/design/graphical_language/README.md`
+  and its concept images.
+
+### `gameplay_audiovisual_feedback.md`
+- Role: `spec`; status: `active`.
+- Owns the owner-approved P5 AV0–AV9 audiovisual feature plan, including
+  sound, sequential completion waves, intact-cell endgame motion and acceptance.
+- Does not own gameplay semantics, projection geometry, research P5 or platform
+  promotion; the graphical adoption plan owns placement in the design sequence.
+
 ### `gameboard_visual_language_design.md`
 - Role: `authority`
 - Status: `active`
@@ -152,6 +166,14 @@ Reference files do not control execution when they conflict with an active
 authority/spec document.
 
 ## Audit files
+
+- [AV0 gameplay feedback inventory](audits/gameplay_feedback_av0_inventory.md):
+  completed source-backed provider/consumer review, reproducible fixtures and
+  measured baseline; resource failures retained as implementation constraints.
+
+- [Design A/B legacy requirements](audits/design_ab_legacy_requirements.md):
+  PR #252 individual Stage 56–59 dispositions and adapted baseline sheet;
+  requirement audit complete, runtime/human acceptance pending.
 
 Audit files may remain near active planning only when they are recent enough
 to inform current work and are explicitly labeled as `Role: audit`.

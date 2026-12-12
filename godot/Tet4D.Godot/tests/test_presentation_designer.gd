@@ -22,7 +22,7 @@ func _test_registry_driven_component() -> Array:
 		"values": registry.default_values(),
 	}).with_overrides({
 		"ghost.opacity": 0.75,
-		"theme.name": "tron",
+		"theme.name": "diagnostic",
 	})
 	var designer = DesignerScript.new()
 	designer.size = Vector2(400, 650)
@@ -34,8 +34,8 @@ func _test_registry_driven_component() -> Array:
 		return failures
 	var snapshot: Dictionary = designer.deterministic_snapshot()
 	failures.append_array(_check_generated_controls(designer, registry, "live_2d"))
-	if snapshot.get("applicable_ids", []).size() != 22:
-		failures.append("live 2D Designer should generate exactly the registry's 22 applicable parameters")
+	if snapshot.get("applicable_ids", []).size() != 23:
+		failures.append("live 2D Designer should generate exactly the registry's 23 applicable parameters")
 	for hidden_id in [
 		"display.window_mode",
 		"display.windowed_size",
@@ -61,7 +61,7 @@ func _test_registry_driven_component() -> Array:
 		failures.append("enum registry parameters should generate option controls")
 	var expected_owner_order: Array = []
 	for spec in registry.settings:
-		if spec.applies_at_runtime("live_2d") and not expected_owner_order.has(spec.semantic_owner()):
+		if spec.applies_at_runtime("live_2d") and spec.data.get("ui_contexts", []) != ["global_settings"] and not expected_owner_order.has(spec.semantic_owner()):
 			expected_owner_order.append(spec.semantic_owner())
 	if snapshot.get("owner_order", []) != expected_owner_order:
 		failures.append("Designer groups should follow registry order and semantic_owner metadata")
@@ -97,13 +97,13 @@ func _test_registry_driven_component() -> Array:
 
 	designer.set_runtime_context("live_3d")
 	failures.append_array(_check_generated_controls(designer, registry, "live_3d"))
-	if designer.deterministic_snapshot().get("applicable_ids", []).size() != 24:
-		failures.append("live 3D Designer should generate exactly 24 registry-applicable controls")
+	if designer.deterministic_snapshot().get("applicable_ids", []).size() != 25:
+		failures.append("live 3D Designer should generate exactly 25 registry-applicable controls")
 	designer.set_runtime_context("live_4d")
 	failures.append_array(_check_generated_controls(designer, registry, "live_4d"))
 	var four_d_ids: Array = designer.deterministic_snapshot().get("applicable_ids", [])
-	if four_d_ids.size() != 25 or four_d_ids.has("slice_set.spacing") or not four_d_ids.has("display.show_w_labels"):
-		failures.append("live 4D Designer should generate 25 applicable controls, excluding inert legacy spacing")
+	if four_d_ids.size() != 27 or four_d_ids.has("slice_set.spacing") or not four_d_ids.has("slice_set.transition") or not four_d_ids.has("display.show_w_labels"):
+		failures.append("live 4D Designer should generate 27 applicable controls, including the slice transition and excluding inert legacy spacing")
 
 	var registry_data := {"schema_version": registry.schema_version, "categories": registry.categories.duplicate(true), "settings": []}
 	for spec in registry.settings:
@@ -153,7 +153,7 @@ func _test_live_app_integration() -> Array:
 		tree.root.content_scale_size = original_content_scale_size
 		tree.root.size = original_size
 		return ["Presentation Designer integration requires ReplayHud and TraceReplayApp"]
-	app._enter_live_2d_mode()
+	app._enter_live_mode("live_2d")
 	await tree.process_frame
 	var designer = hud._presentation_designer
 	var store_before: Dictionary = hud._settings_store.deterministic_snapshot()
@@ -201,12 +201,12 @@ func _test_live_app_integration() -> Array:
 	if hud._live_cockpit.designer_panels().size() != 4 or hud._right_scroll.is_visible_in_tree():
 		failures.append("shared live guidance must remain reachable in detached panels while the legacy inspector stays retired")
 
-	var full_owned_hash := str(app._live_bridge.live_2d_state_hash())
+	var full_owned_hash := str(app._live_bridge.live_state_hash(2))
 	var blocked_drop := InputEventAction.new()
 	blocked_drop.action = "live_2d_hard_drop"
 	blocked_drop.pressed = true
 	app._unhandled_input(blocked_drop)
-	if str(app._live_bridge.live_2d_state_hash()) != full_owned_hash:
+	if str(app._live_bridge.live_state_hash(2)) != full_owned_hash:
 		failures.append("full Designer keyboard focus must suppress gameplay commands")
 
 	if not designer.capture_reference():
@@ -282,12 +282,12 @@ func _test_live_app_integration() -> Array:
 	app._input(compact_wheel)
 	if app._camera_rig.presentation_snapshot() != camera_compact_before:
 		failures.append("pointer input over the compact Designer must not leak into camera controls")
-	var compact_game_hash := str(app._live_bridge.live_2d_state_hash())
+	var compact_game_hash := str(app._live_bridge.live_state_hash(2))
 	var resumed_drop := InputEventAction.new()
 	resumed_drop.action = "live_2d_hard_drop"
 	resumed_drop.pressed = true
 	app._unhandled_input(resumed_drop)
-	if str(app._live_bridge.live_2d_state_hash()) == compact_game_hash:
+	if str(app._live_bridge.live_state_hash(2)) == compact_game_hash:
 		failures.append("ordinary gameplay commands should resume when the Designer is compact")
 	designer.hide_preserving_preview()
 	if designer.state() != DesignerScript.STATE_HIDDEN or hud.live_interaction_owns_input():
@@ -319,7 +319,7 @@ func _test_live_app_integration() -> Array:
 	# B is a frozen comparison now. Return explicitly to CURRENT DESIGN before
 	# checking that ordinary appearance edits preserve the settled camera pose.
 	designer.keep_working_and_hide()
-	app._enter_live_4d_mode()
+	app._enter_live_mode("live_4d")
 	await tree.process_frame
 	hud._open_presentation_designer()
 	for _frame in range(6):
@@ -377,7 +377,7 @@ func _check_generated_controls(designer, registry, runtime_context: String) -> A
 	var failures: Array = []
 	var expected_specs: Array = []
 	for spec in registry.settings:
-		if spec.applies_at_runtime(runtime_context):
+		if spec.applies_at_runtime(runtime_context) and spec.data.get("ui_contexts", []) != ["global_settings"]:
 			expected_specs.append(spec)
 	if designer._controls_by_id.size() != expected_specs.size():
 		failures.append("%s Designer should generate exactly one control entry for every applicable registry spec" % runtime_context)

@@ -1,0 +1,15 @@
+{
+  "base": "2618ed19c90d37a2ff381106ecb59a516495347d",
+  "source_sha256": {
+    "config/ui/gameplay_feedback.json": "69f5bac45c7ae5ffb5750d6267ab379d712f7fa356009f053041a25cea63adfa",
+    "native/tet4d_core/include/tet4d_core/endgame_field.hpp": "5d6449e0a003a6aaca7bcdfabe6321e6312a8afc37d5e40f8a82cbd2b1596a4a",
+    "native/tet4d_core/src/godot/endgame_field_variant.cpp": "694d20aa2a9d5fae085c918c2002dd50f83d3ef47c5e1896bd8a4d8bd9feabd0",
+    "godot/Tet4D.Godot/scripts/app/trace_replay_app.gd": "d899065cf9b079308c3bc19aa48385cb4bcf06e930e14bea8c646d4fa45d9a8e",
+    "godot/Tet4D.Godot/scripts/rendering/trace_coordinate_mapper.gd": "753786cbdff27d1967cd2d1b9343cd4b1a9c6014ea34beb2eef808d5ebdc9f74",
+    "godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd": "07827d0b881aba3fd86d99fb9388882f3cc6fe801d8a0c41c823e4e764f03a94",
+    "godot/Tet4D.Godot/scripts/presentation/board_presentation_model.gd": "0cd1bef283735a54d13c327af42886c74b1ad9f142c6f08b0d98128f8fb931dd",
+    "godot/Tet4D.Godot/scripts/ui/live_game_over_banner.gd": "55252162a0c17b7a09b1246a8a3fc72a1bf83e91bc953ff746d886b0cbae2557",
+    "godot/Tet4D.Godot/tools/capture_endgame_release.gd": "25f2d7e60ae92586223b82d31b2bc5a2cd5905d510232ca2ad90b35e295b1db3",
+    "godot/Tet4D.Godot/tests/fixtures/av6/render_acceptance.json": "9b820b3977dddbed972e525412e87c0fb8a94f40f2f3f2f27c3353c1ce2204a0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "revision": "00027001360ea24889c19adb084bcfe68abf58f4",
+  "working_changes": " M CURRENT_STATE.md\n M config/ui/gameplay_feedback.json\n M docs/BACKLOG.md\n M docs/CONFIGURATION_REFERENCE.md\n M docs/USER_SETTINGS_REFERENCE.md\n M docs/architecture/authority_map.md\n M docs/architecture/av6_endgame_release.md\n M docs/architecture/gameplay_feedback_transition_contract.md\n M docs/plans/gameplay_audiovisual_feedback.md\n M docs/plans/typography_cleanup.md\n M godot/Tet4D.Godot/assets/tet4d_bundle/config/tet4d_config_bundle.json\n M godot/Tet4D.Godot/assets/tet4d_bundle/docs/authority_index.json\n M godot/Tet4D.Godot/assets/tet4d_bundle/manifest.json\n M godot/Tet4D.Godot/config/shell_settings_registry.json\n M godot/Tet4D.Godot/scripts/design_lab/design_export_bundle.gd\n M godot/Tet4D.Godot/scripts/presentation/presentation_profile.gd\n M godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd\n M godot/Tet4D.Godot/tests/fixtures/typography_baseline.json\n M godot/Tet4D.Godot/tests/run_tests.gd\n M godot/Tet4D.Godot/tests/test_practice_explorer.gd\n M godot/Tet4D.Godot/tests/test_presentation_designer.gd\n M godot/Tet4D.Godot/tests/test_presentation_profile_library.gd\n M godot/Tet4D.Godot/tests/test_settings_screen_navigation.gd\n M godot/Tet4D.Godot/tests/test_shell_settings_registry.gd\n M godot/Tet4D.Godot/tests/test_stage_58c_spatial_readability.gd\n M migration/exported_bundle/config/tet4d_config_bundle.json\n M migration/exported_bundle/docs/authority_index.json\n M migration/exported_bundle/manifest.json\n M native/tet4d_core/include/tet4d_core/endgame_field.hpp\n M native/tet4d_core/src/godot/endgame_field_variant.cpp\n M native/tet4d_core/src/godot/tet4d_core_api.cpp\n M native/tet4d_core/src/godot/tet4d_core_api.h\n M native/tet4d_core/tests/endgame_field_tests.cpp\n M tests/test_design_export_validator.py\n M tools/design_lab/validate_design_export.py\n?? docs/architecture/av7_av8_boundary_lifecycle.md\n?? docs/design/av7_av8_rendered_resources.md\n?? docs/design/evidence/av78/\n?? godot/Tet4D.Godot/scripts/presentation/endgame_release_policy.gd\n?? godot/Tet4D.Godot/tests/fixtures/av78/\n?? godot/Tet4D.Godot/tests/test_endgame_boundary_lifecycle.gd\n?? godot/Tet4D.Godot/tools/capture_endgame_resources.gd\n?? tools/benchmarks/run_av78_resources.py\n",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "fixture_manifest": {
+    "schema_version": 1,
+    "config_sha256": "d7466df7a557b1f37d3ea5b7e4cec02b81f48b39302ec3e4f30e53991706d034",
+    "files": {
+      "clear_receipts.json": "872f647dc4ed19e500eb074143cec71939a95d827e011fdd69fc5061d3601850",
+      "performance_boards.json": "892eb86b8293de89591befe15431886ada7bba099114d194c67ddd975258d1d7"
+    }
+  },
+  "source_sha256": {
+    "config/ui/gameplay_feedback.json": "a3ef5ef3430feb182b085bc68f58e355b8dd6b1a88c50fc533865d7d0d2a12bb",
+    "native/tet4d_core/include/tet4d_core/endgame_field.hpp": "ca8c6d8aadaed394c18c92e19ffbc5598588db862cdddb6ea7d3a91c07d6ca37",
+    "native/tet4d_core/src/godot/endgame_field_variant.cpp": "836b930f28181bbe86d448df8bd9cc73c5d1a98d0ce5d4ee96eb67750ef9de80",
+    "native/tet4d_core/src/godot/tet4d_core_api.h": "037a35298bc782c07ed4d75854f125ec3fe08bbd621cffb838849847d9fa29d1",
+    "native/tet4d_core/src/godot/tet4d_core_api.cpp": "01e58384a4741ee782f1f20fa41d440348cc6597a25eabfd7e29b7d0714d6b2e",
+    "godot/Tet4D.Godot/config/shell_settings_registry.json": "d48da15dd637649bd1dc75fb1790e1d3926c12d3ca9d923ab06ad0ead65b91cc",
+    "tools/benchmarks/run_av78_resources.py": "3268c3a1a2eb19469aece3b49750cbc37e438e9b3c06ed1b86e694769e9ab466",
+    "godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd": "409e4e9b927311ed1801fbfa11178394c0d9b7b0eb24cee036298c13633f0c4b",
+    "godot/Tet4D.Godot/scripts/presentation/endgame_release_policy.gd": "58ae89b0ef711b94dc51c1b3813c99dcf15f9e8b230e8d2966666ab8e5291373",
+    "godot/Tet4D.Godot/tools/capture_endgame_resources.gd": "8f290be6bbb78e372ee13c59d3840ee29b2d81a4f0f8365decb5d7482499914e",
+    "godot/Tet4D.Godot/tests/fixtures/av78/resource_protocol.json": "0a9243cb98abe28acb22d6b783ae770c8d222fdfd6cfbaf168de37523269c04f"
+  },
+  "extension_sha256": {
+    "libtet4d_core.macos.template_debug.framework/libtet4d_core.macos.template_debug": "2f929adfc0834648470eb2f2a5e9c3423770fddb75d0d4f4b8c24c16a6128de5"
+  },
+  "boundary": "Synthetic rendered load; not reachable gameplay, device-wide acceptance or GPU latency."
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "locked_cell_opacity": {
+    "setting_id": "settled_cells.opacity",
+    "button_label": "Cells",
+    "presets": [
+      {"label": "Solid", "value": 1.0},
+      {"label": "Standard", "value": 0.75},
+      {"label": "See-through", "value": 0.5},
+      {"label": "Ghostly", "value": 0.35}
+    ]
+  }
+}

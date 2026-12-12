@@ -2,11 +2,16 @@
 
 ## Current post-Stage-54 state
 
-The guarded writer remains at schema 3. The registry currently declares 26
+The guarded writer is at schema 4. Schema 4 (2026-11-24) made `luminous` the
+default theme, and graphical-language P3 retired the `plain` and `tron`
+themes. A saved `theme.name` of `plain` or `tron`, from any schema, loads as
+`luminous` and is reported in the store diagnostics. A saved `diagnostic` is
+kept. The migration happens in memory; the file is rewritten at schema 4 on
+the next save. The registry currently declares 26
 presentation parameters: 24 `local_shell` values are serialized, while
 `diagnostics.show_layout_bounds` and the quick-control
 `display.grid_mode` are session-only. Additive registry keys do not require
-a settings-envelope bump: supported schema-1/2/3 documents retain valid known
+a settings-envelope bump: supported schema-1/2/3/4 documents retain valid known
 values and receive current defaults for absent keys.
 
 The schema-1 `PresentationProfile` is an in-memory validated value object, not
@@ -71,13 +76,17 @@ persistence, reset, focus, and semantic whitelist coverage.
 ## Persistence contract
 
 - Storage path: `user://shell_settings.json`.
-- Current schema: JSON object with `schema_version = 3` and a `settings`
+- Current schema: JSON object with `schema_version = 4` and a `settings`
   object. Stage 48 introduced schema 1; Stages 51 and 52 added the field-by-
-  field schema-2/schema-3 migration path.
+  field schema-2/schema-3 migration path. Schema 4 (graphical language P1)
+  maps a schema-1/2/3 `theme.name: plain` to the pinned target `luminous`,
+  independent of later default changes; all other values are kept.
 - Stored keys: only registry entries explicitly marked `persist: true`.
 - Stored values: validated JSON-safe booleans, strings, and numbers.
 - Ordering: persistent registry order, producing deterministic canonical JSON.
 - Save timing: validated save-on-change; unchanged values do not write.
+- Settings dropdowns accept reselection. Choosing the saved option reapplies it
+  to the current presentation after an unsaved Apply Live preview.
 - Save feedback: the Settings screen reports `Shell settings saved automatically.`
   after a successful write; no separate Save button is required.
 - Replacement: use the bounded persistent-file helper shared only at the file-

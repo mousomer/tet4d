@@ -1,0 +1,4883 @@
+{
+  "failures": [
+    {
+      "blocked_combinations": [
+        "concept_a/static",
+        "concept_a/refresh",
+        "concept_b/static",
+        "concept_b/refresh"
+      ],
+      "board_id": "4d_maximum_dense",
+      "elapsed_seconds": 12.747046625008807,
+      "exit_code": -15,
+      "failure": "ERROR: Element limit reached.",
+      "group": "fresh-max-dense",
+      "interpretation": "render allocation failure before measurement; not successful timing samples",
+      "native_input": "0",
+      "occupied_cells": 20736,
+      "rss_at_failure_kib": "2035232",
+      "selection": "4d_maximum_dense",
+      "shape": [
+        12,
+        24,
+        8,
+        12
+      ]
+    }
+  ],
+  "outcomes": [],
+  "all_render_groups_succeeded": false,
+  "raw_sha256": "e817f7cd678e16a033ad9671b020ace6ebf698f1db0de64b0ee665e3e38b39ff",
+  "record_count": 50,
+  "all_sample_targets_met": false,
+  "records": [
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_default_dense",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 150,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 514576,
+      "rss_before_kib": 514576,
+      "sample_seconds": 1.001781,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        20.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 127,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 1.40199995040894,
+          "p95": 1.78999996185303,
+          "max": 2.09100008010864
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 6.746,
+          "p95": 11.615,
+          "max": 22.132
+        },
+        "nodes": {
+          "median": 5241.0,
+          "p95": 5241.0,
+          "max": 5241.0
+        },
+        "process_ms": {
+          "median": 921.609,
+          "p95": 921.609,
+          "max": 921.609
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0729999989271164,
+          "p95": 0.115000002086163,
+          "max": 0.136999994516373
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 199502741.0,
+          "p95": 199560929.0,
+          "max": 199567193.0
+        },
+        "video_bytes": {
+          "median": 417595392.0,
+          "p95": 417595392.0,
+          "max": 417595392.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_default_dense",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 150,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 525504,
+      "rss_before_kib": 540272,
+      "sample_seconds": 8.207133,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        20.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 8.40100002288818,
+          "p95": 9.39500045776367,
+          "max": 16.3339996337891
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 133.982,
+          "p95": 146.685,
+          "max": 183.073
+        },
+        "nodes": {
+          "median": 5241.0,
+          "p95": 5241.0,
+          "max": 5241.0
+        },
+        "process_ms": {
+          "median": 108.987,
+          "p95": 124.946,
+          "max": 124.946
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0710000023245811,
+          "p95": 0.101999998092651,
+          "max": 0.152999997138977
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 207236629.0,
+          "p95": 208188017.0,
+          "max": 208218925.0
+        },
+        "video_bytes": {
+          "median": 422576128.0,
+          "p95": 422838272.0,
+          "max": 422838272.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_default_dense",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 150,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 554112,
+      "rss_before_kib": 553984,
+      "sample_seconds": 1.006498,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        20.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 129,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 1.79200005531311,
+          "p95": 2.29999995231628,
+          "max": 2.43799996376038
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 7.232,
+          "p95": 14.919,
+          "max": 18.215
+        },
+        "nodes": {
+          "median": 5241.0,
+          "p95": 5241.0,
+          "max": 5241.0
+        },
+        "process_ms": {
+          "median": 21.497,
+          "p95": 858.578,
+          "max": 858.578
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0820000022649765,
+          "p95": 0.135000005364418,
+          "max": 0.167999997735023
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 207553673.0,
+          "p95": 207913521.0,
+          "max": 207920001.0
+        },
+        "video_bytes": {
+          "median": 309837824.0,
+          "p95": 309837824.0,
+          "max": 309837824.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_default_dense",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 150,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 586800,
+      "rss_before_kib": 580352,
+      "sample_seconds": 8.168574,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        20.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 8.61400032043457,
+          "p95": 9.6879997253418,
+          "max": 9.92599964141846
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 136.111,
+          "p95": 141.199,
+          "max": 146.913
+        },
+        "nodes": {
+          "median": 5241.0,
+          "p95": 5241.0,
+          "max": 5241.0
+        },
+        "process_ms": {
+          "median": 109.419,
+          "p95": 116.498,
+          "max": 116.498
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0769999995827675,
+          "p95": 0.128000006079674,
+          "max": 0.138999998569489
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 209327909.0,
+          "p95": 209584857.0,
+          "max": 209614933.0
+        },
+        "video_bytes": {
+          "median": 314556416.0,
+          "p95": 314818560.0,
+          "max": 314818560.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_dense",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 360,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 651312,
+      "rss_before_kib": 651296,
+      "sample_seconds": 1.004931,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 76,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 3.67199993133545,
+          "p95": 4.64699983596802,
+          "max": 4.73099994659424
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 12.788,
+          "p95": 16.948,
+          "max": 21.415
+        },
+        "nodes": {
+          "median": 9021.0,
+          "p95": 9021.0,
+          "max": 9021.0
+        },
+        "process_ms": {
+          "median": 32.693,
+          "p95": 996.508,
+          "max": 996.508
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0729999989271164,
+          "p95": 0.126000002026558,
+          "max": 0.151999995112419
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 265345039.0,
+          "p95": 265489507.0,
+          "max": 265492639.0
+        },
+        "video_bytes": {
+          "median": 423755776.0,
+          "p95": 423755776.0,
+          "max": 423755776.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_dense",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 360,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 714560,
+      "rss_before_kib": 687376,
+      "sample_seconds": 20.092782,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 20.9160003662109,
+          "p95": 22.1469993591309,
+          "max": 24.1499996185303
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 335.349,
+          "p95": 345.353,
+          "max": 357.921
+        },
+        "nodes": {
+          "median": 9021.0,
+          "p95": 9021.0,
+          "max": 9021.0
+        },
+        "process_ms": {
+          "median": 264.675,
+          "p95": 273.866,
+          "max": 274.713
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0759999975562096,
+          "p95": 0.096000000834465,
+          "max": 0.100000001490116
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 273367251.0,
+          "p95": 274284423.0,
+          "max": 275548451.0
+        },
+        "video_bytes": {
+          "median": 435814400.0,
+          "p95": 435814400.0,
+          "max": 435814400.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_dense",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 360,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 757200,
+      "rss_before_kib": 757152,
+      "sample_seconds": 1.009269,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 71,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 4.24499988555908,
+          "p95": 5.1230001449585,
+          "max": 5.62099981307983
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 14.032,
+          "p95": 16.2,
+          "max": 26.589
+        },
+        "nodes": {
+          "median": 9021.0,
+          "p95": 9021.0,
+          "max": 9021.0
+        },
+        "process_ms": {
+          "median": 32.777,
+          "p95": 32.777,
+          "max": 189.508
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0729999989271164,
+          "p95": 0.119999997317791,
+          "max": 0.144999995827675
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 279372931.0,
+          "p95": 279703123.0,
+          "max": 279706255.0
+        },
+        "video_bytes": {
+          "median": 315736064.0,
+          "p95": 315736064.0,
+          "max": 315736064.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_dense",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 360,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 779312,
+      "rss_before_kib": 784112,
+      "sample_seconds": 20.112066,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 20.9689998626709,
+          "p95": 22.3080005645752,
+          "max": 23.1019992828369
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 333.774,
+          "p95": 347.899,
+          "max": 352.108
+        },
+        "nodes": {
+          "median": 9021.0,
+          "p95": 9021.0,
+          "max": 9021.0
+        },
+        "process_ms": {
+          "median": 265.71,
+          "p95": 273.509,
+          "max": 275.233
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0750000029802322,
+          "p95": 0.0970000028610229,
+          "max": 0.128000006079674
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 282403979.0,
+          "p95": 283359767.0,
+          "max": 283435027.0
+        },
+        "video_bytes": {
+          "median": 327794688.0,
+          "p95": 327794688.0,
+          "max": 327794688.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_extreme_dense",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 90,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 774704,
+      "rss_before_kib": 774912,
+      "sample_seconds": 1.004829,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 113,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 1.45799994468689,
+          "p95": 1.7940000295639,
+          "max": 1.92200005054474
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 7.649,
+          "p95": 19.472,
+          "max": 27.228
+        },
+        "nodes": {
+          "median": 4161.0,
+          "p95": 4161.0,
+          "max": 4161.0
+        },
+        "process_ms": {
+          "median": 27.156,
+          "p95": 190.913,
+          "max": 190.913
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0839999988675117,
+          "p95": 0.137999996542931,
+          "max": 0.207000002264977
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 225949519.0,
+          "p95": 227073187.0,
+          "max": 227078623.0
+        },
+        "video_bytes": {
+          "median": 418119680.0,
+          "p95": 418119680.0,
+          "max": 418119680.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_extreme_dense",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 90,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 787936,
+      "rss_before_kib": 809664,
+      "sample_seconds": 5.147631,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 5.44299983978271,
+          "p95": 6.50699996948242,
+          "max": 6.68200016021729
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 85.601,
+          "p95": 90.616,
+          "max": 97.691
+        },
+        "nodes": {
+          "median": 4161.0,
+          "p95": 4161.0,
+          "max": 4161.0
+        },
+        "process_ms": {
+          "median": 69.461,
+          "p95": 121.119,
+          "max": 121.119
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0750000029802322,
+          "p95": 0.104999996721745,
+          "max": 0.129999995231628
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 226044283.0,
+          "p95": 226277935.0,
+          "max": 226288939.0
+        },
+        "video_bytes": {
+          "median": 420610048.0,
+          "p95": 420741120.0,
+          "max": 420741120.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_extreme_dense",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 90,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 781600,
+      "rss_before_kib": 781584,
+      "sample_seconds": 1.007501,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 146,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 1.25899994373322,
+          "p95": 1.71700000762939,
+          "max": 2.0
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 6.166,
+          "p95": 11.868,
+          "max": 25.22
+        },
+        "nodes": {
+          "median": 4161.0,
+          "p95": 4161.0,
+          "max": 4161.0
+        },
+        "process_ms": {
+          "median": 800.302,
+          "p95": 800.302,
+          "max": 800.302
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0860000029206276,
+          "p95": 0.143999993801117,
+          "max": 0.168999999761581
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 222556891.0,
+          "p95": 222918411.0,
+          "max": 222925935.0
+        },
+        "video_bytes": {
+          "median": 310231040.0,
+          "p95": 310231040.0,
+          "max": 310231040.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_extreme_dense",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 90,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 768112,
+      "rss_before_kib": 781600,
+      "sample_seconds": 5.148192,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 5.44700002670288,
+          "p95": 6.21600008010864,
+          "max": 6.36499977111816
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 86.071,
+          "p95": 89.26,
+          "max": 91.776
+        },
+        "nodes": {
+          "median": 4161.0,
+          "p95": 4161.0,
+          "max": 4161.0
+        },
+        "process_ms": {
+          "median": 68.85,
+          "p95": 91.354,
+          "max": 91.354
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0759999975562096,
+          "p95": 0.108000002801418,
+          "max": 0.146999999880791
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 223802703.0,
+          "p95": 223995235.0,
+          "max": 224009887.0
+        },
+        "video_bytes": {
+          "median": 312590336.0,
+          "p95": 312721408.0,
+          "max": 312721408.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_sparse",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 5,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 765232,
+      "rss_before_kib": 765088,
+      "sample_seconds": 1.00043,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 148,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.168999999761581,
+          "p95": 0.287000000476837,
+          "max": 0.845000028610229
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 5.598,
+          "p95": 14.379,
+          "max": 24.346
+        },
+        "nodes": {
+          "median": 2631.0,
+          "p95": 2631.0,
+          "max": 2631.0
+        },
+        "process_ms": {
+          "median": 22.739,
+          "p95": 774.413,
+          "max": 774.413
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0710000023245811,
+          "p95": 0.152999997138977,
+          "max": 3.02099990844727
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 207869455.0,
+          "p95": 208220991.0,
+          "max": 208227471.0
+        },
+        "video_bytes": {
+          "median": 416546816.0,
+          "p95": 416546816.0,
+          "max": 416546816.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_sparse",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 5,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 781648,
+      "rss_before_kib": 781328,
+      "sample_seconds": 1.000118,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 107,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.425000011920929,
+          "p95": 0.569000005722046,
+          "max": 0.625999987125397
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 8.928,
+          "p95": 11.599,
+          "max": 21.245
+        },
+        "nodes": {
+          "median": 2631.0,
+          "p95": 2631.0,
+          "max": 2631.0
+        },
+        "process_ms": {
+          "median": 121.711,
+          "p95": 121.711,
+          "max": 121.711
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0659999996423721,
+          "p95": 0.128000006079674,
+          "max": 0.158000007271767
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 207987351.0,
+          "p95": 208037959.0,
+          "max": 208041963.0
+        },
+        "video_bytes": {
+          "median": 416546816.0,
+          "p95": 416546816.0,
+          "max": 416546816.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_sparse",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 5,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 759840,
+      "rss_before_kib": 782160,
+      "sample_seconds": 1.003643,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 149,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.171000003814697,
+          "p95": 0.563000023365021,
+          "max": 1.40799999237061
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 4.903,
+          "p95": 15.935,
+          "max": 26.942
+        },
+        "nodes": {
+          "median": 2631.0,
+          "p95": 2631.0,
+          "max": 2631.0
+        },
+        "process_ms": {
+          "median": 28.802,
+          "p95": 704.017,
+          "max": 704.017
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0740000009536743,
+          "p95": 0.247999995946884,
+          "max": 1.3400000333786
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 205553911.0,
+          "p95": 205618859.0,
+          "max": 205626167.0
+        },
+        "video_bytes": {
+          "median": 308396032.0,
+          "p95": 308396032.0,
+          "max": 308396032.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "2d_maximum_sparse",
+      "board_render_pixels": [
+        1972.0,
+        1114.0
+      ],
+      "dimension": 2.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 5,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 771216,
+      "rss_before_kib": 771152,
+      "sample_seconds": 1.005608,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        16.0,
+        30.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 111,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.437999993562698,
+          "p95": 0.59799998998642,
+          "max": 0.740000009536743
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 8.928,
+          "p95": 10.648,
+          "max": 14.19
+        },
+        "nodes": {
+          "median": 2631.0,
+          "p95": 2631.0,
+          "max": 2631.0
+        },
+        "process_ms": {
+          "median": 86.316,
+          "p95": 86.316,
+          "max": 86.316
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.068000003695488,
+          "p95": 0.112000003457069,
+          "max": 0.142000004649162
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 205789739.0,
+          "p95": 205840739.0,
+          "max": 205844647.0
+        },
+        "video_bytes": {
+          "median": 308396032.0,
+          "p95": 308396032.0,
+          "max": 308396032.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_default_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 270,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 817216,
+      "rss_before_kib": 817216,
+      "sample_seconds": 1.001422,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        6.0,
+        10.0,
+        6.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 74,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 3.74799990653992,
+          "p95": 4.65299987792969,
+          "max": 4.88500022888184
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 12.474,
+          "p95": 20.482,
+          "max": 29.401
+        },
+        "nodes": {
+          "median": 7741.0,
+          "p95": 7741.0,
+          "max": 7741.0
+        },
+        "process_ms": {
+          "median": 971.267,
+          "p95": 971.267,
+          "max": 971.267
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.108000002801418,
+          "p95": 0.187999993562698,
+          "max": 0.224999994039536
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 273628999.0,
+          "p95": 273660079.0,
+          "max": 273661995.0
+        },
+        "video_bytes": {
+          "median": 318701568.0,
+          "p95": 318701568.0,
+          "max": 318701568.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_default_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 270,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 831648,
+      "rss_before_kib": 844464,
+      "sample_seconds": 18.628327,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        6.0,
+        10.0,
+        6.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 17.9850006103516,
+          "p95": 19.3139991760254,
+          "max": 20.1669998168945
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 311.112,
+          "p95": 322.785,
+          "max": 327.43
+        },
+        "nodes": {
+          "median": 7741.0,
+          "p95": 7741.0,
+          "max": 7741.0
+        },
+        "process_ms": {
+          "median": 241.058,
+          "p95": 246.031,
+          "max": 247.888
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.114000000059605,
+          "p95": 0.150000005960464,
+          "max": 0.171000003814697
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 279253943.0,
+          "p95": 280127595.0,
+          "max": 280206247.0
+        },
+        "video_bytes": {
+          "median": 328531968.0,
+          "p95": 328531968.0,
+          "max": 328531968.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_default_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 270,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 847952,
+      "rss_before_kib": 847952,
+      "sample_seconds": 1.000938,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        6.0,
+        10.0,
+        6.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 68,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 3.88100004196167,
+          "p95": 4.87099981307983,
+          "max": 5.20499992370605
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 14.279,
+          "p95": 20.607,
+          "max": 24.829
+        },
+        "nodes": {
+          "median": 7741.0,
+          "p95": 7741.0,
+          "max": 7741.0
+        },
+        "process_ms": {
+          "median": 33.119,
+          "p95": 33.119,
+          "max": 33.119
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.104999996721745,
+          "p95": 0.180999994277954,
+          "max": 0.228000000119209
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 279221883.0,
+          "p95": 279518911.0,
+          "max": 279522043.0
+        },
+        "video_bytes": {
+          "median": 422608896.0,
+          "p95": 422608896.0,
+          "max": 422608896.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_default_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 270,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 836544,
+      "rss_before_kib": 885936,
+      "sample_seconds": 18.55209,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        6.0,
+        10.0,
+        6.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 18.007999420166,
+          "p95": 19.0340003967285,
+          "max": 19.8920001983643
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 310.139,
+          "p95": 320.148,
+          "max": 323.421
+        },
+        "nodes": {
+          "median": 7741.0,
+          "p95": 7741.0,
+          "max": 7741.0
+        },
+        "process_ms": {
+          "median": 238.468,
+          "p95": 243.68,
+          "max": 244.262
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.112999998033047,
+          "p95": 0.14300000667572,
+          "max": 0.153999999165535
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 282496003.0,
+          "p95": 283388695.0,
+          "max": 283464371.0
+        },
+        "video_bytes": {
+          "median": 432308224.0,
+          "p95": 432308224.0,
+          "max": 432308224.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 1800,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 1311472,
+      "rss_before_kib": 1309904,
+      "sample_seconds": 8.359698,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 24.7959995269775,
+          "p95": 27.068000793457,
+          "max": 28.3390007019043
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 139.545,
+          "p95": 146.033,
+          "max": 152.702
+        },
+        "nodes": {
+          "median": 36811.0,
+          "p95": 36811.0,
+          "max": 36811.0
+        },
+        "process_ms": {
+          "median": 145.867,
+          "p95": 157.722,
+          "max": 157.722
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.111000001430511,
+          "p95": 0.178000003099442,
+          "max": 0.216000005602837
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 743576790.0,
+          "p95": 743737130.0,
+          "max": 743740262.0
+        },
+        "video_bytes": {
+          "median": 367312896.0,
+          "p95": 367312896.0,
+          "max": 367312896.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 1800,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 1804880,
+      "rss_before_kib": 1307504,
+      "sample_seconds": 20.01031,
+      "sample_target_met": false,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 8,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 122.025001525879,
+          "p95": 133.350997924805,
+          "max": 133.350997924805
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 2334.634,
+          "p95": 2932.602,
+          "max": 2932.602
+        },
+        "nodes": {
+          "median": 36811.0,
+          "p95": 36811.0,
+          "max": 36811.0
+        },
+        "process_ms": {
+          "median": 1689.498,
+          "p95": 2111.811,
+          "max": 2111.811
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.112000003457069,
+          "p95": 0.158000007271767,
+          "max": 0.158000007271767
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 814618702.0,
+          "p95": 818391926.0,
+          "max": 818391926.0
+        },
+        "video_bytes": {
+          "median": 439009280.0,
+          "p95": 439009280.0,
+          "max": 439009280.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 1800,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2347152,
+      "rss_before_kib": 2345104,
+      "sample_seconds": 8.545807,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 27.9099998474121,
+          "p95": 30.0559997558594,
+          "max": 34.0110015869141
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 142.7,
+          "p95": 151.927,
+          "max": 156.05
+        },
+        "nodes": {
+          "median": 36811.0,
+          "p95": 36811.0,
+          "max": 36811.0
+        },
+        "process_ms": {
+          "median": 151.82,
+          "p95": 166.115,
+          "max": 166.115
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.104000002145767,
+          "p95": 0.150000005960464,
+          "max": 0.202999994158745
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 858433042.0,
+          "p95": 858461734.0,
+          "max": 858464866.0
+        },
+        "video_bytes": {
+          "median": 1473970176.0,
+          "p95": 1473970176.0,
+          "max": 1473970176.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 1800,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2401392,
+      "rss_before_kib": 2357536,
+      "sample_seconds": 21.98373,
+      "sample_target_met": false,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 9,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 121.634002685547,
+          "p95": 125.904998779297,
+          "max": 125.904998779297
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 2440.503,
+          "p95": 2794.548,
+          "max": 2794.548
+        },
+        "nodes": {
+          "median": 36811.0,
+          "p95": 36811.0,
+          "max": 36811.0
+        },
+        "process_ms": {
+          "median": 1791.488,
+          "p95": 2322.505,
+          "max": 2322.505
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.11599999666214,
+          "p95": 0.130999997258186,
+          "max": 0.130999997258186
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 886098938.0,
+          "p95": 887543290.0,
+          "max": 887543290.0
+        },
+        "video_bytes": {
+          "median": 544374784.0,
+          "p95": 1546190848.0,
+          "max": 1546190848.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_extreme_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 144,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2421856,
+      "rss_before_kib": 2429280,
+      "sample_seconds": 1.014741,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 83,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 2.19799995422363,
+          "p95": 2.75999999046326,
+          "max": 3.03099989891052
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 11.556,
+          "p95": 16.598,
+          "max": 24.444
+        },
+        "nodes": {
+          "median": 5347.0,
+          "p95": 5347.0,
+          "max": 5347.0
+        },
+        "process_ms": {
+          "median": 21.992,
+          "p95": 28.056,
+          "max": 28.056
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.103000000119209,
+          "p95": 0.129999995231628,
+          "max": 0.219999998807907
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 450141926.0,
+          "p95": 450181802.0,
+          "max": 450185978.0
+        },
+        "video_bytes": {
+          "median": 330743808.0,
+          "p95": 330743808.0,
+          "max": 330743808.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_extreme_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 144,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2455584,
+      "rss_before_kib": 2452208,
+      "sample_seconds": 9.948067,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 9.57999992370605,
+          "p95": 10.9790000915527,
+          "max": 12.503999710083
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 165.013,
+          "p95": 173.078,
+          "max": 186.009
+        },
+        "nodes": {
+          "median": 5347.0,
+          "p95": 5347.0,
+          "max": 5347.0
+        },
+        "process_ms": {
+          "median": 128.376,
+          "p95": 136.601,
+          "max": 136.601
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.108000002801418,
+          "p95": 0.168999999761581,
+          "max": 0.194000005722046
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 448607450.0,
+          "p95": 448966030.0,
+          "max": 448995146.0
+        },
+        "video_bytes": {
+          "median": 335462400.0,
+          "p95": 335986688.0,
+          "max": 335986688.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_extreme_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 144,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2458976,
+      "rss_before_kib": 2458912,
+      "sample_seconds": 1.004385,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 107,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 2.32699990272522,
+          "p95": 2.84400010108948,
+          "max": 3.11500000953674
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 8.645,
+          "p95": 13.489,
+          "max": 22.993
+        },
+        "nodes": {
+          "median": 5347.0,
+          "p95": 5347.0,
+          "max": 5347.0
+        },
+        "process_ms": {
+          "median": 25.866,
+          "p95": 950.574,
+          "max": 950.574
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.108000002801418,
+          "p95": 0.178000003099442,
+          "max": 0.217999994754791
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 448654518.0,
+          "p95": 449076550.0,
+          "max": 449081986.0
+        },
+        "video_bytes": {
+          "median": 434929664.0,
+          "p95": 434929664.0,
+          "max": 434929664.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_extreme_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 144,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2336960,
+      "rss_before_kib": 2497344,
+      "sample_seconds": 9.993692,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 9.60700035095215,
+          "p95": 10.7480001449585,
+          "max": 11.2370004653931
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 166.837,
+          "p95": 172.48,
+          "max": 179.018
+        },
+        "nodes": {
+          "median": 5347.0,
+          "p95": 5347.0,
+          "max": 5347.0
+        },
+        "process_ms": {
+          "median": 129.381,
+          "p95": 140.973,
+          "max": 140.973
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.108000002801418,
+          "p95": 0.159999996423721,
+          "max": 0.187000006437302
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 450881206.0,
+          "p95": 451291594.0,
+          "max": 451316262.0
+        },
+        "video_bytes": {
+          "median": 439386112.0,
+          "p95": 439910400.0,
+          "max": 439910400.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_sparse",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 25,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2314000,
+      "rss_before_kib": 2312544,
+      "sample_seconds": 1.007201,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 145,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.465000003576279,
+          "p95": 0.646000027656555,
+          "max": 0.832000017166138
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 5.988,
+          "p95": 14.544,
+          "max": 23.017
+        },
+        "nodes": {
+          "median": 3086.0,
+          "p95": 3086.0,
+          "max": 3086.0
+        },
+        "process_ms": {
+          "median": 106.749,
+          "p95": 106.749,
+          "max": 106.749
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.105999998748302,
+          "p95": 0.165999993681908,
+          "max": 0.194000005722046
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 417263578.0,
+          "p95": 417969106.0,
+          "max": 417975586.0
+        },
+        "video_bytes": {
+          "median": 328122368.0,
+          "p95": 328122368.0,
+          "max": 328122368.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_sparse",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 25,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2317408,
+      "rss_before_kib": 2315232,
+      "sample_seconds": 1.963698,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 1.69200003147125,
+          "p95": 2.28999996185303,
+          "max": 2.57100009918213
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 32.745,
+          "p95": 34.386,
+          "max": 35.421
+        },
+        "nodes": {
+          "median": 3086.0,
+          "p95": 3086.0,
+          "max": 3086.0
+        },
+        "process_ms": {
+          "median": 94.488,
+          "p95": 94.488,
+          "max": 94.488
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.101999998092651,
+          "p95": 0.160999998450279,
+          "max": 0.199000000953674
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 417476734.0,
+          "p95": 417519794.0,
+          "max": 417523470.0
+        },
+        "video_bytes": {
+          "median": 328122368.0,
+          "p95": 328122368.0,
+          "max": 328122368.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_sparse",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 25,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2320672,
+      "rss_before_kib": 2320624,
+      "sample_seconds": 1.001418,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 155,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.386999994516373,
+          "p95": 0.52700001001358,
+          "max": 0.65200001001358
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 5.78,
+          "p95": 11.383,
+          "max": 25.968
+        },
+        "nodes": {
+          "median": 3086.0,
+          "p95": 3086.0,
+          "max": 3086.0
+        },
+        "process_ms": {
+          "median": 25.018,
+          "p95": 747.497,
+          "max": 747.497
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0900000035762787,
+          "p95": 0.158000007271767,
+          "max": 0.218999996781349
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 419267210.0,
+          "p95": 419284210.0,
+          "max": 419291518.0
+        },
+        "video_bytes": {
+          "median": 432308224.0,
+          "p95": 432308224.0,
+          "max": 432308224.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "3d_maximum_sparse",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 25,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2346576,
+      "rss_before_kib": 2346800,
+      "sample_seconds": 1.987428,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10.0,
+        24.0,
+        10.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 1.70000004768372,
+          "p95": 2.27099990844727,
+          "max": 2.47000002861023
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 33.088,
+          "p95": 35.514,
+          "max": 37.162
+        },
+        "nodes": {
+          "median": 3086.0,
+          "p95": 3086.0,
+          "max": 3086.0
+        },
+        "process_ms": {
+          "median": 140.461,
+          "p95": 140.461,
+          "max": 140.461
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.10700000077486,
+          "p95": 0.167999997735023,
+          "max": 0.202999994158745
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 419828362.0,
+          "p95": 419872766.0,
+          "max": 419876090.0
+        },
+        "video_bytes": {
+          "median": 432046080.0,
+          "p95": 432046080.0,
+          "max": 432308224.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_default_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 600,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2376528,
+      "rss_before_kib": 2376496,
+      "sample_seconds": 1.848562,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        5.0,
+        10.0,
+        4.0,
+        4.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 9.61900043487549,
+          "p95": 10.8979997634888,
+          "max": 11.5579996109009
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 30.752,
+          "p95": 34.417,
+          "max": 36.049
+        },
+        "nodes": {
+          "median": 14161.0,
+          "p95": 14161.0,
+          "max": 14161.0
+        },
+        "process_ms": {
+          "median": 58.942,
+          "p95": 1251.706,
+          "max": 1251.706
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.131999999284744,
+          "p95": 0.216999992728233,
+          "max": 0.275000005960464
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 565858795.0,
+          "p95": 565866391.0,
+          "max": 565869523.0
+        },
+        "video_bytes": {
+          "median": 447315968.0,
+          "p95": 447315968.0,
+          "max": 447315968.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_default_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 600,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2336176,
+      "rss_before_kib": 2376688,
+      "sample_seconds": 20.34309,
+      "sample_target_met": false,
+      "screen_scale": 2.0,
+      "shape": [
+        5.0,
+        10.0,
+        4.0,
+        4.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 28,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 42.7470016479492,
+          "p95": 43.8419990539551,
+          "max": 45.5839996337891
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 716.953,
+          "p95": 772.013,
+          "max": 774.73
+        },
+        "nodes": {
+          "median": 14161.0,
+          "p95": 14161.0,
+          "max": 14161.0
+        },
+        "process_ms": {
+          "median": 543.091,
+          "p95": 582.419,
+          "max": 584.073
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.136999994516373,
+          "p95": 0.17399999499321,
+          "max": 0.233999997377396
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 576373643.0,
+          "p95": 577772135.0,
+          "max": 577874491.0
+        },
+        "video_bytes": {
+          "median": 469991424.0,
+          "p95": 469991424.0,
+          "max": 469991424.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_default_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 600,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2283776,
+      "rss_before_kib": 2352800,
+      "sample_seconds": 1.941226,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        5.0,
+        10.0,
+        4.0,
+        4.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 9.65299987792969,
+          "p95": 11.1090002059937,
+          "max": 11.548999786377
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 31.964,
+          "p95": 35.139,
+          "max": 60.403
+        },
+        "nodes": {
+          "median": 14161.0,
+          "p95": 14161.0,
+          "max": 14161.0
+        },
+        "process_ms": {
+          "median": 46.616,
+          "p95": 60.271,
+          "max": 60.271
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.122000001370907,
+          "p95": 0.193000003695488,
+          "max": 0.216999992728233
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 567229827.0,
+          "p95": 567258855.0,
+          "max": 567261987.0
+        },
+        "video_bytes": {
+          "median": 343130112.0,
+          "p95": 343130112.0,
+          "max": 343130112.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_default_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 600,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2278800,
+      "rss_before_kib": 2316048,
+      "sample_seconds": 20.659608,
+      "sample_target_met": false,
+      "screen_scale": 2.0,
+      "shape": [
+        5.0,
+        10.0,
+        4.0,
+        4.0
+      ],
+      "source_segment": "primary",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 28,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 43.4230003356934,
+          "p95": 44.9630012512207,
+          "max": 46.2859992980957
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 740.57,
+          "p95": 782.816,
+          "max": 806.737
+        },
+        "nodes": {
+          "median": 14161.0,
+          "p95": 14161.0,
+          "max": 14161.0
+        },
+        "process_ms": {
+          "median": 557.3,
+          "p95": 592.571,
+          "max": 602.243
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.129999995231628,
+          "p95": 0.188999995589256,
+          "max": 0.214000001549721
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 574661391.0,
+          "p95": 575707439.0,
+          "max": 575813827.0
+        },
+        "video_bytes": {
+          "median": 366067712.0,
+          "p95": 366067712.0,
+          "max": 366067712.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_extreme_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 1728,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2391360,
+      "rss_before_kib": 2397616,
+      "sample_seconds": 7.865108,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 25.121000289917,
+          "p95": 28.8939990997314,
+          "max": 31.7129993438721
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 131.313,
+          "p95": 140.597,
+          "max": 144.38
+        },
+        "nodes": {
+          "median": 35745.0,
+          "p95": 35745.0,
+          "max": 35745.0
+        },
+        "process_ms": {
+          "median": 138.131,
+          "p95": 145.899,
+          "max": 145.899
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.120999999344349,
+          "p95": 0.181999996304512,
+          "max": 0.294999986886978
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 831395557.0,
+          "p95": 831424249.0,
+          "max": 831427381.0
+        },
+        "video_bytes": {
+          "median": 507740160.0,
+          "p95": 507740160.0,
+          "max": 507740160.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_extreme_dense",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 1728,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 1874816,
+      "rss_before_kib": 2428704,
+      "sample_seconds": 20.996043,
+      "sample_target_met": false,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 9,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 121.846000671387,
+          "p95": 123.487998962402,
+          "max": 123.487998962402
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 2440.763,
+          "p95": 2541.495,
+          "max": 2541.495
+        },
+        "nodes": {
+          "median": 35745.0,
+          "p95": 35745.0,
+          "max": 35745.0
+        },
+        "process_ms": {
+          "median": 1802.806,
+          "p95": 1904.787,
+          "max": 1904.787
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.125,
+          "p95": 0.165999993681908,
+          "max": 0.165999993681908
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 862118953.0,
+          "p95": 864262689.0,
+          "max": 864262689.0
+        },
+        "video_bytes": {
+          "median": 576815104.0,
+          "p95": 576815104.0,
+          "max": 576815104.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_extreme_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 1728,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2765376,
+      "rss_before_kib": 2763584,
+      "sample_seconds": 8.06848,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 25.6490001678467,
+          "p95": 30.9860000610352,
+          "max": 32.0299987792969
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 133.556,
+          "p95": 141.414,
+          "max": 146.292
+        },
+        "nodes": {
+          "median": 35745.0,
+          "p95": 35745.0,
+          "max": 35745.0
+        },
+        "process_ms": {
+          "median": 138.9,
+          "p95": 154.082,
+          "max": 154.082
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.109999999403954,
+          "p95": 0.141000002622604,
+          "max": 0.208000004291534
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 903477769.0,
+          "p95": 903506461.0,
+          "max": 903509593.0
+        },
+        "video_bytes": {
+          "median": 2302885888.0,
+          "p95": 2302885888.0,
+          "max": 2302885888.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_extreme_dense",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 1728,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2850768,
+      "rss_before_kib": 2792144,
+      "sample_seconds": 21.73145,
+      "sample_target_met": false,
+      "screen_scale": 2.0,
+      "shape": [
+        4.0,
+        24.0,
+        2.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 9,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 120.262001037598,
+          "p95": 127.055000305176,
+          "max": 127.055000305176
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 2314.106,
+          "p95": 3195.395,
+          "max": 3195.395
+        },
+        "nodes": {
+          "median": 35745.0,
+          "p95": 35745.0,
+          "max": 35745.0
+        },
+        "process_ms": {
+          "median": 1744.752,
+          "p95": 2547.004,
+          "max": 2547.004
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.119999997317791,
+          "p95": 0.13400000333786,
+          "max": 0.13400000333786
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 931295985.0,
+          "p95": 932072929.0,
+          "max": 932072929.0
+        },
+        "video_bytes": {
+          "median": 481918976.0,
+          "p95": 2372485120.0,
+          "max": 2372485120.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_maximum_sparse",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 286,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2905696,
+      "rss_before_kib": 2905472,
+      "sample_seconds": 1.110033,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        12.0,
+        24.0,
+        8.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 4.61100006103516,
+          "p95": 5.70300006866455,
+          "max": 5.86399984359741
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 17.925,
+          "p95": 22.54,
+          "max": 28.328
+        },
+        "nodes": {
+          "median": 8347.0,
+          "p95": 8347.0,
+          "max": 8347.0
+        },
+        "process_ms": {
+          "median": 23.405,
+          "p95": 33.966,
+          "max": 33.966
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.111000001430511,
+          "p95": 0.18299999833107,
+          "max": 0.194000005722046
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 553281499.0,
+          "p95": 553310191.0,
+          "max": 553313323.0
+        },
+        "video_bytes": {
+          "median": 476594176.0,
+          "p95": 476594176.0,
+          "max": 476594176.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_maximum_sparse",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 286,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2950320,
+      "rss_before_kib": 2941568,
+      "sample_seconds": 20.288634,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        12.0,
+        24.0,
+        8.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 19.7849998474121,
+          "p95": 21.3279991149902,
+          "max": 22.0139999389648
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 335.956,
+          "p95": 351.624,
+          "max": 387.48
+        },
+        "nodes": {
+          "median": 8347.0,
+          "p95": 8347.0,
+          "max": 8347.0
+        },
+        "process_ms": {
+          "median": 260.201,
+          "p95": 270.061,
+          "max": 282.457
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.114000000059605,
+          "p95": 0.152999997138977,
+          "max": 0.231000006198883
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 555378631.0,
+          "p95": 557748903.0,
+          "max": 557945307.0
+        },
+        "video_bytes": {
+          "median": 486948864.0,
+          "p95": 486948864.0,
+          "max": 486948864.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_maximum_sparse",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 286,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2943200,
+      "rss_before_kib": 2943184,
+      "sample_seconds": 1.009694,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        12.0,
+        24.0,
+        8.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "static",
+      "sample_count": 61,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 4.625,
+          "p95": 5.61800003051758,
+          "max": 5.66699981689453
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 16.317,
+          "p95": 19.08,
+          "max": 27.96
+        },
+        "nodes": {
+          "median": 8347.0,
+          "p95": 8347.0,
+          "max": 8347.0
+        },
+        "process_ms": {
+          "median": 18.818,
+          "p95": 36.246,
+          "max": 36.246
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.112000003457069,
+          "p95": 0.18299999833107,
+          "max": 0.215000003576279
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 549346783.0,
+          "p95": 549464883.0,
+          "max": 549468015.0
+        },
+        "video_bytes": {
+          "median": 372654080.0,
+          "p95": 372654080.0,
+          "max": 372654080.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "4d_maximum_sparse",
+      "board_render_pixels": [
+        1988.0,
+        1092.0
+      ],
+      "dimension": 4.0,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "synthetic_render_load_not_gameplay",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1280.0,
+        720.0
+      ],
+      "observed_window_pixels": [
+        2560,
+        1440
+      ],
+      "occupied_cells": 286,
+      "profile_state": "saved",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1280.0,
+        720.0
+      ],
+      "rss_after_kib": 2915008,
+      "rss_before_kib": 2943232,
+      "sample_seconds": 20.167759,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        12.0,
+        24.0,
+        8.0,
+        12.0
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "refresh",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 20.0100002288818,
+          "p95": 21.128999710083,
+          "max": 21.757999420166
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 335.643,
+          "p95": 352.624,
+          "max": 356.379
+        },
+        "nodes": {
+          "median": 8347.0,
+          "p95": 8347.0,
+          "max": 8347.0
+        },
+        "process_ms": {
+          "median": 259.986,
+          "p95": 264.574,
+          "max": 272.355
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.108999997377396,
+          "p95": 0.136000007390976,
+          "max": 0.206000000238419
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 552812419.0,
+          "p95": 553496855.0,
+          "max": 553534291.0
+        },
+        "video_bytes": {
+          "median": 382877696.0,
+          "p95": 382877696.0,
+          "max": 382877696.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "native_2d",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "native_configured_session",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 0,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2925600,
+      "rss_before_kib": 2925616,
+      "sample_seconds": 1.180863,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10,
+        20
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "native_input",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.560999989509583,
+          "p95": 0.675000011920929,
+          "max": 0.712000012397766
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 19.722,
+          "p95": 21.881,
+          "max": 22.545
+        },
+        "nodes": {
+          "median": 2617.0,
+          "p95": 2617.0,
+          "max": 2617.0
+        },
+        "process_ms": {
+          "median": 33.667,
+          "p95": 767.291,
+          "max": 767.291
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0740000009536743,
+          "p95": 0.105999998748302,
+          "max": 0.159999996423721
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 472026902.0,
+          "p95": 472063910.0,
+          "max": 472067658.0
+        },
+        "video_bytes": {
+          "median": 471433216.0,
+          "p95": 471433216.0,
+          "max": 471695360.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "native_2d",
+      "board_render_pixels": [
+        2219.0,
+        1434.0
+      ],
+      "dimension": 2,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "native_configured_session",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 0,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2925504,
+      "rss_before_kib": 2925632,
+      "sample_seconds": 1.118198,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        10,
+        20
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "native_input",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.568000018596649,
+          "p95": 0.707000017166138,
+          "max": 0.773000001907349
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 18.374,
+          "p95": 20.639,
+          "max": 21.991
+        },
+        "nodes": {
+          "median": 2617.0,
+          "p95": 2617.0,
+          "max": 2617.0
+        },
+        "process_ms": {
+          "median": 657.152,
+          "p95": 657.152,
+          "max": 657.152
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.0750000029802322,
+          "p95": 0.118000000715256,
+          "max": 0.157000005245209
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 469764358.0,
+          "p95": 471101698.0,
+          "max": 471183230.0
+        },
+        "video_bytes": {
+          "median": 471040000.0,
+          "p95": 471040000.0,
+          "max": 471171072.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "native_3d",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "native_configured_session",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 0,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2927472,
+      "rss_before_kib": 2927344,
+      "sample_seconds": 1.350817,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        6,
+        10,
+        6
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "native_input",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.702000021934509,
+          "p95": 0.86599999666214,
+          "max": 0.939999997615814
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 22.487,
+          "p95": 24.809,
+          "max": 26.389
+        },
+        "nodes": {
+          "median": 2692.0,
+          "p95": 2692.0,
+          "max": 2692.0
+        },
+        "process_ms": {
+          "median": 30.285,
+          "p95": 730.338,
+          "max": 730.338
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.114000000059605,
+          "p95": 0.150999993085861,
+          "max": 0.194000005722046
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 472091004.0,
+          "p95": 472126288.0,
+          "max": 472130316.0
+        },
+        "video_bytes": {
+          "median": 470171648.0,
+          "p95": 470171648.0,
+          "max": 470171648.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "native_3d",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 3,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "native_configured_session",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 0,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2927584,
+      "rss_before_kib": 2927456,
+      "sample_seconds": 1.376546,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        6,
+        10,
+        6
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "native_input",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.643999993801117,
+          "p95": 0.836000025272369,
+          "max": 0.931999981403351
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 22.382,
+          "p95": 24.662,
+          "max": 53.842
+        },
+        "nodes": {
+          "median": 2692.0,
+          "p95": 2692.0,
+          "max": 2692.0
+        },
+        "process_ms": {
+          "median": 690.826,
+          "p95": 690.826,
+          "max": 690.826
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.111000001430511,
+          "p95": 0.18299999833107,
+          "max": 0.216000005602837
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 472172996.0,
+          "p95": 472202072.0,
+          "max": 472204756.0
+        },
+        "video_bytes": {
+          "median": 470302720.0,
+          "p95": 470302720.0,
+          "max": 470302720.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "native_4d",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "native_configured_session",
+      "layout": "concept_a",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 0,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2931456,
+      "rss_before_kib": 2931280,
+      "sample_seconds": 2.259409,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        5,
+        10,
+        4,
+        4
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "native_input",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.797999978065491,
+          "p95": 1.0,
+          "max": 1.16400003433228
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 37.386,
+          "p95": 40.216,
+          "max": 42.41
+        },
+        "nodes": {
+          "median": 2862.0,
+          "p95": 2862.0,
+          "max": 2862.0
+        },
+        "process_ms": {
+          "median": 54.305,
+          "p95": 787.683,
+          "max": 787.683
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.135000005364418,
+          "p95": 0.171000003814697,
+          "max": 0.218999996781349
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 475334460.0,
+          "p95": 475352656.0,
+          "max": 475354220.0
+        },
+        "video_bytes": {
+          "median": 471105536.0,
+          "p95": 471105536.0,
+          "max": 471105536.0
+        }
+      }
+    },
+    {
+      "adapter": "Apple M1 Pro (Apple7)",
+      "board_id": "native_4d",
+      "board_render_pixels": [
+        2237.0,
+        1409.0
+      ],
+      "dimension": 4,
+      "display_server": "macOS",
+      "effects": "not_implemented_off",
+      "engine": "4.7.2-stable (official)",
+      "fixture_kind": "native_configured_session",
+      "layout": "concept_b",
+      "logical_window_points": [
+        1440.0,
+        900.0
+      ],
+      "observed_window_pixels": [
+        2880,
+        1800
+      ],
+      "occupied_cells": 0,
+      "profile_state": "fresh",
+      "rendering_method": "forward_plus",
+      "requested_size": [
+        1440.0,
+        900.0
+      ],
+      "rss_after_kib": 2921488,
+      "rss_before_kib": 2931568,
+      "sample_seconds": 2.267732,
+      "sample_target_met": true,
+      "screen_scale": 2.0,
+      "shape": [
+        5,
+        10,
+        4,
+        4
+      ],
+      "source_segment": "remaining",
+      "user_data_namespace": "Tet4D-AV0-Benchmark-20261207",
+      "workload": "native_input",
+      "sample_count": 60,
+      "metrics": {
+        "board_cpu_ms": {
+          "median": 0.814999997615814,
+          "p95": 1.07400000095367,
+          "max": 1.31900000572205
+        },
+        "board_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "frame_ms": {
+          "median": 37.641,
+          "p95": 39.926,
+          "max": 40.354
+        },
+        "nodes": {
+          "median": 2862.0,
+          "p95": 2862.0,
+          "max": 2862.0
+        },
+        "process_ms": {
+          "median": 50.553,
+          "p95": 744.373,
+          "max": 744.373
+        },
+        "resources": {
+          "median": 108.0,
+          "p95": 108.0,
+          "max": 108.0
+        },
+        "root_cpu_ms": {
+          "median": 0.136000007390976,
+          "p95": 0.221000000834465,
+          "max": 0.29899999499321
+        },
+        "root_gpu_ms": {
+          "available": false,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "static_bytes": {
+          "median": 475402468.0,
+          "p95": 475423276.0,
+          "max": 475426120.0
+        },
+        "video_bytes": {
+          "median": 470319104.0,
+          "p95": 470450176.0,
+          "max": 471105536.0
+        }
+      }
+    }
+  ],
+  "matrix_requested_combinations": 54,
+  "matrix_measured_combinations": 50
+}

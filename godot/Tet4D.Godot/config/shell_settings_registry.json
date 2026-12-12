@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "legacy_setting_migrations": {
     "display.grid_visible": {
       "replacement": "display.grid_mode",
@@ -14,7 +14,8 @@
     {"id": "controls_help", "label": "Controls Help"},
     {"id": "interface", "label": "Interface"},
     {"id": "accessibility", "label": "Accessibility"},
-    {"id": "camera", "label": "Camera"}
+    {"id": "camera", "label": "Camera"},
+    {"id": "audio", "label": "Audio"}
   ],
   "settings": [
     {
@@ -91,6 +92,25 @@
       "semantic_owner": "HUD_PRESENTATION",
       "accessibility_classification": "accessibility_composable",
       "runtime_applicability": ["replay", "live_2d", "live_3d", "live_4d"],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true
+    },
+    {
+      "id": "display.cockpit_layout",
+      "label": "Cockpit Layout",
+      "description": "Choose footer controls or header stats and side controls.",
+      "category": "display",
+      "value_type": "enum",
+      "control_type": "dropdown",
+      "default": "concept_a",
+      "options": [
+        {"value": "concept_a", "label": "Concept A · Footer Controls"},
+        {"value": "concept_b", "label": "Concept B · Header Stats"}
+      ],
+      "semantic_owner": "HUD_PRESENTATION",
+      "accessibility_classification": "accessibility_composable",
+      "runtime_applicability": ["shell"],
       "authority": "godot_shell",
       "persistence": "local_shell",
       "persist": true
@@ -340,6 +360,59 @@
       "persist": true
     },
     {
+      "id": "slice_set.transition",
+      "label": "4D Slice Transition",
+      "description": "How a cell passes between W slices when the piece moves along W and in the game-over release: jump at once, fade out of one slice and into the next, or shrink in the slice it leaves and grow in the one it enters.",
+      "category": "display",
+      "value_type": "enum",
+      "control_type": "dropdown",
+      "default": "fade",
+      "options": [
+        {"value": "simple", "label": "Simple"},
+        {"value": "fade", "label": "Fade"},
+        {"value": "resize", "label": "Shrink and Grow"}
+      ],
+      "semantic_owner": "SLICE_SET_PRESENTATION",
+      "accessibility_classification": "aesthetic",
+      "runtime_applicability": ["live_4d"],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true
+    },
+    {
+      "id": "endgame.boundary_mode",
+      "label": "Game Over Motion",
+      "description": "Keep the current mix of bouncing and escaping blocks, confine every block, or let every block escape. Takes effect at the next game over.",
+      "category": "display",
+      "value_type": "enum",
+      "control_type": "dropdown",
+      "default": "mixed",
+      "options": [
+        {
+          "value": "mixed",
+          "label": "Mixed"
+        },
+        {
+          "value": "confined",
+          "label": "Confined"
+        },
+        {
+          "value": "escape",
+          "label": "Escape"
+        }
+      ],
+      "semantic_owner": "SHELL_PRESENTATION",
+      "accessibility_classification": "accessibility_composable",
+      "runtime_applicability": [
+        "live_2d",
+        "live_3d",
+        "live_4d"
+      ],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true
+    },
+    {
       "id": "environment.background_intensity",
       "label": "World Background Intensity",
       "description": "Adjusts the selected theme's world background without changing the shell palette.",
@@ -490,11 +563,10 @@
       "category": "theme",
       "value_type": "enum",
       "control_type": "dropdown",
-      "default": "plain",
+      "default": "luminous",
       "options": [
         {"value": "diagnostic", "label": "Diagnostic"},
-        {"value": "plain", "label": "Instrument"},
-        {"value": "tron", "label": "Vector Arcade"}
+        {"value": "luminous", "label": "Luminous"}
       ],
       "semantic_owner": "PALETTE_PRESENTATION",
       "accessibility_classification": "accessibility_composable",
@@ -612,6 +684,81 @@
       "authority": "godot_shell",
       "persistence": "local_shell",
       "persist": true
+    },
+    {
+      "id": "audio.master_volume",
+      "label": "Master Volume",
+      "description": "Sets the overall volume of gameplay sounds.",
+      "category": "audio",
+      "value_type": "float",
+      "control_type": "slider",
+      "default": 0.8,
+      "semantic_owner": "SHELL_PRESENTATION",
+      "accessibility_classification": "accessibility_preference",
+      "runtime_applicability": [
+        "shell",
+        "live_2d",
+        "live_3d",
+        "live_4d"
+      ],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true,
+      "ui_contexts": [
+        "global_settings"
+      ],
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "id": "audio.sfx_volume",
+      "label": "Effects Volume",
+      "description": "Sets the volume of gameplay cues.",
+      "category": "audio",
+      "value_type": "float",
+      "control_type": "slider",
+      "default": 0.7,
+      "semantic_owner": "SHELL_PRESENTATION",
+      "accessibility_classification": "accessibility_preference",
+      "runtime_applicability": [
+        "shell",
+        "live_2d",
+        "live_3d",
+        "live_4d"
+      ],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true,
+      "ui_contexts": [
+        "global_settings"
+      ],
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "id": "audio.mute",
+      "label": "Mute Sound",
+      "description": "Stops gameplay sounds immediately and keeps them muted between launches.",
+      "category": "audio",
+      "value_type": "bool",
+      "control_type": "checkbox",
+      "default": false,
+      "semantic_owner": "SHELL_PRESENTATION",
+      "accessibility_classification": "accessibility_preference",
+      "runtime_applicability": [
+        "shell",
+        "live_2d",
+        "live_3d",
+        "live_4d"
+      ],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true,
+      "ui_contexts": [
+        "global_settings"
+      ]
     }
   ]
 }

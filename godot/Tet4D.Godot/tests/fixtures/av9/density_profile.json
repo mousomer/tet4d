@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "board": "4d_maximum_dense",
+  "window": [1440, 900],
+  "layout": "concept_a",
+  "boundary_mode": "confined",
+  "warmup_frames": 2,
+  "sample_frames": 6,
+  "audio_driver": "Dummy"
+}

@@ -117,6 +117,19 @@ func _scale_step(natural: float, width: float, room: float, frame: int) -> float
 	# context. Starting one here makes repeated layout observations busy again.
 	# Intrinsic changes reset above; width/room changes reset immediately above.
 	if _scale < 1.0 and not _searching:
+		# A search can accept a scale from a height its wrapped labels had not
+		# finished reflowing to. If two frames agree the finished scale still
+		# overflows, search below it; a smaller scale only widens the layout and
+		# shortens it, so this converges. At the floor, overflow scrolls.
+		if natural * _scale > room + 0.5 and _scale > SCALE_FLOOR + SCALE_STEP * 0.5:
+			if not _agreed(true, natural, frame):
+				_remeasure = true
+				return _scale
+			_searching = true
+			_lo = SCALE_FLOOR
+			_hi = _scale
+			_remeasure = true
+			return clampf(floorf(room / natural * 100.0) / 100.0, SCALE_FLOOR, _scale - SCALE_STEP * 0.5)
 		return _scale
 	if not _agreed(true, natural, frame):
 		_remeasure = true

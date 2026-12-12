@@ -40,6 +40,7 @@ func run() -> Array:
 	hud._settings_store._storage_path = "user://test_style_grid_settings_%s.json" % OS.get_process_id()
 	await _test_design_laboratory(failures, tree, app, hud, catalog, style_ids)
 	await _test_settings_theme(failures, tree, app, hud)
+	await _test_settings_theme_after_apply_live(failures, tree, app, hud)
 	for mode_name in ["live_2d", "live_3d", "live_4d"]:
 		await _enter(tree, app, mode_name)
 		await _test_mode_sequence(failures, tree, app, hud, mode_name)
@@ -112,6 +113,57 @@ func _test_settings_theme(failures: Array, tree: SceneTree, app, hud) -> void:
 				var expected := ReplayVisuals.board_scaffold_material(theme, ReplayVisuals.scaffold_alpha(float(profile.value("board.back_scaffold_opacity")), float(profile.value("board.grid_opacity")))).albedo_color
 				if not (lattice[0] as MultiMeshInstance3D).material_override.albedo_color.is_equal_approx(expected):
 					failures.append("%s: lattice must use the selected theme material" % label)
+
+
+# Apply Live shows a style's theme without saving it. Choosing the saved theme
+# in Settings afterwards must still put it on the board, not leave the board on
+# the style's theme while the dropdown names the saved one.
+func _test_settings_theme_after_apply_live(failures: Array, tree: SceneTree, app, hud) -> void:
+	var panel = hud._settings_screen_panel
+	var saved := ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC
+	var dropdown := panel._controls_by_id.get("theme.name") as OptionButton
+	if dropdown == null:
+		failures.append("Settings must expose the theme dropdown")
+		return
+	var saved_index := -1
+	for index in range(dropdown.item_count):
+		if dropdown.get_item_metadata(index) == saved:
+			saved_index = index
+			break
+	if saved_index < 0:
+		failures.append("Settings must offer the Diagnostic theme")
+		return
+	dropdown.get_popup().index_pressed.emit(saved_index)
+	await _frames(tree, 2)
+	var lab = hud._design_laboratory
+	lab.open()
+	await _frames(tree, 3)
+	var select: OptionButton = lab._catalog_select
+	var applied := false
+	for index in range(select.item_count):
+		var descriptor: Dictionary = select.get_item_metadata(index)
+		if str(descriptor.get("source_kind", "")) == "built_in" and str(descriptor.get("preset_id", "")) == "tet4d_luminous":
+			select.select(index)
+			lab._apply_selected()
+			applied = true
+			break
+	await _frames(tree, 2)
+	lab.close()
+	await _frames(tree, 3)
+	if not applied or app._renderer._display_mode != ReplayVisuals.DISPLAY_MODE_LUMINOUS:
+		failures.append("Apply Live desync setup: the Luminous style should be live, got %s" % app._renderer._display_mode)
+		return
+	if str(hud._settings_store.value("theme.name")) != saved:
+		failures.append("Apply Live desync setup: Apply Live must not save the style's theme")
+	# A Settings refresh can display the persisted value while the preview is live.
+	panel.refresh_setting_value("theme.name")
+	if dropdown.selected != saved_index:
+		failures.append("Apply Live must leave the saved theme selected in Settings")
+		return
+	dropdown.get_popup().index_pressed.emit(saved_index)
+	await _frames(tree, 2)
+	if app._renderer._display_mode != saved or str(hud.presentation_profile().value("theme.name")) != saved:
+		failures.append("Settings must apply the saved %s theme after Apply Live showed another, got renderer %s" % [saved, app._renderer._display_mode])
 
 
 func _test_designer_matrix(failures: Array, tree: SceneTree, app, hud, catalog, style_ids: Array, mode_name: String) -> void:
@@ -238,7 +290,8 @@ func _assert_rendered(failures: Array, app, catalog, style_id: String, grid_mode
 		failures.append("%s: renderer must keep style %s appearance" % [label, style_id])
 	var lattice := internals.filter(func(node: Node) -> bool: return node is MultiMeshInstance3D)
 	if not lattice.is_empty():
-		var expected := ReplayVisuals.board_scaffold_material(theme, ReplayVisuals.scaffold_alpha(float(style.value("board.back_scaffold_opacity")), float(style.value("board.grid_opacity"))), high_contrast).albedo_color
+		# Lattice nodes here are the board's outer edges (INTERNAL_ROLES).
+		var expected := ReplayVisuals.board_edge_material(theme, ReplayVisuals.scaffold_alpha(float(style.value("board.back_scaffold_opacity")), float(style.value("board.grid_opacity"))), float(style.value("board.boundary_opacity")), high_contrast).albedo_color
 		if not (lattice[0] as MultiMeshInstance3D).material_override.albedo_color.is_equal_approx(expected):
 			failures.append("%s: lattice must use style %s material" % [label, style_id])
 	for node in boundaries:
@@ -301,12 +354,12 @@ func _open_designer(tree: SceneTree, hud):
 
 func _enter(tree: SceneTree, app, mode_name: String) -> void:
 	match mode_name:
-		"live_2d": app._enter_live_2d_mode()
-		"live_3d": app._enter_live_3d_mode()
-		_: app._enter_live_4d_mode()
-	app._live_2d_paused = true
-	app._live_3d_paused = true
-	app._live_4d_paused = true
+		"live_2d": app._enter_live_mode("live_2d")
+		"live_3d": app._enter_live_mode("live_3d")
+		_: app._enter_live_mode("live_4d")
+	app._live_modes["live_2d"].paused = true
+	app._live_modes["live_3d"].paused = true
+	app._live_modes["live_4d"].paused = true
 	await _frames(tree, 6)
 
 
@@ -331,7 +384,7 @@ func _test_native_refresh_cache(failures: Array, tree: SceneTree, app, hud) -> v
 	var grid = app._renderer.get_node("GridRoot").get_child(0)
 	var generation: int = grid.scaffold_generation
 	var state_hash := str(app._current_snapshot.get("state_hash", ""))
-	app._live_3d_command("soft_drop")
+	app._live_command("live_3d", "soft_drop")
 	await _frames(tree, 2)
 	if str(app._current_snapshot.get("state_hash", "")) == state_hash:
 		failures.append("cache regression requires an actual authoritative piece move")

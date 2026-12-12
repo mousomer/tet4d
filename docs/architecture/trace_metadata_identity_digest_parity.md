@@ -40,6 +40,13 @@ Its implementation lives in
 
 This path is provisional evidence only. It does not transfer authority.
 
+The runner's export and parity modes emit only the selected machine-readable
+payload on stdout. Independent native suite summaries must not follow it: JSON
+consumers parse the entire stdout stream. The default full-suite invocation
+still runs endgame conformance and reference-boundary fixture checks, and any
+failure remains blocking. The dispatch regression is covered by
+`tests/unit/migration/test_native_runner_stdout.py`.
+
 ## Comparison rule
 
 Use exact comparison only:

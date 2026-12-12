@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "pieces": [
+    {
+      "name": "DBG_FULL_SLAB",
+      "color_id": 1,
+      "height": 1,
+      "transverse_divisor": 1
+    },
+    {
+      "name": "DBG_THICK_SLAB",
+      "color_id": 2,
+      "height": 2,
+      "transverse_divisor": 1
+    },
+    {
+      "name": "DBG_HALF_BLOCK",
+      "color_id": 3,
+      "height": 2,
+      "transverse_divisor": 2
+    },
+    {
+      "name": "DBG_COLUMN",
+      "color_id": 4,
+      "height": 3,
+      "transverse_divisor": 4
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 #include "tet4d_core/plain_nd.hpp"
+#include "tet4d_core/cleanup_scoring.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -190,7 +191,13 @@ void BoardND::set_cell(const CoordND& coord, int value) {
     cells_[coord] = value;
 }
 
-int BoardND::clear_planes(int gravity_axis) {
+int BoardND::clear_planes(int gravity_axis, TransitionGeometry* capture) {
+    if (capture) {
+        capture->gravity_axis = gravity_axis;
+        capture->layers.clear();
+        capture->cleared_cells.clear();
+        capture->survivors.clear();
+    }
     const int dimension = shape_.dimension();
     if (gravity_axis < 0 || gravity_axis >= dimension || cells_.empty()) {
         return 0;
@@ -215,7 +222,17 @@ int BoardND::clear_planes(int gravity_axis) {
             full_levels.insert(level);
         }
     }
+    if (capture) {
+        capture->gravity_axis = gravity_axis;
+        capture->layers.assign(full_levels.begin(), full_levels.end());
+        capture->cleared_cells.clear();
+        capture->survivors.clear();
+    }
     if (full_levels.empty()) {
+        if (capture) {
+            for (const auto& [coord, value] : cells_)
+                capture->survivors.push_back({coord.values, coord.values, value});
+        }
         return 0;
     }
 
@@ -223,6 +240,8 @@ int BoardND::clear_planes(int gravity_axis) {
     for (const auto& [coord, value] : cells_) {
         const int level = coord.values[static_cast<std::size_t>(gravity_axis)];
         if (full_levels.find(level) != full_levels.end()) {
+            if (capture)
+                capture->cleared_cells.push_back({coord.values, value});
             continue;
         }
         int shift = 0;
@@ -235,6 +254,8 @@ int BoardND::clear_planes(int gravity_axis) {
         next.values[static_cast<std::size_t>(gravity_axis)] = level + shift;
         if (next.values[static_cast<std::size_t>(gravity_axis)] < axis_size) {
             compacted[next] = value;
+            if (capture)
+                capture->survivors.push_back({coord.values, next.values, value});
         }
     }
     cells_ = std::move(compacted);
@@ -393,6 +414,8 @@ void GameStateND::hard_drop() {
 }
 
 int GameStateND::lock_current_piece() {
+    transition_geometry = {};
+    transition_geometry.lock_attempted = true;
     if (!active_piece.has_value()) {
         game_over = true;
         game_over_reason = "no_active_piece";
@@ -407,10 +430,14 @@ int GameStateND::lock_current_piece() {
             return 0;
         }
         board.set_cell(cell, color_id);
+        transition_geometry.inserted_cells.push_back({cell.values, color_id});
     }
-    const int cleared = board.clear_planes(gravity_axis);
+    transition_geometry.lock_completed = true;
+    const int cleared = board.clear_planes(gravity_axis, &transition_geometry);
     lines += cleared;
-    score += lock_piece_points + score_for_clear(cleared);
+    score = award_clear_cleanup(
+        score, static_cast<std::int64_t>(lock_piece_points) + score_for_clear(cleared),
+        board_clear_bonus, cleared, board.cells().empty(), transition_geometry);
     return cleared;
 }
 

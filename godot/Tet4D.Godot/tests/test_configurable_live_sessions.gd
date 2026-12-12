@@ -21,59 +21,59 @@ func run() -> Array:
 		if bridge.compute_speed_level(values[0], values[1], bool(args.enabled), values[2]) != values[3]:
 			failures.append("native progression must match Python oracle: %s" % str(case))
 	var frozen_setup := _setup("live_2d", "large", [10, 20], "classic", 1337, 1)
-	if not bridge.live_2d_configure(frozen_setup):
+	if not bridge.live_configure(2, frozen_setup):
 		failures.append("native 2D alternate shape should configure")
 	else:
-		var snapshot_2d := _snapshot(bridge.live_2d_snapshot_json())
+		var snapshot_2d := _snapshot(bridge.live_snapshot_json(2))
 		if _shape(snapshot_2d) != [10, 20] or snapshot_2d.get("piece_set_id") != "classic":
 			failures.append("native 2D snapshot should expose canonical setup")
 		frozen_setup["board_shape"] = [4, 6]
 		frozen_setup["topology_profile"] = GameSetupSpecScript.bounded_topology_profile([4, 6])
-	bridge.live_2d_reset()
-	if _shape(_snapshot(bridge.live_2d_snapshot_json())) != [10, 20]:
+	bridge.live_reset(2)
+	if _shape(_snapshot(bridge.live_snapshot_json(2))) != [10, 20]:
 		failures.append("restart should preserve the frozen configured shape despite later draft changes")
 	var malformed := _setup("live_2d", "standard", [6, 6], "classic", 1337, 1)
 	malformed.erase("seed")
-	if bridge.live_2d_configure(malformed):
+	if bridge.live_configure(2, malformed):
 		failures.append("native fixed-seed setup must reject missing seed")
 	malformed = _setup("live_2d", "standard", [6, 6], "classic", 1337, 1)
 	malformed["seed"] = 13.37
-	if bridge.live_2d_configure(malformed):
+	if bridge.live_configure(2, malformed):
 		failures.append("native setup must reject floating-point seed coercion")
 	malformed = _setup("live_2d", "standard", [6, 6], "classic", 1337, 1)
 	malformed["unexpected"] = true
-	if bridge.live_2d_configure(malformed):
+	if bridge.live_configure(2, malformed):
 		failures.append("native setup must reject unsupported fields")
-	if bridge.live_3d_configure(_setup("live_3d", "large", [3, 16, 8], "native_3d", 1337, 1)):
+	if bridge.live_configure(3, _setup("live_3d", "large", [3, 16, 8], "native_3d", 1337, 1)):
 		failures.append("native 3D should reject unsupported width")
-	if not bridge.live_3d_configure(_setup("live_3d", "large", [8, 16, 8], "embedded_2d", 2025, 6)):
+	if not bridge.live_configure(3, _setup("live_3d", "large", [8, 16, 8], "embedded_2d", 2025, 6)):
 		failures.append("native 3D alternate shape should configure")
-	elif _snapshot(bridge.live_3d_snapshot_json()).get("piece_set_id") != "embedded_2d":
+	elif _snapshot(bridge.live_snapshot_json(3)).get("piece_set_id") != "embedded_2d":
 		failures.append("native 3D Embedded 2D identity missing")
-	if not bridge.live_4d_configure(_setup("live_4d", "wide_w", [8, 16, 5, 8], "embedded_3d", 42, 8)):
+	if not bridge.live_configure(4, _setup("live_4d", "wide_w", [8, 16, 5, 8], "embedded_3d", 42, 8)):
 		failures.append("native W=8 shape should configure")
 	else:
-		var snapshot := _snapshot(bridge.live_4d_snapshot_json())
+		var snapshot := _snapshot(bridge.live_snapshot_json(4))
 		if _shape(snapshot) != [8, 16, 5, 8] or int(snapshot.get("w_slice_count", 0)) != 8 or snapshot.get("piece_set_id") != "embedded_3d":
 			failures.append("native W=8 snapshot identity mismatch")
-		bridge.live_4d_apply_command("move_w_pos")
-		bridge.live_4d_reset()
-		if _shape(_snapshot(bridge.live_4d_snapshot_json())) != [8, 16, 5, 8]:
+		bridge.live_apply_command(4, "move_w_pos")
+		bridge.live_reset(4)
+		if _shape(_snapshot(bridge.live_snapshot_json(4))) != [8, 16, 5, 8]:
 			failures.append("native W=8 restart should preserve shape")
 	var random_setup := _setup("live_2d", "standard", [6, 6], "classic", 1337, 3, "true_random")
-	if not bridge.live_2d_configure(random_setup):
+	if not bridge.live_configure(2, random_setup):
 		failures.append("native true-random setup should configure through the Godot bridge")
 	else:
-		var first_random := _snapshot(bridge.live_2d_snapshot_json())
+		var first_random := _snapshot(bridge.live_snapshot_json(2))
 		var first_seed := int(first_random.get("effective_seed", -1))
 		var first_hash := str(first_random.get("state_hash", ""))
-		bridge.live_2d_apply_command("hard_drop")
-		bridge.live_2d_reset()
-		if str(_snapshot(bridge.live_2d_snapshot_json()).get("state_hash", "")) != first_hash:
+		bridge.live_apply_command(2, "hard_drop")
+		bridge.live_reset(2)
+		if str(_snapshot(bridge.live_snapshot_json(2)).get("state_hash", "")) != first_hash:
 			failures.append("Godot bridge restart should preserve true-random effective seed")
-		if not bridge.live_2d_configure(random_setup):
+		if not bridge.live_configure(2, random_setup):
 			failures.append("explicit New Random construction should remain valid")
-		elif int(_snapshot(bridge.live_2d_snapshot_json()).get("effective_seed", -1)) == first_seed:
+		elif int(_snapshot(bridge.live_snapshot_json(2)).get("effective_seed", -1)) == first_seed:
 			failures.append("explicit New Random construction should generate a different effective seed")
 	await _assert_live_progression(failures)
 	return failures
@@ -89,8 +89,7 @@ func _assert_live_progression(failures: Array) -> void:
 	hud._set_onboarding_visible(false)
 	for mode in ["live_2d", "live_3d", "live_4d"]:
 		var shape: Array = {"live_2d": [6, 6], "live_3d": [6, 10, 6], "live_4d": [5, 10, 4, 4]}[mode]
-		app._start_configured_live_game(_setup(mode, "", shape, "classic" if mode == "live_2d" else "embedded_2d", 1337, 3))
-		if str(app._active_live_setup.get("mode", "")) != mode:
+		if not app._start_configured_live_game(_setup(mode, "", shape, "classic" if mode == "live_2d" else "embedded_2d", 1337, 3)):
 			failures.append("progression case must launch %s" % mode)
 			continue
 		var initial_cadence: float = app._live_gravity_interval_seconds
@@ -101,9 +100,9 @@ func _assert_live_progression(failures: Array) -> void:
 		app._refresh_hud()
 		if int(app._current_snapshot.get("speed_level", -1)) != 4 or app._live_gravity_interval_seconds >= initial_cadence:
 			failures.append("%s twenty clears must advance starting level 3 to 4 and accelerate gravity" % mode)
-		if "Speed 4" not in str(hud._summary_label.text):
+		if str(hud._cockpit_stat_labels[2].text) != "4":
 			failures.append("%s HUD must display the current level" % mode)
-		app.call("_refresh_%s_snapshot" % mode)
+		app._refresh_live_snapshot(mode)
 		if int(app._current_snapshot.get("speed_level", -1)) != 3 or not is_equal_approx(app._live_gravity_interval_seconds, initial_cadence):
 			failures.append("%s native zero-clear snapshot must restore starting level and cadence" % mode)
 	# Cross the provider/consumer boundary with a real native clear. The

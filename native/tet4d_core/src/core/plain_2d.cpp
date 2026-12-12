@@ -1,4 +1,5 @@
 #include "tet4d_core/plain_2d.hpp"
+#include "tet4d_core/cleanup_scoring.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -127,7 +128,7 @@ void Board2D::set_cell(const Coord2D& coord, int value) {
     cells_[coord] = value;
 }
 
-int Board2D::clear_full_lines() {
+int Board2D::clear_full_lines(TransitionGeometry* capture) {
     std::set<int> full_rows;
     for (int y = 0; y < height_; ++y) {
         bool full = true;
@@ -141,13 +142,25 @@ int Board2D::clear_full_lines() {
             full_rows.insert(y);
         }
     }
+    if (capture) {
+        capture->gravity_axis = 1;
+        capture->layers.assign(full_rows.begin(), full_rows.end());
+        capture->cleared_cells.clear();
+        capture->survivors.clear();
+    }
     if (full_rows.empty()) {
+        if (capture) {
+            for (const auto& [coord, value] : cells_)
+                capture->survivors.push_back({{coord.x, coord.y}, {coord.x, coord.y}, value});
+        }
         return 0;
     }
 
     std::map<Coord2D, int> shifted;
     for (const auto& [coord, value] : cells_) {
         if (full_rows.find(coord.y) != full_rows.end()) {
+            if (capture)
+                capture->cleared_cells.push_back({{coord.x, coord.y}, value});
             continue;
         }
         int drop = 0;
@@ -157,6 +170,8 @@ int Board2D::clear_full_lines() {
             }
         }
         shifted[{coord.x, coord.y + drop}] = value;
+        if (capture)
+            capture->survivors.push_back({{coord.x, coord.y}, {coord.x, coord.y + drop}, value});
     }
     cells_ = shifted;
     return static_cast<int>(full_rows.size());
@@ -204,7 +219,9 @@ bool GameState2D::try_soft_drop() {
     return try_move(0, 1);
 }
 
-void GameState2D::try_rotate(int delta_steps) {
+void GameState2D::try_rotate(int delta_steps, bool* accepted) {
+    if (accepted)
+        *accepted = false;
     if (game_over) {
         return;
     }
@@ -216,6 +233,8 @@ void GameState2D::try_rotate(int delta_steps) {
     const ActivePiece2D rotated = active_piece->rotated(delta_steps);
     if (can_exist(rotated)) {
         active_piece = rotated;
+        if (accepted)
+            *accepted = true;
     }
 }
 
@@ -248,6 +267,8 @@ void GameState2D::hard_drop() {
 }
 
 int GameState2D::lock_current_piece() {
+    transition_geometry = {};
+    transition_geometry.lock_attempted = true;
     if (!active_piece.has_value()) {
         game_over = true;
         game_over_reason = "no_active_piece";
@@ -263,10 +284,12 @@ int GameState2D::lock_current_piece() {
             return 0;
         }
         board.set_cell(cell, color_id);
+        transition_geometry.inserted_cells.push_back({{cell.x, cell.y}, color_id});
     }
     active_piece.reset();
 
-    const int cleared = board.clear_full_lines();
+    transition_geometry.lock_completed = true;
+    const int cleared = board.clear_full_lines(&transition_geometry);
     lines += cleared;
     int clear_score = 0;
     if (cleared == 1) {
@@ -280,8 +303,9 @@ int GameState2D::lock_current_piece() {
     } else if (cleared > 4) {
         clear_score = 1200 + (cleared - 4) * 400 + 900;
     }
-    const int board_clear_bonus = (cleared > 0 && board.cells().empty()) ? 1500 : 0;
-    score += lock_piece_points + clear_score + board_clear_bonus;
+    score =
+        award_clear_cleanup(score, static_cast<std::int64_t>(lock_piece_points) + clear_score,
+                            board_clear_bonus, cleared, board.cells().empty(), transition_geometry);
     return cleared;
 }
 

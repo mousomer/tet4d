@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.10.0 — 2026-12-12
+
+- Add audiovisual feedback AV0–AV9 (#252–#262): config-driven sound cues with
+  Audio settings, sequential completion pops, falling-cell cleanup, the
+  endgame glass shatter with a Game Over Motion preference, and batched
+  endgame rendering for dense boards.
+- Make level progression configurable (#247, #251): clears per level per mode
+  under Game Setup → Advanced Game, uncapped earned levels, and a native
+  gravity curve whose base, floor and exponent live in tuning config.
+- Apply the Stage 56H playtest fixes (#238–#248): guide final steps, Settings
+  focus, Explorer view turns on Option+1–6, a GAME OVER banner over the board,
+  per-dimension How to Play, one meaning per key across 2D/3D/4D/Explorer, a
+  new order on random Restart, and Restart keeping the live board.
+- Cycle Tab through Play 2D/3D/4D in the cockpit and Explore 2D/3D/4D in the
+  Explorer (#263).
+- Remove Replay Demos from the game product; it stays a Designer diagnostic
+  under Advanced / Diagnostics. Recorded traces and parity checks are
+  unchanged.
+- Integrate the graphical-language redesign P0–P3 (#201–#203, #224), compact
+  five-slice 4D tiling (#226, #229), the small-window board floor (#227) and
+  the multi-display safe-area fix (#179).
+- Extend the Explorer: topology contracts and rotation semantics (#172–#176),
+  native piece transport (#177), the 2D topology Explorer (#181), cellwise
+  recovery (#184) and 2D helper wiring (#187).
+- Add the Stage 56H human playtest sheet and launcher (#237).
+- Align all product export versions to 0.10.0 and Android version code 1000.
+- Human acceptance still open: owner sound/appearance acceptance for AV9 and
+  Stage 56H sign-off. Automated verification does not stand in for either.
+
 ## 0.9.2 — 2026-11-03
 
 - Repair Windows release jobs to bind the approved Python interpreter in Bash and pass it explicitly to the native build.

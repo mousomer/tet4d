@@ -1,16 +1,15 @@
 #pragma once
 
+#include "tet4d_core/detail/plain_session_lifecycle.hpp"
 #include "tet4d_core/plain_2d.hpp"
-#include "tet4d_core/plain_game_setup.hpp"
 
-#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace tet4d::core {
 
-class Plain2DSession {
+class Plain2DSession : private detail::PlainSessionLifecycle<PieceShape2D> {
   public:
     Plain2DSession();
     // The only public parameterized construction path. Returns nullopt when the
@@ -21,6 +20,15 @@ class Plain2DSession {
     bool configure(int width, int height);
     bool configure(const PlainGameSetup& setup);
     void reset();
+    // Borrowed metadata until next mutation/destruction; reads are idempotent.
+    const LiveTransitionReceipt& last_transition_receipt() const { return receipt_; }
+    // Replaces presentation metadata only; preserves the existing session on failure.
+    void record_configuration_failure() {
+        receipt_.begin("configure", state_.game_over);
+        receipt_.outcome = "configuration_failed";
+        receipt_.post_terminal = state_.game_over;
+        receipt_.terminal_reason = state_.game_over_reason;
+    }
     std::string apply_command(const std::string& command);
     std::string tick();
     std::string snapshot_json() const;
@@ -46,24 +54,16 @@ class Plain2DSession {
 
     int width_ = 6;
     int height_ = 6;
-    PlainGameSetup setup_;
-    PythonRandom rng_;
     GameState2D state_;
-    std::vector<PieceShape2D> piece_bag_;
-    std::string last_command_;
-    std::string last_command_status_;
-    int command_count_ = 0;
-    std::size_t next_piece_index_ = 0;
-    std::optional<PieceShape2D> held_piece_;
-    bool hold_available_ = true;
+    LiveTransitionReceipt receipt_;
+    void begin_transition(const std::string& command);
+    void finish_transition();
 
-    void refill_piece_bag();
     PieceShape2D draw_next_piece_shape();
     void spawn_next_piece();
-    bool apply_hold();
+    detail::CommandOutcome play_command(const std::string& command);
     std::string current_piece_name() const;
     std::string next_piece_name() const;
-    std::string command_status(const std::string& command) const;
 };
 
 bool is_supported_live_2d_board_shape(int width, int height);

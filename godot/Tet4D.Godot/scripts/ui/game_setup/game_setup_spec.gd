@@ -43,11 +43,13 @@ const PIECE_SETS := {
 	MODE_3D: [
 		{"id": "native_3d", "label": "True 3D", "description": "Polycubes that can extend through the third axis."},
 		{"id": "embedded_2d", "label": "Embedded 2D", "description": "Familiar flat pieces placed into 3D space."},
+		{"id": "large_debug_3d", "label": "Large Debug Blocks", "description": "Board-sized slabs and mixed cuboids for testing clears and falling."},
 	],
 	MODE_4D: [
 		{"id": "standard_4d_5", "label": "True 4D (5-cell)", "description": "Five-cell pieces that can extend through the fourth axis."},
 		{"id": "embedded_3d", "label": "Embedded 3D", "description": "Three-dimensional pieces placed into 4D space."},
 		{"id": "embedded_2d", "label": "Embedded 2D", "description": "Familiar flat pieces placed into 4D space."},
+		{"id": "large_debug_4d", "label": "Large Debug Blocks", "description": "Full hyperlayer slabs and mixed blocks across W for testing clears and falling."},
 	],
 }
 

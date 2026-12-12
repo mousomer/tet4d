@@ -10,6 +10,8 @@ extends Container
 # placed by hand.
 
 var fit_scale := 1.0: set = set_fit_scale
+# Above 1 the child is magnified; owners that only shrink leave this at 1.
+var max_fit_scale := 1.0
 
 
 func _init() -> void:
@@ -17,7 +19,7 @@ func _init() -> void:
 
 
 func set_fit_scale(value: float) -> void:
-	var next := clampf(value, 0.01, 1.0)
+	var next := clampf(value, 0.01, maxf(max_fit_scale, 0.01))
 	if is_equal_approx(next, fit_scale):
 		return
 	fit_scale = next

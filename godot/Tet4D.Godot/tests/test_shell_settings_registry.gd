@@ -9,9 +9,9 @@ func run() -> Array:
 	var registry = SettingsRegistryScript.new()
 	registry.load_from_path(SettingsRegistryScript.REGISTRY_PATH)
 	failures.append_array(registry.validate())
-	_assert_equal(failures, registry.schema_version, 3, "Stage 52 registry schema version")
-	_assert_equal(failures, registry.categories.size(), 8, "Stage 52 category count")
-	_assert_equal(failures, registry.settings.size(), 32, "presentation parameter contract setting count")
+	_assert_equal(failures, registry.schema_version, 4, "registry schema version matches the settings store (schema 4: Luminous default)")
+	_assert_equal(failures, registry.categories.size(), 9, "Stage 52 category count")
+	_assert_equal(failures, registry.settings.size(), 38, "presentation parameter contract setting count")
 	var setting_ids: Array = []
 	for spec in registry.settings:
 		var setting_id: String = spec.id()
@@ -62,8 +62,8 @@ func run() -> Array:
 		"camera.invert_y",
 	]:
 		_assert_has_setting(failures, registry, setting_id)
-	if registry.persistent_specs().size() != 30:
-		failures.append("shell should persist exactly thirty whitelisted presentation preferences")
+	if registry.persistent_specs().size() != 36:
+		failures.append("shell should persist exactly thirty-six whitelisted presentation preferences")
 	if registry.get_spec("display.windowed_size").is_ui_visible():
 		failures.append("remembered window size should remain automatic and hidden")
 	if registry.get_spec("diagnostics.show_layout_bounds").is_persistent():

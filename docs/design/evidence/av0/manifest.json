@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "normalization": "user_data absolute path replaced by namespace only; raw samples otherwise retained",
+  "source_commit": "dc07b41009c406dd54bc5e90c3547cf87011fa42",
+  "files": {
+    "maximum_dense_failure.log": "0d60a04ed17d5f12ea93e3da6a299900b3f358143415037d6a03fab40b279262",
+    "4d_default_dense_a.png": "d2f0a8effcef1273ae03c30c2df795ef25100c581fc43a1f6896b614e85af119",
+    "provenance.json": "f64e1acabea7097b914cabedab85874d0e3ddc257355400289c57e2dd813a970",
+    "4d_default_dense_b.png": "20a777a6f5838db0620756b8f58f4710965cee58586c3c325da158e465848102",
+    "rendered_summary.json": "e6647f48f181791e86ecc1e816987a1d6578e70dbeb9c9bbe02c6c1631290466",
+    "rendered_samples.json.gz": "f633cc81ecfa4508e3249d9a88e2d03554ee5c4e2ed3ebf6d85681d84cee1f5d"
+  }
+}

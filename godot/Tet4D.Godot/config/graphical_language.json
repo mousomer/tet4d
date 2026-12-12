@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "description": "Tuning values for the owner graphical language (docs/design/graphical_language/README.md). Code reads every number from here through GraphicalLanguageConfig; none is hard-coded.",
+  "cockpit": {
+    "brightness": {"helper": 0.88, "preview": 0.76, "chrome": 0.68},
+    "inline_arrow": {
+      "size": 24.0,
+      "span_factor": 0.32,
+      "line_width": 2.0
+    },
+    "compass_arrow_length": 34.0,
+    "plane_glyph_size": 30.0,
+    "inline_plane_glyph_size": 21.0,
+    "plane_glyph_reach": 0.42,
+    "plane_w_marker": {
+      "boxes": 3,
+      "box_width": 6.0,
+      "box_height": 5.0,
+      "pitch": 7.0,
+      "top": 6.0,
+      "gap": 1.0,
+      "reserve": 8.0
+    },
+    "empty_slot": {
+      "dash_length": 22.0,
+      "dash_width": 2.0
+    },
+    "compass": {
+      "pad_x": 84.0,
+      "pad_y": 64.0,
+      "cap_gap": 6.0,
+      "hub_radius": 3.0,
+      "line_width": 2.5
+    },
+    "plane_glyph_line": {
+      "lit_width": 3.0,
+      "dim_width": 1.5,
+      "dim_alpha": 0.28
+    },
+    "arrow_head": {
+      "tip": 2.0,
+      "length": 8.0,
+      "half_width": 5.0
+    },
+    "legend_flash": {
+      "tint_r": 1.7,
+      "tint_g": 1.55,
+      "tint_b": 0.8,
+      "seconds": 0.7
+    },
+    "legend_margin": {
+      "tight": 2,
+      "standard": 6
+    },
+    "stat_divider_thickness": 1.0,
+    "board": {
+      "frame_padding": 4.0,
+      "fit_margin_2d": 1.02,
+      "fit_margin_3d": 1.01,
+      "slice_gutter_scale": 0.5,
+      "slice_label_side_pad": 0.8
+    },
+    "small_window": {
+      "board_min_width_share": 0.42,
+      "slice_label_scale": 1.8,
+      "concept_b_4d_board_height_share": 0.43
+    },
+    "previews": {
+      "inline_caption_min_width": 700.0
+    }
+  },
+  "luminous": {
+    "board": {
+      "active": {
+        "whiten": 0.06,
+        "cell_emission": 0.85,
+        "face_emission": 0.85,
+        "edge_emission": 0.7,
+        "face_shades": {
+          "base": 1.0,
+          "top": 1.22,
+          "front": 1.04,
+          "right": 0.9,
+          "left": 0.86,
+          "back": 0.8,
+          "bottom": 0.7
+        }
+      },
+      "halo": {
+        "alpha": 0.45,
+        "scale_cells": 2.0,
+        "texture_size_px": 128,
+        "gradient_offsets": [
+          0.0,
+          0.45,
+          1.0
+        ],
+        "gradient_alphas": [
+          1.0,
+          0.55,
+          0.0
+        ]
+      },
+      "locked": {
+        "alpha_scale": 0.88,
+        "face_shades": {
+          "base": 1.0,
+          "top": 1.12,
+          "front": 0.94,
+          "right": 0.8,
+          "left": 0.76,
+          "back": 0.7,
+          "bottom": 0.6
+        }
+      },
+      "seam": {
+        "alpha": 0.85,
+        "darken": 0.35
+      },
+      "bevel": {
+        "width_cells": 0.16,
+        "light_lerp_to_white": 0.5,
+        "dark_darken": 0.42,
+        "thickness_cells": 0.01,
+        "min_thickness": 0.002
+      },
+      "ghost_form": {
+        "fill_alpha": 0.2,
+        "outline_lighten": 0.25,
+        "outline_emission": 0.05,
+        "outline_alpha": 0.8
+      },
+      "edges": {
+        "emission": 0.35,
+        "thickness_scale": 1.8,
+        "render_priority": 1
+      }
+    },
+    "shell": {
+      "radius": {
+        "keycap": 5,
+        "control": 6,
+        "panel": 10,
+        "emphasis": 12
+      },
+      "border_lift": 0.12
+    }
+  }
+}

@@ -154,8 +154,8 @@ Dictionary piece_preview_dictionary(const tet4d::core::PieceShape2D& shape,
     return result;
 }
 
-Dictionary
-hard_drop_destination_dictionary(const std::optional<tet4d::core::ActivePiece2D>& piece) {
+Dictionary hard_drop_destination_dictionary(const std::optional<tet4d::core::ActivePiece2D>& piece,
+                                            int64_t /* dimension */) {
     Dictionary result;
     const bool ok = piece.has_value();
     result["ok"] = ok;
@@ -422,14 +422,29 @@ Dictionary configure_checked(const Dictionary& setup, const std::string& mode, S
 } // namespace
 
 void Tet4DCoreApi::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("endgame_begin", "dims", "cells", "config"),
+                         &Tet4DCoreApi::endgame_begin);
+    ClassDB::bind_method(D_METHOD("endgame_advance", "seconds"), &Tet4DCoreApi::endgame_advance);
+    ClassDB::bind_method(D_METHOD("endgame_snapshot"), &Tet4DCoreApi::endgame_snapshot);
+    ClassDB::bind_method(D_METHOD("endgame_retire", "ids"), &Tet4DCoreApi::endgame_retire);
+    ClassDB::bind_method(D_METHOD("endgame_instance_buffer", "copies", "basis", "part", "resize", "capacity"), &Tet4DCoreApi::endgame_instance_buffer);
+    ClassDB::bind_method(D_METHOD("endgame_render_groups", "context", "camera", "view_rect", "global"), &Tet4DCoreApi::endgame_render_groups);
+    ClassDB::bind_method(D_METHOD("endgame_instance_buffers", "positions", "weights", "basis", "parts", "capacities", "resize"), &Tet4DCoreApi::endgame_instance_buffers);
+    ClassDB::bind_method(D_METHOD("endgame_advance_in_place", "seconds"), &Tet4DCoreApi::endgame_advance_in_place);
+    ClassDB::bind_method(D_METHOD("endgame_active"), &Tet4DCoreApi::endgame_active);
+    ClassDB::bind_method(D_METHOD("endgame_retire_in_place", "ids"), &Tet4DCoreApi::endgame_retire_in_place);
+    ClassDB::bind_method(D_METHOD("endgame_cancel"), &Tet4DCoreApi::endgame_cancel);
+
     ClassDB::bind_method(D_METHOD("get_core_version"), &Tet4DCoreApi::get_core_version);
     ClassDB::bind_method(D_METHOD("get_core_status"), &Tet4DCoreApi::get_core_status);
     ClassDB::bind_method(D_METHOD("echo_text", "text"), &Tet4DCoreApi::echo_text);
     ClassDB::bind_method(D_METHOD("stable_hash_text", "text"), &Tet4DCoreApi::stable_hash_text);
     ClassDB::bind_method(D_METHOD("add_integers", "a", "b"), &Tet4DCoreApi::add_integers);
-    ClassDB::bind_method(D_METHOD("gravity_interval_ms", "level", "base_ms", "min_ms", "exponent"), &Tet4DCoreApi::gravity_interval_ms);
-    ClassDB::bind_method(D_METHOD("compute_speed_level", "start_level", "lines_cleared",
-                                "enabled", "lines_per_level"), &Tet4DCoreApi::compute_speed_level);
+    ClassDB::bind_method(D_METHOD("gravity_interval_ms", "level", "base_ms", "min_ms", "exponent"),
+                         &Tet4DCoreApi::gravity_interval_ms);
+    ClassDB::bind_method(D_METHOD("compute_speed_level", "start_level", "lines_cleared", "enabled",
+                                  "lines_per_level"),
+                         &Tet4DCoreApi::compute_speed_level);
     ClassDB::bind_method(D_METHOD("geometry_normalize_blocks", "blocks"),
                          &Tet4DCoreApi::geometry_normalize_blocks);
     ClassDB::bind_method(D_METHOD("geometry_translate_blocks", "blocks", "offset"),
@@ -486,59 +501,30 @@ void Tet4DCoreApi::_bind_methods() {
                          &Tet4DCoreApi::export_plain_nd_trace_json);
     ClassDB::bind_method(D_METHOD("get_plain_nd_required_field_parity", "case_id"),
                          &Tet4DCoreApi::get_plain_nd_required_field_parity);
-    ClassDB::bind_method(D_METHOD("live_2d_configure", "setup"), &Tet4DCoreApi::live_2d_configure);
-    ClassDB::bind_method(D_METHOD("live_2d_configure_checked", "setup"),
-                         &Tet4DCoreApi::live_2d_configure_checked);
+    ClassDB::bind_method(D_METHOD("live_configure", "dimension", "setup"),
+                         &Tet4DCoreApi::live_configure);
+    ClassDB::bind_method(D_METHOD("live_configure_checked", "dimension", "setup"),
+                         &Tet4DCoreApi::live_configure_checked);
     ClassDB::bind_method(D_METHOD("live_2d_configure_fixture_board", "width", "height"),
                          &Tet4DCoreApi::live_2d_configure_fixture_board);
-    ClassDB::bind_method(D_METHOD("live_2d_reset"), &Tet4DCoreApi::live_2d_reset);
-    ClassDB::bind_method(D_METHOD("live_2d_apply_command", "command"),
-                         &Tet4DCoreApi::live_2d_apply_command);
-    ClassDB::bind_method(D_METHOD("live_2d_tick"), &Tet4DCoreApi::live_2d_tick);
-    ClassDB::bind_method(D_METHOD("live_2d_snapshot_json"), &Tet4DCoreApi::live_2d_snapshot_json);
-    ClassDB::bind_method(D_METHOD("live_2d_next_piece_preview"),
-                         &Tet4DCoreApi::live_2d_next_piece_preview);
-    ClassDB::bind_method(D_METHOD("live_2d_held_piece_preview"),
-                         &Tet4DCoreApi::live_2d_held_piece_preview);
-    ClassDB::bind_method(D_METHOD("live_2d_hold_available"), &Tet4DCoreApi::live_2d_hold_available);
-    ClassDB::bind_method(D_METHOD("live_2d_hard_drop_destination"),
-                         &Tet4DCoreApi::live_2d_hard_drop_destination);
-    ClassDB::bind_method(D_METHOD("live_2d_status"), &Tet4DCoreApi::live_2d_status);
-    ClassDB::bind_method(D_METHOD("live_2d_state_hash"), &Tet4DCoreApi::live_2d_state_hash);
-    ClassDB::bind_method(D_METHOD("live_3d_configure", "setup"), &Tet4DCoreApi::live_3d_configure);
-    ClassDB::bind_method(D_METHOD("live_3d_configure_checked", "setup"),
-                         &Tet4DCoreApi::live_3d_configure_checked);
-    ClassDB::bind_method(D_METHOD("live_3d_reset"), &Tet4DCoreApi::live_3d_reset);
-    ClassDB::bind_method(D_METHOD("live_3d_apply_command", "command"),
-                         &Tet4DCoreApi::live_3d_apply_command);
-    ClassDB::bind_method(D_METHOD("live_3d_tick"), &Tet4DCoreApi::live_3d_tick);
-    ClassDB::bind_method(D_METHOD("live_3d_snapshot_json"), &Tet4DCoreApi::live_3d_snapshot_json);
-    ClassDB::bind_method(D_METHOD("live_3d_next_piece_preview"),
-                         &Tet4DCoreApi::live_3d_next_piece_preview);
-    ClassDB::bind_method(D_METHOD("live_3d_held_piece_preview"),
-                         &Tet4DCoreApi::live_3d_held_piece_preview);
-    ClassDB::bind_method(D_METHOD("live_3d_hold_available"), &Tet4DCoreApi::live_3d_hold_available);
-    ClassDB::bind_method(D_METHOD("live_3d_hard_drop_destination"),
-                         &Tet4DCoreApi::live_3d_hard_drop_destination);
-    ClassDB::bind_method(D_METHOD("live_3d_status"), &Tet4DCoreApi::live_3d_status);
-    ClassDB::bind_method(D_METHOD("live_3d_state_hash"), &Tet4DCoreApi::live_3d_state_hash);
-    ClassDB::bind_method(D_METHOD("live_4d_configure", "setup"), &Tet4DCoreApi::live_4d_configure);
-    ClassDB::bind_method(D_METHOD("live_4d_configure_checked", "setup"),
-                         &Tet4DCoreApi::live_4d_configure_checked);
-    ClassDB::bind_method(D_METHOD("live_4d_reset"), &Tet4DCoreApi::live_4d_reset);
-    ClassDB::bind_method(D_METHOD("live_4d_apply_command", "command"),
-                         &Tet4DCoreApi::live_4d_apply_command);
-    ClassDB::bind_method(D_METHOD("live_4d_tick"), &Tet4DCoreApi::live_4d_tick);
-    ClassDB::bind_method(D_METHOD("live_4d_snapshot_json"), &Tet4DCoreApi::live_4d_snapshot_json);
-    ClassDB::bind_method(D_METHOD("live_4d_next_piece_preview"),
-                         &Tet4DCoreApi::live_4d_next_piece_preview);
-    ClassDB::bind_method(D_METHOD("live_4d_held_piece_preview"),
-                         &Tet4DCoreApi::live_4d_held_piece_preview);
-    ClassDB::bind_method(D_METHOD("live_4d_hold_available"), &Tet4DCoreApi::live_4d_hold_available);
-    ClassDB::bind_method(D_METHOD("live_4d_hard_drop_destination"),
-                         &Tet4DCoreApi::live_4d_hard_drop_destination);
-    ClassDB::bind_method(D_METHOD("live_4d_status"), &Tet4DCoreApi::live_4d_status);
-    ClassDB::bind_method(D_METHOD("live_4d_state_hash"), &Tet4DCoreApi::live_4d_state_hash);
+    ClassDB::bind_method(D_METHOD("live_reset", "dimension"), &Tet4DCoreApi::live_reset);
+    ClassDB::bind_method(D_METHOD("live_apply_command", "dimension", "command"),
+                         &Tet4DCoreApi::live_apply_command);
+    ClassDB::bind_method(D_METHOD("live_tick", "dimension"), &Tet4DCoreApi::live_tick);
+    ClassDB::bind_method(D_METHOD("live_last_transition_receipt", "dimension"),
+                         &Tet4DCoreApi::live_last_transition_receipt);
+    ClassDB::bind_method(D_METHOD("live_snapshot_json", "dimension"),
+                         &Tet4DCoreApi::live_snapshot_json);
+    ClassDB::bind_method(D_METHOD("live_next_piece_preview", "dimension"),
+                         &Tet4DCoreApi::live_next_piece_preview);
+    ClassDB::bind_method(D_METHOD("live_held_piece_preview", "dimension"),
+                         &Tet4DCoreApi::live_held_piece_preview);
+    ClassDB::bind_method(D_METHOD("live_hold_available", "dimension"),
+                         &Tet4DCoreApi::live_hold_available);
+    ClassDB::bind_method(D_METHOD("live_hard_drop_destination", "dimension"),
+                         &Tet4DCoreApi::live_hard_drop_destination);
+    ClassDB::bind_method(D_METHOD("live_status", "dimension"), &Tet4DCoreApi::live_status);
+    ClassDB::bind_method(D_METHOD("live_state_hash", "dimension"), &Tet4DCoreApi::live_state_hash);
 }
 
 String Tet4DCoreApi::get_core_version() const {
@@ -561,12 +547,13 @@ int64_t Tet4DCoreApi::add_integers(int64_t a, int64_t b) const {
     return tet4d::core::add_integers(a, b);
 }
 
-double Tet4DCoreApi::gravity_interval_ms(int64_t level, double base_ms, double min_ms, double exponent) const {
+double Tet4DCoreApi::gravity_interval_ms(int64_t level, double base_ms, double min_ms,
+                                         double exponent) const {
     return tet4d::core::gravity_interval_ms(level, base_ms, min_ms, exponent);
 }
 
-int64_t Tet4DCoreApi::compute_speed_level(int64_t start_level, int64_t lines_cleared,
-                                         bool enabled, int64_t lines_per_level) const {
+int64_t Tet4DCoreApi::compute_speed_level(int64_t start_level, int64_t lines_cleared, bool enabled,
+                                          int64_t lines_per_level) const {
     return tet4d::core::compute_speed_level(start_level, lines_cleared, enabled, lines_per_level);
 }
 
@@ -1145,161 +1132,184 @@ bool Tet4DCoreApi::get_plain_nd_required_field_parity(const String& case_id) con
     return tet4d::core::get_plain_nd_required_field_parity(to_std_string(case_id));
 }
 
-bool Tet4DCoreApi::live_2d_configure(const Dictionary& setup) {
-    return bool(live_2d_configure_checked(setup).get("ok", false));
+template <typename Operation>
+auto Tet4DCoreApi::with_live_session(int64_t dimension, Operation operation) const {
+    using Result = decltype(operation(live_2d_session_));
+    switch (dimension) {
+    case 2:
+        return operation(live_2d_session_);
+    case 3:
+        return operation(live_3d_session_);
+    case 4:
+        return operation(live_4d_session_);
+    default:
+        return Result();
+    }
 }
 
-Dictionary Tet4DCoreApi::live_2d_configure_checked(const Dictionary& setup) {
-    return configure_checked(setup, "live_2d", live_2d_session_);
+bool Tet4DCoreApi::live_configure(int64_t dimension, const Dictionary& setup) {
+    return bool(live_configure_checked(dimension, setup).get("ok", false));
+}
+
+Dictionary Tet4DCoreApi::live_configure_checked(int64_t dimension, const Dictionary& setup) {
+    if (dimension < 2 || dimension > 4) {
+        return configuration_error_dictionary("$.dimension", "Live dimensions must be 2, 3, or 4.");
+    }
+    const std::string mode = "live_" + std::to_string(dimension) + "d";
+    return with_live_session(dimension, [&](auto& session) {
+        const auto revision = session.last_transition_receipt().revision;
+        auto result = configure_checked(setup, mode, session);
+        if (!bool(result.get("ok", false)) &&
+            session.last_transition_receipt().revision == revision)
+            session.record_configuration_failure();
+        return result;
+    });
 }
 
 bool Tet4DCoreApi::live_2d_configure_fixture_board(int64_t width, int64_t height) {
     return live_2d_session_.configure(static_cast<int>(width), static_cast<int>(height));
 }
 
-void Tet4DCoreApi::live_2d_reset() {
-    live_2d_session_.reset();
+void Tet4DCoreApi::live_reset(int64_t dimension) {
+    with_live_session(dimension, [](auto& session) { session.reset(); });
 }
 
-String Tet4DCoreApi::live_2d_apply_command(const String& command) {
-    return to_godot_string(live_2d_session_.apply_command(to_std_string(command)));
+String Tet4DCoreApi::live_apply_command(int64_t dimension, const String& command) {
+    return with_live_session(dimension, [&](auto& session) {
+        return to_godot_string(session.apply_command(to_std_string(command)));
+    });
 }
 
-String Tet4DCoreApi::live_2d_tick() {
-    return to_godot_string(live_2d_session_.tick());
+String Tet4DCoreApi::live_tick(int64_t dimension) {
+    return with_live_session(dimension,
+                             [](auto& session) { return to_godot_string(session.tick()); });
 }
 
-String Tet4DCoreApi::live_2d_snapshot_json() const {
-    return to_godot_string(live_2d_session_.snapshot_json());
+namespace {
+Array receipt_cells(const std::vector<tet4d::core::TransitionCell>& cells) {
+    Array result;
+    for (const auto& cell : cells) {
+        Dictionary item;
+        item["position"] = board_shape_to_array(cell.position);
+        item["color_id"] = cell.color_id;
+        result.push_back(item);
+    }
+    return result;
+}
+Dictionary receipt_dictionary(const tet4d::core::LiveTransitionReceipt& receipt,
+                              int64_t dimension) {
+    Dictionary result;
+    if (!receipt.valid)
+        return result;
+    result["contract_version"] = 1;
+    result["dimension"] = dimension;
+    result["revision"] = receipt.revision;
+    result["command"] = to_godot_string(receipt.command);
+    result["outcome"] = to_godot_string(receipt.outcome);
+    result["pre_terminal"] = receipt.pre_terminal;
+    result["post_terminal"] = receipt.post_terminal;
+    result["terminal_reason"] = to_godot_string(receipt.terminal_reason);
+    if (!receipt.drop_source.empty()) {
+        Dictionary drop;
+        drop["source"] = board_shape_to_array(receipt.drop_source);
+        drop["destination"] = board_shape_to_array(receipt.drop_destination);
+        auto displacement = receipt.drop_destination;
+        for (std::size_t axis = 0; axis < displacement.size(); ++axis)
+            displacement[axis] -= receipt.drop_source[axis];
+        drop["displacement"] = board_shape_to_array(displacement);
+        result["drop"] = drop;
+    }
+    const auto& geometry = receipt.geometry;
+    if (geometry.lock_attempted) {
+        Dictionary lock;
+        lock["attempted"] = true;
+        lock["completed"] = geometry.lock_completed;
+        lock["inserted_cells"] = receipt_cells(geometry.inserted_cells);
+        result["lock"] = lock;
+    }
+    if (!geometry.layers.empty()) {
+        Dictionary completion;
+        completion["gravity_axis"] = geometry.gravity_axis;
+        completion["layers"] = board_shape_to_array(geometry.layers);
+        completion["cleared_cells"] = receipt_cells(geometry.cleared_cells);
+        Array survivors;
+        for (const auto& cell : geometry.survivors) {
+            Dictionary item;
+            item["source"] = board_shape_to_array(cell.source);
+            item["destination"] = board_shape_to_array(cell.destination);
+            item["color_id"] = cell.color_id;
+            survivors.push_back(item);
+        }
+        completion["survivors"] = survivors;
+        completion["board_cleared"] = geometry.board_cleared;
+        completion["cleanup_bonus"] = geometry.cleanup_bonus;
+        result["completion"] = completion;
+    }
+    if (receipt.command == "hold") {
+        Dictionary hold;
+        hold["accepted"] = receipt.hold_accepted;
+        hold["spawned"] = receipt.hold_spawned;
+        hold["outgoing_piece"] = to_godot_string(receipt.outgoing_piece);
+        hold["incoming_piece"] = to_godot_string(receipt.incoming_piece);
+        hold["available_before"] = receipt.hold_available_before;
+        hold["available_after"] = receipt.hold_available_after;
+        result["hold"] = hold;
+    }
+    return result;
+}
+} // namespace
+
+Dictionary Tet4DCoreApi::live_last_transition_receipt(int64_t dimension) const {
+    if (dimension < 2 || dimension > 4) {
+        tet4d::core::LiveTransitionReceipt failure;
+        failure.begin("configure", false);
+        failure.outcome = "configuration_failed";
+        return receipt_dictionary(failure, dimension);
+    }
+    return with_live_session(dimension, [dimension](const auto& session) {
+        return receipt_dictionary(session.last_transition_receipt(), dimension);
+    });
 }
 
-Dictionary Tet4DCoreApi::live_2d_next_piece_preview() const {
-    return piece_preview_dictionary(live_2d_session_.peek_next_piece_shape(),
-                                    live_2d_session_.piece_set_id());
+String Tet4DCoreApi::live_snapshot_json(int64_t dimension) const {
+    return with_live_session(
+        dimension, [](const auto& session) { return to_godot_string(session.snapshot_json()); });
 }
 
-Dictionary Tet4DCoreApi::live_2d_held_piece_preview() const {
-    const auto held = live_2d_session_.held_piece_shape();
-    return held.has_value() ? piece_preview_dictionary(*held, live_2d_session_.piece_set_id())
-                            : Dictionary{};
+Dictionary Tet4DCoreApi::live_next_piece_preview(int64_t dimension) const {
+    return with_live_session(dimension, [](const auto& session) {
+        return piece_preview_dictionary(session.peek_next_piece_shape(), session.piece_set_id());
+    });
 }
 
-bool Tet4DCoreApi::live_2d_hold_available() const {
-    return live_2d_session_.hold_available();
+Dictionary Tet4DCoreApi::live_held_piece_preview(int64_t dimension) const {
+    return with_live_session(dimension, [](const auto& session) {
+        const auto held = session.held_piece_shape();
+        return held.has_value() ? piece_preview_dictionary(*held, session.piece_set_id())
+                                : Dictionary{};
+    });
 }
 
-Dictionary Tet4DCoreApi::live_2d_hard_drop_destination() const {
-    return hard_drop_destination_dictionary(live_2d_session_.hard_drop_destination());
+bool Tet4DCoreApi::live_hold_available(int64_t dimension) const {
+    return with_live_session(dimension,
+                             [](const auto& session) { return session.hold_available(); });
 }
 
-String Tet4DCoreApi::live_2d_status() const {
-    return to_godot_string(live_2d_session_.status());
+Dictionary Tet4DCoreApi::live_hard_drop_destination(int64_t dimension) const {
+    return with_live_session(dimension, [dimension](const auto& session) {
+        return hard_drop_destination_dictionary(session.hard_drop_destination(),
+                                                static_cast<int>(dimension));
+    });
 }
 
-String Tet4DCoreApi::live_2d_state_hash() const {
-    return to_godot_string(live_2d_session_.state_hash());
+String Tet4DCoreApi::live_status(int64_t dimension) const {
+    return with_live_session(dimension,
+                             [](const auto& session) { return to_godot_string(session.status()); });
 }
 
-bool Tet4DCoreApi::live_3d_configure(const Dictionary& setup) {
-    return bool(live_3d_configure_checked(setup).get("ok", false));
-}
-
-Dictionary Tet4DCoreApi::live_3d_configure_checked(const Dictionary& setup) {
-    return configure_checked(setup, "live_3d", live_3d_session_);
-}
-
-void Tet4DCoreApi::live_3d_reset() {
-    live_3d_session_.reset();
-}
-
-String Tet4DCoreApi::live_3d_apply_command(const String& command) {
-    return to_godot_string(live_3d_session_.apply_command(to_std_string(command)));
-}
-
-String Tet4DCoreApi::live_3d_tick() {
-    return to_godot_string(live_3d_session_.tick());
-}
-
-String Tet4DCoreApi::live_3d_snapshot_json() const {
-    return to_godot_string(live_3d_session_.snapshot_json());
-}
-
-Dictionary Tet4DCoreApi::live_3d_next_piece_preview() const {
-    return piece_preview_dictionary(live_3d_session_.peek_next_piece_shape(),
-                                    live_3d_session_.piece_set_id());
-}
-
-Dictionary Tet4DCoreApi::live_3d_held_piece_preview() const {
-    const auto held = live_3d_session_.held_piece_shape();
-    return held.has_value() ? piece_preview_dictionary(*held, live_3d_session_.piece_set_id())
-                            : Dictionary{};
-}
-
-bool Tet4DCoreApi::live_3d_hold_available() const {
-    return live_3d_session_.hold_available();
-}
-
-Dictionary Tet4DCoreApi::live_3d_hard_drop_destination() const {
-    return hard_drop_destination_dictionary(live_3d_session_.hard_drop_destination(), 3);
-}
-
-String Tet4DCoreApi::live_3d_status() const {
-    return to_godot_string(live_3d_session_.status());
-}
-
-String Tet4DCoreApi::live_3d_state_hash() const {
-    return to_godot_string(live_3d_session_.state_hash());
-}
-
-bool Tet4DCoreApi::live_4d_configure(const Dictionary& setup) {
-    return bool(live_4d_configure_checked(setup).get("ok", false));
-}
-
-Dictionary Tet4DCoreApi::live_4d_configure_checked(const Dictionary& setup) {
-    return configure_checked(setup, "live_4d", live_4d_session_);
-}
-
-void Tet4DCoreApi::live_4d_reset() {
-    live_4d_session_.reset();
-}
-
-String Tet4DCoreApi::live_4d_apply_command(const String& command) {
-    return to_godot_string(live_4d_session_.apply_command(to_std_string(command)));
-}
-
-String Tet4DCoreApi::live_4d_tick() {
-    return to_godot_string(live_4d_session_.tick());
-}
-
-String Tet4DCoreApi::live_4d_snapshot_json() const {
-    return to_godot_string(live_4d_session_.snapshot_json());
-}
-
-Dictionary Tet4DCoreApi::live_4d_next_piece_preview() const {
-    return piece_preview_dictionary(live_4d_session_.peek_next_piece_shape(),
-                                    live_4d_session_.piece_set_id());
-}
-
-Dictionary Tet4DCoreApi::live_4d_held_piece_preview() const {
-    const auto held = live_4d_session_.held_piece_shape();
-    return held.has_value() ? piece_preview_dictionary(*held, live_4d_session_.piece_set_id())
-                            : Dictionary{};
-}
-
-bool Tet4DCoreApi::live_4d_hold_available() const {
-    return live_4d_session_.hold_available();
-}
-
-Dictionary Tet4DCoreApi::live_4d_hard_drop_destination() const {
-    return hard_drop_destination_dictionary(live_4d_session_.hard_drop_destination(), 4);
-}
-
-String Tet4DCoreApi::live_4d_status() const {
-    return to_godot_string(live_4d_session_.status());
-}
-
-String Tet4DCoreApi::live_4d_state_hash() const {
-    return to_godot_string(live_4d_session_.state_hash());
+String Tet4DCoreApi::live_state_hash(int64_t dimension) const {
+    return with_live_session(
+        dimension, [](const auto& session) { return to_godot_string(session.state_hash()); });
 }
 
 } // namespace godot

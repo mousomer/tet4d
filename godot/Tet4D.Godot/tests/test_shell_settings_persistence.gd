@@ -24,7 +24,7 @@ func run() -> Array:
 	await tree.process_frame
 	var applied: Dictionary = {}
 	panel.setting_changed.connect(func(setting_id: String, value) -> void: applied[setting_id] = value)
-	panel._on_control_value_changed("theme.name", "tron")
+	panel._on_control_value_changed("theme.name", "diagnostic")
 	var hints_checkbox := panel.generated_control("accessibility.show_help_hints") as CheckBox
 	if hints_checkbox == null:
 		failures.append("keyboard-hints preference should expose a real checkbox")
@@ -35,10 +35,10 @@ func run() -> Array:
 	panel._on_control_value_changed("display.ui_scale", "large")
 	panel._on_control_value_changed("ghost.enabled", false)
 	panel._on_control_value_changed("settled_cells.opacity", 0.60)
-	if applied.get("theme.name") != "tron" or applied.get("accessibility.show_help_hints") != false:
+	if applied.get("theme.name") != "diagnostic" or applied.get("accessibility.show_help_hints") != false:
 		failures.append("validated changes should apply immediately through SettingsPanel signals")
 	var fresh = StoreScript.new(registry, TEST_PATH)
-	if fresh.value("theme.name") != "tron" or fresh.value("accessibility.show_help_hints") != false:
+	if fresh.value("theme.name") != "diagnostic" or fresh.value("accessibility.show_help_hints") != false:
 		failures.append("fresh shell stores should restore persisted interface and appearance values")
 	if absf(float(fresh.value("display.projection_strength")) - 0.75) > 0.001:
 		failures.append("fresh shell stores should restore persisted numeric values")
@@ -65,7 +65,7 @@ func run() -> Array:
 	if live_session != {"score": 320, "paused": true, "active_cells": [[1, 2]]}:
 		failures.append("resetting display preferences must not mutate live-session state")
 	var reset_store = StoreScript.new(registry, TEST_PATH)
-	if reset_store.value("theme.name") != "plain" or reset_store.value("interface.show_onboarding") != false:
+	if reset_store.value("theme.name") != "luminous" or reset_store.value("interface.show_onboarding") != false:
 		failures.append("display reset should restore theme while preserving onboarding")
 	if reset_store.value("display.ui_scale") != "large":
 		failures.append("display reset must preserve accessibility-owned UI scale")

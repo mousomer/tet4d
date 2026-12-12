@@ -1,3 +1,5 @@
+#include "cleanup_scoring_tests.hpp"
+#include "live_transition_tests.hpp"
 #include "tet4d_core/plain_nd.hpp"
 #include "tet4d_core/plain_nd_session.hpp"
 #include "tet4d_core/plain_nd_trace.hpp"
@@ -38,6 +40,42 @@ void require_production_shape(const tet4d::core::PieceShapeND& shape, int dimens
                                         return same_shape(candidate, shape);
                                     });
     require(match != catalogue.end(), "ND preview must be an exact production-catalogue shape");
+}
+
+void test_large_debug_blocks() {
+    for (int dimension : {3, 4}) {
+        std::vector<int> dims(dimension, 4);
+        dims[0] = 7;
+        dims[1] = 16;
+        const std::string id = dimension == 3 ? "large_debug_3d" : "large_debug_4d";
+        const auto pieces = tet4d::core::plain_piece_catalog_nd(dimension, id, dims);
+        require(pieces.size() == 4, "debug mixed catalogue must have four recipes");
+        int transverse = 1;
+        for (int axis = 0; axis < dimension; ++axis)
+            if (axis != 1)
+                transverse *= dims[axis];
+        require(pieces[0].blocks.size() == static_cast<std::size_t>(transverse),
+                "slab covers every transverse cell");
+        require(pieces[1].blocks.size() == static_cast<std::size_t>(2 * transverse),
+                "thick slab covers two layers");
+        for (int slab : {0, 1}) {
+            tet4d::core::GameStateND state({dims});
+            state.spawn_piece(pieces[slab]);
+            state.hard_drop();
+            require(state.transition_geometry.layers.size() == static_cast<std::size_t>(slab + 1),
+                    "real debug slab drop clears layers");
+            require(state.transition_geometry.board_cleared,
+                    "slab drop earns native cleanup outcome");
+        }
+        tet4d::core::PlainNDSession session(dimension);
+        tet4d::core::PlainGameSetup setup;
+        setup.mode = dimension == 3 ? "live_3d" : "live_4d";
+        setup.board_shape = dims;
+        setup.piece_set_id = id;
+        require(session.configure(setup), "debug set passes real setup validation");
+        require(session.piece_set_id() == id, "debug setup remains selected");
+        require(!session.peek_next_piece_shape().blocks.empty(), "debug preview is populated");
+    }
 }
 
 void test_production_piece_catalog_registry_is_complete() {
@@ -1100,6 +1138,12 @@ void test_authoritative_hold_across_production_nd_registry() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "--cleanup-reward")
+        return cleanup_tests::fixture();
+    require(cleanup_tests::safety(), "cleanup native score safety");
+    if (argc > 1 && std::string(argv[1]) == "--av1-clear")
+        return av1_tests::clear_fixture();
+    require(av1_tests::lock_capture(), "AV1 exact lock/clear capture and metadata safety");
     if (argc >= 2 && std::string(argv[1]) == "--export-plain-nd-trace") {
         const std::string case_id = argc >= 3 ? std::string(argv[2]) : "gameplay_plain_3d_short";
         std::cout << tet4d::core::export_plain_nd_trace_json(case_id) << "\n";
@@ -1111,6 +1155,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     test_coord_and_board_model();
+    test_large_debug_blocks();
     test_production_piece_catalog_registry_is_complete();
     test_3d_state_stepper();
     test_4d_state_stepper();

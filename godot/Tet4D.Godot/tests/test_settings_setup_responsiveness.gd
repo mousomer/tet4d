@@ -63,7 +63,7 @@ func run() -> Array:
 
 func _check_setup(failures: Array, tree: SceneTree, viewport_size: Vector2i, mode: String, ui_scale: float, style_manager, style_applier) -> void:
 	var panel = GameSetupPanelScript.new()
-	panel.theme = ReplayVisuals.build_theme("plain")
+	panel.theme = ReplayVisuals.build_theme("luminous")
 	panel.theme.default_base_scale = 0.0
 	tree.root.add_child(panel)
 	panel.size = Vector2(viewport_size) / ui_scale

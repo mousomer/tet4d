@@ -3,6 +3,9 @@ extends PanelContainer
 class_name LiveViewControlStrip
 
 signal requested(action: String)
+# The game's View disclosure lives in this panel's own header, so the button
+# always sits beside the controls it shows and hides.
+signal expanded_changed(expanded: bool)
 
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 const PassiveControlComponentsScript = preload("res://scripts/ui/passive_control_components.gd")
@@ -29,6 +32,10 @@ var _glyphs: Array = []
 var _screen_directions := {}
 var _wide_box: VBoxContainer
 var _title: Label
+var _toggle: Button
+var _collapsible := false
+var _expanded := true
+var _fit_to_content := false
 
 
 func _init() -> void:
@@ -53,6 +60,20 @@ func _init() -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_theme_constant_override("separation", 3)
 	margin.add_child(content)
+	_toggle = Button.new()
+	_toggle.name = "ViewControlToggle"
+	_toggle.toggle_mode = true
+	_toggle.focus_mode = Control.FOCUS_NONE
+	_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_toggle.tooltip_text = "Show or hide the camera view controls"
+	# A panel disclosure, not a keycap: the help rows stay passive labels.
+	_toggle.set_meta("semantic_role", "view_disclosure")
+	_toggle.visible = false
+	_toggle.toggled.connect(func(pressed: bool) -> void:
+		set_expanded(pressed)
+		expanded_changed.emit(pressed)
+	)
+	content.add_child(_toggle)
 	var title := Label.new()
 	_title = title
 	title.name = "ViewControlTitle"
@@ -77,7 +98,7 @@ func _init() -> void:
 	content.add_child(_wide_box)
 
 
-func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, density: String = "normal", mode: String = "live_4d", authority = LiveInputContractScript, layout: String = LAYOUT_GRID, practice: bool = false) -> void:
+func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, density: String = "normal", mode: String = "live_4d", authority = LiveInputContractScript, layout: String = LAYOUT_GRID, practice: bool = false) -> bool:
 	var groups: Array = authority.practice_view_control_groups(mode) if practice else authority.view_control_groups(mode, basis_snapshot, control_frame)
 	if layout == LAYOUT_WIDE:
 		groups = groups.filter(func(group): return str(group.get("cockpit_role", "")) in WIDE_ROLES)
@@ -86,14 +107,8 @@ func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, 
 	# to yield identical groups must not keep reporting contract provenance.
 	var next_signature := JSON.stringify([mode, density, source, layout, practice, groups])
 	if next_signature == _signature:
-		return
+		return false
 	_layout = LAYOUT_WIDE if layout == LAYOUT_WIDE else LAYOUT_GRID
-	# TURN VIEW and LOOK already name themselves; the module title would only
-	# cost the 4D side column a row.
-	_title.visible = _layout == LAYOUT_GRID
-	var scroll := get_node("ViewHelpScroll") as ScrollContainer
-	# The wide layout must report its true height so the deck can size to it.
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _layout == LAYOUT_WIDE else ScrollContainer.SCROLL_MODE_AUTO
 	_practice = practice
 	set_meta("semantic_role", "interactive_view_guidance" if practice else "passive_view_guidance")
 	_mode = mode
@@ -102,6 +117,42 @@ func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, 
 	_source = source
 	_signature = next_signature
 	_rebuild()
+	return true
+
+
+# Collapsible panels show the View toggle as their header; others keep the
+# plain title and always show their controls (the Designer's authoring deck).
+func set_collapsible(enabled: bool) -> void:
+	if enabled == _collapsible:
+		return
+	_collapsible = enabled
+	_apply_disclosure()
+
+
+func set_expanded(expanded: bool) -> void:
+	_expanded = expanded
+	_toggle.set_pressed_no_signal(expanded)
+	_apply_disclosure()
+
+
+func is_collapsible() -> bool:
+	return _collapsible
+
+
+func is_expanded() -> bool:
+	return _expanded
+
+
+func _apply_disclosure() -> void:
+	var shown := not _collapsible or _expanded
+	_toggle.visible = _collapsible
+	_toggle.text = "View ▾" if _expanded else "View ▸"
+	# TURN VIEW and LOOK already name themselves; the module title would only
+	# cost the 4D side column a row. The toggle replaces it when collapsible.
+	_title.visible = _layout == LAYOUT_GRID and not _collapsible
+	_groups_box.visible = _layout == LAYOUT_GRID and shown
+	_wide_box.visible = _layout == LAYOUT_WIDE and shown
+	_apply_scroll_mode()
 
 
 func set_detached_layout(enabled: bool) -> void:
@@ -109,10 +160,18 @@ func set_detached_layout(enabled: bool) -> void:
 
 
 func set_fit_to_content(enabled: bool) -> void:
-	# The practice rail fits/scrolls the complete module. Its inner scroll must
-	# report actual content height rather than collapsing to a zero-height box.
+	_fit_to_content = enabled
+	_apply_scroll_mode()
+
+
+# The inner scroll must report the module's true height whenever something
+# outside it fits or scrolls the whole panel: the practice rail, the wide 4D
+# layout, and the game's collapsible panel, whose header must never be
+# scrolled or clipped away.
+func _apply_scroll_mode() -> void:
 	var scroll := get_node("ViewHelpScroll") as ScrollContainer
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if enabled or _layout == LAYOUT_WIDE else ScrollContainer.SCROLL_MODE_AUTO
+	var report_full_height := _fit_to_content or _layout == LAYOUT_WIDE or _collapsible
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if report_full_height else ScrollContainer.SCROLL_MODE_AUTO
 
 
 func deterministic_snapshot() -> Dictionary:
@@ -133,6 +192,8 @@ func deterministic_snapshot() -> Dictionary:
 		"rect": get_global_rect(),
 		"visible": visible,
 		"layout": _layout,
+		"collapsible": _collapsible,
+		"expanded": _expanded,
 		"plane_glyphs": _glyphs.map(func(glyph): return (glyph as ControlLegendGlyph).plane_axes),
 	}
 
@@ -153,8 +214,7 @@ func _rebuild() -> void:
 			box.remove_child(child)
 			child.queue_free()
 	_glyphs.clear()
-	_groups_box.visible = _layout == LAYOUT_GRID
-	_wide_box.visible = _layout == LAYOUT_WIDE
+	_apply_disclosure()
 	if _practice:
 		_rebuild_practice()
 		return
@@ -206,7 +266,7 @@ func _rebuild_practice() -> void:
 
 func _action_button(parent: Node, binding: String, command: String, action: String, operation: String) -> void:
 	var button := Button.new()
-	button.text = binding.replace("Shift+", "⇧")
+	button.text = binding.replace("Shift+", "⇧").replace("Alt+", "⌥")
 	var description := operation
 	if command.begins_with("basis_"):
 		description = "Rotate view %s %s90°" % [operation, "−" if command.ends_with("neg") else "+"]

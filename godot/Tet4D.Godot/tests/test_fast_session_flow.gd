@@ -3,6 +3,7 @@ extends RefCounted
 const ReplayHudScript = preload("res://scripts/ui/replay_hud.gd")
 const TraceReplayAppScript = preload("res://scripts/app/trace_replay_app.gd")
 const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
+const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 
 
 func run() -> Array:
@@ -26,6 +27,12 @@ func run() -> Array:
 	await _assert_restart_preserves_setup(failures, app, TraceReplayAppScript.MODE_LIVE_3D, [4, 8, 4])
 	await _assert_restart_preserves_setup(failures, app, TraceReplayAppScript.MODE_LIVE_4D, [4, 8, 3, 3])
 	await _assert_game_over_play_again(failures, app)
+	for mode in [TraceReplayAppScript.MODE_LIVE_2D, TraceReplayAppScript.MODE_LIVE_3D, TraceReplayAppScript.MODE_LIVE_4D]:
+		await _assert_restart_seed_policy(failures, app, mode)
+		await _assert_game_over_banner(failures, app, mode)
+		for random_mode in [GameSetupSpecScript.RANDOM_MODE_FIXED_SEED, GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM]:
+			await _assert_restart_keeps_live_board_after_replay(failures, app, mode, random_mode)
+	_assert_frame_slider_resize_is_silent(failures, app)
 
 	root.queue_free()
 	await tree.process_frame
@@ -213,3 +220,137 @@ func _snapshot_shape(app) -> Array:
 	for extent in (app._current_snapshot.get("board_shape", []) as Array):
 		shape.append(int(extent))
 	return shape
+
+
+# Owner, Stage 56H: Restart in a random game deals a new order; a fixed-seed
+# game keeps its order. Both keep the frozen setup and skip Setup/Main Menu.
+func _assert_restart_seed_policy(failures: Array, app, mode: String) -> void:
+	for random_mode in [GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM, GameSetupSpecScript.RANDOM_MODE_FIXED_SEED]:
+		var setup: Dictionary = app._hud.configured_live_setup(mode)
+		setup["random_mode"] = random_mode
+		if not app._start_configured_live_game(setup):
+			failures.append("%s %s setup must start" % [mode, random_mode])
+			continue
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		var frozen_setup: Dictionary = app._active_live_setup.duplicate(true)
+		var seeds: Array = [int(app._current_snapshot.get("effective_seed", -1))]
+		for restart in range(2):
+			app._hud.reset_requested.emit()
+			await (Engine.get_main_loop() as SceneTree).process_frame
+			seeds.append(int(app._current_snapshot.get("effective_seed", -1)))
+		if random_mode == GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM:
+			if seeds[0] == seeds[1] or seeds[1] == seeds[2]:
+				failures.append("%s Restart in a random game must deal a new order (seeds %s)" % [mode, str(seeds)])
+		elif seeds[0] != seeds[1] or seeds[1] != seeds[2]:
+			failures.append("%s Restart in a fixed-seed game must keep its order (seeds %s)" % [mode, str(seeds)])
+		_assert_frozen_setup(failures, app, frozen_setup, "%s %s Restart" % [mode, random_mode])
+		if app._hud.current_screen() != ReplayHudScript.SCREEN_VIEWER:
+			failures.append("%s %s Restart must stay in the game" % [mode, random_mode])
+
+
+# The Play Again button alone is easy to miss: the header badge that says GAME
+# OVER is hidden by the cockpit layout, and the owner's 56H playtest saw a
+# board that only froze. A banner over the board must say it, give the score
+# and name the mode's restart key, then leave once a new game starts.
+func _assert_game_over_banner(failures: Array, app, mode: String) -> void:
+	var setup: Dictionary = app._hud.configured_live_setup(mode)
+	app._start_configured_live_game(setup)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var banner = app._hud._game_over_banner
+	if banner == null:
+		failures.append("%s must have a GAME OVER banner on the board" % mode)
+		return
+	if banner.is_visible_in_tree():
+		failures.append("%s GAME OVER banner must stay hidden during play" % mode)
+	app._current_snapshot["game_over"] = true
+	app._current_snapshot["game_over_reason"] = "spawn_blocked"
+	app._current_snapshot["score"] = 1234
+	app._current_snapshot["lines"] = 7
+	app._refresh_hud()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var board := app._hud._game_viewport_container as Control
+	if not banner.is_visible_in_tree():
+		failures.append("%s GAME OVER must show a banner over the board" % mode)
+		return
+	if board == null or not board.is_ancestor_of(banner) or not board.get_global_rect().encloses(banner.get_global_rect()):
+		failures.append("%s GAME OVER banner must sit inside the board" % mode)
+	if banner.title_text() != "GAME OVER":
+		failures.append("%s banner must read GAME OVER, not %s" % [mode, banner.title_text()])
+	# Owner, 56H round 2: the score replaces the reason. Owner, 2026-12-09: the same
+	# row also carries the layers cleared, named as the cockpit names them.
+	var expected_score := "Score 1234 · %s 7" % ReplayHudScript._clear_name(int(app._current_snapshot.get("dimension", 2)))
+	if banner.summary_text() != expected_score:
+		failures.append("%s banner must show the final score '%s', not '%s'" % [mode, expected_score, banner.summary_text()])
+	if banner.summary_text().contains(ReplayHudScript._game_over_reason_label("spawn_blocked")):
+		failures.append("%s banner must not give the game-over reason" % mode)
+	var reset_action := str({
+		TraceReplayAppScript.MODE_LIVE_2D: "live_reset",
+		TraceReplayAppScript.MODE_LIVE_3D: "live_3d_reset",
+		TraceReplayAppScript.MODE_LIVE_4D: "live_4d_reset",
+	}.get(mode, "live_reset"))
+	var reset_key := LiveInputContractScript.display_key(reset_action)
+	if not banner.action_text().begins_with(reset_key) or not banner.action_text().contains("Play Again"):
+		failures.append("%s banner must name %s and Play Again, not '%s'" % [mode, reset_key, banner.action_text()])
+	(app._hud._restart_game_button as Button).pressed.emit()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	if banner.is_visible_in_tree():
+		failures.append("%s GAME OVER banner must leave when Play Again starts a new game" % mode)
+
+
+# Owner's 56H round 3 recording (r3a07): after the replay viewer had loaded its
+# startup 4D trace, Restart in Play 3D drew that trace's W slices for several
+# frames. The restart shrank the frame slider's range, the slider clamped its
+# value and emitted value_changed, and the scrub repainted the replay frame
+# over the live board. Pieces must be played first so the slider sits above 0.
+func _assert_restart_keeps_live_board_after_replay(failures: Array, app, mode: String, random_mode: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var context := "%s %s Restart after Replay" % [mode, random_mode]
+	app._enter_replay_mode()
+	await tree.process_frame
+	if app._current_document == null:
+		failures.append("%s needs the replay viewer to load its startup trace" % context)
+		return
+	var setup: Dictionary = app._hud.configured_live_setup(mode)
+	setup["random_mode"] = random_mode
+	if not app._start_configured_live_game(setup):
+		failures.append("%s setup must start" % context)
+		return
+	await tree.process_frame
+	for drop in range(3):
+		app._dispatch_live_command(mode, "hard_drop")
+	await tree.process_frame
+	if app._hud._frame_slider.value <= app._hud._frame_slider.min_value:
+		failures.append("%s precondition: played pieces must advance the frame slider" % context)
+	var scrubs := [0]
+	var count_scrub := func(_frame_index: int) -> void: scrubs[0] += 1
+	app._hud.frame_scrub_requested.connect(count_scrub)
+	app._hud.reset_requested.emit()
+	for frame in range(3):
+		await tree.process_frame
+		if int(app._current_snapshot.get("dimension", 0)) != app._live_dimension(mode) or _snapshot_shape(app) != _int_shape(setup.get("board_shape", [])):
+			failures.append("%s must keep drawing the live board, not the replay trace (frame %d: %dD %s)" % [
+				context, frame, int(app._current_snapshot.get("dimension", 0)), str(_snapshot_shape(app))])
+			break
+	app._hud.frame_scrub_requested.disconnect(count_scrub)
+	if scrubs[0] != 0:
+		failures.append("%s must not emit a replay frame scrub" % context)
+
+
+func _assert_frame_slider_resize_is_silent(failures: Array, app) -> void:
+	var scrubs := [0]
+	var count_scrub := func(_frame_index: int) -> void: scrubs[0] += 1
+	app._hud.frame_scrub_requested.connect(count_scrub)
+	app._hud.set_summary("live_3d", "live_plain_3d", 3, 6, 7, 7, "")
+	app._hud.set_summary("live_3d", "live_plain_3d", 3, 0, 1, 1, "")
+	app._hud.frame_scrub_requested.disconnect(count_scrub)
+	if scrubs[0] != 0:
+		failures.append("Shrinking the frame slider's range must not read as a player scrub")
+	if app._hud._frame_slider.value != 0 or app._hud._frame_slider.max_value != 0:
+		failures.append("The frame slider must show the new frame and range after a shrink")
+
+
+func _int_shape(shape: Array) -> Array:
+	var result: Array = []
+	for value in shape:
+		result.append(int(value))
+	return result

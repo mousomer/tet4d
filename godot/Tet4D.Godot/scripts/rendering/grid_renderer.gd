@@ -8,6 +8,7 @@ const SpatialReadability = preload("res://scripts/presentation/spatial_readabili
 const PRESENTATION_ROLE_ACTIVE_FRAME := "board.frame_active"
 
 var _rear_faces: Array[Node3D] = []
+var _compact_label_scale := 1.0
 var _slice_labels: Array[Label3D] = []
 var _active_frames: Array[Node3D] = []
 var _structural_key: Array = []
@@ -35,7 +36,7 @@ func rebuild(
 	var geometry = projection.mapper.local_geometry()
 	if geometry == null or not geometry.is_configured():
 		return
-	var w_size: int = int(projection.mapper.current_layer_count()) if dimension >= 4 else 1
+	var w_size: int = projection.rendered_layer_count()
 	var anchors: Array = []
 	var slice_coordinates: Array = []
 	for layer in range(w_size):
@@ -78,7 +79,7 @@ func rebuild(
 		if included.has(GridDisplayMode.FLOOR):
 			_add_floor_face(geometry, display_mode, slice_root)
 		_add_lattice(grid_lines, GridDisplayMode.shows_rear_faces_only(grid_mode), display_mode, high_contrast,
-			ReplayVisuals.scaffold_alpha(scaffold_opacity, grid_opacity), cell_opacity, slice_root)
+			ReplayVisuals.scaffold_alpha(scaffold_opacity, grid_opacity), cell_opacity, slice_root, boundary_opacity)
 		if dimension >= 4:
 			var frame := Node3D.new()
 			frame.name = "ActiveSliceFrame"
@@ -139,7 +140,7 @@ func _add_enclosure(geometry, display_mode: String, opacity: float, boundary_opa
 # Edge and face lines keep the surface-scaffold material; interior lines keep
 # the subordinate internal material. Topology never depends on material. Face
 # lines batch per face so camera selection can hide whole front faces.
-func _add_lattice(grid_lines: Array, rear_faces_only: bool, display_mode: String, high_contrast: bool, surface_opacity: float, interior_opacity: float, parent: Node3D) -> void:
+func _add_lattice(grid_lines: Array, rear_faces_only: bool, display_mode: String, high_contrast: bool, surface_opacity: float, interior_opacity: float, parent: Node3D, boundary_opacity: float = -1.0) -> void:
 	var thickness := ReplayVisuals.grid_internal_thickness(high_contrast)
 	var batches: Dictionary = {}
 	for line in grid_lines:
@@ -155,8 +156,11 @@ func _add_lattice(grid_lines: Array, rear_faces_only: bool, display_mode: String
 		var material := (
 			ReplayVisuals.board_internal_scaffold_material(display_mode, interior_opacity, high_contrast)
 			if role == GridDisplayMode.GRID_INTERIOR
+			else ReplayVisuals.board_edge_material(display_mode, surface_opacity, boundary_opacity, high_contrast)
+			if role == GridDisplayMode.GRID_EDGE
 			else ReplayVisuals.board_scaffold_material(display_mode, surface_opacity, high_contrast)
 		)
+		var line_thickness := thickness * ReplayVisuals.board_edge_thickness_scale(display_mode) if role == GridDisplayMode.GRID_EDGE else thickness
 		var batch_parent := parent
 		if role == GridDisplayMode.GRID_FACE:
 			var axis := int(lines[0].face_axis)
@@ -173,7 +177,7 @@ func _add_lattice(grid_lines: Array, rear_faces_only: bool, display_mode: String
 			if rear_faces_only:
 				_rear_faces.append(face)
 			batch_parent = face
-		_add_geometry_segments(lines, thickness, material, batch_parent, role)
+		_add_geometry_segments(lines, line_thickness, material, batch_parent, role)
 
 
 # Camera-relative rear faces stay visible; front and edge-on faces hide.
@@ -277,13 +281,14 @@ func _add_slice_label(
 ) -> void:
 	var label := Label3D.new()
 	label.name = "SliceLabel_%d" % layer_index
-	label.text = "%s %d" % [axis_label, semantic_coordinate + 1]
+	var display_axis := "W" if axis_label == "+W" else axis_label
+	label.set_meta("display_axis", display_axis)
 	label.set_meta("display_mode", display_mode)
 	label.set_meta("slice_axis", axis_label)
 	label.set_meta("semantic_coordinate", semantic_coordinate)
 	label.set_meta("presentation_layer", layer_index)
 	label.font_size = ReplayVisuals.W_SLICE_LABEL_SELECTED_FONT_SIZE if selected else ReplayVisuals.W_SLICE_LABEL_FONT_SIZE
-	label.pixel_size = ReplayVisuals.W_SLICE_LABEL_PIXEL_SIZE
+	_apply_slice_label_format(label)
 	label.modulate = ReplayVisuals.color_for_role(ReplayVisuals.ROLE_TEXT, display_mode) if selected else ReplayVisuals.slice_label_color(display_mode)
 	label.outline_modulate = ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BACKGROUND, display_mode)
 	label.outline_size = ReplayVisuals.W_SLICE_LABEL_OUTLINE_SIZE + (2 if selected else 0)
@@ -294,6 +299,21 @@ func _add_slice_label(
 	label.set_meta("selected_slice", selected)
 	add_child(label)
 	_slice_labels.append(label)
+
+
+func set_compact_slice_label_scale(scale_factor: float) -> void:
+	if is_equal_approx(_compact_label_scale, scale_factor):
+		return
+	_compact_label_scale = scale_factor
+	for label in _slice_labels:
+		_apply_slice_label_format(label)
+
+
+func _apply_slice_label_format(label: Label3D) -> void:
+	var axis: String = label.get_meta("display_axis")
+	var number := int(label.get_meta("semantic_coordinate")) + 1
+	label.text = "%s%d" % [axis, number] if _compact_label_scale > 1.0 else "%s slice %d" % [axis, number]
+	label.pixel_size = ReplayVisuals.W_SLICE_LABEL_PIXEL_SIZE * _compact_label_scale
 
 
 func _update_slice_labels(camera_position: Vector3) -> void:
@@ -322,7 +342,9 @@ func _update_role_opacities(node: Node, mode: String, high_contrast: bool, enclo
 			match str(node.get_meta("presentation_role", "")):
 				GridDisplayMode.ENCLOSURE:
 					material.albedo_color.a = ReplayVisuals.board_enclosure_material(mode, enclosure, boundary, high_contrast).albedo_color.a
-				GridDisplayMode.GRID_EDGE, GridDisplayMode.GRID_FACE:
+				GridDisplayMode.GRID_EDGE:
+					material.albedo_color.a = ReplayVisuals.board_edge_material(mode, ReplayVisuals.scaffold_alpha(rear, grid), boundary, high_contrast).albedo_color.a
+				GridDisplayMode.GRID_FACE:
 					material.albedo_color.a = ReplayVisuals.board_scaffold_material(mode, ReplayVisuals.scaffold_alpha(rear, grid), high_contrast).albedo_color.a
 				GridDisplayMode.GRID_INTERIOR:
 					material.albedo_color.a = ReplayVisuals.board_internal_scaffold_material(mode, internal, high_contrast).albedo_color.a

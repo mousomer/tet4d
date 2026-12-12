@@ -39,12 +39,18 @@ func configure(source_snapshot: Dictionary, basis = null, orientation = null, sp
 	)
 
 
+# Takes effect at the next configure(). The defaults are the canonical spacing.
+func set_slice_spacing(gutter_scale: float, label_side_pad: float) -> void:
+	projection.mapper.layer_layout.gutter_scale = gutter_scale
+	projection.mapper.label_side_pad = label_side_pad
+
+
 func current_bounds() -> Dictionary:
 	return projection.bounds
 
 
-func content_slice_boxes() -> Array:
-	return projection.content_slice_boxes()
+func content_slice_boxes(include_fit_padding: bool = true) -> Array:
+	return projection.content_slice_boxes(include_fit_padding)
 
 
 func render_world_position(coordinates: Array) -> Vector3:
@@ -132,3 +138,59 @@ func event_markers() -> Array:
 
 func particles() -> Array:
 	return snapshot.get("particles", [])
+
+
+# Presentation-only affine path between strict cell endpoints. Ordinary live4D
+# keeps gravity visible, so both endpoints share the same slice anchor.
+func interpolate_cell_path(source: Array, destination: Array, progress: float) -> Dictionary:
+	if not is_finite(progress) or progress < 0.0 or progress > 1.0: return {"ok": false}
+	var start: Dictionary = projection.mapper.decompose_cell_position(source, dimension)
+	var finish: Dictionary = projection.mapper.decompose_cell_position(destination, dimension)
+	if not start.get("ok", false) or not finish.get("ok", false) or start.layer_index != finish.layer_index:
+		return {"ok": false}
+	var from: Vector3 = projection.oriented_local_point(start.centered_local_point) + start.anchor
+	var to: Vector3 = projection.oriented_local_point(finish.centered_local_point) + finish.anchor
+	return {"ok": true, "world_position": from.lerp(to, progress)}
+
+
+func render_continuous_point(point: Array, singleton_step: Vector3) -> Dictionary:
+	var mapped: Dictionary = projection.mapper.decompose_continuous_point(point, dimension, singleton_step)
+	if not mapped.get("ok", false): return mapped
+	return {"ok": true, "world_position": projection.oriented_local_point(mapped.centered_local_point) + mapped.anchor}
+
+
+# A fractional slice coordinate is shown as the same local point in both neighbouring
+# slices, weighted by proximity, so a cell fades between slices instead of crossing the
+# gap. Slices that do not exist contribute nothing, which fades a cell out past either end.
+func render_continuous_layers(point: Array, singleton_step: Vector3) -> Dictionary:
+	var mapped: Dictionary = projection.mapper.decompose_continuous_point(point, dimension, singleton_step)
+	if not mapped.get("ok", false): return mapped
+	var local: Vector3 = projection.oriented_local_point(mapped.centered_local_point)
+	var count: int = projection.mapper.current_layer_count()
+	if dimension != 4 or count <= 1:
+		return {"ok": true, "copies": [{"world_position": local + mapped.anchor, "weight": 1.0}]}
+	var scalar := float(mapped.layer_scalar)
+	var copies: Array = []
+	for layer in [floori(scalar), floori(scalar) + 1]:
+		var weight := 1.0 - absf(scalar - float(layer))
+		if layer >= 0 and layer < count and weight > 0.0:
+			copies.append({"world_position": local + projection.mapper.slice_anchor(layer), "weight": weight})
+	return {"ok": true, "copies": copies}
+
+
+# Godot owns this descriptor; native code only evaluates its prepared arithmetic.
+# Retain render_continuous_layers above as the conformance oracle.
+func continuous_projection_context(singleton_step: Vector3, simple: bool) -> Dictionary:
+	var mapper = projection.mapper
+	var zero: Array = []
+	for axis in dimension: zero.append(0.0)
+	if not mapper.decompose_continuous_point(zero, dimension, singleton_step).get("ok", false): return {}
+	var slots: Array = mapper._basis.slots() if dimension == 4 else ([1, 2, 0] if dimension == 2 else [1, 2, 3])
+	var geometry = mapper._local_geometry
+	var center := Vector3((float(geometry.local_dimensions[0]) - 1.0) * 0.5, (float(geometry.local_dimensions[1]) - 1.0) * 0.5, (float(geometry.local_dimensions[2]) - 1.0) * 0.5)
+	var anchors := PackedVector3Array()
+	for layer in mapper.current_layer_count() if dimension == 4 else 1:
+		anchors.append(mapper.slice_anchor(layer) if dimension == 4 else Vector3.ZERO)
+	var travel: Vector3 = singleton_step * mapper.slice_stride
+	travel.y += travel.x * mapper.layer_layout.screen_row_y_per_world_x
+	return {"slots": PackedInt32Array(slots), "shape": PackedInt32Array(projection.board_shape), "center": center, "scale": geometry.cell_size, "basis": local_render_basis(), "anchors": anchors, "travel": travel, "simple": simple}

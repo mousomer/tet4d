@@ -14,7 +14,7 @@ func run() -> Array:
 	registry.load_from_path(RegistryScript.REGISTRY_PATH)
 	var profile = ProfileScript.from_snapshot(registry, {"schema_version": ProfileScript.SCHEMA_VERSION, "values": registry.default_values()})
 	var designer = DesignerScript.new()
-	designer.theme = Visuals.build_theme("plain")
+	designer.theme = Visuals.build_theme("luminous")
 	tree.root.add_child(designer)
 	designer.configure(registry)
 	for context in ["live_2d", "live_3d", "live_4d"]:
@@ -59,7 +59,7 @@ func run() -> Array:
 	designer.queue_free()
 	await tree.process_frame
 	var laboratory = LaboratoryScript.new()
-	laboratory.theme = Visuals.build_theme("plain")
+	laboratory.theme = Visuals.build_theme("luminous")
 	tree.root.add_child(laboratory)
 	var callback := func(_value = null): return {}
 	laboratory.configure(registry, {

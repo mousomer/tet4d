@@ -70,7 +70,7 @@ The Stage 51 model is:
 | `display.window_mode` | `windowed`, `fullscreen` | `windowed` |
 | `display.windowed_size` | two validated integers | `[1280, 720]` |
 | `display.ui_scale` | `small`, `standard`, `large`, `extra_large` | `standard` |
-| `theme.name` | `diagnostic`, `plain`, `tron` | `plain` |
+| `theme.name` | `diagnostic`, `luminous` | `luminous` |
 | `display.hud_density` | `compact`, `standard`, `detailed` | `standard` |
 | `display.board_detail` | `minimal`, `standard`, `full` | `standard` |
 | `camera.sensitivity` | `low`, `standard`, `high` | `standard` |
@@ -151,13 +151,15 @@ native input. Scroll containers expose overflow at constrained viewports.
 
 ## 9. Theme policy
 
-The persisted IDs remain `diagnostic`, `plain`, and `tron`; `plain` is the
-accepted default and is presented to players as Instrument. `diagnostic`
-remains the inspection theme and `tron` is the optional Vector Arcade variant.
+The persisted IDs are `diagnostic` and `luminous`. `luminous` is the default
+(graphical language, 2026-11-24) and `diagnostic` remains the inspection theme.
+Graphical-language P3 retired `plain` (Instrument) and `tron` (Vector Arcade).
+A saved settings file or presentation profile that names either one loads as
+`luminous` through `ShellStyleManager.replacement_for_retired_theme`.
 The canonical model owns the selected ID. `ShellStyleManager`,
 `ReplayVisuals`, and the runtime presentation owner apply semantic style roles
 to shell and board consumers. Unknown IDs fall back through registry
-validation to `plain`.
+validation to `luminous`.
 
 Theme changes apply live and do not reconstruct gameplay state.
 
@@ -209,7 +211,7 @@ settings.
 ## 14. Default compatibility contract
 
 With no settings file, the shell starts windowed at a safe `1280 x 720`,
-standard UI scale, Instrument (`plain`) theme, standard HUD, standard board
+standard UI scale, Luminous theme, standard HUD, standard board
 detail, standard camera sensitivity, and non-inverted pitch. The stable
 persisted IDs and schema remain unchanged; only the visual default changes.
 

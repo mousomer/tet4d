@@ -10,13 +10,16 @@ const SettingsPanelScript = preload("res://scripts/ui/settings_panel.gd")
 const ShellStyleManagerScript = preload("res://scripts/ui/style/shell_style_manager.gd")
 const ShellControlStyleApplierScript = preload("res://scripts/ui/style/shell_control_style_applier.gd")
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
+const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 const ShellStyleRolesScript = preload("res://scripts/ui/style/shell_style_roles.gd")
 const LiveOnboardingModelScript = preload("res://scripts/ui/onboarding/live_onboarding_model.gd")
 const LiveOnboardingPanelScript = preload("res://scripts/ui/onboarding/live_onboarding_panel.gd")
+const LiveGameOverBannerScript = preload("res://scripts/ui/live_game_over_banner.gd")
 const NextPiecePanelScript = preload("res://scripts/ui/pieces/next_piece_panel.gd")
 const HoldPiecePanelScript = preload("res://scripts/ui/pieces/hold_piece_panel.gd")
 const LivePieceControlStripScript = preload("res://scripts/ui/live_piece_control_strip.gd")
 const LiveViewControlStripScript = preload("res://scripts/ui/live_view_control_strip.gd")
+const ExplorerCockpitScript = preload("res://scripts/ui/explorer_cockpit.gd")
 const LiveCockpitScript = preload("res://scripts/ui/live_cockpit.gd")
 const SettingsRegistryScript = preload("res://scripts/ui/settings/settings_registry.gd")
 const SettingsStoreScript = preload("res://scripts/ui/settings/settings_store.gd")
@@ -37,6 +40,8 @@ const SafeAreaInsetsScript = preload("res://scripts/ui/safe_area_insets.gd")
 const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
 const FitScaleContainerScript = preload("res://scripts/ui/fit_scale_container.gd")
 
+signal audio_settings_changed(settings: Dictionary)
+signal onboarding_suspension_changed()
 signal trace_family_selected(trace_type: String)
 signal case_selected(case_id: String)
 signal previous_frame_requested()
@@ -85,6 +90,8 @@ const SCREEN_DIAGNOSTICS := "diagnostics"
 const SCREEN_ABOUT := "about"
 const SCREEN_ADVANCED := "advanced"
 const SCREEN_GAME_SETUP := "game_setup"
+const CONTROLS_HELP_TITLE := "Controls / Keyboard Hints"
+const CONTROLS_HELP_MODE_NAMES := {"live_2d": "Play 2D", "live_3d": "Play 3D", "live_4d": "Play 4D", "explore_4d": "Explore 4D"}
 const REPLAY_HELP_TEXT := "Replay controls only: Space toggles replay playback, arrows browse exported frames/cases, 1/2/3 switch trace families, F fits the current trace bounds, Q quits the replay shell. These controls do not move gameplay pieces."
 const LIVE_2D_HELP_TEXT := "Move, rotate, and drop the piece with the controls shown here. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
 const LIVE_3D_HELP_TEXT := "Move on X and Z, drop separately, and rotate in the XY, XZ, or YZ plane. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
@@ -108,6 +115,29 @@ Known limitations:
 - The Python version currently contains the full topology tools.
 - Topology Playground and broader topology editing are not yet available in this front end.
 - Keybinding editing is not available yet."""
+# The game product has no Replay Demos: replay is a Designer diagnostic only
+# (owner, 2026-12-08 and 2026-12-12). The Designer keeps ABOUT_DEMO_TEXT.
+const ABOUT_GAME_TEXT := """Tet4D is a 2D/3D/4D Tetris project. Play the plain-board 2D, 3D, and 4D modes, or practise in the Explorer without gravity.
+
+Choose a mode:
+Live Plain 2D - the easiest first play mode.
+Live Plain 3D - direct plane rotations on a readable 3D board.
+Live Plain 4D - side-by-side W slices with camera recovery.
+Explorer - free 2D/3D/4D practice with no gravity.
+Topology Playground - still launches from the Python tools, not this Godot shell.
+
+Tour:
+1. Play Live Plain 2D.
+2. Try Live Plain 3D for direct XY/XZ/YZ rotations.
+3. Play Live Plain 4D with Q/E W movement and Fit View.
+4. Press Tab during play to switch between 2D, 3D, and 4D.
+
+Known limitations:
+- The Python version currently contains the full topology tools.
+- Topology Playground and broader topology editing are not yet available in this front end.
+- Keybinding editing is not available yet."""
+const ADVANCED_MENU_DESCRIPTION_DESIGNER := "Replay traces and inspect development diagnostics"
+const ADVANCED_MENU_DESCRIPTION_GAME := "Inspect development diagnostics"
 
 var _bundle_status_label: Label
 var _summary_label: Label
@@ -122,6 +152,7 @@ var _settings_screen_panel: SettingsPanel
 var _play_button: Button
 var _reset_button: Button
 var _restart_game_button: Button
+var _waiting_to_start := false
 var _new_random_game_button: Button
 var _change_setup_button: Button
 var _quit_button: Button
@@ -130,6 +161,28 @@ var _mode_hint_strip: VBoxContainer
 var _viewport_title: Label
 var _viewport_hint: Label
 var _top_bar: BoxContainer
+var _cockpit_nav: PanelContainer
+var _cockpit_footer: PanelContainer
+var _cockpit_status: Label
+var _cockpit_details_button: Button
+var _cockpit_details_dialog: AcceptDialog
+var _cockpit_stat_cells: Array[BoxContainer] = []
+var _cockpit_actions: HFlowContainer
+var _compact_cockpit_legend := false
+var _legacy_actions: HFlowContainer
+var _cockpit_play: Button
+var _cockpit_explore: Button
+var _cockpit_dimensions: Array[Button] = []
+var _cockpit_stats: PanelContainer
+var _cockpit_stat_row: BoxContainer
+var _cockpit_layout := "concept_a"
+var _cockpit_stat_labels: Array[Label] = []
+var _cockpit_clears_title: Label
+var _cockpit_mode_title: Label
+var _cockpit_stat_dividers: Array[ColorRect] = []
+# The game's View panel remembers whether it is open separately for Play
+# (closed by default) and Explore (open by default).
+var _view_expanded := {"play": false, "explore": true}
 var _viewport_inner: MarginContainer
 var _viewer_nav: VBoxContainer
 var _viewer_nav_label: Label
@@ -141,13 +194,14 @@ var _live_fit_view_button: Button
 var _live_reset_view_button: Button
 var _quick_settings_button: Button
 var _grid_toggle_button: Button
+var _cells_opacity_button: Button
+var _display_controls: InGameDisplayControls
 var _comparison_toggle_button: Button
 var _designer_button: Button
 var _design_menu_header: Control
 var _design_lab_button: Button
 var _main_menu_focus_order: Array[Control] = []
-var _practice_panel
-var _practice_active := false
+var _explorer_cockpit := ExplorerCockpitScript.new()
 # The main menu's fit-to-window box and its last decision inputs.
 var _main_menu_fit
 var _main_menu_fit_room := Vector2.ZERO
@@ -155,6 +209,11 @@ var _main_menu_overflow_scale := 2.0
 # The game product hides Designer and Design Laboratory affordances (R3.3);
 # the Designer product keeps them. Defaults to the Designer shell.
 var _design_affordances_enabled := true
+var _main_menu_advanced_button: Button
+var _advanced_replay_button: Button
+var _advanced_diagnostics_button: Button
+var _advanced_back_button: Button
+var _about_label: Label
 var _presentation_designer: PresentationDesigner
 var _presentation_designer_game_rect := Rect2()
 var _design_laboratory
@@ -169,6 +228,7 @@ var _left_panel: PanelContainer
 var _viewer_case_browser: CaseBrowser
 var _game_area: PanelContainer
 var _game_viewport_container: TextureRect
+var _game_over_banner: PanelContainer
 var _game_viewport: SubViewport
 var _right_scroll: ScrollContainer
 var _right_column: VBoxContainer
@@ -208,6 +268,9 @@ var _camera_panel: PanelContainer
 var _current_display_mode := ReplayVisuals.default_display_mode()
 var _style_manager = ShellStyleManagerScript.new()
 var _style_applier = ShellControlStyleApplierScript.new()
+# Theme, UI scale and contrast as last fully applied from a profile. Any other
+# path that changes one of them clears it, so the next profile restyles.
+var _applied_presentation_style_key := ""
 var _current_screen := SCREEN_MAIN_MENU
 var _geometry_diagnostics_enabled := false
 var _keyboard_hints_visible := true
@@ -241,17 +304,15 @@ var _onboarding_model = LiveOnboardingModelScript.new()
 var _onboarding_panel: PanelContainer
 var _next_piece_panel: PanelContainer
 var _hold_piece_panel: PanelContainer
+var _inline_preview_details := false
 var _piece_preview_row: GridContainer
 var _piece_control_strip: PanelContainer
 var _live_view_control_strip: PanelContainer
 var _live_cockpit
-const DESIGN_RESOLUTION_MIN_WIDTH := ShellViewportLayout.DESIGN_MINIMUM.x
-const DESIGN_RESOLUTION_MIN_HEIGHT := ShellViewportLayout.DESIGN_MINIMUM.y
 # Menus scale with their opening size on both axes; live/replay preserves the
 # taller reference canvas required by the gameplay rails and Designer chrome.
 const MENU_REFERENCE_SIZE := ShellViewportLayout.MENU_REFERENCE
 const DESIGN_REFERENCE_SIZE := ShellViewportLayout.LIVE_REFERENCE
-const MAX_WINDOW_UI_SCALE := ShellViewportLayout.MAX_WINDOW_SCALE
 # Menu text may shrink with a smaller window only down to the RDS 18 px
 # readable-body target; below it the logical canvas grows and menus reflow.
 const MENU_READABLE_BODY_POINTS := 18.0
@@ -260,7 +321,7 @@ const MIN_MENU_WINDOW_SCALE := MENU_READABLE_BODY_POINTS / ShellDesignTokensScri
 var _live_4d_deck: VBoxContainer
 var _live_4d_piece_module: VBoxContainer
 var _live_4d_view_module: VBoxContainer
-var _live_4d_state_module: VBoxContainer
+var _piece_state_module: VBoxContainer
 var _basis_panel: PanelContainer
 var _basis_indicator_label: Label
 var _live_4d_basis_snapshot: Dictionary = {
@@ -276,7 +337,15 @@ var _last_onboarding_result_signature := ""
 var _screen_focus_targets := {}
 var _screen_last_focus := {}
 var _main_menu_scroll: ScrollContainer
+var _main_menu_subtitle: Label
 var _controls_scroll: ScrollContainer
+var _controls_grid: GridContainer
+var _controls_title: Label
+var _control_mode_cards := {}
+# Help opened from a game lists that game's dimension only; set just before
+# the screen shows and consumed by it, so every other way in shows them all.
+var _controls_help_scope_next := ""
+var _controls_help_scope := ""
 var _about_scroll: ScrollContainer
 var _settings_registry = SettingsRegistryScript.new()
 var _settings_store
@@ -402,6 +471,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_settings_registry.load_from_path(SettingsRegistryScript.REGISTRY_PATH)
 	_settings_store = SettingsStoreScript.new(_settings_registry)
+	_display_controls = InGameDisplayControls.load_for(_settings_registry)
 	var initial_window := get_window()
 	if initial_window != null:
 		_observed_window_mode = initial_window.mode
@@ -502,6 +572,10 @@ func set_summary(trace_type: String, case_id: String, dimension: int, frame_inde
 	]
 	_frame_label.text = "Frame %d / %d" % [frame_index, max(frame_count - 1, 0)]
 	_hash_label.text = "state %s" % state_hash.left(16)
+	# Lowering max_value below the current value makes Range clamp the value
+	# and emit value_changed, which reads as a player scrub. Park the value at
+	# the minimum silently first, so the new range never has to clamp it.
+	_frame_slider.set_value_no_signal(_frame_slider.min_value)
 	_frame_slider.max_value = max(frame_count - 1, 0)
 	_frame_slider.set_value_no_signal(frame_index)
 
@@ -553,7 +627,7 @@ func set_snapshot(snapshot: Dictionary, diagnostics_visible: bool) -> void:
 			_update_live_status_strip(mode_label, state_label, reason, trace_type)
 			_update_live_gameplay_summary(snapshot, mode_label, paused)
 			if _new_random_game_button != null:
-				_new_random_game_button.visible = true
+				_new_random_game_button.visible = not _waiting_to_start
 				_new_random_game_button.text = "New Random Game" if str(snapshot.get("random_mode", "")) == GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM else "New Game"
 			_trace_integrity_label.text = _format_live_inspector_text(
 				mode_label,
@@ -767,7 +841,7 @@ func set_replay_mode_labels(is_playing: bool, speed: float, diagnostics_visible:
 	if _mode_hint_strip != null:
 		_update_control_hint_panel(_mode_hint_strip, "replay")
 	if _replay_note != null:
-		_replay_note.text = "Replay shell only. Instrument is the product display default; Godot does not implement gameplay."
+		_replay_note.text = "Replay shell only. Luminous is the product display default; Godot does not implement gameplay."
 	if _hint_label != null:
 		_update_control_hint_panel(_hint_label, "replay")
 	if _inspector_hint_panel != null:
@@ -795,21 +869,22 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		_basis_panel.visible = mode == GameSetupSpecScript.MODE_4D
 	_refresh_piece_control_strip()
 	if _live_view_control_strip != null:
-		_live_view_control_strip.configure(
+		var view_strip_rebuilt: bool = _live_view_control_strip.configure(
 			_live_4d_basis_snapshot if mode == GameSetupSpecScript.MODE_4D else {},
 			_control_frame_snapshot,
 			_hud_density,
 			mode,
 			LiveInputContractScript,
-			LiveViewControlStripScript.LAYOUT_WIDE if mode == GameSetupSpecScript.MODE_4D and not _practice_active else LiveViewControlStripScript.LAYOUT_GRID,
-			_practice_active
+			LiveViewControlStripScript.LAYOUT_WIDE if mode == GameSetupSpecScript.MODE_4D and not _explorer_cockpit.active else LiveViewControlStripScript.LAYOUT_GRID,
+			_explorer_cockpit.active
 		)
-		_live_view_control_strip.set_detached_layout(_practice_active)
-		_live_view_control_strip.set_fit_to_content(_practice_active)
-		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
+		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
+		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
+		if view_strip_rebuilt:
+			_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
+		_refresh_view_disclosure()
 	_update_camera_guidance(mode)
 	if _inspector_hint_panel != null:
-		_inspector_hint_panel.set_meta("hint_cache_key", "")
 		_update_control_hint_panel(_inspector_hint_panel, mode)
 	_set_live_4d_deck_active(mode in [GameSetupSpecScript.MODE_2D, GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D])
 	_set_live_inspector_density(true)
@@ -825,33 +900,14 @@ func set_practice_view_basis(snapshot: Dictionary) -> void:
 
 
 func set_practice_state(dimension: int, feedback: String = "", pieces: Array = [], selected_piece: int = -1, topology: String = "bounded", board: Array = [], board_minima: Array = [], board_maxima: Array = []) -> void:
-	var active := dimension in [2, 3, 4]
-	if active and _practice_active and _practice_panel != null and _practice_panel.dimension() == dimension:
-		_practice_panel.update_state(feedback)
-		_practice_panel.update_piece_choices(pieces, selected_piece)
-		_practice_panel.update_topology(topology)
-		_practice_panel.update_board(board, board_minima, board_maxima)
+	if not _explorer_cockpit.update_panel(
+		_piece_state_module, dimension, feedback, pieces, selected_piece,
+		topology, board, board_minima, board_maxima, _prepare_explorer_panel
+	):
 		return
-	_practice_active = active
-	if active and _practice_panel == null:
-		_practice_panel = preload("res://scripts/ui/practice_explorer_panel.gd").new()
-		_practice_panel.name = "PracticeExplorerPanel"
-		_practice_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_live_4d_state_module.add_child(_practice_panel)
-		_practice_panel.requested.connect(func(action: String) -> void: practice_requested.emit(action))
-	if _practice_panel != null:
-		_practice_panel.visible = active
-		if active:
-			_practice_panel.set_meta("shell_chrome", dimension == 2)
-			_practice_panel.configure(dimension)
-			_practice_panel.update_state(feedback)
-			_practice_panel.update_piece_choices(pieces, selected_piece)
-			_practice_panel.update_topology(topology)
-			_practice_panel.update_board(board, board_minima, board_maxima)
-			# Practice controls are created after the viewer's initial capture
-			# pass. Apply the same focus policy so clicks cannot steal move keys.
-			_set_focus_mode_recursive(_practice_panel, Control.FOCUS_NONE)
-			_style_applier.apply_to_tree(_practice_panel, _style_manager)
+	var active := _explorer_cockpit.active
+	_apply_cockpit_brightness()
+	_apply_cockpit_padding(not _active_live_mode.is_empty())
 	# The lower helper deck stays in Explorer: its piece half carries the
 	# practice-specific translation, rotation, Z/X and Retry rows.
 	_live_4d_piece_module.visible = true
@@ -859,17 +915,11 @@ func set_practice_state(dimension: int, feedback: String = "", pieces: Array = [
 		_live_4d_view_module.visible = false
 		_refresh_piece_control_strip()
 		_live_view_control_strip.configure(_live_4d_basis_snapshot, _control_frame_snapshot, _hud_density, _active_live_mode, LiveInputContractScript, LiveViewControlStripScript.LAYOUT_GRID, true)
-		if _live_view_control_strip.get_parent() != _practice_panel.view_controls_host:
-			_live_view_control_strip.reparent(_practice_panel.view_controls_host, false)
-		_live_view_control_strip.set_detached_layout(true)
-		_live_view_control_strip.set_fit_to_content(true)
+		_explorer_cockpit.place_view_helper(_live_view_control_strip, _live_4d_view_module)
 		_style_applier.apply_to_tree(_piece_control_strip, _style_manager)
 		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
 	else:
-		if _live_view_control_strip.get_parent() != _live_4d_view_module:
-			_live_view_control_strip.reparent(_live_4d_view_module, false)
-		_live_view_control_strip.set_detached_layout(false)
-		_live_view_control_strip.set_fit_to_content(false)
+		_explorer_cockpit.place_view_helper(_live_view_control_strip, _live_4d_view_module)
 	_piece_control_strip.visible = true
 	_piece_preview_row.visible = not active
 	_play_button.disabled = active
@@ -880,6 +930,15 @@ func set_practice_state(dimension: int, feedback: String = "", pieces: Array = [
 		_set_onboarding_visible(false)
 		_summary_label.text = "Explorer · %dD Sandbox · no gravity · Play starts a fresh game" % dimension
 		_top_state_badge_label.text = "PRACTICE"
+	_update_cockpit_navigation()
+	if active:
+		_cockpit_status.text = "Active: Explore %dD · Sandbox · No gravity" % dimension
+
+
+func _prepare_explorer_panel(panel: Control) -> void:
+	# New Explorer controls use the viewer's keyboard capture policy.
+	_set_focus_mode_recursive(panel, Control.FOCUS_NONE)
+	_style_applier.apply_to_tree(panel, _style_manager)
 
 
 func _refresh_piece_control_strip() -> void:
@@ -892,7 +951,7 @@ func _refresh_piece_control_strip() -> void:
 		_hud_density,
 		LiveInputContractScript,
 		_piece_legend_layout(),
-		_practice_active
+		_explorer_cockpit.active
 	)
 	if rebuilt and is_inside_tree():
 		_style_applier.apply_to_tree(_piece_control_strip, _style_manager)
@@ -925,43 +984,72 @@ func _apply_shell_minimums(live: bool, side_rail := false) -> void:
 # drops VIEW: Fit View stays a header button, and mouse orbit is unlabelled
 # muscle memory, so its rows would only push the key legend down.
 func _uses_side_rail() -> bool:
+	if not _design_affordances_enabled:
+		return _cockpit_layout == "concept_b"
 	return _active_live_mode in [GameSetupSpecScript.MODE_2D, GameSetupSpecScript.MODE_3D]
 
 
 func _piece_legend_layout() -> String:
 	if _uses_side_rail():
 		return LivePieceControlStripScript.LAYOUT_RAIL
+	if not _design_affordances_enabled and not _explorer_cockpit.active:
+		return LivePieceControlStripScript.LAYOUT_WIDE if _compact_cockpit_legend else LivePieceControlStripScript.LAYOUT_COMPACT
+	if not _design_affordances_enabled:
+		return LivePieceControlStripScript.LAYOUT_WIDE
 	if _active_live_mode == GameSetupSpecScript.MODE_4D:
 		return LivePieceControlStripScript.LAYOUT_WIDE
 	return LivePieceControlStripScript.LAYOUT_DECK
 
 
+# NEXT/HOLD put their captions beside the piece name only in the game's side
+# rail, with the previews paired, in a window wide enough for both. Called on
+# mode entry and on every resize, so it depends on the current window alone.
+func _refresh_preview_details(side_rail: bool) -> void:
+	var inline_details := side_rail and not _design_affordances_enabled and _piece_preview_row.columns == 2 \
+		and apparent_layout_size().x >= GraphicalLanguageConfigScript.number("cockpit.previews.inline_caption_min_width")
+	_next_piece_panel.set_status_inline(inline_details)
+	_hold_piece_panel.set_status_inline(inline_details)
+	if inline_details != _inline_preview_details:
+		_inline_preview_details = inline_details
+		_style_applier.apply_to_tree(_piece_preview_row, _style_manager)
+
+
 func _set_live_4d_deck_active(active: bool) -> void:
 	var side_rail := active and _uses_side_rail()
-	var split := active and _active_live_mode == GameSetupSpecScript.MODE_4D
+	var split := active and not side_rail and (not _design_affordances_enabled or _active_live_mode == GameSetupSpecScript.MODE_4D)
 	if _piece_preview_row != null:
-		_piece_preview_row.columns = 1 if split else 2
+		var stack_previews := not _compact_cockpit_legend and (split or (not _design_affordances_enabled and _active_live_mode == GameSetupSpecScript.MODE_2D))
+		_piece_preview_row.columns = 1 if stack_previews else 2
+		_refresh_preview_details(side_rail)
 	_apply_shell_minimums(active, side_rail or split)
 	if _live_4d_deck == null:
 		return
-	_live_4d_piece_module.visible = true
-	_live_4d_view_module.visible = not _practice_active and (not side_rail or not _live_cockpit.designer_panels().is_empty())
+	var legends := _cockpit_legends_visible()
+	_live_4d_piece_module.visible = legends
+	_live_4d_view_module.visible = legends and not _explorer_cockpit.active and (
+		(not side_rail or not _live_cockpit.designer_panels().is_empty()) if _design_affordances_enabled
+		else _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+	)
 	var placement := LiveCockpitScript.PLACEMENT_BELOW
 	if side_rail:
 		placement = LiveCockpitScript.PLACEMENT_SIDE
 	elif split:
 		placement = LiveCockpitScript.PLACEMENT_SPLIT
-	_live_cockpit.set_deck_placement(placement)
+	_live_cockpit.set_deck_placement(placement, not _design_affordances_enabled)
 	if active:
 		_piece_control_strip.reparent(_live_4d_piece_module, false)
-		var view_host: Node = _practice_panel.view_controls_host if _practice_active and _practice_panel != null else _live_4d_view_module
+		var view_host := _explorer_cockpit.view_host(_live_4d_view_module)
 		if _live_view_control_strip.get_parent() != view_host:
 			_live_view_control_strip.reparent(view_host, false)
-		_piece_preview_row.reparent(_live_4d_state_module, false)
+		if _piece_preview_row.get_parent() != _piece_state_module:
+			_piece_preview_row.reparent(_piece_state_module, false)
+			_piece_state_module.move_child(_piece_preview_row, 0)
 		if _onboarding_panel != null and _onboarding_panel.get_parent() != _live_cockpit.header_slot:
 			_onboarding_panel.reparent(_live_cockpit.header_slot, false)
 		_right_scroll.visible = false
 		_live_cockpit.set_control_deck_visible(true, _hud_density)
+		if _cockpit_details_button.visible != uses_compact_slice_labels():
+			call_deferred("_apply_responsive_layout")
 		return
 	if _piece_control_strip.get_parent() != _right_column:
 		_piece_control_strip.reparent(_right_column, false)
@@ -978,12 +1066,15 @@ func _set_live_4d_deck_active(active: bool) -> void:
 func _update_camera_guidance(mode: String) -> void:
 	if _camera_guidance_flow == null:
 		return
+	var items: Array = [] if mode == GameSetupSpecScript.MODE_2D else LiveInputContractScript.camera_helper_items()
+	var guidance_key := JSON.stringify(items)
+	if _camera_guidance_flow.has_meta("guidance_key") and str(_camera_guidance_flow.get_meta("guidance_key")) == guidance_key:
+		return
+	_camera_guidance_flow.set_meta("guidance_key", guidance_key)
 	for child in _camera_guidance_flow.get_children():
 		_camera_guidance_flow.remove_child(child)
 		child.queue_free()
-	if mode == GameSetupSpecScript.MODE_2D:
-		return
-	for item in LiveInputContractScript.camera_helper_items():
+	for item in items:
 		var label := Label.new()
 		label.name = "CameraGuidanceItem"
 		label.text = "%s · %s" % [str(item[0]), str(item[1])]
@@ -1039,12 +1130,34 @@ func configure_design_laboratory(callbacks: Dictionary) -> bool:
 
 func set_design_affordances_enabled(enabled: bool) -> void:
 	_design_affordances_enabled = enabled
+	_piece_control_strip.set_meta("shell_chrome", not enabled)
+	_next_piece_panel.set_show_piece_id(enabled)
+	_hold_piece_panel.set_show_piece_id(enabled)
 	for control in [_design_menu_header, _design_lab_button, _designer_button]:
 		if control != null:
 			(control as Control).visible = enabled
 	if not enabled and _presentation_designer != null and _presentation_designer.state() != "hidden":
 		_presentation_designer.hide_preserving_preview()
 	_configure_main_menu_focus()
+	_apply_replay_demo_availability()
+
+
+# Replay Demos belongs to the Designer. The game keeps Advanced / Diagnostics
+# but hides the replay browser card, the Replay help card and replay copy.
+func _apply_replay_demo_availability() -> void:
+	var replay_demos := _design_affordances_enabled
+	if _main_menu_advanced_button != null:
+		_main_menu_advanced_button.tooltip_text = "Advanced / Diagnostics - %s" % (ADVANCED_MENU_DESCRIPTION_DESIGNER if replay_demos else ADVANCED_MENU_DESCRIPTION_GAME)
+	if _about_label != null:
+		_about_label.text = ABOUT_DEMO_TEXT if replay_demos else ABOUT_GAME_TEXT
+	if _advanced_replay_button != null:
+		_advanced_replay_button.visible = replay_demos
+		var focus_order: Array[Control] = [_advanced_diagnostics_button, _advanced_back_button]
+		if replay_demos:
+			focus_order.push_front(_advanced_replay_button)
+		_configure_linear_focus(focus_order)
+		_screen_focus_targets[SCREEN_ADVANCED] = focus_order[0]
+	_apply_controls_help_scope(_controls_help_scope)
 
 
 func design_affordances_enabled() -> bool:
@@ -1095,15 +1208,27 @@ func design_laboratory_snapshot() -> Dictionary:
 
 # Handheld adaptation is expressed only as outer margin. The cockpit hierarchy
 # is identical on every platform, so a tablet never gains its own layout.
+func _uses_stacked_footer() -> bool:
+	return _cockpit_nav != null and _cockpit_nav.visible and _cockpit_layout == "concept_a" and not _explorer_cockpit.active and _active_live_mode in ["live_3d", "live_4d"]
+
+
+# Every Concept A Play dimension shares one shell margin, so switching
+# dimension never moves the navigation bar.
+func _uses_compact_play_shell() -> bool:
+	return _cockpit_nav != null and _cockpit_nav.visible and _cockpit_layout == "concept_a" and not _explorer_cockpit.active and not _active_live_mode.is_empty()
+
+
 func _apply_safe_area_insets() -> void:
 	if _shell_root_margin == null:
 		return
+	var compact_play := _current_screen == SCREEN_VIEWER and _uses_compact_play_shell()
 	var insets := ShellViewportLayout.local_insets(safe_area_insets(), _ui_scale_factor)
 	# Margins are in this HUD's local units, which the UI scale magnifies.
 	for side in ["left", "top", "right", "bottom"]:
+		var margin := ShellDesignTokensScript.SPACE_1 if compact_play and side in ["top", "bottom"] else ReplayVisuals.OUTER_MARGIN
 		_shell_root_margin.add_theme_constant_override(
 			"margin_%s" % side,
-			ReplayVisuals.OUTER_MARGIN + int(ceilf(float(insets.get(side, 0))))
+			margin + int(ceilf(float(insets.get(side, 0))))
 		)
 
 
@@ -1224,6 +1349,7 @@ func _layout_design_laboratory() -> void:
 
 
 func set_display_mode(mode: String) -> void:
+	_applied_presentation_style_key = ""
 	_current_display_mode = ReplayVisuals.normalize_display_mode(mode)
 	_style_manager.set_theme(_current_display_mode)
 	theme = ReplayVisuals.build_theme(_current_display_mode)
@@ -1231,7 +1357,7 @@ func set_display_mode(mode: String) -> void:
 	if _authority_label != null:
 		_authority_label.text = ReplayVisuals.authority_label(_current_display_mode)
 	if _replay_note != null:
-		_replay_note.text = "Replay shell only. Instrument is the product display default; Godot does not implement gameplay."
+		_replay_note.text = "Replay shell only. Luminous is the product display default; Godot does not implement gameplay."
 	if _settings_panel != null:
 		_settings_panel.set_display_mode(_current_display_mode)
 	if _settings_screen_panel != null:
@@ -1251,6 +1377,10 @@ func show_screen(screen_name: String) -> void:
 	):
 		_screen_last_focus[_current_screen] = focus_owner
 	_current_screen = screen_name if _screens.has(screen_name) else SCREEN_MAIN_MENU
+	if _current_screen == SCREEN_CONTROLS:
+		_apply_controls_help_scope(_controls_help_scope_next)
+	_controls_help_scope_next = ""
+	_apply_safe_area_insets()
 	for key in _screens.keys():
 		var screen := _screens.get(key) as Control
 		if screen != null:
@@ -1311,6 +1441,18 @@ func open_game_setup(mode: String) -> void:
 
 
 func _focus_current_screen() -> void:
+	var screen_node := _screens.get(_current_screen) as Control
+	var viewport := get_viewport()
+	var current_owner := viewport.gui_get_focus_owner() if viewport != null else null
+	if screen_node != null and current_owner != null and screen_node.is_ancestor_of(current_owner) and _valid_focus_target(current_owner):
+		# A restyle or rescale re-runs this on the same screen (every Settings
+		# change re-applies the profile). The player's control keeps focus and
+		# stays in view; jumping to the screen's default target scrolled the
+		# list away from the option just changed.
+		var owner_scroll := _menu_scroll_for_current_screen()
+		if owner_scroll != null:
+			call_deferred("_ensure_menu_focus_visible", owner_scroll)
+		return
 	var target = _screen_last_focus.get(_current_screen)
 	if not _valid_focus_target(target):
 		target = _screen_focus_targets.get(_current_screen)
@@ -1407,7 +1549,7 @@ func layout_contract_snapshot() -> Dictionary:
 		"live_cockpit": _live_cockpit.deterministic_snapshot() if _live_cockpit != null else {},
 		"piece_module_rect": _control_rect(_live_4d_piece_module),
 		"view_module_rect": _control_rect(_live_4d_view_module),
-		"piece_state_module_rect": _control_rect(_live_4d_state_module),
+		"piece_state_module_rect": _control_rect(_piece_state_module),
 		"view_control_strip": _live_view_control_strip.deterministic_snapshot() if _live_view_control_strip != null else {},
 		"current_screen": _current_screen,
 		"bottom_bar_visible": _bottom_panel.visible if _bottom_panel != null else false,
@@ -1448,6 +1590,7 @@ func layout_contract_snapshot() -> Dictionary:
 		"live_view_actions_rect": _control_rect(_live_view_actions),
 		"quick_settings_button_rect": _control_rect(_quick_settings_button),
 		"grid_toggle_button_rect": _control_rect(_grid_toggle_button),
+		"cells_opacity_button_rect": _control_rect(_cells_opacity_button),
 		"designer_button_rect": _control_rect(_designer_button),
 		"top_summary_panel_rect": _control_rect(_summary_label.get_parent().get_parent() if _summary_label != null else null),
 		"view_action_menu_visible": _camera_view_action_menu.visible if _camera_view_action_menu != null else false,
@@ -1518,6 +1661,10 @@ func capture_layout_observation() -> Dictionary:
 	}
 
 
+func install_p4_slice_inspector(inspector: Control, renderer: TraceSceneRenderer, camera: Camera3D) -> void:
+	inspector.attach(_game_viewport_container, renderer, camera)
+
+
 func game_viewport_render_delta(root_delta: Vector2) -> Vector2:
 	if _game_viewport_container == null:
 		return Vector2.ZERO
@@ -1537,6 +1684,10 @@ func game_viewport_global_rect() -> Rect2:
 
 func set_live_keyboard_capture(enabled: bool) -> void:
 	_set_focus_mode_recursive(_viewer_screen, Control.FOCUS_NONE if enabled else Control.FOCUS_ALL)
+	# The compact disclosure is the only keyboard route to the full details
+	# while gameplay owns the other cockpit controls.
+	if _cockpit_details_button != null:
+		_cockpit_details_button.focus_mode = Control.FOCUS_ALL
 	var viewport := get_viewport()
 	if enabled and viewport != null:
 		var focus_owner := viewport.gui_get_focus_owner()
@@ -1550,6 +1701,7 @@ func apply_shell_settings() -> void:
 		return
 	_applying_initial_settings = true
 	_settings_panel.apply_initial_settings()
+	_apply_cockpit_layout(str(_settings_store.value("display.cockpit_layout")))
 	_applying_initial_settings = false
 	_shell_settings_applied = true
 	presentation_profile_changed.emit(_profile_from_store())
@@ -1593,11 +1745,24 @@ func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool
 	)
 	_camera_invert_y = bool(profile.value("camera.invert_y"))
 	_grid_mode = GridDisplayMode.from_value(profile.value("display.grid_mode"))
-	set_display_mode(str(profile.value("theme.name")))
-	_apply_ui_scale(str(profile.value("display.ui_scale")))
+	# Restyling the whole shell costs hundreds of milliseconds, and every
+	# Settings slider tick arrives here. Only the theme, UI scale and contrast
+	# change the shell's styling, so skip the restyle when none of them moved.
+	var style_key := "%s|%s|%s" % [
+		ReplayVisuals.normalize_display_mode(str(profile.value("theme.name"))),
+		str(profile.value("display.ui_scale")),
+		_accessibility_policy.is_high_contrast_enabled(),
+	]
+	var restyle := style_key != _applied_presentation_style_key
+	if restyle:
+		set_display_mode(str(profile.value("theme.name")))
+		_apply_ui_scale(str(profile.value("display.ui_scale")))
 	_apply_hud_density(str(profile.value("display.hud_density")))
 	_style_manager.set_high_contrast_enabled(_accessibility_policy.is_high_contrast_enabled())
-	_apply_shell_style()
+	_apply_cockpit_brightness()
+	if restyle:
+		_apply_shell_style()
+		_applied_presentation_style_key = style_key
 	_set_keyboard_hints_visible(_keyboard_hints_visible)
 	_set_onboarding_visible(bool(profile.value("interface.show_onboarding")))
 	_set_layout_bounds_visible(bool(profile.value("diagnostics.show_layout_bounds")))
@@ -1620,6 +1785,9 @@ func presentation_preferences_snapshot() -> Dictionary:
 func _wire_settings_panel(panel: SettingsPanel) -> void:
 	panel.setting_changed.connect(func(setting_id: String, value) -> void:
 		_sync_setting_controls(panel, setting_id)
+		if setting_id == "display.cockpit_layout":
+			_apply_cockpit_layout(str(value))
+			return
 		if not _applying_initial_settings:
 			_emit_runtime_parameter_change(setting_id, value)
 	)
@@ -1679,6 +1847,7 @@ func _wire_settings_panel(panel: SettingsPanel) -> void:
 	)
 	panel.settings_reset.connect(func() -> void:
 		_sync_all_setting_controls(panel)
+		_apply_cockpit_layout(str(_settings_store.value("display.cockpit_layout")))
 		presentation_profile_changed.emit(_profile_from_store())
 	)
 
@@ -1699,10 +1868,29 @@ func _set_persistent_setting(setting_id: String, value) -> void:
 	var changed: bool = _settings_store != null and _settings_store.set_value(setting_id, value)
 	if changed:
 		_sync_all_setting_controls()
+	if setting_id.begins_with("audio."):
+		if changed:
+			_active_presentation_profile = _active_presentation_profile.with_overrides(audio_profile_values()) if _active_presentation_profile != null else _profile_from_store()
+			audio_settings_changed.emit(audio_preferences())
+		return
 	if setting_id == "interface.show_onboarding":
 		_set_onboarding_visible(bool(_settings_store.value(setting_id)))
 	if changed or presentation_profile().value(setting_id) != value:
 		_emit_runtime_parameter_change(setting_id, value)
+
+
+func audio_preferences() -> Dictionary:
+	if _settings_store == null: return {}
+	return {"master_volume": _settings_store.value("audio.master_volume"),
+		"sfx_volume": _settings_store.value("audio.sfx_volume"),
+		"mute": _settings_store.value("audio.mute")}
+
+
+func audio_profile_values() -> Dictionary:
+	var values: Dictionary = {}
+	for key in audio_preferences():
+		values["audio." + key] = audio_preferences()[key]
+	return values
 
 
 func _emit_runtime_parameter_change(setting_id: String, value) -> void:
@@ -1710,6 +1898,14 @@ func _emit_runtime_parameter_change(setting_id: String, value) -> void:
 		_presentation_designer.synchronize_runtime_parameter(setting_id, value)
 	else:
 		presentation_profile_changed.emit(presentation_profile().with_overrides({setting_id: value}))
+
+
+func set_waiting_to_start(waiting: bool) -> void:
+	if _waiting_to_start == waiting:
+		return
+	_waiting_to_start = waiting
+	_restart_game_button.set_meta("semantic_role", "action_button" if waiting else "")
+	_style_applier.apply_to_tree(_restart_game_button, _style_manager)
 
 
 func _update_live_status_strip(mode_label: String, state_label: String, reason: String, mode: String) -> void:
@@ -1726,11 +1922,16 @@ func _update_live_status_strip(mode_label: String, state_label: String, reason: 
 		_restart_game_button.visible = not _active_live_mode.is_empty()
 		_restart_game_button.text = "Play Again" if state_label == "Game Over" else "Restart Game"
 		_restart_game_button.tooltip_text = "Start the same setup again immediately" if state_label == "Game Over" else "Restart the current game with the same setup"
+		if _waiting_to_start:
+			_restart_game_button.text = "Start · Enter"
+			_restart_game_button.tooltip_text = "Start the game"
 
 
 # Pause flags come from the app; the guide is HUD-owned and suspends elapsed
 # time (onboarding_suspends_live_gameplay), so "Running" must exclude it too.
 func _live_state_label(game_over: bool, paused: bool) -> String:
+	if _waiting_to_start:
+		return "Ready"
 	if game_over:
 		return "Game Over"
 	if paused:
@@ -1741,6 +1942,7 @@ func _live_state_label(game_over: bool, paused: bool) -> String:
 
 
 func _apply_live_state_badge(state_label: String, reason: String) -> void:
+	_update_game_over_banner(state_label, reason)
 	if _top_state_badge_label == null:
 		return
 	_top_state_badge_label.text = _status_badge_text(state_label, reason)
@@ -1752,6 +1954,31 @@ func _apply_live_state_badge(state_label: String, reason: String) -> void:
 		_:
 			_top_state_badge_label.theme_type_variation = "StatusAccentLabel"
 	_style_applier.apply_to_tree(_top_state_badge_label, _style_manager)
+
+
+func _update_game_over_banner(state_label: String, reason: String) -> void:
+	if _game_over_banner == null:
+		return
+	if state_label != "Game Over" or _active_live_mode.is_empty():
+		_game_over_banner.hide_banner()
+		return
+	var reset_action := "live_reset"
+	if _active_live_mode == GameSetupSpecScript.MODE_3D:
+		reset_action = "live_3d_reset"
+	elif _active_live_mode == GameSetupSpecScript.MODE_4D:
+		reset_action = "live_4d_reset"
+	_game_over_banner.show_game_over(
+		_game_over_summary(_last_live_summary_snapshot),
+		"%s or Play Again starts a new game" % LiveInputContractScript.display_key(reset_action))
+
+
+func _game_over_summary(snapshot: Dictionary) -> String:
+	return "Score %d · %s %d" % [int(snapshot.get("score", 0)), _clear_name(int(snapshot.get("dimension", 2))), int(snapshot.get("lines", 0))]
+
+
+# What a completed layer is called in each mode; shared by the cockpit stat and the banner.
+static func _clear_name(dimension: int) -> String:
+	return {2: "Lines", 3: "Planes", 4: "Hyperplanes"}.get(dimension, "Clears")
 
 
 # Showing or hiding the guide changes whether gravity advances without any
@@ -1774,9 +2001,26 @@ func _refresh_live_state_display() -> void:
 
 
 func _update_live_gameplay_summary(snapshot: Dictionary, mode_label: String, paused: bool) -> void:
+	if _cockpit_footer.visible and not _explorer_cockpit.active:
+		var dimension := int(snapshot.get("dimension", 2))
+		var clear_name: String = _clear_name(dimension)
+		var state := _live_state_label(bool(snapshot.get("game_over", false)), paused)
+		_cockpit_status.text = "Active: Play %dD · %s · Objective: Clear %s" % [dimension, state, clear_name.to_lower()]
+		_cockpit_stat_labels[0].text = str(int(snapshot.get("score", 0)))
+		_cockpit_clears_title.text = clear_name
+		_cockpit_stat_labels[1].text = str(int(snapshot.get("lines", 0)))
+		_cockpit_stat_labels[2].text = str(int(snapshot.get("speed_level", snapshot.get("initial_speed_level", 1))))
+		_cockpit_mode_title.text = "%dD · %s" % [dimension, GameSetupSpecScript.format_shape(snapshot.get("board_shape", []))]
 	_last_live_summary_snapshot = snapshot
 	_last_live_mode_label = mode_label
+	# The status strip shows the banner before this summary lands; keep its
+	# score on the snapshot that ended the game.
+	if _game_over_banner != null and _game_over_banner.visible:
+		_game_over_banner.set_summary(_game_over_summary(snapshot))
 	if _summary_label != null:
+		if _waiting_to_start:
+			_summary_label.text = "Play · %dD" % int(snapshot.get("dimension", 2))
+			return
 		_summary_label.text = live_gameplay_summary_text(
 			snapshot,
 			mode_label,
@@ -1889,12 +2133,22 @@ static func _live_feedback_short(snapshot: Dictionary, paused: bool, guide_open:
 	return "GUIDE" if guide_open else "PLAYING"
 
 
+func _apply_cockpit_padding(live_mode: bool) -> void:
+	_apply_safe_area_insets()
+	if _viewport_inner != null:
+		var padding := ReplayVisuals.LIVE_VIEWPORT_FRAME_PADDING if live_mode else ReplayVisuals.VIEWPORT_FRAME_PADDING
+		# The game frame already supplies the well padding.
+		if _uses_stacked_footer():
+			padding = 0
+		for edge in ["left", "top", "right", "bottom"]:
+			_viewport_inner.add_theme_constant_override("margin_" + edge, padding)
+
+
 func _set_live_declutter_mode(live_mode: bool) -> void:
+	_set_game_cockpit_visible(live_mode and not _design_affordances_enabled)
+	_apply_cockpit_padding(live_mode)
 	if _top_bar != null:
 		_top_bar.custom_minimum_size.y = ReplayVisuals.LIVE_TOP_BAR_HEIGHT if live_mode else ReplayVisuals.TOP_BAR_HEIGHT
-	if _viewport_inner != null:
-		for edge in ["left", "top", "right", "bottom"]:
-			_viewport_inner.add_theme_constant_override("margin_" + edge, ReplayVisuals.LIVE_VIEWPORT_FRAME_PADDING if live_mode else ReplayVisuals.VIEWPORT_FRAME_PADDING)
 	if _viewer_nav != null:
 		_viewer_nav.custom_minimum_size = Vector2(430 if live_mode else 270, ReplayVisuals.LIVE_TOP_BAR_HEIGHT if live_mode else ReplayVisuals.TOP_BAR_HEIGHT)
 	if _viewer_nav_label != null:
@@ -1968,6 +2222,8 @@ func _set_live_declutter_mode(live_mode: bool) -> void:
 	if not live_mode:
 		_active_live_mode = ""
 		_live_interaction_owns_input = false
+		if _game_over_banner != null:
+			_game_over_banner.hide_banner()
 
 
 func set_next_piece_preview(preview: Dictionary) -> bool:
@@ -1989,7 +2245,6 @@ func set_live_4d_basis_snapshot(snapshot: Dictionary) -> void:
 	if _basis_indicator_label != null:
 		_basis_indicator_label.text = str(snapshot.get("text", "View: +X · +Y · +Z\nSlice: +W · Gravity: Y down"))
 	if _inspector_hint_panel != null and _active_live_mode == GameSetupSpecScript.MODE_4D:
-		_inspector_hint_panel.set_meta("hint_cache_key", "")
 		_update_control_hint_panel(_inspector_hint_panel, "live_4d", _live_4d_game_over, "")
 	_refresh_piece_control_strip()
 	_render_onboarding()
@@ -1998,11 +2253,21 @@ func set_live_4d_basis_snapshot(snapshot: Dictionary) -> void:
 func _render_onboarding() -> void:
 	if _onboarding_panel != null:
 		_onboarding_panel.render(_onboarding_model.snapshot())
+		if _waiting_to_start:
+			_onboarding_panel.hide()
 	_refresh_live_state_display()
+	onboarding_suspension_changed.emit()
 
 
 func onboarding_snapshot() -> Dictionary:
 	return _onboarding_model.snapshot()
+
+
+# The app reports player-initiated shell actions here; a guide step that
+# teaches them advances, and finishing the last step releases suspended play.
+func note_onboarding_action(action: String) -> void:
+	if _onboarding_model.consume_action(action):
+		_render_onboarding()
 
 
 func onboarding_suspends_live_gameplay() -> bool:
@@ -2090,15 +2355,13 @@ func _move_right_column_child(node: Node, index: int) -> void:
 func _status_badge_text(state_label: String, reason: String) -> String:
 	if state_label == "Game Over":
 		return "[ GAME OVER ] %s" % _game_over_reason_label(reason)
+	if state_label == "Ready":
+		return "[ READY ]"
 	if state_label == "Paused":
 		return "[ PAUSED ]"
 	if state_label == "Guide":
 		return "[ GUIDE ] Gravity paused"
 	return "[ RUNNING ]"
-
-
-static func game_over_reason_label(reason: String) -> String:
-	return _game_over_reason_label(reason)
 
 
 static func _game_over_reason_label(reason: String) -> String:
@@ -2161,6 +2424,18 @@ func _set_keyboard_hints_visible(visible: bool) -> void:
 		_controls_header.visible = visible and (_active_live_mode.is_empty() or _hud_density != "compact")
 	if _help_panel != null and not visible:
 		_help_panel.visible = false
+	# The game's key and view legends live in the cockpit deck; re-apply the deck
+	# so they follow the switch and the board takes or returns their room.
+	if _live_4d_deck != null and not _active_live_mode.is_empty():
+		_set_live_4d_deck_active(true)
+		_apply_responsive_layout()
+
+
+# Show Help and Control Hints owns the optional key and view legends of a game
+# (accessibility spec, section 15). NEXT/HOLD, buttons and navigation never depend on it,
+# and the Explorer keeps its panel: there the view helper holds its action buttons.
+func _cockpit_legends_visible() -> bool:
+	return _keyboard_hints_visible or _explorer_cockpit.active
 
 
 func _apply_accessibility_settings() -> void:
@@ -2172,7 +2447,9 @@ func _apply_accessibility_settings() -> void:
 		bool(_settings_store.value("accessibility.show_help_hints"))
 	)
 	_keyboard_hints_visible = _accessibility_policy.should_show_help_hints()
+	_applied_presentation_style_key = ""
 	_style_manager.set_high_contrast_enabled(_accessibility_policy.is_high_contrast_enabled())
+	_apply_cockpit_brightness()
 	_apply_shell_style()
 	_set_keyboard_hints_visible(_keyboard_hints_visible)
 	var snapshot := _accessibility_policy.deterministic_snapshot()
@@ -2181,6 +2458,7 @@ func _apply_accessibility_settings() -> void:
 
 
 func _apply_ui_scale(scale_id: String) -> void:
+	_applied_presentation_style_key = ""
 	_ui_scale_factor = ShellPresentationPreferencesScript.ui_scale_factor(scale_id)
 	ThemeDB.fallback_base_scale = _ui_scale_factor
 	if theme != null:
@@ -2210,11 +2488,11 @@ func _apply_hud_density(density: String) -> void:
 			_hud_density,
 			_active_live_mode,
 			LiveInputContractScript,
-			LiveViewControlStripScript.LAYOUT_WIDE if _active_live_mode == GameSetupSpecScript.MODE_4D and not _practice_active else LiveViewControlStripScript.LAYOUT_GRID,
-			_practice_active
+			LiveViewControlStripScript.LAYOUT_WIDE if _active_live_mode == GameSetupSpecScript.MODE_4D and not _explorer_cockpit.active else LiveViewControlStripScript.LAYOUT_GRID,
+			_explorer_cockpit.active
 		)
-		_live_view_control_strip.set_detached_layout(_practice_active)
-		_live_view_control_strip.set_fit_to_content(_practice_active)
+		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
+		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
 		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
 	_set_live_inspector_density(_bottom_panel != null and not _bottom_panel.visible)
 	_update_live_view_action_labels()
@@ -2241,6 +2519,45 @@ func _toggle_grid_visibility() -> void:
 	grid_mode_changed.emit(_grid_mode)
 
 
+func locked_cell_opacity() -> float:
+	return float(presentation_profile().value(_display_controls.setting_id))
+
+
+# The DISPLAY row's Cells button walks the configured presets from most to
+# least opaque; the live keys nudge by the registry step. Both go through the
+# same persistent-setting path as the Settings slider, so Settings, the
+# Designer and the renderer all see one value. Gameplay state is untouched.
+func cycle_locked_cell_opacity() -> void:
+	if _display_controls == null or not _display_controls.is_usable():
+		return
+	_apply_locked_cell_opacity(_display_controls.next_preset_value(locked_cell_opacity()))
+
+
+func step_locked_cell_opacity(direction: int) -> bool:
+	if _display_controls == null or not _display_controls.is_usable():
+		return false
+	var current := locked_cell_opacity()
+	var target := _display_controls.stepped_value(current, direction)
+	if is_equal_approx(target, current):
+		return false
+	_apply_locked_cell_opacity(target)
+	return true
+
+
+func _apply_locked_cell_opacity(value: float) -> void:
+	_set_persistent_setting(_display_controls.setting_id, value)
+	_update_live_view_action_labels()
+
+
+func _locked_cell_opacity_tooltip() -> String:
+	if _display_controls == null or not _display_controls.is_usable():
+		return ""
+	var names: Array = _display_controls.presets.map(func(preset): return str(preset.label))
+	return "Locked-cell opacity: cycle %s · %s make locked cells more / less see-through" % [
+		" → ".join(names),
+		LiveInputContractScript.pair_display("live_locked_opacity_down", "live_locked_opacity_up")]
+
+
 func _update_live_view_action_labels() -> void:
 	if _comparison_toggle_button != null and _presentation_designer != null:
 		_comparison_toggle_button.visible = _design_affordances_enabled and _presentation_designer.comparison.ready()
@@ -2250,6 +2567,8 @@ func _update_live_view_action_labels() -> void:
 		_quick_settings_button.text = "Hide Quick Settings" if _hud_density == "detailed" else "Show Quick Settings"
 	if _grid_toggle_button != null:
 		_grid_toggle_button.text = "Grid: %s" % GridDisplayMode.to_value(_grid_mode).capitalize()
+	if _cells_opacity_button != null and _display_controls != null and _display_controls.is_usable():
+		_cells_opacity_button.text = _display_controls.button_text(locked_cell_opacity())
 	if _designer_button != null:
 		var designer_state := _presentation_designer.state() if _presentation_designer != null else "hidden"
 		_designer_button.text = "Designer: %s" % ("Open" if designer_state == "hidden" else designer_state.capitalize())
@@ -2397,6 +2716,9 @@ func _build_layout() -> void:
 	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.custom_minimum_size = ReplayVisuals.supported_shell_minimum_size()
+	# The cockpit and its status row stack here. A theme's own box spacing must
+	# not take height from the board, so the gap is fixed across themes.
+	outer.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
 	_viewer_screen.add_child(outer)
 	_live_cockpit = LiveCockpitScript.new()
 	outer.add_child(_live_cockpit)
@@ -2407,6 +2729,7 @@ func _build_layout() -> void:
 	top_bar.custom_minimum_size = Vector2(0, ReplayVisuals.TOP_BAR_HEIGHT)
 	top_bar.add_theme_constant_override("separation", ReplayVisuals.PANEL_GAP)
 	_live_cockpit.header_slot.add_child(top_bar)
+	_build_game_cockpit_chrome(outer)
 	top_bar.minimum_size_changed.connect(func() -> void: call_deferred("_apply_responsive_layout"))
 
 	var viewer_nav := VBoxContainer.new()
@@ -2616,6 +2939,7 @@ func _build_layout() -> void:
 	)
 	live_actions.add_child(_change_setup_button)
 	top_summary_box.add_child(live_actions)
+	_legacy_actions = live_actions
 
 	_authority_panel = PanelContainer.new()
 	_authority_panel.name = "AuthorityPanel"
@@ -2640,6 +2964,7 @@ func _build_layout() -> void:
 
 	var body := HBoxContainer.new()
 	_body_container = body
+	_live_cockpit.set_game_chrome(body, _cockpit_footer)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.custom_minimum_size = Vector2(ReplayVisuals.BODY_MIN_WIDTH, ReplayVisuals.BODY_MIN_HEIGHT)
@@ -2711,6 +3036,8 @@ func _build_layout() -> void:
 	_game_viewport.size = Vector2i(ReplayVisuals.GAME_AREA_MIN_WIDTH, 240)
 	_game_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_game_viewport_container.attach(_game_viewport)
+	_game_over_banner = LiveGameOverBannerScript.new()
+	_game_viewport_container.add_child(_game_over_banner)
 	_game_viewport.size_changed.connect(_publish_game_viewport_geometry, CONNECT_DEFERRED)
 	_game_viewport_container.visibility_changed.connect(_publish_game_viewport_geometry, CONNECT_DEFERRED)
 
@@ -2818,6 +3145,7 @@ func _build_layout() -> void:
 	_right_column.add_child(_inspector_hint_panel)
 	_onboarding_panel = LiveOnboardingPanelScript.new()
 	_onboarding_panel.visible = false
+	_live_cockpit.set_game_guide(_onboarding_panel)
 	_onboarding_panel.dismiss_requested.connect(func() -> void:
 		_set_persistent_setting("interface.show_onboarding", false)
 	)
@@ -2846,6 +3174,8 @@ func _build_layout() -> void:
 	_right_column.add_child(_piece_control_strip)
 	_live_view_control_strip = LiveViewControlStripScript.new()
 	_live_view_control_strip.requested.connect(func(action: String) -> void: practice_requested.emit(action))
+	_live_view_control_strip.expanded_changed.connect(func(expanded: bool) -> void:
+		_view_expanded[_view_disclosure_context()] = expanded)
 	_right_column.add_child(_live_view_control_strip)
 	_basis_panel = _build_basis_panel()
 	_basis_panel.visible = false
@@ -2872,7 +3202,8 @@ func _build_layout() -> void:
 	_live_4d_deck = _live_cockpit.control_deck
 	_live_4d_piece_module = _live_cockpit.piece_controls
 	_live_4d_view_module = _live_cockpit.view_controls
-	_live_4d_state_module = _live_cockpit.piece_state
+	_piece_state_module = _live_cockpit.piece_state
+	_explorer_cockpit.requested.connect(func(action: String) -> void: practice_requested.emit(action))
 
 	var bottom_panel := PanelContainer.new()
 	_bottom_panel = bottom_panel
@@ -2955,7 +3286,7 @@ func _build_layout() -> void:
 	control_group.add_child(geometry_toggle)
 
 	_replay_note = Label.new()
-	_replay_note.text = "Replay shell only. Instrument is the product display default; Godot does not implement gameplay."
+	_replay_note.text = "Replay shell only. Luminous is the product display default; Godot does not implement gameplay."
 	_replay_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_replay_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_replay_note.theme_type_variation = "SecondaryLabel"
@@ -3090,6 +3421,10 @@ func _make_menu_surface(screen: Control, scroll_name: String) -> PanelContainer:
 	panel.name = "%sPanel" % scroll_name
 	surround.add_child(panel)
 	if main_menu:
+		# The main menu card is as wide as its widest line and as tall as its
+		# list, centred in the window, rather than stretched to fill it.
+		panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		scroll.resized.connect(func() -> void: call_deferred("_fit_main_menu"))
 		# Showing the menu resizes nothing, so it must fit when it appears.
 		scroll.visibility_changed.connect(func() -> void: call_deferred("_fit_main_menu"))
@@ -3105,6 +3440,239 @@ func _make_menu_surface(screen: Control, scroll_name: String) -> PanelContainer:
 					child.add_theme_constant_override("margin_%s" % side, padding)
 	)
 	return panel
+
+
+func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
+	_cockpit_nav = PanelContainer.new()
+	_cockpit_nav.name = "CockpitNavigation"
+	_cockpit_nav.theme_type_variation = "ViewportFrame"
+	_cockpit_nav.set_meta("shell_chrome", true)
+	_cockpit_nav.hide()
+	_live_cockpit.header_slot.add_child(_cockpit_nav)
+	var nav := HFlowContainer.new()
+	nav.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
+	_cockpit_nav.add_child(nav)
+	var brand := Label.new()
+	brand.name = "CockpitBrandTitle"
+	brand.text = "Tet4D"
+	brand.theme_type_variation = "AccentLabel"
+	nav.add_child(brand)
+	_cockpit_play = _cockpit_button(nav, "Play", func() -> void:
+		if _explorer_cockpit.active:
+			_request_cockpit_dimension(_active_live_mode.trim_prefix("live_").trim_suffix("d").to_int(), false))
+	_cockpit_explore = _cockpit_button(nav, "Explore", func() -> void:
+		if not _explorer_cockpit.active:
+			_request_cockpit_dimension(_active_live_mode.trim_prefix("live_").trim_suffix("d").to_int(), true))
+	_cockpit_button(nav, "Settings", _open_cockpit_screen.bind(SCREEN_SETTINGS))
+	_cockpit_button(nav, "Help", _open_cockpit_screen.bind(SCREEN_CONTROLS))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nav.add_child(gap)
+	var dimensions := HBoxContainer.new()
+	nav.add_child(dimensions)
+	for dimension in [2, 3, 4]:
+		var button := _cockpit_button(dimensions, "%dD" % dimension, func() -> void:
+			_request_cockpit_dimension(dimension, _explorer_cockpit.active))
+		_cockpit_dimensions.append(button)
+	dimensions.size_flags_horizontal = Control.SIZE_SHRINK_END
+	for button in [_cockpit_play, _cockpit_explore] + _cockpit_dimensions:
+		button.toggle_mode = true
+
+	_cockpit_stats = PanelContainer.new()
+	_cockpit_stats.name = "CockpitStats"
+	_cockpit_stats.theme_type_variation = "ViewportFrame"
+	var stats := BoxContainer.new()
+	stats.vertical = true
+	_cockpit_stat_row = stats
+	stats.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_2)
+	_cockpit_stats.add_child(stats)
+	_cockpit_mode_title = Label.new()
+	_cockpit_mode_title.name = "CockpitModeTitle"
+	_cockpit_mode_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cockpit_mode_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_cockpit_mode_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_cockpit_mode_title.hide()
+	stats.add_child(_cockpit_mode_title)
+	for title in ["Score", "Lines", "Level"]:
+		if title != "Score":
+			var divider := ColorRect.new()
+			divider.name = "CockpitStatDivider"
+			divider.custom_minimum_size = Vector2.ONE * GraphicalLanguageConfigScript.number("cockpit.stat_divider_thickness")
+			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			stats.add_child(divider)
+			_cockpit_stat_dividers.append(divider)
+		var stat := BoxContainer.new()
+		stat.vertical = true
+		_cockpit_stat_cells.append(stat)
+		stat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stat.add_theme_constant_override("separation", 0)
+		stats.add_child(stat)
+		var caption := Label.new()
+		caption.text = title
+		caption.theme_type_variation = "SecondaryLabel"
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		stat.add_child(caption)
+		if title == "Lines":
+			_cockpit_clears_title = caption
+		var value := Label.new()
+		value.name = "CockpitStatTitle"
+		value.text = "0"
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		stat.add_child(value)
+		_cockpit_stat_labels.append(value)
+	_live_cockpit.piece_state.add_child(_cockpit_stats)
+	_cockpit_stats.hide()
+
+	_cockpit_footer = PanelContainer.new()
+	_cockpit_footer.name = "CockpitStatusFooter"
+	_cockpit_footer.theme_type_variation = "ViewportFrame"
+	_cockpit_footer.set_meta("shell_chrome", true)
+	_cockpit_footer.hide()
+	outer.add_child(_cockpit_footer)
+	var footer := HFlowContainer.new()
+	_cockpit_footer.add_child(footer)
+	_cockpit_status = Label.new()
+	_cockpit_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cockpit_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	footer.add_child(_cockpit_status)
+	_cockpit_details_dialog = AcceptDialog.new()
+	_cockpit_details_dialog.title = "Game Details"
+	add_child(_cockpit_details_dialog)
+	_cockpit_details_button = _cockpit_button(footer, "Details", _show_cockpit_details)
+	_cockpit_details_button.hide()
+	# Locked-cell opacity applies only in live play, so its button lives only
+	# in the game footer, which is hidden wherever the game cockpit is. It keeps
+	# the footer's plain button style: the taller action-button style, or a
+	# copy in the Replay/Designer DISPLAY row, costs the board its accepted
+	# allocation (Stage 58B, Stage 56G guided 4D).
+	_cells_opacity_button = _cockpit_button(footer, "", cycle_locked_cell_opacity)
+	_cells_opacity_button.name = "LockedCellOpacityToggle"
+	_cells_opacity_button.tooltip_text = _locked_cell_opacity_tooltip()
+	_cockpit_actions = footer
+
+
+func _show_cockpit_details() -> void:
+	_cockpit_details_dialog.dialog_text = "%s\n%s" % [_cockpit_mode_title.text, _cockpit_status.text]
+	_cockpit_details_dialog.popup_centered()
+
+
+func uses_compact_slice_labels() -> bool:
+	return _cockpit_nav != null and _cockpit_nav.visible and _cockpit_layout == "concept_b" \
+		and _active_live_mode == GameSetupSpecScript.MODE_4D and not _explorer_cockpit.active \
+		and apparent_layout_size().x < LiveCockpitScript.NARROW_MIN_WIDTH
+
+
+func _cockpit_button(parent: Container, label: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+
+func _open_cockpit_screen(screen: String) -> void:
+	# Read the game before main_menu_requested lets the app leave it.
+	var game_mode := _active_live_mode if _current_screen == SCREEN_VIEWER and not _explorer_cockpit.active else ""
+	if _current_screen == SCREEN_VIEWER and _explorer_cockpit.active and _active_live_mode == "live_4d":
+		game_mode = "explore_4d"
+	main_menu_requested.emit()
+	if screen == SCREEN_CONTROLS:
+		_controls_help_scope_next = game_mode
+	show_screen(screen)
+
+
+func _request_cockpit_dimension(dimension: int, explore: bool) -> void:
+	if explore:
+		practice_requested.emit("dimension_%d" % dimension)
+	elif _explorer_cockpit.active or _active_live_mode != "live_%dd" % dimension:
+		var play_signals := {2: live_2d_requested, 3: live_3d_requested, 4: live_4d_requested}
+		play_signals[dimension].emit()
+	_update_cockpit_navigation()
+
+
+func _apply_cockpit_brightness() -> void:
+	if _cockpit_nav == null:
+		return
+	var live_play := _cockpit_nav.visible and not _explorer_cockpit.active and not _accessibility_policy.is_high_contrast_enabled()
+	var tiers := {
+		"helper": [_piece_control_strip],
+		"preview": [_piece_preview_row],
+		"chrome": [_cockpit_nav, _cockpit_stats, _cockpit_footer],
+	}
+	for tier in tiers:
+		var value := GraphicalLanguageConfigScript.number("cockpit.brightness.%s" % tier) if live_play else 1.0
+		for surface in tiers[tier]:
+			surface.modulate = Color(value, value, value)
+		if tier == "preview":
+			for panel in [_next_piece_panel, _hold_piece_panel]:
+				panel.set_caption_gain(1.0 / value)
+
+
+func _set_game_cockpit_visible(visible_in_game: bool) -> void:
+	_cockpit_nav.visible = visible_in_game
+	_cockpit_footer.visible = visible_in_game
+	_apply_cockpit_brightness()
+	_top_bar.visible = not visible_in_game
+	if visible_in_game != _game_area.has_meta("cockpit_frame_padding"):
+		if visible_in_game:
+			_game_area.set_meta("cockpit_frame_padding", GraphicalLanguageConfigScript.integer("cockpit.board.frame_padding"))
+		else:
+			_game_area.remove_meta("cockpit_frame_padding")
+		if _style_manager != null:
+			_style_applier.apply_panel(_game_area, _style_manager)
+	var host: Container = _cockpit_actions if visible_in_game else _legacy_actions
+	for button in [_restart_game_button, _new_random_game_button, _change_setup_button]:
+		if button.get_parent() != host:
+			button.reparent(host, false)
+	_update_cockpit_navigation()
+
+
+func _apply_cockpit_layout(layout: String) -> void:
+	var chosen := "concept_b" if layout == "concept_b" else "concept_a"
+	if chosen == _cockpit_layout:
+		return
+	_cockpit_layout = chosen
+	_apply_cockpit_padding(not _active_live_mode.is_empty())
+	var header_stats := chosen == "concept_b" and not _design_affordances_enabled
+	var target: Control = _live_cockpit.header_slot if header_stats else _piece_state_module
+	if _cockpit_stats.get_parent() != target:
+		_cockpit_stats.reparent(target, false)
+		if header_stats:
+			target.move_child(_cockpit_stats, _cockpit_nav.get_index() + 1)
+	_cockpit_stat_row.vertical = not header_stats and not _compact_cockpit_legend
+	_cockpit_mode_title.visible = header_stats
+	if not _active_live_mode.is_empty():
+		_refresh_piece_control_strip()
+		_set_live_4d_deck_active(true)
+		_apply_responsive_layout()
+
+
+func _update_cockpit_navigation() -> void:
+	for divider in _cockpit_stat_dividers:
+		divider.color = _style_manager.get_color(ShellStyleRolesScript.GRID_MINOR)
+	_hold_piece_panel.set_show_empty_slot(_cockpit_nav.visible)
+	_cockpit_stats.visible = _cockpit_nav.visible and not _explorer_cockpit.active
+	_refresh_view_disclosure()
+	_cockpit_play.set_pressed_no_signal(not _explorer_cockpit.active)
+	_cockpit_explore.set_pressed_no_signal(_explorer_cockpit.active)
+	for index in range(_cockpit_dimensions.size()):
+		_cockpit_dimensions[index].set_pressed_no_signal(_active_live_mode == "live_%dd" % (index + 2))
+
+
+# The game shows the View toggle in the view panel's header wherever camera
+# controls exist: 3D and 4D, in Play and Explore. The Designer keeps its
+# always-open authoring deck.
+func _refresh_view_disclosure() -> void:
+	if _live_view_control_strip == null:
+		return
+	var collapsible := not _design_affordances_enabled and _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+	_live_view_control_strip.set_collapsible(collapsible)
+	_live_view_control_strip.set_expanded(bool(_view_expanded[_view_disclosure_context()]) if collapsible else true)
+
+
+func _view_disclosure_context() -> String:
+	return "explore" if _explorer_cockpit != null and _explorer_cockpit.active else "play"
 
 
 func _build_main_menu_screen(screen: Control) -> void:
@@ -3134,6 +3702,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 	layout.add_child(title)
 	var subtitle := Label.new()
 	subtitle.name = "MainMenuSubtitle"
+	_main_menu_subtitle = subtitle
 	subtitle.text = "A geometry instrument across two, three, and four dimensions."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.theme_type_variation = "SecondaryLabel"
@@ -3194,11 +3763,12 @@ func _build_main_menu_screen(screen: Control) -> void:
 		show_screen(SCREEN_SETTINGS)
 	)
 	layout.add_child(settings_button)
-	var advanced_button := _make_command_card("Advanced / Diagnostics", "Replay traces and inspect development diagnostics", "D")
+	var advanced_button := _make_command_card("Advanced / Diagnostics", ADVANCED_MENU_DESCRIPTION_DESIGNER, "D")
 	advanced_button.pressed.connect(func() -> void:
 		show_screen(SCREEN_ADVANCED)
 	)
 	layout.add_child(advanced_button)
+	_main_menu_advanced_button = advanced_button
 	var quit_button := _make_command_card("Quit", "Close the Godot product shell", "Esc")
 	quit_button.pressed.connect(_emit_quit_requested)
 	layout.add_child(quit_button)
@@ -3207,6 +3777,11 @@ func _build_main_menu_screen(screen: Control) -> void:
 	# Every command retains its full description in the existing tooltip.
 	for command in _main_menu_focus_order:
 		command.text = command.text.get_slice("\n", 0)
+		# One line each, so a card is exactly as wide as its own text.
+		command.autowrap_mode = TextServer.AUTOWRAP_OFF
+		# Natural height too: a tall window centres the list instead of
+		# stretching every card far past its text.
+		command.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		command.custom_minimum_size.y = ShellDesignTokensScript.MENU_PRIMARY_COMMAND_MIN_HEIGHT
 	_configure_main_menu_focus()
 	_screen_focus_targets[SCREEN_MAIN_MENU] = live_button
@@ -3252,9 +3827,10 @@ func _build_advanced_screen(screen: Control) -> void:
 		show_screen(SCREEN_MAIN_MENU)
 	)
 	layout.add_child(back_button)
-	var focus_order: Array[Control] = [browser_button, diagnostics_button, back_button]
-	_configure_linear_focus(focus_order)
-	_screen_focus_targets[SCREEN_ADVANCED] = browser_button
+	_advanced_replay_button = browser_button
+	_advanced_diagnostics_button = diagnostics_button
+	_advanced_back_button = back_button
+	_apply_replay_demo_availability()
 
 
 func _build_game_setup_screen(screen: Control) -> void:
@@ -3302,7 +3878,6 @@ func _build_browser_screen(screen: Control) -> void:
 
 func _build_settings_screen(screen: Control) -> void:
 	var layout := VBoxContainer.new()
-	layout.set_meta("shell_chrome", true)
 	_fill_parent(layout)
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -3312,6 +3887,7 @@ func _build_settings_screen(screen: Control) -> void:
 	navigation.get_child(0).name = "SettingsScreenTitle"
 	layout.add_child(navigation)
 	_settings_screen_panel = SettingsPanelScript.new()
+	_settings_screen_panel.compact_typography = false
 	_settings_screen_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings_screen_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_settings_screen_panel.registry = _settings_registry
@@ -3329,7 +3905,9 @@ func _build_controls_screen(screen: Control) -> void:
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", ReplayVisuals.PANEL_GAP)
 	screen.add_child(layout)
-	layout.add_child(_screen_nav("Controls / Keyboard Hints"))
+	var nav := _screen_nav(CONTROLS_HELP_TITLE)
+	_controls_title = nav.get_child(0) as Label
+	layout.add_child(nav)
 	_controls_scroll = ScrollContainer.new()
 	_controls_scroll.name = "ControlsHelpScroll"
 	_controls_scroll.focus_mode = Control.FOCUS_ALL
@@ -3342,13 +3920,44 @@ func _build_controls_screen(screen: Control) -> void:
 	grid.add_theme_constant_override("h_separation", ReplayVisuals.PANEL_GAP)
 	grid.add_theme_constant_override("v_separation", ReplayVisuals.PANEL_GAP)
 	_controls_scroll.add_child(grid)
+	_controls_grid = grid
 	_controls_scroll.follow_focus = true
-	_controls_scroll.resized.connect(func() -> void: grid.columns = 1 if _controls_scroll.size.x < ShellDesignTokensScript.MENU_MIN_WIDTH else 2)
+	_controls_scroll.resized.connect(_fit_controls_help_columns)
 	grid.add_child(_control_mode_card("Replay", "Inspect exported traces frame by frame without moving pieces.", "replay"))
 	grid.add_child(_control_mode_card("Live Plain 2D", "Best first play mode with classic movement, rotation, and drop.", "live_2d"))
 	grid.add_child(_control_mode_card("Live Plain 3D", "Playable plain 3D with direct XY, XZ, and YZ plane rotations.", "live_3d"))
 	grid.add_child(_control_mode_card("Live Plain 4D", "Playable plain 4D with W movement, six rotation planes, and camera recovery.", "live_4d"))
+	grid.add_child(_control_mode_card("Explore 4D", "Practice 4D without gravity: the view turns in all six planes.", "explore_4d"))
 	_screen_focus_targets[SCREEN_CONTROLS] = _controls_scroll
+
+
+# One card fills the width when Help shows a single dimension; the full list
+# keeps two columns when the screen is wide enough.
+func _fit_controls_help_columns() -> void:
+	if _controls_grid == null or _controls_scroll == null:
+		return
+	var narrow := _controls_scroll.size.x < ShellDesignTokensScript.MENU_MIN_WIDTH
+	_controls_grid.columns = 1 if narrow or not _controls_help_scope.is_empty() else 2
+
+
+func _apply_controls_help_scope(game_mode: String) -> void:
+	_controls_help_scope = game_mode if _control_mode_cards.has(game_mode) else ""
+	for mode in _control_mode_cards:
+		var available: bool = str(mode) != "replay" or _design_affordances_enabled
+		(_control_mode_cards[mode] as Control).visible = available and (_controls_help_scope.is_empty() or mode == _controls_help_scope)
+	if _controls_title != null:
+		_controls_title.text = CONTROLS_HELP_TITLE if _controls_help_scope.is_empty() else "%s · %s" % [CONTROLS_HELP_TITLE, CONTROLS_HELP_MODE_NAMES.get(_controls_help_scope, _controls_help_scope)]
+	_fit_controls_help_columns()
+	if _controls_scroll != null:
+		_controls_scroll.scroll_vertical = 0
+
+
+func controls_help_visible_modes() -> Array:
+	var visible_modes: Array = []
+	for mode in _control_mode_cards:
+		if (_control_mode_cards[mode] as Control).visible:
+			visible_modes.append(mode)
+	return visible_modes
 
 
 func _build_diagnostics_screen(screen: Control) -> void:
@@ -3402,7 +4011,8 @@ func _build_about_screen(screen: Control) -> void:
 	panel.add_child(margin)
 	var label := Label.new()
 	label.name = "AboutDemoLabel"
-	label.text = ABOUT_DEMO_TEXT
+	label.text = ABOUT_DEMO_TEXT if _design_affordances_enabled else ABOUT_GAME_TEXT
+	_about_label = label
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -3567,16 +4177,18 @@ func _control_mode_card(title_text: String, subtitle: String, mode: String) -> P
 	description.theme_type_variation = "SecondaryLabel"
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(description)
-	content.add_child(_make_control_hint_panel(mode, false))
+	content.add_child(_make_control_hint_panel(mode, false, true))
+	_control_mode_cards[mode] = panel
 	return panel
 
 
-func _make_control_hint_panel(mode: String, compact: bool = false) -> VBoxContainer:
+func _make_control_hint_panel(mode: String, compact: bool = false, full_help: bool = false) -> VBoxContainer:
 	var panel := VBoxContainer.new()
 	panel.name = "ControlHintPanel__%s" % mode
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_constant_override("separation", ReplayVisuals.SPEED_GROUP_GAP)
 	panel.set_meta("hint_compact", compact)
+	panel.set_meta("hint_full_help", full_help)
 	_update_control_hint_panel(panel, mode, false, "", compact)
 	return panel
 
@@ -3591,9 +4203,12 @@ func _update_control_hint_panel(
 	if panel == null:
 		return
 	compact = bool(panel.get_meta("hint_compact", compact))
-	var basis_key := str(_live_4d_basis_snapshot.get("key", "")) if mode == "live_4d" else ""
-	var control_frame_key := str(_control_frame_snapshot) if mode in ["live_2d", "live_3d", "live_4d"] else ""
-	var cache_key := "%s|%s|%s|%s|%s|%s" % [mode, str(warning), warning_text, str(compact), basis_key, control_frame_key]
+	var groups := quick_control_hint_groups(mode) if compact else _control_hint_groups_for_mode(mode)
+	if bool(panel.get_meta("hint_full_help", false)):
+		groups = _full_control_hint_groups(mode)
+	# The key is the rendered content, so a view turn, control-frame change or
+	# rebinding rebuilds the panel and an unchanged gameplay refresh does not.
+	var cache_key := JSON.stringify([mode, warning, warning_text, compact, groups])
 	if str(panel.get_meta("hint_cache_key", "")) == cache_key:
 		return
 	panel.set_meta("hint_cache_key", cache_key)
@@ -3609,11 +4224,25 @@ func _update_control_hint_panel(
 		warning_label.text = "GAME OVER · %s" % _game_over_reason_label(warning_text)
 		warning_label.theme_type_variation = "WarningLabel"
 		panel.add_child(warning_label)
-	var groups := quick_control_hint_groups(mode) if compact else _control_hint_groups_for_mode(mode)
 	for group in groups:
 		panel.add_child(_control_hint_group(group, compact))
 	if is_inside_tree():
 		_style_applier.apply_to_tree(panel, _style_manager)
+
+
+# How to Play lists every control of a mode: the cockpit's passive help drops
+# Fit/Reset View, Restart, navigation and the exact 4D view turns because
+# buttons own them there, but the Help screen is where a player looks them up.
+func _full_control_hint_groups(mode: String) -> Array:
+	match mode:
+		"live_2d", "live_3d":
+			return LiveInputContractScript.control_hint_groups(mode, {}, _control_frame_snapshot)
+		"live_4d":
+			return LiveInputContractScript.control_hint_groups(mode, _live_4d_basis_snapshot, _control_frame_snapshot)
+		"explore_4d":
+			return LiveInputContractScript.explorer_help_groups(4)
+		_:
+			return replay_control_hint_groups()
 
 
 func _control_hint_groups_for_mode(mode: String) -> Array:
@@ -3732,12 +4361,17 @@ func _apply_responsive_layout() -> void:
 	_apply_shell_extents()
 	_apply_safe_area_insets()
 	call_deferred("_fit_main_menu")
-	if _top_bar != null:
+	if _top_bar != null and _top_bar.visible:
 		var available_width := maxf(0.0, _usable_overlay_rect(float(ReplayVisuals.OUTER_MARGIN)).size.x)
 		_top_bar.custom_minimum_size.x = available_width
 		ResponsivePanelPolicy.reflow_row(_top_bar, available_width)
 	if _live_cockpit != null:
-		_live_cockpit.set_available_size(size, apparent_layout_size(), _hud_density)
+		var apparent := apparent_layout_size()
+		if _cockpit_nav.visible:
+			_apply_game_cockpit_constraints(apparent)
+		else:
+			_onboarding_panel.set_header_constraint(Vector2(INF, INF))
+			_live_cockpit.set_available_size(size, apparent, _hud_density)
 	_layout_presentation_designer()
 	_layout_design_laboratory()
 	# Container allocation settles after this callback. Re-apply once against
@@ -3745,6 +4379,37 @@ func _apply_responsive_layout() -> void:
 	# instead of retaining the previous viewport's height for one layout epoch.
 	call_deferred("_layout_presentation_designer")
 	_log_geometry_diagnostics("responsive-compat")
+
+
+func _apply_game_cockpit_constraints(apparent: Vector2) -> void:
+	var compact_a := _cockpit_layout == "concept_a" and apparent.x < LiveCockpitScript.STANDARD_MIN_WIDTH
+	if compact_a != _compact_cockpit_legend:
+		_compact_cockpit_legend = compact_a
+		_refresh_piece_control_strip()
+	var compact_details := uses_compact_slice_labels()
+	_cockpit_details_button.visible = compact_details
+	_cockpit_status.visible = not compact_details
+	for stat in _cockpit_stat_cells:
+		if stat.vertical == compact_details:
+			stat.vertical = not compact_details
+			stat.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_2 if compact_details else 0)
+	_cockpit_stat_row.vertical = _cockpit_layout == "concept_a" and not compact_a
+	_piece_preview_row.columns = 2 if compact_a or (_uses_side_rail() and _active_live_mode != "live_2d") else 1
+	_refresh_preview_details(_uses_side_rail() and not _active_live_mode.is_empty())
+
+	var minimum := ReplayVisuals.supported_live_shell_minimum_size()
+	var board_floor := ReplayVisuals.LIVE_4D_BODY_MIN_HEIGHT if _active_live_mode == "live_4d" else ReplayVisuals.LIVE_BODY_MIN_HEIGHT
+	if compact_details:
+		board_floor = maxi(board_floor, roundi(size.y * GraphicalLanguageConfigScript.number("cockpit.small_window.concept_b_4d_board_height_share")))
+	var width := minf(minimum.x, size.x) - ReplayVisuals.OUTER_MARGIN * 2.0
+	# Board allocation depends on the window constraint, never on a fitted
+	# rail's current width. Leave room for an unscaled legend at the floor.
+	width = minf(width - LiveCockpitScript.SIDE_RAIL_MIN_WIDTH - LiveCockpitScript.SIDE_RAIL_GAP, size.x * GraphicalLanguageConfigScript.number("cockpit.small_window.board_min_width_share"))
+	_body_container.custom_minimum_size.x = maxf(width, 0.0)
+	# The guide's height cap comes from the cockpit, which knows the board's
+	# floor; only its width is bounded here.
+	_onboarding_panel.set_header_constraint(Vector2(size.x - ReplayVisuals.OUTER_MARGIN * 2.0, INF))
+	_live_cockpit.set_available_size(size, apparent, _hud_density, compact_a, board_floor)
 
 
 # Shows the main menu at the largest scale that fits the window, never above
@@ -3762,6 +4427,9 @@ func _fit_main_menu() -> void:
 	if not room.is_equal_approx(_main_menu_fit_room):
 		_main_menu_fit_room = room
 		_main_menu_overflow_scale = 2.0
+	if _fit_main_menu_subtitle(room.x / maxf(_main_menu_fit.fit_scale, 0.01)):
+		call_deferred("_fit_main_menu")
+		return
 	var window_factor := 1.0
 	if DisplayServer.get_name() != "headless":
 		window_factor = menu_window_scale(Vector2(DisplayServer.window_get_size()) / maxf(DisplayServer.screen_get_scale(), 0.01))
@@ -3772,7 +4440,18 @@ func _fit_main_menu() -> void:
 		call_deferred("_fit_main_menu")
 		return
 	var natural := content.get_combined_minimum_size().y
-	var wanted := clampf(floorf(room.y / maxf(natural, 1.0) * 100.0) / 100.0, readable_floor, 1.0)
+	# With room to spare the list magnifies to fill the window (up to the
+	# configured factor) rather than sitting small in the middle; it stops
+	# where its widest command would no longer fit across (the subtitle may
+	# wrap).
+	var fill_limit := float(ShellViewportLayout.text_scaling().get("main_menu", {}).get("maximum_fill_scale", 1.0))
+	var upper := maxf(1.0, minf(fill_limit, floorf(room.x / maxf(_main_menu_command_width(), 1.0) * 100.0) / 100.0))
+	_main_menu_fit.max_fit_scale = upper
+	if current > upper:
+		_main_menu_fit.fit_scale = upper
+		call_deferred("_fit_main_menu")
+		return
+	var wanted := clampf(floorf(room.y / maxf(natural, 1.0) * 100.0) / 100.0, readable_floor, upper)
 	if current < readable_floor:
 		wanted = readable_floor
 	elif natural * current > room.y:
@@ -3849,12 +4528,9 @@ func _sync_design_resolution() -> void:
 # window-to-canvas factor follows whichever axis is tighter in both directions,
 # so a shorter window shrinks menu text as surely as a narrower one. It is
 # recomputed from the reference on every resize, never from the prior scale.
+# Above the reference it grows sublinearly (config/shell_text_scaling.json).
 static func menu_window_scale(window_points: Vector2) -> float:
-	return ShellViewportLayout.window_scale(window_points, MENU_REFERENCE_SIZE, MIN_MENU_WINDOW_SCALE, 1.0)
-
-
-func _window_ui_scale(points: Vector2) -> float:
-	return window_ui_scale(points) if _current_screen == SCREEN_VIEWER else menu_window_scale(points)
+	return ShellViewportLayout.menu_scale(window_points, MIN_MENU_WINDOW_SCALE)
 
 
 # How much the shell is magnified for a window of this size in points: 1.0 up
@@ -3995,3 +4671,48 @@ func _set_focus_mode_recursive(node: Node, focus_mode: FocusMode) -> void:
 		(node as Control).focus_mode = focus_mode
 	for child in node.get_children():
 		_set_focus_mode_recursive(child, focus_mode)
+
+
+# The subtitle sets the card's width to its own one-line width when that fits
+# the room, and wraps only in a window too narrow for it. Returns true when its
+# width changed, so the caller lets layout settle before fitting the height.
+func _fit_main_menu_subtitle(room_width: float) -> bool:
+	if _main_menu_subtitle == null:
+		return false
+	var chrome := _main_menu_horizontal_chrome()
+	var natural := _main_menu_natural_width() - chrome
+	var wanted := ceilf(clampf(natural, 0.0, maxf(room_width - chrome, 0.0)))
+	if is_equal_approx(_main_menu_subtitle.custom_minimum_size.x, wanted):
+		return false
+	_main_menu_subtitle.custom_minimum_size.x = wanted
+	return true
+
+
+# Padding and margins around the main menu list, in its unscaled units.
+func _main_menu_horizontal_chrome() -> float:
+	var chrome := ShellDesignTokensScript.SPACE_6 * 2.0
+	var surround := _main_menu_fit.content() as MarginContainer
+	var panel := _main_menu_subtitle.get_parent().get_parent().get_parent() as Control if _main_menu_subtitle != null else null
+	if panel != null:
+		chrome += panel.get_theme_stylebox("panel").get_minimum_size().x
+	if surround != null:
+		chrome += surround.get_theme_constant("margin_left") + surround.get_theme_constant("margin_right")
+	return chrome
+
+
+# The width the main menu needs with its subtitle on one line, unscaled.
+func _main_menu_natural_width() -> float:
+	if _main_menu_subtitle == null:
+		return 0.0
+	var font := _main_menu_subtitle.get_theme_font("font")
+	var font_size := _main_menu_subtitle.get_theme_font_size("font_size")
+	return font.get_string_size(_main_menu_subtitle.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + _main_menu_horizontal_chrome()
+
+
+# The width the widest one-line command card needs, with the list's chrome.
+func _main_menu_command_width() -> float:
+	var widest := 0.0
+	for command in _main_menu_focus_order:
+		if command is Control and (command as Control).visible:
+			widest = maxf(widest, (command as Control).get_combined_minimum_size().x)
+	return widest + _main_menu_horizontal_chrome()

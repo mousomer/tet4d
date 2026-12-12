@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-07",
+  "source_base": "0712784e0f7ad50f4db654694f78343cfe9efb6c",
+  "source_identity": "AV4 working-tree runtime inputs identified by SHA256 below",
+  "godot": {
+    "build": "official",
+    "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "hex": 263938,
+    "major": 4,
+    "minor": 7,
+    "patch": 2,
+    "status": "stable",
+    "string": "4.7.2-stable (official)",
+    "timestamp": 0
+  },
+  "host": {
+    "os": "Darwin",
+    "version": "27.2.1",
+    "architecture": "arm64",
+    "rendering": "Metal 4 / Forward+ / Apple M1 Pro"
+  },
+  "source_sha256": {
+    "config/ui/gameplay_feedback.json": "d63202c3284d33c740b92f1dc60e1fa1d97f130af1052789655aa4e0f486fabb",
+    "config/audio/sfx.json": "b401eef1459aef3af0b015c07e30c6d88675e14afd06eef98b809e5959c47a4d",
+    "godot/Tet4D.Godot/scripts/app/trace_replay_app.gd": "9723584bd4017006cc0529b0db95ac97c34bec3e487fc59019d074f8d88e5140",
+    "godot/Tet4D.Godot/scripts/presentation/feedback/completion_pop_timeline.gd": "7e31a1ba29aaa829cb1f4a29aa8b56f77f589a7f35d2bfbcb9d280ceff10c094",
+    "godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd": "6138ba49ec94d9d79965eca2a78e677c4b748bfff618d0370d62f13ed68f52e2",
+    "godot/Tet4D.Godot/scripts/rendering/cell_renderer.gd": "c262b7d75d232f160a71332f944e82229296b53cb54afbc40d000c36f784af1e",
+    "godot/Tet4D.Godot/scripts/presentation/audio/live_feedback_audio.gd": "f9a47fbdd25b7c9b74f79171f5597be65569224dcb68c6115a70609de5a7630f",
+    "godot/Tet4D.Godot/tools/capture_completion_popping.gd": "e33d640aeee8576cc412a292b767d987e3a81f15f69031fed15729e9210bc23f",
+    "godot/Tet4D.Godot/tests/fixtures/av4/render_acceptance.json": "3dc1c10b35431ce0cbc9778f601cfbad1119c415e9bbc1e57c792f2ef4ace1de",
+    "godot/Tet4D.Godot/tests/fixtures/av0/clear_receipts.json": "872f647dc4ed19e500eb074143cec71939a95d827e011fdd69fc5061d3601850",
+    "godot/Tet4D.Godot/tests/test_completion_popping.gd#_geometry_and_snapshot": "f45c7efd6325b48cbf57cdcd631c912eb6e1dd93fbe480a36f9dac26f1cd4224"
+  },
+  "godot_cpp_commit": "5ffd70e34d0ab87009a9f0ffa3361bc8f4b09731",
+  "native_sources_changed": false,
+  "native_binary_sha256": {
+    "godot/Tet4D.Godot/addons/tet4d_core/bin/libtet4d_core.macos.template_debug.framework/libtet4d_core.macos.template_debug": "bff9fb885c0d347e796a7d97bbcae127c815f23622e220c015d56d8b33e968eb"
+  },
+  "capture": "2D actual app/native hard-drop clear; 3D/4D reviewed clear corpus rendered through the real app and renderer",
+  "gpu_execution_time": "not measured; frame intervals are not GPU timestamps",
+  "frame_times": "nearest-rank p95, real window, warm-cache off/on, uncontrolled shared desktop/GPU"
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "menu_text_growth": {
+    "description": "Menu and Settings text scale follows the window's area: the geometric mean of width/1280 and height/720. Above the reference it grows as that ratio ^ exponent (an exponent below 1 grows more slowly than the window), up to maximum_scale. The canvas never becomes narrower or shorter than the minimum canvas size, so rows still fit across.",
+    "exponent": 0.5,
+    "maximum_scale": 1.75,
+    "minimum_canvas_width": 720,
+    "minimum_canvas_height": 540
+  },
+  "main_menu": {
+    "description": "When the window has room to spare, the main menu list scales up to fill it, up to this factor, instead of sitting small in the middle.",
+    "maximum_fill_scale": 1.5
+  },
+  "settings_controls": {
+    "description": "Settings controls size to their content. Sliders have no text, so they keep this fixed track width in layout units.",
+    "slider_track_width": 220
+  }
+}

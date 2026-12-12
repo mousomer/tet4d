@@ -1,0 +1,15 @@
+{
+  "base": "516872c3c153d3c9961dfd00c582c972285247e9",
+  "source_sha256": {
+    "config/audio/sfx.json": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093",
+    "config/ui/gameplay_feedback.json": "04f050ea3caf41f20179b4810cc56e118b717cde147061bc1f4fc64f69d9b07b",
+    "config/gameplay/tuning.json": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d",
+    "godot/Tet4D.Godot/tools/capture_survivor_falling.gd": "2a78a93a49f804f68f3317608206463f8cbc63b00411580f6ec1c75d9b43b35c",
+    "godot/Tet4D.Godot/scripts/rendering/trace_scene_renderer.gd": "fc5e78b37fda16405c2e316b0374276bd13475e90dd33505e3e3a76138eceb4f",
+    "godot/Tet4D.Godot/scripts/presentation/feedback/completion_pop_timeline.gd": "753bd273bebd412640a9c5e4f59e0ff6659cd2dbf741462f10d16e22924149bc",
+    "godot/Tet4D.Godot/scripts/presentation/board_presentation_model.gd": "8a153199eec2ecac2978a060074ab4b5a4a208e3c67705548c32d1000a63dd7b",
+    "godot/Tet4D.Godot/tests/fixtures/av0/clear_receipts.json": "872f647dc4ed19e500eb074143cec71939a95d827e011fdd69fc5061d3601850",
+    "godot/Tet4D.Godot/tests/fixtures/av4/render_acceptance.json": "3dc1c10b35431ce0cbc9778f601cfbad1119c415e9bbc1e57c792f2ef4ace1de"
+  },
+  "scope": "Rendered fixture evidence; no broad device/capacity or physical latency claim."
+}

@@ -11,6 +11,7 @@ const ALLOWED_CATEGORIES := [
 	"interface",
 	"accessibility",
 	"camera",
+	"audio",
 ]
 const FORBIDDEN_CATEGORY_TOKENS := [
 	"gameplay",
@@ -175,10 +176,6 @@ func validated_value(value) -> Dictionary: # tet4d-semantic-boundary: allow diag
 				if numeric >= minimum and numeric <= maximum:
 					result = {"ok": true, "value": int(round(numeric)) if value_type() == "int" else numeric}
 	return result
-
-
-func is_editable() -> bool:
-	return authority() == "godot_shell"
 
 
 static func validate(spec_data: Dictionary, known_categories: Array) -> Array:

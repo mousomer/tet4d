@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "warmup_frames": 12,
+  "sample_frames": 60,
+  "sample_seconds": 1.0,
+  "maximum_sample_seconds": 60.0,
+  "lifecycle_cycles": 3,
+  "seed": 1337,
+  "window_sizes": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "layouts": [
+    "concept_a",
+    "concept_b"
+  ],
+  "boundary_modes": [
+    "mixed",
+    "confined",
+    "escape"
+  ],
+  "fixture_kinds": [
+    "default_dense",
+    "maximum_dense",
+    "extreme_dense",
+    "maximum_sparse"
+  ],
+  "step_seconds": 0.016666666666666666,
+  "case_timeout_seconds": 900.0,
+  "cleanup_frames": 12
+}
