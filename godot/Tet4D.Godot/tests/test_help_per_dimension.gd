@@ -6,7 +6,8 @@ extends RefCounted
 const ReplayHudScript = preload("res://scripts/ui/replay_hud.gd")
 const TraceReplayAppScript = preload("res://scripts/app/trace_replay_app.gd")
 
-const ALL_MODES := ["replay", "live_2d", "live_3d", "live_4d", "explore_4d"]
+# The game has no Replay card: Replay Demos is a Designer diagnostic.
+const ALL_MODES := ["live_2d", "live_3d", "live_4d", "explore_4d"]
 # Each card must name these actions; the in-game legend leaves some of them to
 # buttons, but Help is where a player looks every control up.
 const REQUIRED_TEXT := {

@@ -29,7 +29,7 @@ native plain sessions remain the live-state source.
 
 | Action | Meaning |
 | --- | --- |
-| `Tab` | In Play, cycle Play 2D, 3D and 4D; in Explore, cycle Explore 2D, 3D and 4D; from Replay, go to Play 2D. Replay Demos opens only from Advanced / Diagnostics |
+| `Tab` | In Play, cycle Play 2D, 3D and 4D; in Explore, cycle Explore 2D, 3D and 4D; from Replay, go to Play 2D. Replay Demos exists only in the Designer, under Advanced / Diagnostics |
 | `Esc` | Return from a live/replay child surface to Main Menu |
 | Reset / Restart | Restart only the current session or replay |
 | Quit | Exit from the explicit Main Menu action |
@@ -53,8 +53,8 @@ placed below the full live controls map. Stage 47b therefore requires:
 - explicit Play 2D -> Play 3D -> Play 4D -> How to Play -> About -> Settings ->
   Advanced / Diagnostics -> Quit focus order, with initial focus on Play 2D;
 - a secondary Advanced / Diagnostics screen that retains keyboard- and
-  pointer-accessible Replay Demos and Diagnostics routes without presenting
-  replay inspection as a primary play choice;
+  pointer-accessible Diagnostics routes, plus Replay Demos in the Designer
+  product only, without presenting replay inspection as a primary play choice;
 - keyboard-scroll focus for help content and a visible Main Menu path;
 - immediate onboarding rendering on live entry, first in inspector order;
 - a prominent onboarding card with an explicit session-only `Hide Guide` action;

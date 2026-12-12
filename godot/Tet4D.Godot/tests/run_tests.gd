@@ -107,6 +107,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_fast_session_flow.gd",
 	"res://tests/test_consistent_keys.gd",
 	"res://tests/test_help_per_dimension.gd",
+	"res://tests/test_game_replay_demos_retired.gd",
 	"res://tests/test_gameplay_ergonomics.gd",
 	"res://tests/test_render_region_fit_lifecycle.gd",
 	"res://tests/test_designer_panel_geometry.gd",

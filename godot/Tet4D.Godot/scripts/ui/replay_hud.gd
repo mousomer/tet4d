@@ -115,6 +115,29 @@ Known limitations:
 - The Python version currently contains the full topology tools.
 - Topology Playground and broader topology editing are not yet available in this front end.
 - Keybinding editing is not available yet."""
+# The game product has no Replay Demos: replay is a Designer diagnostic only
+# (owner, 2026-12-08 and 2026-12-12). The Designer keeps ABOUT_DEMO_TEXT.
+const ABOUT_GAME_TEXT := """Tet4D is a 2D/3D/4D Tetris project. Play the plain-board 2D, 3D, and 4D modes, or practise in the Explorer without gravity.
+
+Choose a mode:
+Live Plain 2D - the easiest first play mode.
+Live Plain 3D - direct plane rotations on a readable 3D board.
+Live Plain 4D - side-by-side W slices with camera recovery.
+Explorer - free 2D/3D/4D practice with no gravity.
+Topology Playground - still launches from the Python tools, not this Godot shell.
+
+Tour:
+1. Play Live Plain 2D.
+2. Try Live Plain 3D for direct XY/XZ/YZ rotations.
+3. Play Live Plain 4D with Q/E W movement and Fit View.
+4. Press Tab during play to switch between 2D, 3D, and 4D.
+
+Known limitations:
+- The Python version currently contains the full topology tools.
+- Topology Playground and broader topology editing are not yet available in this front end.
+- Keybinding editing is not available yet."""
+const ADVANCED_MENU_DESCRIPTION_DESIGNER := "Replay traces and inspect development diagnostics"
+const ADVANCED_MENU_DESCRIPTION_GAME := "Inspect development diagnostics"
 
 var _bundle_status_label: Label
 var _summary_label: Label
@@ -186,6 +209,11 @@ var _main_menu_overflow_scale := 2.0
 # The game product hides Designer and Design Laboratory affordances (R3.3);
 # the Designer product keeps them. Defaults to the Designer shell.
 var _design_affordances_enabled := true
+var _main_menu_advanced_button: Button
+var _advanced_replay_button: Button
+var _advanced_diagnostics_button: Button
+var _advanced_back_button: Button
+var _about_label: Label
 var _presentation_designer: PresentationDesigner
 var _presentation_designer_game_rect := Rect2()
 var _design_laboratory
@@ -1111,6 +1139,25 @@ func set_design_affordances_enabled(enabled: bool) -> void:
 	if not enabled and _presentation_designer != null and _presentation_designer.state() != "hidden":
 		_presentation_designer.hide_preserving_preview()
 	_configure_main_menu_focus()
+	_apply_replay_demo_availability()
+
+
+# Replay Demos belongs to the Designer. The game keeps Advanced / Diagnostics
+# but hides the replay browser card, the Replay help card and replay copy.
+func _apply_replay_demo_availability() -> void:
+	var replay_demos := _design_affordances_enabled
+	if _main_menu_advanced_button != null:
+		_main_menu_advanced_button.tooltip_text = "Advanced / Diagnostics - %s" % (ADVANCED_MENU_DESCRIPTION_DESIGNER if replay_demos else ADVANCED_MENU_DESCRIPTION_GAME)
+	if _about_label != null:
+		_about_label.text = ABOUT_DEMO_TEXT if replay_demos else ABOUT_GAME_TEXT
+	if _advanced_replay_button != null:
+		_advanced_replay_button.visible = replay_demos
+		var focus_order: Array[Control] = [_advanced_diagnostics_button, _advanced_back_button]
+		if replay_demos:
+			focus_order.push_front(_advanced_replay_button)
+		_configure_linear_focus(focus_order)
+		_screen_focus_targets[SCREEN_ADVANCED] = focus_order[0]
+	_apply_controls_help_scope(_controls_help_scope)
 
 
 func design_affordances_enabled() -> bool:
@@ -3716,11 +3763,12 @@ func _build_main_menu_screen(screen: Control) -> void:
 		show_screen(SCREEN_SETTINGS)
 	)
 	layout.add_child(settings_button)
-	var advanced_button := _make_command_card("Advanced / Diagnostics", "Replay traces and inspect development diagnostics", "D")
+	var advanced_button := _make_command_card("Advanced / Diagnostics", ADVANCED_MENU_DESCRIPTION_DESIGNER, "D")
 	advanced_button.pressed.connect(func() -> void:
 		show_screen(SCREEN_ADVANCED)
 	)
 	layout.add_child(advanced_button)
+	_main_menu_advanced_button = advanced_button
 	var quit_button := _make_command_card("Quit", "Close the Godot product shell", "Esc")
 	quit_button.pressed.connect(_emit_quit_requested)
 	layout.add_child(quit_button)
@@ -3779,9 +3827,10 @@ func _build_advanced_screen(screen: Control) -> void:
 		show_screen(SCREEN_MAIN_MENU)
 	)
 	layout.add_child(back_button)
-	var focus_order: Array[Control] = [browser_button, diagnostics_button, back_button]
-	_configure_linear_focus(focus_order)
-	_screen_focus_targets[SCREEN_ADVANCED] = browser_button
+	_advanced_replay_button = browser_button
+	_advanced_diagnostics_button = diagnostics_button
+	_advanced_back_button = back_button
+	_apply_replay_demo_availability()
 
 
 func _build_game_setup_screen(screen: Control) -> void:
@@ -3894,7 +3943,8 @@ func _fit_controls_help_columns() -> void:
 func _apply_controls_help_scope(game_mode: String) -> void:
 	_controls_help_scope = game_mode if _control_mode_cards.has(game_mode) else ""
 	for mode in _control_mode_cards:
-		(_control_mode_cards[mode] as Control).visible = _controls_help_scope.is_empty() or mode == _controls_help_scope
+		var available: bool = str(mode) != "replay" or _design_affordances_enabled
+		(_control_mode_cards[mode] as Control).visible = available and (_controls_help_scope.is_empty() or mode == _controls_help_scope)
 	if _controls_title != null:
 		_controls_title.text = CONTROLS_HELP_TITLE if _controls_help_scope.is_empty() else "%s · %s" % [CONTROLS_HELP_TITLE, CONTROLS_HELP_MODE_NAMES.get(_controls_help_scope, _controls_help_scope)]
 	_fit_controls_help_columns()
@@ -3961,7 +4011,8 @@ func _build_about_screen(screen: Control) -> void:
 	panel.add_child(margin)
 	var label := Label.new()
 	label.name = "AboutDemoLabel"
-	label.text = ABOUT_DEMO_TEXT
+	label.text = ABOUT_DEMO_TEXT if _design_affordances_enabled else ABOUT_GAME_TEXT
+	_about_label = label
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
