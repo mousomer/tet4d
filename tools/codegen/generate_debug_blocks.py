@@ -11,7 +11,8 @@ OUTPUT = ROOT / "native/tet4d_core/include/tet4d_core/generated/debug_blocks.hpp
 
 
 def render():
-    raw = SOURCE.read_bytes()
+    # Digest git's LF content: a CRLF checkout (Windows autocrlf) must match too.
+    raw = SOURCE.read_bytes().replace(b"\r\n", b"\n")
     pieces = json.loads(raw)["pieces"]
     rows = []
     for p in pieces:
