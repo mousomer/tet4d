@@ -2,14 +2,19 @@ extends "res://scripts/app/trace_replay_app.gd"
 
 const DesignValueScript = preload("res://scripts/design_lab/design_value.gd")
 const DesignPlatformProfileScript = preload("res://scripts/platform/design_platform_profile.gd")
+const DesignerHud = preload("res://scripts/design_lab/designer_hud.gd")
+
+@onready var _designer_hud := _hud as DesignerHud
+
 var _platform_profile = DesignPlatformProfileScript.new()
 
 
 func _configure_product_tools() -> void:
 	if not _is_designer_product():
 		return
-	_hud.design_laboratory_requested.connect(_open_design_laboratory)
-	if not _hud.configure_design_laboratory({
+	_designer_hud.design_restoration_requested.connect(restore_presentation_design)
+	_designer_hud.design_laboratory_requested.connect(_open_design_laboratory)
+	if not _designer_hud.configure_design_laboratory({
 		"load_scenario": Callable(self, "_load_design_laboratory_scenario"),
 		"apply_profile": Callable(self, "restore_presentation_design"),
 		"apply_style": Callable(self, "apply_presentation_style"),
@@ -22,8 +27,8 @@ func _configure_product_tools() -> void:
 
 
 func _handle_system_back_request() -> bool:
-	if _hud != null and _hud.design_laboratory_visible():
-		_hud.close_design_laboratory()
+	if _hud != null and _designer_hud.design_laboratory_visible():
+		_designer_hud.close_design_laboratory()
 		return true
 	return super()
 
@@ -32,7 +37,7 @@ func _open_design_laboratory() -> void:
 	if not _is_designer_product():
 		return
 	_state.is_playing = false
-	_hud.open_design_laboratory()
+	_designer_hud.open_design_laboratory()
 
 
 func _load_design_laboratory_scenario(scenario: Dictionary) -> Dictionary:

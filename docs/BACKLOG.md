@@ -11,9 +11,8 @@
 ## Post-0.10.0 technical debt
 
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
-  The editor, comparison control and laboratory now initialize only for Designer.
-  The Game scene no longer reaches either editor script. Designer owns laboratory callbacks and fingerprinting. Separate replay
-  responsibilities from the shared controller. Preserve
+  Designer now owns its HUD controls, overlays, comparison and laboratory callbacks.
+  Separate replay responsibilities from the shared controller. Preserve
   Designer controls and test authored versus ordinary cockpit geometry before
   unifying placement. Defer new editing features and experimental rules.
 - [ ] Apply the [approved C1 matrix](plans/audits/td_foundation.md) to remaining replay work. Check the four-extractor cycle

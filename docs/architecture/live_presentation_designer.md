@@ -18,13 +18,13 @@ Designer inherits that scene. Its controller extends the Game controller and
 owns scenario loading, comparison fingerprints, capture and export provenance.
 Game must load and play with all authoring scripts absent. Supported presets
 must reproduce the same play and presentation through shared configuration
-without requiring the editor. Designer supplies the presentation editor and laboratory
-as explicit script resources on the HUD. The compatibility trace scene inherits
-Designer so direct replay callers keep their historical tools. The shared HUD
-must not import either editor. The product selector enables authoring after
-the shared HUD is ready. Ordinary Game must construct neither the presentation editor,
-its comparison control nor the laboratory. Designer adds them once to the
-same HUD. Both products must produce identical native state hashes for the
+without requiring the editor. Designer extends the shared HUD. Only that
+subclass receives editor and laboratory scripts, builds authoring controls,
+routes the laboratory shortcut and manages comparison, overlay layout and
+editor input. Game omits those controls from the node tree and menu focus
+order. Shared configuration, navigation and cockpit rendering remain in the
+base HUD. The compatibility trace scene inherits Designer to retain its tools.
+Both products must produce identical native state hashes for the
 same fixed-seed setup and commands across 2D, 3D and 4D. Retain the approved
 product-specific launch, cockpit and replay policies. Standalone packaging,
 new parameters and free-form layout authoring remain separate work.

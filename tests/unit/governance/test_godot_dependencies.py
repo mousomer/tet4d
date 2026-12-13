@@ -91,6 +91,8 @@ def test_only_designer_and_replay_reach_authoring_scripts() -> None:
     assert (
         "scripts/app/trace_replay_app.gd" in edges["scripts/design_lab/designer_app.gd"]
     )
+    assert "scripts/ui/replay_hud.gd" in edges["scripts/design_lab/designer_hud.gd"]
+    assert "scripts/design_lab/designer_hud.gd" in edges[designer]
     game_paths = dependencies(game)
     assert "scripts/ui/replay_hud.gd" in game_paths
     assert game_paths.isdisjoint(editors), game_paths & editors

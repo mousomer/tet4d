@@ -230,7 +230,7 @@ func _ready() -> void:
 
 func _deferred_ready() -> void:
 	_wire_hud()
-	_hud.set_design_affordances_enabled(_is_designer_product())
+	_hud.configure_product_ui()
 	_build_world_in_game_viewport()
 	if not _is_designer_product() and "--p4-prototype" in OS.get_cmdline_user_args():
 		_install_p4_inspector()
@@ -390,7 +390,7 @@ func _input(event: InputEvent) -> void:
 	if (
 		_hud != null
 		and (event is InputEventMouseButton or event is InputEventMouseMotion)
-		and _hud.presentation_designer_contains_global_point(event.position)
+		and _hud.overlay_contains_global_point(event.position)
 	):
 		# Leave the event available to Godot GUI dispatch while preventing the
 		# compact overlay from also orbiting, panning, zooming, or hard-dropping.
@@ -808,7 +808,6 @@ func _wire_hud() -> void:
 		_state.loop_enabled = enabled
 	)
 	_hud.presentation_profile_changed.connect(apply_presentation_profile)
-	_hud.design_restoration_requested.connect(restore_presentation_design)
 	_hud.camera_preset_requested.connect(func(id: String) -> void:
 		var applied := _apply_live_4d_view_action(id) if _mode == MODE_LIVE_4D else (_camera_rig != null and _camera_rig.apply_outer_view_action(id))
 		if applied and _camera_rig != null:

@@ -45,7 +45,7 @@ func run() -> Array:
 		game_hud._restart_game_button.pressed.emit()
 		if game_app._live_mode_paused() or game_app._waiting_to_start:
 			failures.append("Start must release the launch gate")
-		_assert_game_hides_design_affordances(game_hud, failures)
+		_assert_game_excludes_design_affordances(game_hud, failures)
 	game_root.queue_free()
 	await tree.process_frame
 
@@ -136,6 +136,14 @@ func run() -> Array:
 				failures.append("Designer must edit the active 4D game")
 			if designer_app._live_bridge.live_state_hash(4) != before:
 				failures.append("A presentation edit must preserve the live native state")
+		designer_hud.show_screen(designer_hud.SCREEN_MAIN_MENU)
+		var shortcut := InputEventKey.new()
+		shortcut.keycode = KEY_L
+		shortcut.pressed = true
+		if not designer_hud.handle_main_menu_shortcut(shortcut) or not designer_hud.design_laboratory_visible():
+			failures.append("Designer main-menu L must open the laboratory")
+		if designer_hud._main_menu_focus_order.count(designer_hud._design_lab_button) != 1:
+			failures.append("Designer must include the laboratory exactly once in menu focus order")
 	designer_root.queue_free()
 	await tree.process_frame
 	return failures
@@ -204,31 +212,20 @@ func _assert_view_toggle(hud, dimension: int, context: String, host: Control, fa
 # Stage 56H-R3.3: the game product exposes only connected player actions. Its
 # Design Laboratory card and L shortcut were wired to nothing, and the live
 # Designer button opened an authoring tool inside ordinary play.
-func _assert_game_hides_design_affordances(hud, failures: Array) -> void:
-	if hud.presentation_editor_script != null or hud.laboratory_panel_script != null:
-		failures.append("Game must not receive Designer scripts")
+func _assert_game_excludes_design_affordances(hud, failures: Array) -> void:
+	if hud.has_signal("design_laboratory_requested") or hud.has_method("configure_design_laboratory") or hud.has_method("_open_presentation_designer"):
+		failures.append("Game HUD must exclude laboratory and editor integration")
 	if hud.design_affordances_enabled():
-		failures.append("game bootstrap must disable Designer affordances")
-	for control_name in ["_design_menu_header", "_design_lab_button", "_designer_button"]:
-		var control = hud.get(control_name)
-		if control == null or control.visible:
-			failures.append("game bootstrap must hide %s" % control_name)
+		failures.append("Game bootstrap must disable Designer affordances")
+	for name in ["PresentationDesignerButton", "ComparisonToggleAB"]:
+		if hud.find_child(name, true, false) != null:
+			failures.append("Game must not construct %s" % name)
 	for control in hud._main_menu_focus_order:
-		if control == hud._design_lab_button:
-			continue
-		for neighbor_path in [control.focus_neighbor_top, control.focus_neighbor_bottom]:
-			if control.get_node_or_null(neighbor_path) == hud._design_lab_button:
-				failures.append("game main-menu focus must skip the hidden Design Laboratory card")
-	var requested := [false]
-	hud.design_laboratory_requested.connect(func() -> void: requested[0] = true)
+		if control == null or not control.visible or "Design Laboratory" in hud._collect_label_text(control):
+			failures.append("Game focus order must contain only available Game cards")
 	hud.show_screen(hud.SCREEN_MAIN_MENU)
 	var key := InputEventKey.new()
 	key.keycode = KEY_L
 	key.pressed = true
-	if hud.handle_main_menu_shortcut(key) or requested[0]:
-		failures.append("game main-menu L must not request the Design Laboratory")
-	hud._open_presentation_designer()
-	if hud._presentation_designer != null or hud._comparison_toggle_button != null or hud._design_laboratory != null:
-		failures.append("Game must not construct Designer extensions")
-	if hud.configure_design_laboratory({}):
-		failures.append("game bootstrap must refuse laboratory configuration")
+	if hud.handle_main_menu_shortcut(key):
+		failures.append("Game main-menu L must not request the Design Laboratory")

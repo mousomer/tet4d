@@ -74,9 +74,7 @@ signal change_setup_requested(mode: String)
 signal new_random_game_requested()
 signal main_menu_requested()
 signal basis_turn_requested(plane: String, direction: int)
-signal design_restoration_requested(profile)
 signal presentation_profile_changed(profile)
-signal design_laboratory_requested()
 signal practice_requested(action: String)
 
 const SCREEN_MAIN_MENU := "main_menu"
@@ -194,28 +192,19 @@ var _quick_settings_button: Button
 var _grid_toggle_button: Button
 var _cells_opacity_button: Button
 var _display_controls: InGameDisplayControls
-var _comparison_toggle_button: Button
-var _designer_button: Button
-var _design_menu_header: Control
-var _design_lab_button: Button
 var _main_menu_focus_order: Array[Control] = []
 var _explorer_cockpit := ExplorerCockpitScript.new()
 # The main menu's fit-to-window box and its last decision inputs.
 var _main_menu_fit
 var _main_menu_fit_room := Vector2.ZERO
 var _main_menu_overflow_scale := 2.0
-# Only the Designer scene supplies authoring resources.
-@export var presentation_editor_script: GDScript
-@export var laboratory_panel_script: GDScript
-var _design_affordances_enabled := false
+var _standard_cockpit := true
+var _replay_demos_enabled := false
 var _main_menu_advanced_button: Button
 var _advanced_replay_button: Button
 var _advanced_diagnostics_button: Button
 var _advanced_back_button: Button
 var _about_label: Label
-var _presentation_designer
-var _presentation_designer_game_rect := Rect2()
-var _design_laboratory
 var _frame_slider: HSlider
 var _frame_label: Label
 var _hash_label: Label
@@ -495,18 +484,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Container sorting can move the game area without emitting a usable resize
-	# epoch (Linux font metrics exercise this path). Track only the visible
-	# Designer's owning rectangle so its overlay follows the final sorted frame.
-	if (
-		_presentation_designer != null
-		and _presentation_designer.visible
-		and _game_area != null
-		and _game_area.is_inside_tree()
-	):
-		var game_rect := _game_area.get_global_rect()
-		if game_rect != _presentation_designer_game_rect:
-			_layout_presentation_designer()
 	_window_mode_poll_accumulator += delta
 	if _window_mode_poll_accumulator < 0.2:
 		return
@@ -821,8 +798,7 @@ func set_replay_mode_labels(is_playing: bool, speed: float, diagnostics_visible:
 		_move_view_action_menu(_camera_box)
 		_camera_view_action_menu.visible = true
 	_live_interaction_owns_input = false
-	if _presentation_designer != null:
-		_presentation_designer.hide_preserving_preview()
+	_on_play_context_changed("")
 	set_playback_state(is_playing, speed, diagnostics_visible)
 	if _authority_label != null:
 		_authority_label.text = ReplayVisuals.authority_label(_current_display_mode)
@@ -849,11 +825,8 @@ func set_replay_mode_labels(is_playing: bool, speed: float, diagnostics_visible:
 
 
 func _configure_live_cockpit_mode(mode: String) -> void:
-	if _active_live_mode != mode and _presentation_designer != null:
-		_presentation_designer.hide_preserving_preview()
+	_on_play_context_changed(mode)
 	_active_live_mode = mode
-	if _presentation_designer != null:
-		_presentation_designer.set_runtime_context(mode)
 	if _live_view_actions != null:
 		_live_view_actions.visible = true
 	if _camera_view_action_menu != null:
@@ -976,34 +949,23 @@ func _apply_shell_minimums(live: bool, side_rail := false) -> void:
 	_apply_shell_extents()
 
 
-# Tall boards (2D, and 3D's upright well) take the side rail. Live 4D keeps the
-# deck below: its slice row is about 2.8:1, so a rail would shrink the boards,
-# while a full-width deck holds the legend sections side by side. The rail
-# drops VIEW: Fit View stays a header button, and mouse orbit is unlabelled
-# muscle memory, so its rows would only push the key legend down.
 func _uses_side_rail() -> bool:
-	if not _design_affordances_enabled:
-		return _cockpit_layout == "concept_b"
-	return _active_live_mode in [GameSetupSpecScript.MODE_2D, GameSetupSpecScript.MODE_3D]
+	return _cockpit_layout == "concept_b"
 
 
 func _piece_legend_layout() -> String:
 	if _uses_side_rail():
 		return LivePieceControlStripScript.LAYOUT_RAIL
-	if not _design_affordances_enabled and not _explorer_cockpit.active:
-		return LivePieceControlStripScript.LAYOUT_WIDE if _compact_cockpit_legend else LivePieceControlStripScript.LAYOUT_COMPACT
-	if not _design_affordances_enabled:
+	if _explorer_cockpit.active or _compact_cockpit_legend:
 		return LivePieceControlStripScript.LAYOUT_WIDE
-	if _active_live_mode == GameSetupSpecScript.MODE_4D:
-		return LivePieceControlStripScript.LAYOUT_WIDE
-	return LivePieceControlStripScript.LAYOUT_DECK
+	return LivePieceControlStripScript.LAYOUT_COMPACT
 
 
 # NEXT/HOLD put their captions beside the piece name only in the game's side
 # rail, with the previews paired, in a window wide enough for both. Called on
 # mode entry and on every resize, so it depends on the current window alone.
 func _refresh_preview_details(side_rail: bool) -> void:
-	var inline_details := side_rail and not _design_affordances_enabled and _piece_preview_row.columns == 2 \
+	var inline_details := side_rail and _standard_cockpit and _piece_preview_row.columns == 2 \
 		and apparent_layout_size().x >= GraphicalLanguageConfigScript.number("cockpit.previews.inline_caption_min_width")
 	_next_piece_panel.set_status_inline(inline_details)
 	_hold_piece_panel.set_status_inline(inline_details)
@@ -1014,9 +976,9 @@ func _refresh_preview_details(side_rail: bool) -> void:
 
 func _set_live_4d_deck_active(active: bool) -> void:
 	var side_rail := active and _uses_side_rail()
-	var split := active and not side_rail and (not _design_affordances_enabled or _active_live_mode == GameSetupSpecScript.MODE_4D)
+	var split := active and not side_rail and (_standard_cockpit or _active_live_mode == GameSetupSpecScript.MODE_4D)
 	if _piece_preview_row != null:
-		var stack_previews := not _compact_cockpit_legend and (split or (not _design_affordances_enabled and _active_live_mode == GameSetupSpecScript.MODE_2D))
+		var stack_previews := not _compact_cockpit_legend and (split or (_standard_cockpit and _active_live_mode == GameSetupSpecScript.MODE_2D))
 		_piece_preview_row.columns = 1 if stack_previews else 2
 		_refresh_preview_details(side_rail)
 	_apply_shell_minimums(active, side_rail or split)
@@ -1024,16 +986,13 @@ func _set_live_4d_deck_active(active: bool) -> void:
 		return
 	var legends := _cockpit_legends_visible()
 	_live_4d_piece_module.visible = legends
-	_live_4d_view_module.visible = legends and not _explorer_cockpit.active and (
-		(not side_rail or not _live_cockpit.designer_panels().is_empty()) if _design_affordances_enabled
-		else _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
-	)
+	_live_4d_view_module.visible = legends and not _explorer_cockpit.active and _show_view_legend(side_rail)
 	var placement := LiveCockpitScript.PLACEMENT_BELOW
 	if side_rail:
 		placement = LiveCockpitScript.PLACEMENT_SIDE
 	elif split:
 		placement = LiveCockpitScript.PLACEMENT_SPLIT
-	_live_cockpit.set_deck_placement(placement, not _design_affordances_enabled)
+	_live_cockpit.set_deck_placement(placement, _standard_cockpit)
 	if active:
 		_piece_control_strip.reparent(_live_4d_piece_module, false)
 		var view_host := _explorer_cockpit.view_host(_live_4d_view_module)
@@ -1092,58 +1051,53 @@ func _move_view_action_menu(parent: Control) -> void:
 		_camera_view_action_menu.reparent(parent, false)
 
 
+func _show_view_legend(_side_rail: bool) -> bool:
+	return _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+
+
+func _build_product_actions() -> void:
+	pass
+
+
+func _build_product_menu(_layout: VBoxContainer) -> Array[Control]:
+	return []
+
+
+func _handle_product_shortcut(_key: Key) -> bool:
+	return false
+
+
+func _on_screen_changed() -> void:
+	pass
+
+
+func _on_play_context_changed(_mode: String) -> void:
+	pass
+
+
+func _layout_product_overlays() -> void:
+	pass
+
+
 func live_interaction_owns_input() -> bool:
-	return (_design_laboratory != null and _design_laboratory.interaction_owns_input()) or _live_interaction_owns_input or (
-		_presentation_designer != null and _presentation_designer.full_editor_visible()
-	)
+	return _live_interaction_owns_input
 
 
-func presentation_designer_contains_global_point(point: Vector2) -> bool:
-	return _presentation_designer != null and _presentation_designer.contains_global_point(point)
+func overlay_contains_global_point(_point: Vector2) -> bool:
+	return false
 
 
-func configure_design_laboratory(callbacks: Dictionary) -> bool:
-	if not _design_affordances_enabled or _presentation_designer == null:
-		return false
-	if _design_laboratory != null:
-		return true
-	_design_laboratory = laboratory_panel_script.new()
-	_design_laboratory.z_index = 80
-	_design_laboratory.visible = false
-	add_child(_design_laboratory)
-	_design_laboratory.minimum_size_changed.connect(func() -> void: call_deferred("_layout_design_laboratory"))
-	_layout_design_laboratory()
-	_design_laboratory.close_requested.connect(func() -> void:
-		_design_laboratory.close()
-		main_menu_requested.emit()
-	)
-	callbacks["edit_candidate"] = Callable(self, "_open_design_candidate")
-	callbacks["comparison"] = _presentation_designer.comparison
-	callbacks["ensure_current"] = Callable(self, "_ensure_current_design")
-	callbacks["apply_selection"] = Callable(self, "_apply_lab_selection")
-	callbacks["apply_style"] = callbacks.get("apply_style", callbacks.get("apply_profile"))
-	var configured: bool = _design_laboratory.configure(_settings_registry, callbacks)
-	if configured:
-		_apply_shell_style()
-	return configured
+func configure_product_ui() -> void:
+	_apply_shell_options(true, false)
 
 
-func set_design_affordances_enabled(enabled: bool) -> void:
-	if enabled and (presentation_editor_script == null or laboratory_panel_script == null):
-		push_error("Designer requires both authoring scripts")
-		return
-	_design_affordances_enabled = enabled
-	if enabled and _presentation_designer == null:
-		_build_presentation_designer()
+func _apply_shell_options(standard_cockpit: bool, replay_demos: bool) -> void:
+	_standard_cockpit = standard_cockpit
+	_replay_demos_enabled = replay_demos
 	_update_live_view_action_labels()
-	_piece_control_strip.set_meta("shell_chrome", not enabled)
-	_next_piece_panel.set_show_piece_id(enabled)
-	_hold_piece_panel.set_show_piece_id(enabled)
-	for control in [_design_menu_header, _design_lab_button, _designer_button]:
-		if control != null:
-			(control as Control).visible = enabled
-	if not enabled and _presentation_designer != null and _presentation_designer.state() != "hidden":
-		_presentation_designer.hide_preserving_preview()
+	_piece_control_strip.set_meta("shell_chrome", standard_cockpit)
+	_next_piece_panel.set_show_piece_id(not standard_cockpit)
+	_hold_piece_panel.set_show_piece_id(not standard_cockpit)
 	_configure_main_menu_focus()
 	_apply_replay_demo_availability()
 
@@ -1151,7 +1105,7 @@ func set_design_affordances_enabled(enabled: bool) -> void:
 # Replay Demos belongs to the Designer. The game keeps Advanced / Diagnostics
 # but hides the replay browser card, the Replay help card and replay copy.
 func _apply_replay_demo_availability() -> void:
-	var replay_demos := _design_affordances_enabled
+	var replay_demos := _replay_demos_enabled
 	if _main_menu_advanced_button != null:
 		_main_menu_advanced_button.tooltip_text = "Advanced / Diagnostics - %s" % (ADVANCED_MENU_DESCRIPTION_DESIGNER if replay_demos else ADVANCED_MENU_DESCRIPTION_GAME)
 	if _about_label != null:
@@ -1167,7 +1121,7 @@ func _apply_replay_demo_availability() -> void:
 
 
 func design_affordances_enabled() -> bool:
-	return _design_affordances_enabled
+	return false
 
 
 func _configure_main_menu_focus() -> void:
@@ -1176,40 +1130,6 @@ func _configure_main_menu_focus() -> void:
 		if control != null and control.visible:
 			focus_order.append(control)
 	_configure_linear_focus(focus_order)
-
-
-func open_design_laboratory() -> void:
-	if _design_laboratory == null:
-		return
-	show_screen(SCREEN_VIEWER)
-	_design_laboratory.open()
-	_layout_design_laboratory()
-	call_deferred("_layout_design_laboratory")
-
-
-func _ensure_current_design() -> void:
-	var context := _active_live_mode if not _active_live_mode.is_empty() else "live_2d"
-	_presentation_designer.initialize_current_design(presentation_profile(), context)
-
-
-func _apply_lab_selection(resolved: Dictionary) -> bool:
-	_ensure_current_design()
-	var descriptor: Dictionary = resolved.get("descriptor", {})
-	if descriptor.get("source_kind") == "built_in":
-		return bool(_presentation_designer.apply_built_in_style(str(descriptor.get("preset_id", ""))).get("ok", false))
-	return bool(_presentation_designer.load_saved_profile(str(descriptor.get("preset_id", ""))).get("ok", false))
-
-
-func _open_design_candidate(profile_id: String) -> void:
-	if _design_laboratory != null:
-		_design_laboratory.close()
-	_open_presentation_designer()
-	if _presentation_designer != null:
-		_presentation_designer.load_saved_profile(profile_id)
-
-
-func design_laboratory_snapshot() -> Dictionary:
-	return _design_laboratory.deterministic_snapshot() if _design_laboratory != null else {}
 
 
 # Handheld adaptation is expressed only as outer margin. The cockpit hierarchy
@@ -1243,121 +1163,9 @@ func safe_area_insets() -> Dictionary:
 	return SafeAreaInsetsScript.current_in_canvas(get_viewport_rect().size)
 
 
-func design_laboratory_visible() -> bool:
-	return _design_laboratory != null and _design_laboratory.visible
-
-
-# Closes the Design Laboratory exactly as its own Close control does, so a
-# system Back gesture cannot reach a state the Close button cannot.
-func close_design_laboratory() -> void:
-	if _design_laboratory == null or not _design_laboratory.visible:
-		return
-	_design_laboratory.close()
-	main_menu_requested.emit()
-
-
-func _build_presentation_designer() -> void:
-	_presentation_designer = presentation_editor_script.new()
-	_comparison_toggle_button = Button.new()
-	_comparison_toggle_button.name = "ComparisonToggleAB"
-	_comparison_toggle_button.text = "A | B · CURRENT"
-	_comparison_toggle_button.tooltip_text = "Switch frozen A/B preview; CURRENT DESIGN stays unchanged"
-	_comparison_toggle_button.pressed.connect(func() -> void: _presentation_designer.toggle_slots())
-	_live_display_action_row.add_child(_comparison_toggle_button)
-	_presentation_designer.z_index = 50
-	add_child(_presentation_designer)
-	_presentation_designer.controls_rebuilt.connect(func() -> void:
-		_style_applier.apply_to_tree(_presentation_designer, _style_manager)
-		call_deferred("_layout_presentation_designer")
-	)
-	if not _presentation_designer.configure(_settings_registry):
-		push_error("Presentation Designer requires a valid presentation registry")
-	_live_cockpit.designer_geometry_changed.connect(_presentation_designer.synchronize_panel_geometry)
-	_presentation_designer.comparison.changed.connect(_update_live_view_action_labels)
-	_presentation_designer.comparison_activate = func(side: String) -> bool:
-		if _design_laboratory != null and _design_laboratory.comparison_active():
-			return _design_laboratory.show_comparison_arm(side)
-		return _presentation_designer.preview_comparison_snapshot(side)
-	_presentation_designer.comparison_edit_requested = func() -> void:
-		if _design_laboratory != null:
-			_design_laboratory.end_comparison()
-	_presentation_designer.panel_focus_requested.connect(_live_cockpit.raise_designer_panel)
-	_presentation_designer.profile_preview_requested.connect(func(profile, restore_geometry: bool) -> void:
-		if restore_geometry:
-			design_restoration_requested.emit(profile)
-		else:
-			presentation_profile_changed.emit(profile)
-	)
-	_presentation_designer.state_changed.connect(func(_state: String) -> void:
-		_live_cockpit.set_designer_layout_enabled(_state == _presentation_designer.STATE_FULL and _design_affordances_enabled, _game_area)
-		if _state == _presentation_designer.STATE_FULL:
-			var current_preview: bool = _presentation_designer.comparison.shown() == _presentation_designer.CURRENT
-			var source = _presentation_designer.working_profile() if current_preview else presentation_profile()
-			var metadata: Dictionary = source.design_state()
-			_live_cockpit.restore_designer_geometry(metadata.get("panel_rects", {}))
-			if current_preview and not metadata.has("panel_rects"):
-				call_deferred("_capture_opening_designer_geometry", _live_cockpit.designer_session_revision())
-		_update_live_view_action_labels()
-		call_deferred("_layout_presentation_designer")
-	)
-
-
-func _capture_opening_designer_geometry(revision: int) -> void:
-	if revision != _live_cockpit.designer_session_revision() or _live_cockpit.designer_panels().is_empty():
-		return
-	_live_cockpit.constrain_designer_panels()
-	var rects: Dictionary = _live_cockpit.designer_geometry_snapshot()
-	_presentation_designer.initialize_panel_geometry(rects)
-
-func _open_presentation_designer() -> void:
-	if _presentation_designer == null or _active_live_mode.is_empty() or not _design_affordances_enabled:
-		return
-	var active_profile = presentation_profile()
-	if _presentation_designer.open_with_profile(active_profile, _active_live_mode):
-		_layout_presentation_designer()
-
-
-func _layout_presentation_designer() -> void:
-	if _presentation_designer == null or _game_area == null or not _game_area.is_inside_tree():
-		return
-	var game_rect := _game_area.get_global_rect()
-	# Detached board panels may be smaller than the full editor. Keep the
-	# editor usable within the cockpit while its board is manipulated.
-	var frames: Dictionary = _live_cockpit.designer_panels()
-	if not frames.is_empty():
-		game_rect = _live_cockpit.designer_surface_rect()
-		if game_rect.size.x <= 0.0 or game_rect.size.y <= 0.0:
-			return
-	_presentation_designer_game_rect = _game_area.get_global_rect()
-	var local_rect := ShellViewportLayout.local_rect(game_rect, get_global_transform())
-	var inset := float(ShellDesignTokensScript.SPACE_2)
-	# An editor is an overlay: fit it to the client area without changing the
-	# detached board's geometry or collapsing the editor on a height-only resize.
-	var usable := _usable_overlay_rect(inset)
-	if _presentation_designer.state() == _presentation_designer.STATE_COMPACT:
-		var preferred := Rect2(local_rect.position + Vector2(inset, inset), Vector2(ShellDesignTokensScript.DESIGNER_PREFERRED_WIDTH, _presentation_designer.get_combined_minimum_size().y))
-		var fitted := ResponsivePanelPolicy.fit_rect(preferred, usable)
-		_presentation_designer.position = fitted.position
-		_presentation_designer.size = fitted.size
-	else:
-		var preferred := Rect2(local_rect.position + Vector2(inset, inset), Vector2(ShellDesignTokensScript.DESIGNER_PREFERRED_WIDTH, usable.size.y))
-		var fitted := ResponsivePanelPolicy.fit_rect(preferred, usable)
-		_presentation_designer.position = fitted.position
-		_presentation_designer.size = fitted.size
-
-
 func _usable_overlay_rect(inset: float) -> Rect2:
 	# Overlays use the shell's usable client area independently of board sizing.
 	return ShellViewportLayout.usable_rect(get_viewport_rect().size, safe_area_insets(), _ui_scale_factor, inset)
-
-
-func _layout_design_laboratory() -> void:
-	if _design_laboratory == null:
-		return
-	var usable := _usable_overlay_rect(float(ShellDesignTokensScript.COMPACT_PADDING))
-	var fitted := ResponsivePanelPolicy.fit_rect(Rect2(usable.position, Vector2(ShellDesignTokensScript.LABORATORY_PREFERRED_WIDTH, usable.size.y)), usable)
-	_design_laboratory.position = fitted.position
-	_design_laboratory.size = fitted.size
 
 
 func set_display_mode(mode: String) -> void:
@@ -1397,10 +1205,7 @@ func show_screen(screen_name: String) -> void:
 		var screen := _screens.get(key) as Control
 		if screen != null:
 			screen.visible = key == _current_screen
-	if _current_screen != SCREEN_VIEWER and _presentation_designer != null:
-		_presentation_designer.hide_preserving_preview()
-	if _current_screen != SCREEN_VIEWER and _design_laboratory != null:
-		_design_laboratory.close()
+	_on_screen_changed()
 	_apply_responsive_layout()
 	call_deferred("_log_geometry_diagnostics", "screen:%s" % _current_screen)
 	call_deferred("_focus_current_screen")
@@ -1423,10 +1228,6 @@ func handle_main_menu_shortcut(event: InputEvent) -> bool:
 			start_current_validated_setup(GameSetupSpecScript.MODE_4D)
 		KEY_C:
 			open_game_setup(_game_setup_model.current_mode)
-		KEY_L:
-			if not _design_affordances_enabled:
-				return false
-			design_laboratory_requested.emit()
 		KEY_H:
 			show_screen(SCREEN_CONTROLS)
 		KEY_A:
@@ -1438,7 +1239,7 @@ func handle_main_menu_shortcut(event: InputEvent) -> bool:
 		KEY_ESCAPE:
 			_emit_quit_requested()
 		_:
-			return false
+			return _handle_product_shortcut(key_event.keycode)
 	return true
 
 
@@ -1603,7 +1404,6 @@ func layout_contract_snapshot() -> Dictionary:
 		"quick_settings_button_rect": _control_rect(_quick_settings_button),
 		"grid_toggle_button_rect": _control_rect(_grid_toggle_button),
 		"cells_opacity_button_rect": _control_rect(_cells_opacity_button),
-		"designer_button_rect": _control_rect(_designer_button),
 		"top_summary_panel_rect": _control_rect(_summary_label.get_parent().get_parent() if _summary_label != null else null),
 		"view_action_menu_visible": _camera_view_action_menu.visible if _camera_view_action_menu != null else false,
 		"view_action_menu_text": _camera_view_action_menu.text if _camera_view_action_menu != null else "",
@@ -1614,8 +1414,6 @@ func layout_contract_snapshot() -> Dictionary:
 		"bundle_detail_panel_visible": _bundle_detail_panel.visible if _bundle_detail_panel != null else false,
 		"controls_panel_visible": _inspector_hint_panel.visible if _inspector_hint_panel != null else false,
 		"live_interaction_owns_input": live_interaction_owns_input(),
-		"presentation_designer": _presentation_designer.deterministic_snapshot() if _presentation_designer != null else {},
-		"design_laboratory": design_laboratory_snapshot(),
 		"focused_control": get_viewport().gui_get_focus_owner().name if get_viewport() != null and get_viewport().gui_get_focus_owner() != null else "",
 		"main_menu_scroll": _scroll_contract(_main_menu_scroll),
 		"controls_scroll": _scroll_contract(_controls_scroll),
@@ -1906,10 +1704,7 @@ func audio_profile_values() -> Dictionary:
 
 
 func _emit_runtime_parameter_change(setting_id: String, value) -> void:
-	if _presentation_designer != null and _presentation_designer.working_profile() != null:
-		_presentation_designer.synchronize_runtime_parameter(setting_id, value)
-	else:
-		presentation_profile_changed.emit(presentation_profile().with_overrides({setting_id: value}))
+	presentation_profile_changed.emit(presentation_profile().with_overrides({setting_id: value}))
 
 
 func set_waiting_to_start(waiting: bool) -> void:
@@ -2157,7 +1952,7 @@ func _apply_cockpit_padding(live_mode: bool) -> void:
 
 
 func _set_live_declutter_mode(live_mode: bool) -> void:
-	_set_game_cockpit_visible(live_mode and not _design_affordances_enabled)
+	_set_game_cockpit_visible(live_mode and _standard_cockpit)
 	_apply_cockpit_padding(live_mode)
 	if _top_bar != null:
 		_top_bar.custom_minimum_size.y = ReplayVisuals.LIVE_TOP_BAR_HEIGHT if live_mode else ReplayVisuals.TOP_BAR_HEIGHT
@@ -2523,10 +2318,7 @@ func _toggle_grid_visibility() -> void:
 	# Preserve detached runtime style instead of rebuilding persisted defaults.
 	if _settings_store != null:
 		_settings_store.set_value("display.grid_mode", value)
-	if _presentation_designer != null and _presentation_designer.working_profile() != null:
-		_presentation_designer.synchronize_runtime_parameter("display.grid_mode", value)
-	else:
-		presentation_profile_changed.emit(presentation_profile().with_overrides({"display.grid_mode": value}))
+	_emit_runtime_parameter_change("display.grid_mode", value)
 	_update_live_view_action_labels()
 	grid_mode_changed.emit(_grid_mode)
 
@@ -2571,19 +2363,12 @@ func _locked_cell_opacity_tooltip() -> String:
 
 
 func _update_live_view_action_labels() -> void:
-	if _comparison_toggle_button != null and _presentation_designer != null:
-		_comparison_toggle_button.visible = _design_affordances_enabled and _presentation_designer.comparison.ready()
-		_comparison_toggle_button.disabled = not _presentation_designer.comparison.ready()
-		_comparison_toggle_button.text = "A | B · %s" % _presentation_designer.comparison.shown()
 	if _quick_settings_button != null:
 		_quick_settings_button.text = "Hide Quick Settings" if _hud_density == "detailed" else "Show Quick Settings"
 	if _grid_toggle_button != null:
 		_grid_toggle_button.text = "Grid: %s" % GridDisplayMode.to_value(_grid_mode).capitalize()
 	if _cells_opacity_button != null and _display_controls != null and _display_controls.is_usable():
 		_cells_opacity_button.text = _display_controls.button_text(locked_cell_opacity())
-	if _designer_button != null:
-		var designer_state: String = _presentation_designer.state() if _presentation_designer != null else "hidden"
-		_designer_button.text = "Designer: %s" % ("Open" if designer_state == "hidden" else designer_state.capitalize())
 
 
 func _emit_camera_preferences() -> void:
@@ -2858,14 +2643,7 @@ func _build_layout() -> void:
 	_grid_toggle_button.set_meta("semantic_role", "action_button")
 	_grid_toggle_button.pressed.connect(_toggle_grid_visibility)
 	_live_display_action_row.add_child(_grid_toggle_button)
-	_designer_button = Button.new()
-	_designer_button.name = "PresentationDesignerButton"
-	_designer_button.text = "Designer"
-	_designer_button.custom_minimum_size = Vector2(92, 34)
-	_designer_button.tooltip_text = "Open the detached live Presentation Designer; changes are not saved"
-	_designer_button.set_meta("semantic_role", "action_button")
-	_designer_button.pressed.connect(_open_presentation_designer)
-	_live_display_action_row.add_child(_designer_button)
+	_build_product_actions()
 	_update_live_view_action_labels()
 
 	_top_status_panel = PanelContainer.new()
@@ -3001,9 +2779,6 @@ func _build_layout() -> void:
 	_game_area.custom_minimum_size = Vector2(ReplayVisuals.GAME_AREA_MIN_WIDTH, 0)
 	_game_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_game_area.theme_type_variation = "ViewportFrame"
-	_game_area.resized.connect(func() -> void:
-		call_deferred("_layout_presentation_designer")
-	)
 	body.add_child(_game_area)
 	_viewport_frame = _game_area
 	var viewport_inner := MarginContainer.new()
@@ -3640,7 +3415,7 @@ func _apply_cockpit_layout(layout: String) -> void:
 		return
 	_cockpit_layout = chosen
 	_apply_cockpit_padding(not _active_live_mode.is_empty())
-	var header_stats := chosen == "concept_b" and not _design_affordances_enabled
+	var header_stats := chosen == "concept_b" and _standard_cockpit
 	var target: Control = _live_cockpit.header_slot if header_stats else _piece_state_module
 	if _cockpit_stats.get_parent() != target:
 		_cockpit_stats.reparent(target, false)
@@ -3672,7 +3447,7 @@ func _update_cockpit_navigation() -> void:
 func _refresh_view_disclosure() -> void:
 	if _live_view_control_strip == null:
 		return
-	var collapsible := not _design_affordances_enabled and _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+	var collapsible := _standard_cockpit and _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
 	_live_view_control_strip.set_collapsible(collapsible)
 	_live_view_control_strip.set_expanded(bool(_view_expanded[_view_disclosure_context()]) if collapsible else true)
 
@@ -3741,14 +3516,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 		open_game_setup(_game_setup_model.current_mode)
 	)
 	layout.add_child(change_setup_button)
-	_design_menu_header = _menu_group_header("DESIGN")
-	layout.add_child(_design_menu_header)
-	var design_lab_button := _make_command_card("Design Laboratory", "Deterministic A/B style evaluation, evidence, capture, and nomination", "L")
-	design_lab_button.pressed.connect(func() -> void:
-		design_laboratory_requested.emit()
-	)
-	_design_lab_button = design_lab_button
-	layout.add_child(design_lab_button)
+	var product_buttons := _build_product_menu(layout)
 	layout.add_child(_menu_group_header("LEARN"))
 	var explorer_button := _make_command_card("Explorer", "Free 2D/3D/4D practice · no gravity", "E")
 	explorer_button.pressed.connect(func() -> void: practice_requested.emit("dimension_4"))
@@ -3778,7 +3546,9 @@ func _build_main_menu_screen(screen: Control) -> void:
 	var quit_button := _make_command_card("Quit", "Close the Godot product shell", "Esc")
 	quit_button.pressed.connect(_emit_quit_requested)
 	layout.add_child(quit_button)
-	_main_menu_focus_order = [live_button, live_2d_button, live_3d_button, live_4d_button, change_setup_button, design_lab_button, explorer_button, controls_button, about_button, settings_button, advanced_button, quit_button]
+	_main_menu_focus_order = [live_button, live_2d_button, live_3d_button, live_4d_button, change_setup_button]
+	_main_menu_focus_order.append_array(product_buttons)
+	_main_menu_focus_order.append_array([explorer_button, controls_button, about_button, settings_button, advanced_button, quit_button])
 	# Keep the primary list readable without needing a tiny whole-menu scale.
 	# Every command retains its full description in the existing tooltip.
 	for command in _main_menu_focus_order:
@@ -3949,7 +3719,7 @@ func _fit_controls_help_columns() -> void:
 func _apply_controls_help_scope(game_mode: String) -> void:
 	_controls_help_scope = game_mode if _control_mode_cards.has(game_mode) else ""
 	for mode in _control_mode_cards:
-		var available: bool = str(mode) != "replay" or _design_affordances_enabled
+		var available: bool = str(mode) != "replay" or _replay_demos_enabled
 		(_control_mode_cards[mode] as Control).visible = available and (_controls_help_scope.is_empty() or mode == _controls_help_scope)
 	if _controls_title != null:
 		_controls_title.text = CONTROLS_HELP_TITLE if _controls_help_scope.is_empty() else "%s · %s" % [CONTROLS_HELP_TITLE, CONTROLS_HELP_MODE_NAMES.get(_controls_help_scope, _controls_help_scope)]
@@ -4017,7 +3787,7 @@ func _build_about_screen(screen: Control) -> void:
 	panel.add_child(margin)
 	var label := Label.new()
 	label.name = "AboutDemoLabel"
-	label.text = ABOUT_DEMO_TEXT if _design_affordances_enabled else ABOUT_GAME_TEXT
+	label.text = ABOUT_DEMO_TEXT if _replay_demos_enabled else ABOUT_GAME_TEXT
 	_about_label = label
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -4352,7 +4122,6 @@ func _apply_shell_style() -> void:
 		_settings_panel.apply_shell_style()
 	if _settings_screen_panel != null:
 		_settings_screen_panel.apply_shell_style()
-	call_deferred("_layout_presentation_designer")
 
 
 func _on_shell_window_size_changed() -> void:
@@ -4378,12 +4147,7 @@ func _apply_responsive_layout() -> void:
 		else:
 			_onboarding_panel.set_header_constraint(Vector2(INF, INF))
 			_live_cockpit.set_available_size(size, apparent, _hud_density)
-	_layout_presentation_designer()
-	_layout_design_laboratory()
-	# Container allocation settles after this callback. Re-apply once against
-	# the final game-area rect so an already-open Designer follows a resize
-	# instead of retaining the previous viewport's height for one layout epoch.
-	call_deferred("_layout_presentation_designer")
+	_layout_product_overlays()
 	_log_geometry_diagnostics("responsive-compat")
 
 
