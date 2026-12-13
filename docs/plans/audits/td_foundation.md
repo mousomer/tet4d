@@ -28,13 +28,14 @@ and collapse parallel edges for reachability and strongly connected components.
 | Multi-file cycles | One component of four scripts under scripts/traces |
 | Unresolved load expressions | Three. App selection.load reads configuration, presentation_profile loads its own SCRIPT_PATH, replay_visuals loads a variable theme |
 
-Inspect trace_snapshot_extractor.gd: extract dispatches to the topology,
-gameplay and endgame snapshot extractors. All three use helpers on the dispatcher
-(e.g. nested_array and append_cell). The cycle is inside Diagnostics. It does
-not prove a live gameplay dependency by itself. If approved, first move only
-the helpers used by multiple extractors into a diagnostics-local file, keep
-dispatch one way and compare complete snapshots for all three trace families.
-Reject the change if it changes values or leaves the cycle intact.
+The historical cycle was inside Diagnostics. The dispatcher selected topology,
+gameplay or endgame and each family called helpers on the dispatcher.
+
+The current dependency direction is dispatcher → family extractors → shared
+snapshot helpers. The dispatcher also uses the shared formatter for unknown
+trace types. Keep single-family operations private to that family. The graph
+test checks the dispatcher's entire reachable dependency graph for cycles.
+Preserve complete snapshot values for all three families when moving helpers.
 
 The more important boundary is composition. Both scenes instance
 trace_replay.tscn and select product_id. The scene binds TraceReplayApp,

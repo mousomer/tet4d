@@ -3,6 +3,9 @@ extends RefCounted
 class_name TraceSnapshotExtractor
 
 
+const Snapshot = preload("res://scripts/traces/snapshot_helpers.gd")
+
+
 static func extract(document: TraceDocument, frame_index: int) -> Dictionary:
 	var frame_total := document.frame_count()
 	var snapshot := {
@@ -49,7 +52,7 @@ static func extract(document: TraceDocument, frame_index: int) -> Dictionary:
 				"Unknown trace type: %s" % document.trace_type,
 				"state_hash: %s" % snapshot.get("state_hash", ""),
 			]
-			snapshot["diagnostics_lines"] = [_summary_of(frame)]
+			snapshot["diagnostics_lines"] = [Snapshot.summary_of(frame)]
 	snapshot["entity_count"] = (
 		snapshot.get("active_cells", []).size()
 		+ snapshot.get("locked_cells", []).size()
@@ -67,106 +70,3 @@ static func extract(document: TraceDocument, frame_index: int) -> Dictionary:
 	)
 	snapshot["metadata_lines"].append("entity_count: %d" % int(snapshot.get("entity_count", 0)))
 	return snapshot
-
-
-static func nested_value(source, path: Array, default_value = null):
-	var current = source
-	for key in path:
-		if current is Dictionary and current.has(key):
-			current = current[key]
-		else:
-			return default_value
-	return current
-
-
-static func nested_dict(source, path: Array) -> Dictionary:
-	var value = nested_value(source, path, {})
-	return value if value is Dictionary else {}
-
-
-static func nested_array(source, path: Array) -> Array:
-	var value = nested_value(source, path, [])
-	return value if value is Array else []
-
-
-static func append_cell(
-	target: Array,
-	label: String,
-	color_id: int,
-	metadata: Dictionary,
-	locked: bool
-) -> void:
-	var position_value: Variant = metadata.get("position", [])
-	var position: Array = _cell_position(position_value)
-	if position.is_empty():
-		return
-	var cell_payload := metadata.duplicate(true)
-	cell_payload["label"] = label
-	cell_payload["color_id"] = color_id
-	cell_payload["position"] = position.duplicate()
-	cell_payload["locked"] = locked
-	for key in ["entity_id", "cell_id", "id"]:
-		if metadata.has(key):
-			cell_payload["entity_id"] = metadata.get(key)
-			break
-	target.append(cell_payload)
-
-
-static func _cell_position(value: Variant) -> Array:
-	if value is Array:
-		return value
-	if value is Dictionary:
-		for key in ["position", "coord", "cell", "coords"]:
-			var nested: Variant = value.get(key, [])
-			if nested is Array:
-				return nested
-	return []
-
-
-static func append_marker(target: Array, kind: String, label: String, position: Array) -> void:
-	if position.is_empty():
-		return
-	target.append(
-		{
-			"kind": kind,
-			"label": label,
-			"position": position.duplicate(),
-		}
-	)
-
-
-static func particle_position(particles: Array, particle_id: int) -> Array:
-	for particle in particles:
-		if int(particle.get("particle_id", -1)) == particle_id:
-			return particle.get("position", [])
-	return []
-
-
-static func first_position(items: Array) -> Array:
-	if items.is_empty():
-		return []
-	return items[0].get("position", [])
-
-
-static func kv_lines(pairs: Array) -> Array:
-	var lines: Array = []
-	for pair in pairs:
-		if pair.size() < 2:
-			continue
-		lines.append("%s: %s" % [pair[0], pair[1]])
-	return lines
-
-
-static func summary_lines(value, prefix: String = "") -> Array:
-	var summary := _summary_of(value)
-	if prefix.is_empty():
-		return [summary]
-	return ["%s: %s" % [prefix, summary]]
-
-
-static func _summary_of(value) -> String:
-	if value == null:
-		return "null"
-	if value is Dictionary or value is Array:
-		return JSON.stringify(value)
-	return str(value)

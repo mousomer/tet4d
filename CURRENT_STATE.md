@@ -13,7 +13,7 @@ stage archive, a task-contract ledger, or a future programme.
 Designer extends Game for customization first and experiments second.
 The bootstrap test covers opt-in editor construction and seeded gameplay
 in 2D–4D. Designer inherits the Game scene and owns its HUD subclass, editor scripts and menu controls.
-Designer owns laboratory fingerprinting. Game retains live diagnostics. Optional viewer classes own replay. Product-specific layouts remain open
+Designer owns laboratory fingerprinting. Game retains live diagnostics. Optional viewer classes own replay. Trace extractors share helpers without calling the dispatcher. Product-specific layouts remain open
 under `docs/architecture/live_presentation_designer.md`. Resume with
 `docs/plans/audits/td_foundation.md`. Follow the approved C1 dependency matrix. B1 requires independent calibration before trials. E1 restored
 both named AV9 revisions and checked evidence copies.

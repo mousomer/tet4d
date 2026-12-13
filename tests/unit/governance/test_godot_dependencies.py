@@ -1,3 +1,4 @@
+from graphlib import TopologicalSorter
 from pathlib import Path
 
 import pytest
@@ -60,21 +61,40 @@ def test_global_dispatch_and_helper_back_edge(tmp_path: Path) -> None:
     }
 
 
-def test_only_designer_and_replay_reach_authoring_scripts() -> None:
+def _production_edges() -> dict[str, set[str]]:
     edges: dict[str, set[str]] = {}
     for source, _, mechanism, target in references(PROJECT):
         if mechanism != "unresolved":
             edges.setdefault(source, set()).add(target)
+    return edges
 
-    def dependencies(scene: str) -> set[str]:
-        pending = [scene]
-        seen: set[str] = set()
-        while pending:
-            current = pending.pop()
-            if current not in seen:
-                seen.add(current)
-                pending.extend(edges.get(current, ()))
-        return seen
+
+def _reachable(edges: dict[str, set[str]], start: str) -> set[str]:
+    pending = [start]
+    seen: set[str] = set()
+    while pending:
+        current = pending.pop()
+        if current not in seen:
+            seen.add(current)
+            pending.extend(edges.get(current, ()))
+    return seen
+
+
+def test_trace_extractors_have_acyclic_dependencies() -> None:
+    edges = _production_edges()
+    dispatcher = "scripts/traces/trace_snapshot_extractor.gd"
+    families = {
+        f"scripts/traces/{family}_snapshot_extractor.gd"
+        for family in ("topology", "gameplay", "endgame")
+    }
+    assert families <= edges[dispatcher]
+    # Include indirect dependencies outside scripts/traces as well.
+    reachable = _reachable(edges, dispatcher)
+    TopologicalSorter({node: edges.get(node, set()) for node in reachable}).prepare()
+
+
+def test_only_designer_and_replay_reach_authoring_scripts() -> None:
+    edges = _production_edges()
 
     game = "scenes/game_bootstrap.tscn"
     designer = "scenes/designer_bootstrap.tscn"
@@ -107,15 +127,15 @@ def test_only_designer_and_replay_reach_authoring_scripts() -> None:
         "scripts/ui/replay_viewer_hud.gd" in edges["scripts/design_lab/designer_hud.gd"]
     )
     assert "scripts/design_lab/designer_hud.gd" in edges[designer]
-    game_paths = dependencies(game)
+    game_paths = _reachable(edges, game)
     assert "scripts/ui/replay_hud.gd" in game_paths
     assert "scripts/ui/diagnostics_panel.gd" in game_paths
     assert "scripts/bundle/runtime_config.gd" in game_paths
     assert game_paths.isdisjoint(editors | playback), game_paths & (editors | playback)
-    assert playback <= dependencies(designer)
-    assert playback <= dependencies("scenes/trace_replay.tscn")
-    assert game_paths | editors <= dependencies(designer)
-    assert editors <= dependencies("scenes/trace_replay.tscn")
+    assert playback <= _reachable(edges, designer)
+    assert playback <= _reachable(edges, "scenes/trace_replay.tscn")
+    assert game_paths | editors <= _reachable(edges, designer)
+    assert editors <= _reachable(edges, "scenes/trace_replay.tscn")
 
 
 def test_quoted_inheritance(tmp_path: Path) -> None:

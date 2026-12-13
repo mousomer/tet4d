@@ -15,8 +15,8 @@
   Replay loading, transport and browsing now belong to optional viewer subclasses. Preserve
   Designer controls and test authored versus ordinary cockpit geometry before
   unifying placement. Defer new editing features and experimental rules.
-- [ ] Check the four-extractor cycle against the [approved C1 matrix](plans/audits/td_foundation.md)
-  separately from live input and replay composition.
+- [x] Remove the four-extractor cycle and guard the [C1 dependency direction](plans/audits/td_foundation.md)
+  with a transitive graph test and all-family frame coverage.
 - [ ] Independently review B1 prompts and [TD-A scoring key](plans/audits/post_010_technical_debt.md),
   then run paired trials before considering retrieval automation. Retain the
   E1 restore evidence and explicit named-ref recovery procedure.
