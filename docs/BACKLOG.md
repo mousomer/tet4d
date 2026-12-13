@@ -8,40 +8,19 @@
 - PR #262 is merged into design (`5aa0283f`) and ships in 0.10.0.
 - Scope and evidence limits: `docs/design/av9_recovery.md`.
 
+## Post-0.10.0 technical debt
 
-## Local AV1–AV8 combined preview
+- [ ] Owner review of the [TD-A audit and proposed sequence](plans/audits/post_010_technical_debt.md).
+  Decide on manual history trials, dependency mapping and recovery rehearsal
+  before implementation. Keep the product and governance boundaries unchanged.
 
-- Slider-restyle fix `a981c79d` and Guide/endgame fix `b5f9b6bf` are integrated
-  into the isolated preview. Guide freezes gravity only; player feedback and
-  terminal motion continue, with existing pause/focus/UI suspension preserved.
-
-- Owner-requested isolated integration combines AV7/AV8 `79e3326f` with Claude's
-  committed HUD reuse, locked-cell opacity and latest design-based text scaling.
-- Scope, source revisions, launch command and playable checklist:
-  `docs/design/combined_av1_av8_preview.md`.
-- Combined automated verification and owner playable acceptance are separate;
-  AV9 maximum-density performance stays open. Owner authorized one squashed
-  draft PR into design, superseding #260; no merge or protected-branch change.
-
-
-- Manifest-pack verification failure, PR #247: local macOS evidence accepted a
-  JSON int64 boundary fixture that rounded out of range on Linux. Correct the
-  gameplay corpus, enforce JSON-safe integer inputs, retain direct native safety
-  tests, and require matching Linux Godot evidence. Configurable progression
-  (default 20 clears, no gameplay level cap, separate configurable speed curve)
-  remains in progress on design/master; learning is excluded.
-
-- Outgoing verification: validate the actual pushed tree, reuse a matching local
-  full-gate success while refreshing publication checks, and reject mismatched
-  checkouts. Contract and proof limits: `docs/governance/VERIFICATION.md`.
-
-Updated: 2026-12-05
+Updated: 2026-12-13
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 
 - Owner playtest: confirm restored level progression and gravity acceleration
   in ordinary 2D/3D/4D games. The native calculation follows the Python leveling
-  oracle; Godot uses it for the current-level HUD and cadence. Delivery targets
-  are design and master; learning remains educational-only. Progression settings are implemented under Game Setup → Advanced Game; delivery verification is in progress.
+  oracle. Godot uses it for the current-level HUD and cadence. Configuration
+  shipped under Game Setup → Advanced Game (#250, #266). Learning stays separate.
 
 Git branch/worktree cleanup follows the sanitation exemption in
 `docs/governance/VERIFICATION.md`. The pre-push hook exempts branch-deletion-only
@@ -85,41 +64,13 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 
 ## Active Work
 
-- AV7/AV8 in progress on `codex/av7-av8-boundary-lifecycle`, from design
-  `00027001`: persisted boundary modes (mixed default, confined, escape), linear
-  retirement, hidden-board batch reuse, lifecycle fixtures and rendered resource
-  evidence. Scope/acceptance: `docs/architecture/av7_av8_boundary_lifecycle.md`.
-  Resource evidence: `docs/design/av7_av8_rendered_resources.md` (72 accepted
-  workloads, 216 cleanup cycles; maximum-density 4D remains slow and needs
-  further AV9 throughput/quality work).
-  Owner explicitly authorizes this isolated checkout alongside Claude; master,
-  learning and Claude worktrees remain unchanged. No pairwise collision or
-  hidden source-cell cap is included; visual/capacity acceptance is separate.
-
-- AV6 CI parity repair: keep native trace/export stdout restricted to the
-  selected payload; run endgame tests and boundary fixtures in the default full
-  native suite. Regression coverage checks protocol output and propagating
-  endgame failures. PR #259 delivery still requires green remote checks before
-  integrating the AV stack into design.
-
-- Graphical-language P5 audiovisual feedback (owner approved 2026-12-06):
-  [AV0–AV9 plan](plans/gameplay_audiovisual_feedback.md) covers sounds,
-  sequential completed-cell popping and same-order survivor falling, and
-  persistent intact-cell endgame release (board-confined, then screen-wide).
-  AV0 complete: [technical inventory](plans/audits/gameplay_feedback_av0_inventory.md),
-  [reviewed contract](architecture/gameplay_feedback_transition_contract.md),
-  reproducible clear/lifecycle/geometry fixtures and
-  [rendered baseline](design/av0_rendered_performance_baseline.md).
-  AV1 merged through PR #254 at `27ae5fa2`: native receipts, once-only app
-  routing and lifecycle checks passed local and remote CI. AV2 starts on
-  `codex/av2-sound`: config-owned cached synthetic cues, bounded priority/rate
-  policy, persisted Audio controls and lifecycle cancellation. Owner-directed
-  layer bubble-wrap/endgame glass textures replace the two tonal cues. Automated
-  evidence is recorded in its PR; listening/platform acceptance remains open.
-  AV6/7 continuous mapping/rendering remain implementation work. Maximum-density 4D hit a reproduced engine allocation
-  limit; forced dense redraw is slow. Batch/pool updates without dropping cell
-  identities, profile again with effects, and retain unavailable GPU timing and
-  under-sampled cases explicitly. Applicable baseline acceptance stays separate.
+- Keep the [combined preview checklist](design/combined_av1_av8_preview.md)
+  for outstanding playable checks. Integration landed in 81ad6e2b and #262.
+  Preserve mixed/confined/escape behavior, cleanup, source identity and audio
+  checks under the [AV plan](plans/gameplay_audiovisual_feedback.md).
+  Compare [AV7/8 workloads](design/av7_av8_rendered_resources.md) with
+  [recovered AV9 evidence](design/av9_recovery.md) before further tuning.
+  Visual quality, capacity on other hardware and GPU timing remain unproven.
 - Design reconciliation (owner 2026-12-06): A default and B selectable are
   approved for this stage; supersede the old 190/200 decision. Review legacy
   requirements and adapt acceptance under the graphical adoption plan; no
@@ -553,7 +504,7 @@ digest is likewise stale since iPadOS left hosted CI; that repair refreshes both
 
 The owner's 2026-10-31 harness repair request extends
 `docs/plans/policy_kit_logging_and_meta_testing_repairs.md`. Distribution 1.4.0 /
-runtime 0.7.0 is the local successor: bounded Make parser helpers, mandatory
+runtime 0.7.0 was a historical milestone covering bounded Make parser helpers, mandatory
 runtime source-style checks in the immutable kit gate, explicit retired-store
 absence observations, reviewed native bindings and preserved mutable owner
 files. Candidate/frozen gates and guarded adoption are retained privately.
@@ -587,8 +538,8 @@ Still deferred behind an evidence checkpoint and explicit approval: the non-self
 ### Policy kit logging and manifest meta testing repairs
 
 The accepted repair contract and historical executions are retained in
-`docs/plans/policy_kit_logging_and_meta_testing_repairs.md`. Current shared source
-is distribution 1.4.0 / runtime 0.7.0; earlier releases and observations remain
+`docs/plans/policy_kit_logging_and_meta_testing_repairs.md`. Tet4D currently consumes
+distribution 1.8.4 / runtime 1.0.4; earlier releases and observations remain
 immutable. Actual collector records bind fresh tool bytes, source state and
 execution policy; historical passes are never retagged after an executable or
 input changes.
