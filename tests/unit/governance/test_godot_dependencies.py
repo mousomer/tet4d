@@ -82,8 +82,28 @@ def test_only_designer_and_replay_reach_authoring_scripts() -> None:
         "scripts/ui/presentation_designer.gd",
         "scripts/ui/design_laboratory_panel.gd",
     }
+    editors.update(
+        path.relative_to(PROJECT).as_posix()
+        for path in (PROJECT / "scripts/design_lab").rglob("*.gd")
+    )
+    editors.add("scripts/platform/design_platform_profile.gd")
+    assert game in edges[designer]
+    assert (
+        "scripts/app/trace_replay_app.gd" in edges["scripts/design_lab/designer_app.gd"]
+    )
     game_paths = dependencies(game)
     assert "scripts/ui/replay_hud.gd" in game_paths
     assert game_paths.isdisjoint(editors), game_paths & editors
     assert game_paths | editors <= dependencies(designer)
     assert editors <= dependencies("scenes/trace_replay.tscn")
+
+
+def test_quoted_inheritance(tmp_path: Path) -> None:
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    child = scripts / "child.gd"
+    for base in ("res://scripts/base.gd", "./base.gd"):
+        child.write_text(f'# extends "ignored.gd"\nextends "{base}"\n')
+        assert list(references(tmp_path)) == [
+            ("scripts/child.gd", 2, "extends", "scripts/base.gd")
+        ]

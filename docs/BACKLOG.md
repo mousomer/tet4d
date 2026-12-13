@@ -12,12 +12,11 @@
 
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
   The editor, comparison control and laboratory now initialize only for Designer.
-  The Game scene no longer reaches either editor script. Separate the remaining
-  laboratory fingerprint helper and replay responsibilities from the controller. Preserve
+  The Game scene no longer reaches either editor script. Designer owns laboratory callbacks and fingerprinting. Separate replay
+  responsibilities from the shared controller. Preserve
   Designer controls and test authored versus ordinary cockpit geometry before
   unifying placement. Defer new editing features and experimental rules.
-- [ ] Review the [proposed C1 matrix](plans/audits/td_foundation.md) before
-  enforcing boundaries or moving dependencies. Check the four-extractor cycle
+- [ ] Apply the [approved C1 matrix](plans/audits/td_foundation.md) to remaining replay work. Check the four-extractor cycle
   separately from live input and replay composition.
 - [ ] Independently review B1 prompts and [TD-A scoring key](plans/audits/post_010_technical_debt.md),
   then run paired trials before considering retrieval automation. Retain the

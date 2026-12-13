@@ -14,7 +14,11 @@ change deterministic state. Gameplay changes use the validated setup and
 native session boundary. Experimental promotion requires separate review.
 
 Game owns the base scene with the existing controller, HUD and theme.
-Designer inherits that scene and supplies the presentation editor and laboratory
+Designer inherits that scene. Its controller extends the Game controller and
+owns scenario loading, comparison fingerprints, capture and export provenance.
+Game must load and play with all authoring scripts absent. Supported presets
+must reproduce the same play and presentation through shared configuration
+without requiring the editor. Designer supplies the presentation editor and laboratory
 as explicit script resources on the HUD. The compatibility trace scene inherits
 Designer so direct replay callers keep their historical tools. The shared HUD
 must not import either editor. The product selector enables authoring after

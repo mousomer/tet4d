@@ -22,6 +22,8 @@ func run() -> Array:
 	var game_app = game_root.get_node_or_null("App")
 	if game_app == null:
 		failures.append("game bootstrap must retain the shared application controller")
+	elif game_app.has_method("_design_laboratory_fingerprint") or game_app.has_method("_load_design_laboratory_scenario"):
+		failures.append("Game must exclude the laboratory controller")
 	elif game_app._is_designer_product() or game_app._mode != game_app.MODE_LIVE_2D:
 		failures.append("game bootstrap must enter playable Live 2D without Designer initialization")
 	var game_hud = game_root.get_node_or_null("ReplayHud")

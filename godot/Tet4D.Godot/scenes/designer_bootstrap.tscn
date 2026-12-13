@@ -1,12 +1,15 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/game_bootstrap.tscn" id="1_game"]
 [ext_resource type="Script" path="res://scripts/ui/presentation_designer.gd" id="2_editor"]
 [ext_resource type="Script" path="res://scripts/ui/design_laboratory_panel.gd" id="3_lab"]
 
+[ext_resource type="Script" path="res://scripts/design_lab/designer_app.gd" id="4_app"]
+
 [node name="DesignerBootstrap" instance=ExtResource("1_game")]
 
 [node name="App" parent="." index="0"]
+script = ExtResource("4_app")
 product_id = "godot_designer"
 
 [node name="ReplayHud" parent="." index="1"]
