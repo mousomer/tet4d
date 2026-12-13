@@ -29,6 +29,17 @@ same fixed-seed setup and commands across 2D, 3D and 4D. Retain the approved
 product-specific launch, cockpit and replay policies. Standalone packaging,
 new parameters and free-form layout authoring remain separate work.
 
+## Replay and diagnostics
+
+Game reads the exported configuration directly. Its Advanced menu opens live
+diagnostics without discovering trace cases or installing a replay browser.
+The optional replay controller and HUD extend Game at the composition layer.
+They own bundle discovery, case selection, transport, frame extraction and
+browser navigation. Designer extends those two classes to support Replay
+Demos and laboratory fixtures. Trace readers and extractors remain independent
+of both controllers. The shared renderer and live diagnostics consume snapshots.
+A playback frame must never replace a live snapshot during a transition.
+
 ## Configuration paths
 
 | Edit | Existing owner and application boundary |

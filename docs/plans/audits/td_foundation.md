@@ -59,6 +59,8 @@ within each domain is implicit. The bootstrap reachability test enforces the Gam
 | App live input, progression, live bridge and cockpit controls | Gameplay | Neutral runtime and authorized gameplay APIs. Separate HUD signals from trace selection |
 | Practice explorer, surface charts and probe controls | Explorer | Neutral presentation and authorized topology APIs. Keep probe and physical transport rules distinct |
 | Design configuration and profile editing used by Designer | Designer | Read, validate, apply and reset through configuration and runtime APIs. No direct engine internals. Delegate replay launch to composition |
+| Live diagnostics panel | Shared presentation | Snapshot data and shell state. No trace reader or playback requirement |
+| Optional replay controller and browser | Replay composition | Extend Game and consume trace readers. No Designer imports |
 | Trace document, playback, extractors and toolbar used by replay | Diagnostics | Neutral rendering and versioned trace readers. No dependency on live controllers |
 | replay_visuals used by live cockpit, Explorer charts and playback state | Review per symbol | Only demonstrably neutral pieces with two actual domains may enter shared runtime. Retain mode-specific defaults with their consumer |
 | Native bridge used by live play and practice | Existing adapter | Narrow authorized native APIs only. Preserve Python reference ownership until explicit transfer |
@@ -67,7 +69,7 @@ within each domain is implicit. The bootstrap reachability test enforces the Gam
 
 Game-first revision: Designer consumes the same playable implementation.
 Game must be able to run without constructing editor or laboratory objects.
-Game must have no direct or transitive dependency on Designer scripts, including laboratory and export tooling. Designer may use diagnostics and replay. Mixed replay responsibilities remain open. The graph above is the historical C1 observation.
+Game must have no direct or transitive dependency on Designer scripts, including laboratory and export tooling. Designer may use diagnostics and replay. Game loads configuration and live diagnostics independently. Designer adds the optional replay controller and browser through inheritance. The graph above is the historical C1 observation.
 See the live presentation designer contract for configuration ownership.
 
 Retain current semantic ownership under docs/architecture/authority_map.md,

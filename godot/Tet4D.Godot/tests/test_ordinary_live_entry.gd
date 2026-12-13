@@ -79,10 +79,8 @@ func run() -> Array:
 				failures.append("%s must stay in Explore at %dD, got mode %s" % [entry, expected_dimension, str(app._mode)])
 				break
 
-	app._enter_replay_mode()
-	await tree.process_frame
-	if app._mode != TraceReplayAppScript.MODE_REPLAY or app._current_document == null:
-		failures.append("explicit replay entry must remain available after ordinary live entry")
+	if app.has_method("_enter_replay_mode") or app._bundle.has("cases_by_type"):
+		failures.append("ordinary live entry must not depend on replay")
 
 	root.queue_free()
 	await tree.process_frame

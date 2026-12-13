@@ -3,7 +3,6 @@ extends Control
 class_name ReplayHud
 
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
-const CaseBrowserScript = preload("res://scripts/ui/case_browser.gd")
 const DiagnosticsPanelScript = preload("res://scripts/ui/diagnostics_panel.gd")
 const EventListPanelScript = preload("res://scripts/ui/event_list_panel.gd")
 const SettingsPanelScript = preload("res://scripts/ui/settings_panel.gd")
@@ -40,8 +39,6 @@ const FitScaleContainerScript = preload("res://scripts/ui/fit_scale_container.gd
 
 signal audio_settings_changed(settings: Dictionary)
 signal onboarding_suspension_changed()
-signal trace_family_selected(trace_type: String)
-signal case_selected(case_id: String)
 signal previous_frame_requested()
 signal next_frame_requested()
 signal play_pause_requested()
@@ -64,7 +61,6 @@ signal fit_view_requested()
 signal game_viewport_geometry_changed(size: Vector2)
 signal reset_view_requested()
 signal quit_requested()
-signal replay_mode_requested()
 signal viewer_requested()
 signal live_2d_requested()
 signal live_3d_requested()
@@ -78,7 +74,6 @@ signal presentation_profile_changed(profile)
 signal practice_requested(action: String)
 
 const SCREEN_MAIN_MENU := "main_menu"
-const SCREEN_BROWSER := "browser"
 const SCREEN_VIEWER := "viewer"
 const SCREEN_SETTINGS := "settings"
 const SCREEN_CONTROLS := "controls"
@@ -138,7 +133,6 @@ const ADVANCED_MENU_DESCRIPTION_GAME := "Inspect development diagnostics"
 var _bundle_status_label: Label
 var _summary_label: Label
 var _authority_label: Label
-var _case_browser: CaseBrowser
 var _diagnostics_panel: DiagnosticsPanel
 var _event_panel: EventListPanel
 var _diagnostics_screen_panel: DiagnosticsPanel
@@ -213,7 +207,6 @@ var _speed_value: Label
 var _viewport_frame: PanelContainer
 var _body_container: HBoxContainer
 var _left_panel: PanelContainer
-var _viewer_case_browser: CaseBrowser
 var _game_area: PanelContainer
 var _game_viewport_container: TextureRect
 var _game_over_banner: PanelContainer
@@ -225,7 +218,6 @@ var _top_status_panel: PanelContainer
 var _authority_panel: PanelContainer
 var _background_rect: ColorRect
 var _main_menu_screen: Control
-var _browser_screen: Control
 var _viewer_screen: Control
 var _settings_screen: Control
 var _controls_screen: Control
@@ -524,20 +516,6 @@ func set_camera_status(text: String) -> void:
 		_camera_status_label.text = text
 
 
-func set_trace_families(families: Array, selected: String) -> void:
-	if _case_browser != null:
-		_case_browser.set_trace_families(families, selected)
-	if _viewer_case_browser != null:
-		_viewer_case_browser.set_trace_families(families, selected)
-
-
-func set_cases(cases: Array, selected_case_id: String) -> void:
-	if _case_browser != null:
-		_case_browser.set_cases(cases, selected_case_id)
-	if _viewer_case_browser != null:
-		_viewer_case_browser.set_cases(cases, selected_case_id)
-
-
 func set_summary(trace_type: String, case_id: String, dimension: int, frame_index: int, next_frame_index: int, frame_count: int, state_hash: String) -> void:
 	_summary_label.text = "%s  •  %s  •  %dD  •  next %d" % [
 		trace_type,
@@ -621,15 +599,6 @@ func set_snapshot(snapshot: Dictionary, diagnostics_visible: bool) -> void:
 			"OK" if bool(snapshot.get("frame_count_matches_metadata", false)) else "MISMATCH",
 			"OK" if bool(snapshot.get("entity_count_matches_metadata", true)) else "MISMATCH",
 		]
-
-
-func set_playback_state(is_playing: bool, speed: float, diagnostics_visible: bool) -> void:
-	_play_button.text = "Pause Replay" if is_playing else "Play Replay"
-	_settings_panel.set_playback_speed(speed)
-	if _settings_screen_panel != null:
-		_settings_screen_panel.set_playback_speed(speed)
-	_select_speed_no_signal(speed)
-	_speed_value.text = "%s Replay" % ("Playing" if is_playing else "Paused")
 
 
 func set_live_2d_mode(
@@ -777,51 +746,6 @@ func set_live_4d_mode(
 			str(_live_4d_basis_snapshot.get("text", "4D basis")),
 			"Last rotation pending snapshot"
 		)
-
-
-func set_replay_mode_labels(is_playing: bool, speed: float, diagnostics_visible: bool) -> void:
-	_set_live_4d_deck_active(false)
-	if _summary_title != null:
-		_summary_title.text = "Replay"
-	_set_live_declutter_mode(false)
-	if _next_piece_panel != null:
-		_next_piece_panel.visible = false
-	if _hold_piece_panel != null:
-		_hold_piece_panel.visible = false
-	if _piece_preview_row != null:
-		_piece_preview_row.visible = false
-	if _piece_control_strip != null:
-		_piece_control_strip.visible = false
-	if _live_view_actions != null:
-		_live_view_actions.visible = false
-	if _camera_view_action_menu != null:
-		_move_view_action_menu(_camera_box)
-		_camera_view_action_menu.visible = true
-	_live_interaction_owns_input = false
-	_on_play_context_changed("")
-	set_playback_state(is_playing, speed, diagnostics_visible)
-	if _authority_label != null:
-		_authority_label.text = ReplayVisuals.authority_label(_current_display_mode)
-	if _top_state_badge_label != null:
-		_top_state_badge_label.text = "[ PAUSED ]" if not is_playing else "[ RUNNING ]"
-		_top_state_badge_label.theme_type_variation = "StatusAccentLabel"
-		_style_applier.apply_to_tree(_top_state_badge_label, _style_manager)
-	if _reset_button != null:
-		_reset_button.text = "Reset Replay"
-	if _viewport_title != null:
-		_viewport_title.text = "Trace Replay View"
-	if _viewport_hint != null:
-		_viewport_hint.text = "Replay-only viewport with diagnostic-first 4D W slices"
-	if _mode_hint_strip != null:
-		_update_control_hint_panel(_mode_hint_strip, "replay")
-	if _replay_note != null:
-		_replay_note.text = "Replay shell only. Luminous is the product display default; Godot does not implement gameplay."
-	if _hint_label != null:
-		_update_control_hint_panel(_hint_label, "replay")
-	if _inspector_hint_panel != null:
-		_update_control_hint_panel(_inspector_hint_panel, "replay")
-	if _help_label != null:
-		_help_label.text = REPLAY_HELP_TEXT
 
 
 func _configure_live_cockpit_mode(mode: String) -> void:
@@ -1112,8 +1036,9 @@ func _apply_replay_demo_availability() -> void:
 		_about_label.text = ABOUT_DEMO_TEXT if replay_demos else ABOUT_GAME_TEXT
 	if _advanced_replay_button != null:
 		_advanced_replay_button.visible = replay_demos
+	if _advanced_diagnostics_button != null:
 		var focus_order: Array[Control] = [_advanced_diagnostics_button, _advanced_back_button]
-		if replay_demos:
+		if replay_demos and _advanced_replay_button != null:
 			focus_order.push_front(_advanced_replay_button)
 		_configure_linear_focus(focus_order)
 		_screen_focus_targets[SCREEN_ADVANCED] = focus_order[0]
@@ -2501,9 +2426,7 @@ func _build_layout() -> void:
 	screen_stack.add_child(_main_menu_screen)
 	_build_main_menu_screen(_main_menu_screen)
 
-	_browser_screen = _make_screen()
-	screen_stack.add_child(_browser_screen)
-	_build_browser_screen(_browser_screen)
+	_build_viewer_screens(screen_stack)
 
 	_viewer_screen = _make_screen()
 	_viewer_screen.custom_minimum_size = ReplayVisuals.supported_shell_minimum_size()
@@ -2551,20 +2474,7 @@ func _build_layout() -> void:
 		main_menu_requested.emit()
 	)
 	nav_row_a.add_child(menu_button)
-	var browser_button := Button.new()
-	browser_button.text = "Browser"
-	browser_button.pressed.connect(func() -> void:
-		show_screen(SCREEN_BROWSER)
-	)
-	nav_row_a.add_child(browser_button)
-	_replay_navigation_controls.append(browser_button)
-	var replay_button := Button.new()
-	replay_button.text = "Replay"
-	replay_button.pressed.connect(func() -> void:
-		replay_mode_requested.emit()
-	)
-	nav_row_b.add_child(replay_button)
-	_replay_navigation_controls.append(replay_button)
+	_build_viewer_navigation(nav_row_a, nav_row_b)
 	var live_button := Button.new()
 	live_button.text = "Live 2D"
 	live_button.pressed.connect(func() -> void:
@@ -2762,15 +2672,7 @@ func _build_layout() -> void:
 	_left_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(_left_panel)
 
-	_viewer_case_browser = CaseBrowserScript.new()
-	_viewer_case_browser.name = "ViewerCaseBrowser"
-	_viewer_case_browser.trace_family_selected.connect(func(trace_type: String) -> void:
-		trace_family_selected.emit(trace_type)
-	)
-	_viewer_case_browser.case_selected.connect(func(case_id: String) -> void:
-		case_selected.emit(case_id)
-	)
-	_left_panel.add_child(_viewer_case_browser)
+	_build_viewer_sidebar()
 
 	_game_area = PanelContainer.new()
 	_game_area.name = "GameArea"
@@ -3140,7 +3042,6 @@ func _build_layout() -> void:
 	_build_game_setup_screen(_game_setup_screen)
 	_screens = {
 		SCREEN_MAIN_MENU: _main_menu_screen,
-		SCREEN_BROWSER: _browser_screen,
 		SCREEN_VIEWER: _viewer_screen,
 		SCREEN_SETTINGS: _settings_screen,
 		SCREEN_CONTROLS: _controls_screen,
@@ -3149,6 +3050,7 @@ func _build_layout() -> void:
 		SCREEN_ADVANCED: _advanced_screen,
 		SCREEN_GAME_SETUP: _game_setup_screen,
 	}
+	_register_viewer_screens()
 	show_screen(SCREEN_MAIN_MENU)
 
 
@@ -3588,11 +3490,7 @@ func _build_advanced_screen(screen: Control) -> void:
 	description.theme_type_variation = "SecondaryLabel"
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(description)
-	var browser_button := _make_command_card("Replay Demos", "Inspect exported gameplay, topology, and endgame traces", "Enter")
-	browser_button.pressed.connect(func() -> void:
-		show_screen(SCREEN_BROWSER)
-	)
-	layout.add_child(browser_button)
+	_advanced_replay_button = _build_advanced_viewer_card(layout)
 	var diagnostics_button := _make_command_card("Diagnostics", "Inspect trace metadata, events, and shell state", "Down")
 	diagnostics_button.pressed.connect(func() -> void:
 		show_screen(SCREEN_DIAGNOSTICS)
@@ -3603,7 +3501,6 @@ func _build_advanced_screen(screen: Control) -> void:
 		show_screen(SCREEN_MAIN_MENU)
 	)
 	layout.add_child(back_button)
-	_advanced_replay_button = browser_button
 	_advanced_diagnostics_button = diagnostics_button
 	_advanced_back_button = back_button
 	_apply_replay_demo_availability()
@@ -3628,28 +3525,24 @@ func _build_game_setup_screen(screen: Control) -> void:
 	)
 
 
-func _build_browser_screen(screen: Control) -> void:
-	var layout := VBoxContainer.new()
-	_fill_parent(layout)
-	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_theme_constant_override("separation", ReplayVisuals.PANEL_GAP)
-	screen.add_child(layout)
-	var nav := _screen_nav("Replay Demos")
-	layout.add_child(nav)
-	_case_browser = CaseBrowserScript.new()
-	_case_browser.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_case_browser.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_case_browser.trace_family_selected.connect(func(trace_type: String) -> void:
-		trace_family_selected.emit(trace_type)
-	)
-	_case_browser.case_selected.connect(func(case_id: String) -> void:
-		case_selected.emit(case_id)
-	)
-	layout.add_child(_case_browser)
-	# The standalone browser can spend its full width on rows; the replay
-	# sidebar's preferred height must not force this screen below the viewport.
-	_case_browser.custom_minimum_size = Vector2.ZERO
+func _build_viewer_screens(_screen_stack: Control) -> void:
+	pass
+
+
+func _register_viewer_screens() -> void:
+	pass
+
+
+func _build_viewer_navigation(_row_a: HBoxContainer, _row_b: HBoxContainer) -> void:
+	pass
+
+
+func _build_viewer_sidebar() -> void:
+	pass
+
+
+func _build_advanced_viewer_card(_layout: VBoxContainer) -> Button:
+	return null
 
 
 func _build_settings_screen(screen: Control) -> void:

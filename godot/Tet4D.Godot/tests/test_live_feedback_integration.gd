@@ -12,7 +12,8 @@ var _checks := 0
 func run() -> Array:
 	_native_compatibility()
 	_native_compound_capture()
-	await _app_transactions()
+	await _app_transactions(preload("res://scenes/game_bootstrap.tscn"), false)
+	await _app_transactions(preload("res://tests/fixtures/replay_game.tscn"), true)
 	print("AV1 native/app integration checks: ", _checks)
 	return _failures
 
@@ -92,9 +93,9 @@ func _native_compound_capture() -> void:
 	var result: String = bridge.live_apply_command(2, "move_left")
 	_check(result.contains("last_command_status=accepted") and bridge.live_last_transition_receipt(2).outcome == "rejected", "blocked 2D movement has no false success cue")
 
-func _app_transactions() -> void:
+func _app_transactions(scene: PackedScene, with_replay: bool) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var root = load("res://scenes/game_bootstrap.tscn").instantiate()
+	var root = scene.instantiate()
 	tree.root.add_child(root)
 	await tree.process_frame
 	await tree.process_frame
@@ -205,8 +206,11 @@ func _app_transactions() -> void:
 	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	_check(app._live_feedback_router.begin_attempt("tick", "gravity").is_empty(), "terminal presentation respects focus loss")
 	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
-	app._enter_replay_mode()
-	_check(app._live_feedback_router.begin_attempt("tick", "gravity").is_empty(), "replay excluded")
+	if with_replay:
+		app._enter_replay_mode()
+		_check(app._live_feedback_router.begin_attempt("tick", "gravity").is_empty(), "replay excluded")
+	else:
+		_check(not app.has_method("_enter_replay_mode"), "ordinary Game excludes playback")
 	var router = app._live_feedback_router
 	root.queue_free()
 	await tree.process_frame

@@ -1,4 +1,4 @@
-extends "res://scripts/ui/replay_hud.gd"
+extends "res://scripts/ui/replay_viewer_hud.gd"
 
 signal design_laboratory_requested()
 signal design_restoration_requested(profile)

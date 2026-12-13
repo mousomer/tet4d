@@ -30,7 +30,7 @@ func _go() -> void:
 	for i in 12: await process_frame
 	var app = root_node.get_node("App")
 	var hud = root_node.get_node("ReplayHud")
-	print("startup theme=", app._state.display_mode, " window=", DisplayServer.window_get_size())
+	print("startup theme=", app._display_mode, " window=", DisplayServer.window_get_size())
 	if p3:
 		await RenderingServer.frame_post_draw
 		if root.get_texture().get_image().save_png(out.path_join("ready.png")) != OK:
@@ -69,5 +69,5 @@ func _go() -> void:
 			push_error("Could not save screenshot %s: %s" % [path, error_string(save_error)])
 			quit(1)
 			return
-		print(mode, " theme=", app._state.display_mode, " locked=", app._renderer._presentation.locked_cells().size())
+		print(mode, " theme=", app._display_mode, " locked=", app._renderer._presentation.locked_cells().size())
 	quit()

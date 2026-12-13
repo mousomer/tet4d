@@ -13,14 +13,7 @@ const LiveFeedbackAudioScript = preload("res://scripts/presentation/audio/live_f
 var _live_feedback_audio
 
 const BUNDLE_ROOT := "res://assets/tet4d_bundle"
-const TRACE_FAMILIES := ["topology", "gameplay", "endgame"]
-const STARTUP_TRACE_TYPE := "endgame"
-const STARTUP_CASE_CANDIDATES := [
-	"endgame_4d_wrap_all",
-	"endgame_4d_elastic_if_stable",
-	"endgame_4d_no_collision",
-]
-const REPLAY_BASE_FPS := 4.0
+const RuntimeConfig = preload("res://scripts/bundle/runtime_config.gd")
 const P4SliceInspectorScript = preload("res://scripts/ui/p4_slice_inspector.gd")
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
@@ -115,18 +108,16 @@ const LIVE_SOFT_DROP_REPEAT_INITIAL_DELAY_SECONDS := 0.08
 const LIVE_SOFT_DROP_REPEAT_INTERVAL_SECONDS := 0.055
 
 var _bundle: Dictionary = {}
-var _state := TracePlaybackState.new()
-var _current_cases: Array = []
-var _current_document: TraceDocument
+var _display_mode := ReplayVisuals.default_display_mode()
+var _diagnostics_visible := true
 var _current_snapshot: Dictionary = {}
-var _playback_accumulator := 0.0
 var _mouse_orbiting := false
 var _mouse_panning := false
 var _pending_fit_view := false
 var _presentation_profile_revision := 0
 var _presentation_layout_guard_revision := 0
 var _presentation_layout_guard_active := false
-var _mode := MODE_REPLAY
+var _mode := ""
 var _retained_live_navigation_mode := ""
 var _retained_live_navigation_paused := false
 var _launch_view_path := "user://launch_view.cfg"
@@ -237,9 +228,9 @@ func _deferred_ready() -> void:
 	_configure_product_tools()
 	if not _is_designer_product():
 		_renderer.set_slice_spacing(GraphicalLanguageConfigScript.number("cockpit.board.slice_gutter_scale"), GraphicalLanguageConfigScript.number("cockpit.board.slice_label_side_pad"))
-	_renderer.set_display_mode(_state.display_mode)
-	_apply_world_palette(_state.display_mode)
-	_hud.set_display_mode(_state.display_mode)
+	_renderer.set_display_mode(_display_mode)
+	_apply_world_palette(_display_mode)
+	_hud.set_display_mode(_display_mode)
 	_hud.apply_shell_settings()
 	_load_bundle()
 	_live_completion_geometry.bind_router(_live_feedback_router)
@@ -353,24 +344,7 @@ func _process(delta: float) -> void:
 				_live_tick_accumulator = 0.0
 				_live_command(_mode, "tick", "gravity")
 		return
-	if _current_document == null or not _state.is_playing:
-		return
-	_playback_accumulator += delta * REPLAY_BASE_FPS * _state.playback_speed
-	while _playback_accumulator >= 1.0:
-		_playback_accumulator -= 1.0
-		if not _advance_frame(1):
-			if not _state.loop_enabled:
-				_state.is_playing = false
-				_playback_accumulator = 0.0
-				_refresh_hud()
-				break
-			_state.current_frame_index = 0
-			_playback_accumulator = 0.0
-			_refresh_snapshot()
-			break
-	_state.interpolation_alpha = clampf(_playback_accumulator, 0.0, 1.0)
-	_refresh_render()
-	_refresh_hud()
+	_process_viewer(delta)
 
 
 func _input(event: InputEvent) -> void:
@@ -517,39 +491,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _handle_live_input(event):
 			_handle_camera_input(event)
 		return
-	if event.is_action_pressed("mode_toggle_replay_live"):
-		_enter_live_mode(MODE_LIVE_2D)
-		_remember_launch_view("play")
-		return
-	if event.is_action_pressed("replay_prev_frame"):
-		_step_frame(-1)
-	elif event.is_action_pressed("replay_next_frame"):
-		_step_frame(1)
-	elif event.is_action_pressed("replay_play_pause"):
-		_toggle_play_pause()
-	elif event.is_action_pressed("replay_reset"):
-		_reset_playback()
-	elif event.is_action_pressed("replay_prev_case"):
-		_select_case_relative(-1)
-	elif event.is_action_pressed("replay_next_case"):
-		_select_case_relative(1)
-	elif event.is_action_pressed("replay_topology_family"):
-		_select_trace_family("topology")
-	elif event.is_action_pressed("replay_gameplay_family"):
-		_select_trace_family("gameplay")
-	elif event.is_action_pressed("replay_endgame_family"):
-		_select_trace_family("endgame")
-	elif event.is_action_pressed("replay_fit_view"):
-		_fit_view()
-	elif event.is_action_pressed("replay_toggle_help"):
-		_hud.toggle_help()
-	elif _event_action_pressed(event, ["quit", "replay_quit"]):
-		if _hud.current_screen() == ReplayHud.SCREEN_MAIN_MENU:
-			get_tree().quit()
-		else:
-			_return_to_main_menu()
-
-	_handle_camera_input(event)
+	_handle_viewer_input(event)
 
 
 func _handle_camera_input(event: InputEvent) -> void:
@@ -783,30 +725,10 @@ func _handle_live_4d_basis_input(event: InputEvent) -> bool:
 
 
 func _wire_hud() -> void:
-	_hud.trace_family_selected.connect(func(trace_type: String) -> void:
-		_select_trace_family(trace_type, "", false, false)
-	)
-	_hud.case_selected.connect(_select_case)
-	_hud.previous_frame_requested.connect(func() -> void:
-		_step_frame(-1)
-	)
-	_hud.next_frame_requested.connect(func() -> void:
-		_step_frame(1)
-	)
 	_hud.audio_settings_changed.connect(_on_audio_settings_changed)
 	_hud.onboarding_suspension_changed.connect(_sync_live_feedback_suspension)
 	_hud.play_pause_requested.connect(_toggle_play_pause)
 	_hud.reset_requested.connect(_reset_playback)
-	_hud.frame_scrub_requested.connect(func(frame_index: int) -> void:
-		_set_frame(frame_index)
-	)
-	_hud.playback_speed_changed.connect(func(value: float) -> void:
-		_state.playback_speed = value
-		_refresh_hud()
-	)
-	_hud.replay_loop_changed.connect(func(enabled: bool) -> void:
-		_state.loop_enabled = enabled
-	)
 	_hud.presentation_profile_changed.connect(apply_presentation_profile)
 	_hud.camera_preset_requested.connect(func(id: String) -> void:
 		var applied := _apply_live_4d_view_action(id) if _mode == MODE_LIVE_4D else (_camera_rig != null and _camera_rig.apply_outer_view_action(id))
@@ -814,7 +736,7 @@ func _wire_hud() -> void:
 			_refresh_camera_status()
 	)
 	_hud.diagnostics_visibility_changed.connect(func(visible: bool) -> void:
-		_state.diagnostics_visible = visible
+		_diagnostics_visible = visible
 		_refresh_hud()
 	)
 	_hud.fit_view_requested.connect(func() -> void:
@@ -837,7 +759,6 @@ func _wire_hud() -> void:
 	)
 	_hud.change_setup_requested.connect(_change_live_setup)
 	_hud.new_random_game_requested.connect(_start_new_random_game)
-	_hud.replay_mode_requested.connect(_enter_replay_mode)
 	_hud.viewer_requested.connect(_return_to_viewer_from_navigation)
 	_hud.practice_requested.connect(func(action: String) -> void: _dispatch_explorer_intent({"command": action, "kind": "rotate" if action.begins_with("rotate_") else "move", "relative": action.begins_with("move_") or action.begins_with("rotate_")}))
 	_hud.basis_turn_requested.connect(_apply_live_4d_basis_turn)
@@ -876,114 +797,48 @@ func _quit_application() -> void:
 
 
 func _load_bundle() -> void:
-	var result := BundleLoader.load_bundle(BUNDLE_ROOT)
+	var result := RuntimeConfig.load_config(BUNDLE_ROOT)
 	if not result.get("ok", false):
-		_hud.set_bundle_status("Bundle: load failed", "Bundle load failed: %s" % result.get("error", "unknown error"))
+		_hud.set_bundle_status("Configuration unavailable", str(result.get("error", "")))
 		return
-	_bundle = result
-	var manifest: Dictionary = _bundle.get("manifest", {})
-	var bundle_type := str(manifest.get("bundle_type", "bundle"))
-	var digest := str(manifest.get("config", {}).get("combined_digest", ""))
-	_hud.set_bundle_status(
-		"Bundle: OK · %d cases" % _bundle_case_count(),
-		"Bundle: %s · digest %s" % [bundle_type, digest]
-	)
-	_state.selected_trace_type = STARTUP_TRACE_TYPE if not _bundle.get("cases_by_type", {}).get(STARTUP_TRACE_TYPE, []).is_empty() else TRACE_FAMILIES[0]
-	_hud.set_trace_families(TRACE_FAMILIES, _state.selected_trace_type)
-	_select_trace_family(_state.selected_trace_type, _choose_startup_case_id(_state.selected_trace_type), false, false)
+	_bundle = {"config": result.get("value", {})}
 
 
-func _select_trace_family(trace_type: String, preferred_case_id: String = "", start_playing: bool = false, open_case: bool = true) -> void:
-	if _bundle.is_empty():
-		return
-	_mode = MODE_REPLAY
-	_state.selected_trace_type = trace_type
-	_current_cases = _bundle.get("cases_by_type", {}).get(trace_type, [])
-	_hud.set_cases(_current_cases, "")
-	if _current_cases.is_empty():
-		_current_document = null
-		_current_snapshot = {}
-		_hud.set_bundle_status("Bundle: no %s cases" % trace_type, "Bundle has no cases for selected trace family %s" % trace_type)
-		return
-	var case_id := preferred_case_id if not preferred_case_id.is_empty() else str(_current_cases[0].get("case_id", ""))
-	if open_case:
-		_select_case(case_id, start_playing)
-	else:
-		_hud.set_cases(_current_cases, case_id)
+func _process_viewer(_delta: float) -> void:
+	pass
 
 
-func _select_case(case_id: String, start_playing: bool = false) -> void:
-	if case_id.is_empty():
-		return
-	_mode = MODE_REPLAY
-	for case_entry in _current_cases:
-		if str(case_entry.get("case_id", "")) != case_id:
-			continue
-		var result: Dictionary = BundleLoader.load_trace_document(
-			str(_bundle.get("bundle_root", BUNDLE_ROOT)),
-			case_entry
-		)
-		if not result.get("ok", false):
-			_hud.set_bundle_status("Bundle: case load failed", "Bundle failed to load case %s" % case_id)
-			return
-		_state.selected_case_id = case_id
-		_state.reset(start_playing)
-		_playback_accumulator = 0.0
-		_current_document = result.get("document") as TraceDocument
-		_refresh_snapshot()
-		_fit_view()
-		_hud.set_cases(_current_cases, case_id)
-		_hud.show_replay_viewer()
-		return
+func _handle_viewer_input(_event: InputEvent) -> void:
+	pass
 
 
-func _select_case_relative(delta: int) -> void:
-	if _current_cases.is_empty():
-		return
-	var index := 0
-	for item_index in range(_current_cases.size()):
-		if str(_current_cases[item_index].get("case_id", "")) == _state.selected_case_id:
-			index = item_index
-			break
-	index = clampi(index + delta, 0, _current_cases.size() - 1)
-	_select_case(str(_current_cases[index].get("case_id", "")))
+func _render_viewer() -> void:
+	pass
 
 
-func _step_frame(delta: int) -> void:
-	_state.is_playing = false
-	_playback_accumulator = 0.0
-	_state.interpolation_alpha = 0.0
-	_advance_frame(delta)
+func _refresh_viewer_labels() -> void:
+	pass
 
 
-func _advance_frame(delta: int) -> bool:
-	if _current_document == null:
-		return false
-	var next_frame := clampi(_state.current_frame_index + delta, 0, _current_document.frame_count() - 1)
-	var changed := next_frame != _state.current_frame_index
-	_state.current_frame_index = next_frame
-	_state.interpolation_alpha = 0.0
-	_refresh_snapshot()
-	return changed
+func _pause_viewer() -> void:
+	pass
 
 
-func _set_frame(frame_index: int) -> void:
-	if _current_document == null or _is_live_mode():
-		return
-	_state.current_frame_index = clampi(frame_index, 0, _current_document.frame_count() - 1)
-	_playback_accumulator = 0.0
-	_state.interpolation_alpha = 0.0
-	_refresh_snapshot()
+func _on_live_entry() -> void:
+	_pause_viewer()
+
+
+func _apply_viewer_profile() -> void:
+	pass
+
+
+func _next_frame_index() -> int:
+	return 0
 
 
 func _toggle_play_pause() -> void:
 	if _is_live_mode():
 		_toggle_live_pause(_mode)
-		return
-	if _current_document == null:
-		return
-	_state.is_playing = not _state.is_playing
-	_refresh_hud()
 
 
 func _reset_playback() -> void:
@@ -996,21 +851,6 @@ func _reset_playback() -> void:
 			_refresh_hud()
 		else:
 			_reset_live(_mode)
-		return
-	_state.reset(_state.is_playing)
-	_playback_accumulator = 0.0
-	_refresh_snapshot()
-
-
-func _refresh_snapshot() -> void:
-	# The replay document outlives a switch to live play. A replay frame must
-	# never replace a live snapshot: the board would show the replay trace
-	# until the next live refresh (Stage 56H r3a07, the "two-box" restart).
-	if _current_document == null or _is_live_mode():
-		return
-	_current_snapshot = TraceSnapshotExtractor.extract(_current_document, _state.current_frame_index)
-	_refresh_hud()
-	_refresh_render()
 
 
 func _refresh_render() -> void:
@@ -1020,10 +860,7 @@ func _refresh_render() -> void:
 		if not _current_snapshot.is_empty():
 			_renderer.render_snapshot(_presentation_snapshot_for_render())
 		return
-	if _current_document == null or _current_snapshot.is_empty():
-		return
-	var next_snapshot := _next_snapshot()
-	_renderer.render_interpolated_snapshot(_current_snapshot, next_snapshot, _state.interpolation_alpha)
+	_render_viewer()
 
 
 # Every live mode refits. Gating this on Live 4D was masked only while the
@@ -1249,7 +1086,7 @@ func _build_world_in_game_viewport() -> void:
 
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BACKGROUND, _state.display_mode)
+	environment.background_color = ReplayVisuals.color_for_role(ReplayVisuals.ROLE_BACKGROUND, _display_mode)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.95, 0.98, 1, 1)
 	environment.ambient_light_energy = 1.85
@@ -1313,9 +1150,8 @@ func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool
 	_presentation_profile = profile.detached_copy()
 	if _live_feedback_audio != null:
 		_live_feedback_audio.apply_settings(_hud.audio_preferences())
-	_state.display_mode = ReplayVisuals.normalize_display_mode(str(_presentation_profile.value("theme.name")))
-	_state.playback_speed = float(_presentation_profile.value("replay.playback_speed"))
-	_state.loop_enabled = bool(_presentation_profile.value("replay.loop_enabled"))
+	_display_mode = ReplayVisuals.normalize_display_mode(str(_presentation_profile.value("theme.name")))
+	_apply_viewer_profile()
 	_ghost_enabled = bool(_presentation_profile.value("ghost.enabled"))
 	if _hud != null:
 		_hud.apply_presentation_profile(_presentation_profile, restore_geometry)
@@ -1330,7 +1166,7 @@ func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool
 			0.0 if bool(_presentation_profile.value("accessibility.reduced_motion")) else 1.0
 		)
 		_refresh_camera_status()
-	_apply_world_palette(_state.display_mode, float(_presentation_profile.value("environment.background_intensity")))
+	_apply_world_palette(_display_mode, float(_presentation_profile.value("environment.background_intensity")))
 	if _ghost_enabled != previous_ghost_enabled:
 		if _ghost_enabled:
 			_ghost_semantic_revision = ""
@@ -1565,7 +1401,7 @@ func _refresh_hud() -> void:
 			_live_gravity_interval_seconds
 		)
 	else:
-		_hud.set_replay_mode_labels(_state.is_playing, _state.playback_speed, _state.diagnostics_visible)
+		_refresh_viewer_labels()
 	if _current_snapshot.is_empty():
 		return
 	_refresh_camera_status()
@@ -1578,7 +1414,7 @@ func _refresh_hud() -> void:
 		int(_current_snapshot.get("frame_count", 0)),
 		str(_current_snapshot.get("state_hash", ""))
 	)
-	_hud.set_snapshot(_current_snapshot, _state.diagnostics_visible)
+	_hud.set_snapshot(_current_snapshot, _diagnostics_visible)
 
 
 func _refresh_camera_status() -> void:
@@ -1656,14 +1492,6 @@ func _connect_camera_control_frame_signal() -> void:
 func _on_camera_presented_orientation_changed() -> void:
 	if _mode in [MODE_LIVE_2D, MODE_LIVE_3D] and _refresh_control_frame_presentation():
 		_refresh_hud()
-
-
-func _bundle_case_count() -> int:
-	var total := 0
-	var cases_by_type: Dictionary = _bundle.get("cases_by_type", {})
-	for key in cases_by_type.keys():
-		total += (cases_by_type.get(key, []) as Array).size()
-	return total
 
 
 func _start_configured_live_game(
@@ -1785,10 +1613,7 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 		elif _camera_rig != null:
 			_camera_rig.clear_presentation_state()
 	_mode = mode_name
-	_state.is_playing = false
-	if mode_name == MODE_LIVE_4D:
-		# A live 4D launch must never inherit a replay document as its first view.
-		_current_document = null
+	_on_live_entry()
 	_hud.set_live_keyboard_capture(true)
 	_clear_live_ui_focus()
 	_live_tick_accumulator = 0.0
@@ -1802,7 +1627,7 @@ func _return_to_main_menu() -> void:
 		_retained_live_navigation_paused = _live_mode_paused()
 	else:
 		_clear_retained_live_navigation_state()
-	_state.is_playing = false
+	_pause_viewer()
 	_set_live_pause_states()
 	_reset_live_repeat_state()
 	_hud.set_live_keyboard_capture(false)
@@ -1824,7 +1649,7 @@ func _return_to_viewer_from_navigation() -> void:
 		_hud.show_replay_viewer()
 		return
 	var retained_pause := _retained_live_navigation_paused
-	_state.is_playing = false
+	_pause_viewer()
 	_set_live_pause_states(_mode, retained_pause)
 	_live_modes[_mode].session_started = true
 	_live_tick_accumulator = 0.0
@@ -1846,7 +1671,7 @@ func _clear_retained_live_navigation_state() -> void:
 
 func _change_live_setup(mode_name: String) -> void:
 	_clear_retained_live_navigation_state()
-	_state.is_playing = false
+	_pause_viewer()
 	_set_live_pause_states()
 	_reset_live_repeat_state()
 	_hud.set_live_keyboard_capture(false)
@@ -1858,29 +1683,6 @@ func _change_live_setup(mode_name: String) -> void:
 			_camera_rig.clear_presentation_state()
 		_refresh_render()
 	_hud.open_game_setup(mode_name)
-
-
-func _enter_replay_mode() -> void:
-	_live_feedback_router.cancel("replay_entry")
-	_waiting_to_start = false
-	_clear_practice()
-	_clear_retained_live_navigation_state()
-	if _mode == MODE_LIVE_4D:
-		_clear_live_4d_presentation_state(false)
-	elif _camera_rig != null:
-		_camera_rig.clear_presentation_state()
-	_mode = MODE_REPLAY
-	_clear_ghost_cache()
-	_hud.set_live_keyboard_capture(false)
-	_set_live_pause_states()
-	_reset_live_repeat_state()
-	if _current_document == null:
-		var trace_type := _state.selected_trace_type if not _state.selected_trace_type.is_empty() else STARTUP_TRACE_TYPE
-		_select_trace_family(trace_type, _choose_startup_case_id(trace_type), false, true)
-	else:
-		_refresh_snapshot()
-	_establish_canonical_view_and_fit(MODE_REPLAY)
-	_hud.show_replay_viewer()
 
 
 func _clear_live_ui_focus() -> void:
@@ -2550,34 +2352,6 @@ func _is_live_viewer_active() -> bool:
 	return _is_live_mode() and _hud != null and _hud.current_screen() == ReplayHud.SCREEN_VIEWER
 
 
-func _next_snapshot() -> Dictionary:
-	if _current_document == null:
-		return {}
-	return TraceSnapshotExtractor.extract(_current_document, _next_frame_index())
-
-
-func _next_frame_index() -> int:
-	if _current_document == null or _current_document.frame_count() <= 0:
-		return 0
-	if _state.current_frame_index >= _current_document.frame_count() - 1:
-		return 0 if _state.is_playing else _state.current_frame_index
-	return _state.current_frame_index + 1
-
-
-func _choose_startup_case_id(trace_type: String) -> String:
-	var cases: Array = _bundle.get("cases_by_type", {}).get(trace_type, [])
-	if cases.is_empty():
-		return ""
-	for preferred in STARTUP_CASE_CANDIDATES:
-		for case_entry in cases:
-			if str(case_entry.get("case_id", "")) == preferred:
-				return preferred
-	for case_entry in cases:
-		if str(case_entry.get("case_id", "")).contains("4d"):
-			return str(case_entry.get("case_id", ""))
-	return str(cases[0].get("case_id", ""))
-
-
 func _ensure_input_map() -> void:
 	_remove_key_action("quit", KEY_Q)
 	# These IDs were briefly registered during Stage 54E-2c. Normal gameplay
@@ -2586,16 +2360,7 @@ func _ensure_input_map() -> void:
 	for obsolete_action in ["live_4d_camera_roll_left", "live_4d_camera_roll_right"]:
 		if InputMap.has_action(obsolete_action):
 			InputMap.erase_action(obsolete_action)
-	_ensure_key_action("replay_prev_frame", KEY_LEFT)
-	_ensure_key_action("replay_next_frame", KEY_RIGHT)
-	_ensure_key_action("replay_play_pause", KEY_SPACE)
-	_ensure_key_action("replay_reset", KEY_R)
-	_ensure_key_action("replay_prev_case", KEY_UP)
-	_ensure_key_action("replay_next_case", KEY_DOWN)
-	_ensure_key_action("replay_topology_family", KEY_1)
-	_ensure_key_action("replay_gameplay_family", KEY_2)
-	_ensure_key_action("replay_endgame_family", KEY_3)
-	_ensure_key_action("replay_fit_view", KEY_F)
+	# Legacy action names used by Help and menu navigation in both products.
 	_ensure_key_action("replay_toggle_help", KEY_H)
 	_ensure_key_action("replay_quit", KEY_Q)
 	_ensure_key_action("replay_quit", KEY_ESCAPE)

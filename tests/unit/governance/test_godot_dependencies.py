@@ -88,14 +88,32 @@ def test_only_designer_and_replay_reach_authoring_scripts() -> None:
     )
     editors.add("scripts/platform/design_platform_profile.gd")
     assert game in edges[designer]
+    playback = {
+        "scripts/app/replay_viewer_app.gd",
+        "scripts/app/trace_playback_state.gd",
+        "scripts/ui/replay_viewer_hud.gd",
+        "scripts/ui/case_browser.gd",
+        "scripts/bundle/bundle_loader.gd",
+        *(
+            path.relative_to(PROJECT).as_posix()
+            for path in (PROJECT / "scripts/traces").rglob("*.gd")
+        ),
+    }
     assert (
-        "scripts/app/trace_replay_app.gd" in edges["scripts/design_lab/designer_app.gd"]
+        "scripts/app/replay_viewer_app.gd"
+        in edges["scripts/design_lab/designer_app.gd"]
     )
-    assert "scripts/ui/replay_hud.gd" in edges["scripts/design_lab/designer_hud.gd"]
+    assert (
+        "scripts/ui/replay_viewer_hud.gd" in edges["scripts/design_lab/designer_hud.gd"]
+    )
     assert "scripts/design_lab/designer_hud.gd" in edges[designer]
     game_paths = dependencies(game)
     assert "scripts/ui/replay_hud.gd" in game_paths
-    assert game_paths.isdisjoint(editors), game_paths & editors
+    assert "scripts/ui/diagnostics_panel.gd" in game_paths
+    assert "scripts/bundle/runtime_config.gd" in game_paths
+    assert game_paths.isdisjoint(editors | playback), game_paths & (editors | playback)
+    assert playback <= dependencies(designer)
+    assert playback <= dependencies("scenes/trace_replay.tscn")
     assert game_paths | editors <= dependencies(designer)
     assert editors <= dependencies("scenes/trace_replay.tscn")
 

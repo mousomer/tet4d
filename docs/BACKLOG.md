@@ -12,10 +12,10 @@
 
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
   Designer now owns its HUD controls, overlays, comparison and laboratory callbacks.
-  Separate replay responsibilities from the shared controller. Preserve
+  Replay loading, transport and browsing now belong to optional viewer subclasses. Preserve
   Designer controls and test authored versus ordinary cockpit geometry before
   unifying placement. Defer new editing features and experimental rules.
-- [ ] Apply the [approved C1 matrix](plans/audits/td_foundation.md) to remaining replay work. Check the four-extractor cycle
+- [ ] Check the four-extractor cycle against the [approved C1 matrix](plans/audits/td_foundation.md)
   separately from live input and replay composition.
 - [ ] Independently review B1 prompts and [TD-A scoring key](plans/audits/post_010_technical_debt.md),
   then run paired trials before considering retrieval automation. Retain the

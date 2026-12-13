@@ -2,6 +2,7 @@ extends RefCounted
 
 class_name BundleLoader
 
+const RuntimeConfig = preload("res://scripts/bundle/runtime_config.gd")
 const DEFAULT_BUNDLE_ROOT := "res://assets/tet4d_bundle"
 
 
@@ -13,7 +14,7 @@ static func load_bundle(bundle_root: String = DEFAULT_BUNDLE_ROOT) -> Dictionary
 			"error": "Bundle root missing: %s" % bundle_root,
 		}
 
-	var manifest_result := _load_json("%s/manifest.json" % bundle_root)
+	var manifest_result := RuntimeConfig.read_json("%s/manifest.json" % bundle_root)
 	if not manifest_result.get("ok", false):
 		return manifest_result
 	var manifest: Dictionary = manifest_result.get("value", {})
@@ -24,9 +25,9 @@ static func load_bundle(bundle_root: String = DEFAULT_BUNDLE_ROOT) -> Dictionary
 			"error": "Bundle authority flag is invalid for replay-only mode.",
 		}
 
-	var config_result := _load_json("%s/config/tet4d_config_bundle.json" % bundle_root, true)
-	var docs_result := _load_json("%s/docs/authority_index.json" % bundle_root, true)
-	var schema_result := _load_json("%s/schemas/schema_index.json" % bundle_root, true)
+	var config_result := RuntimeConfig.load_config(bundle_root)
+	var docs_result := RuntimeConfig.read_json("%s/docs/authority_index.json" % bundle_root, true)
+	var schema_result := RuntimeConfig.read_json("%s/schemas/schema_index.json" % bundle_root, true)
 	var cases_by_type := _discover_trace_cases(bundle_root, manifest)
 
 	return {
@@ -47,7 +48,7 @@ static func load_trace_document(bundle_root: String, case_entry: Dictionary) -> 
 			"ok": false,
 			"error": "Trace case is missing a relative path.",
 		}
-	var json_result := _load_json("%s/%s" % [bundle_root, relative_path])
+	var json_result := RuntimeConfig.read_json("%s/%s" % [bundle_root, relative_path])
 	if not json_result.get("ok", false):
 		return json_result
 	return {
@@ -91,27 +92,3 @@ static func _discover_trace_cases(bundle_root: String, manifest: Dictionary) -> 
 			return str(a.get("case_id", "")) < str(b.get("case_id", ""))
 		)
 	return grouped
-
-
-static func _load_json(path: String, allow_missing: bool = false) -> Dictionary:
-	if not FileAccess.file_exists(path):
-		if allow_missing:
-			return {"ok": true, "value": {}}
-		return {"ok": false, "error": "Missing JSON file: %s" % path}
-
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		return {"ok": false, "error": "Failed to open JSON file: %s" % path}
-	var parser := JSON.new()
-	var text := file.get_as_text()
-	var parse_status := parser.parse(text)
-	if parse_status != OK:
-		return {
-			"ok": false,
-			"error": "Failed to parse %s: %s at line %d" % [
-				path,
-				parser.get_error_message(),
-				parser.get_error_line(),
-			],
-		}
-	return {"ok": true, "value": parser.data}

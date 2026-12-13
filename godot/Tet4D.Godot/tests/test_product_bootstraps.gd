@@ -46,10 +46,18 @@ func run() -> Array:
 		if game_app._live_mode_paused() or game_app._waiting_to_start:
 			failures.append("Start must release the launch gate")
 		_assert_game_excludes_design_affordances(game_hud, failures)
+		if game_app.has_method("_enter_replay_mode") or game_app._bundle.has("cases_by_type") or game_hud._screens.has("browser"):
+			failures.append("Game must not load replay cases, playback or the browser")
+		if game_hud._screen_focus_targets[game_hud.SCREEN_ADVANCED] != game_hud._advanced_diagnostics_button:
+			failures.append("Game Advanced must focus Diagnostics without a replay card")
+		game_hud._advanced_diagnostics_button.pressed.emit()
+		if game_hud.current_screen() != game_hud.SCREEN_DIAGNOSTICS:
+			failures.append("Live diagnostics must remain available without playback")
 	game_root.queue_free()
 	await tree.process_frame
 
-	game_root = GAME_SCENE.instantiate()
+	# Exercise replay-to-Game gutter restoration with the optional viewer installed.
+	game_root = preload("res://tests/fixtures/replay_game.tscn").instantiate()
 	game_root.get_node("App")._launch_view_path = launch_path
 	tree.root.add_child(game_root)
 	for _index in range(4):

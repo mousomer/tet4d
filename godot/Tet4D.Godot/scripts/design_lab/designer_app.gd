@@ -1,4 +1,4 @@
-extends "res://scripts/app/trace_replay_app.gd"
+extends "res://scripts/app/replay_viewer_app.gd"
 
 const DesignValueScript = preload("res://scripts/design_lab/design_value.gd")
 const DesignPlatformProfileScript = preload("res://scripts/platform/design_platform_profile.gd")
