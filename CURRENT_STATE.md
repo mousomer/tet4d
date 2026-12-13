@@ -12,8 +12,9 @@ stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
 Designer extends Game for customization first and experiments second.
 The bootstrap test covers opt-in editor construction and seeded gameplay
-in 2D–4D. Static dependencies and product-specific layouts remain separate
-work under `docs/architecture/live_presentation_designer.md`. Resume with
+in 2D–4D. Designer inherits the Game scene and supplies both editor scripts.
+Replay composition, fingerprinting and product-specific layouts remain open
+under `docs/architecture/live_presentation_designer.md`. Resume with
 `docs/plans/audits/td_foundation.md`. Review the C1 dependency matrix before
 moving edges. B1 requires independent calibration before trials. E1 restored
 both named AV9 revisions and checked evidence copies.

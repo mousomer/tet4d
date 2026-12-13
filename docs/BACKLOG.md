@@ -12,7 +12,8 @@
 
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
   The editor, comparison control and laboratory now initialize only for Designer.
-  Separate remaining static editor dependencies and replay composition. Preserve
+  The Game scene no longer reaches either editor script. Separate the remaining
+  laboratory fingerprint helper and replay responsibilities from the controller. Preserve
   Designer controls and test authored versus ordinary cockpit geometry before
   unifying placement. Defer new editing features and experimental rules.
 - [ ] Review the [proposed C1 matrix](plans/audits/td_foundation.md) before

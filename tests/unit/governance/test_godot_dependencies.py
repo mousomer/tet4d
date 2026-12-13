@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.godot_dependencies import references
+from scripts.godot_dependencies import PROJECT, references
 
 
 def test_new_replay_edges_are_visible(tmp_path: Path) -> None:
@@ -58,3 +58,32 @@ def test_global_dispatch_and_helper_back_edge(tmp_path: Path) -> None:
         forward,
         ("scripts/detail.gd", 2, "class", "scripts/dispatch.gd"),
     }
+
+
+def test_only_designer_and_replay_reach_authoring_scripts() -> None:
+    edges: dict[str, set[str]] = {}
+    for source, _, mechanism, target in references(PROJECT):
+        if mechanism != "unresolved":
+            edges.setdefault(source, set()).add(target)
+
+    def dependencies(scene: str) -> set[str]:
+        pending = [scene]
+        seen: set[str] = set()
+        while pending:
+            current = pending.pop()
+            if current not in seen:
+                seen.add(current)
+                pending.extend(edges.get(current, ()))
+        return seen
+
+    game = "scenes/game_bootstrap.tscn"
+    designer = "scenes/designer_bootstrap.tscn"
+    editors = {
+        "scripts/ui/presentation_designer.gd",
+        "scripts/ui/design_laboratory_panel.gd",
+    }
+    game_paths = dependencies(game)
+    assert "scripts/ui/replay_hud.gd" in game_paths
+    assert game_paths.isdisjoint(editors), game_paths & editors
+    assert game_paths | editors <= dependencies(designer)
+    assert editors <= dependencies("scenes/trace_replay.tscn")

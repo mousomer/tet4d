@@ -13,8 +13,12 @@ configuration through the existing owners. A presentation preview must never
 change deterministic state. Gameplay changes use the validated setup and
 native session boundary. Experimental promotion requires separate review.
 
-For this increment the product selector enables the editor after the shared
-HUD is ready. Ordinary Game must construct neither the presentation editor,
+Game owns the base scene with the existing controller, HUD and theme.
+Designer inherits that scene and supplies the presentation editor and laboratory
+as explicit script resources on the HUD. The compatibility trace scene inherits
+Designer so direct replay callers keep their historical tools. The shared HUD
+must not import either editor. The product selector enables authoring after
+the shared HUD is ready. Ordinary Game must construct neither the presentation editor,
 its comparison control nor the laboratory. Designer adds them once to the
 same HUD. Both products must produce identical native state hashes for the
 same fixed-seed setup and commands across 2D, 3D and 4D. Retain the approved

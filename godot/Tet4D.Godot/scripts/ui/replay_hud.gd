@@ -33,8 +33,6 @@ const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec
 const CameraPresetScript = preload("res://scripts/presentation/camera_preset.gd")
 const PresentationProfileScript = preload("res://scripts/presentation/presentation_profile.gd")
 const GridDisplayMode = preload("res://scripts/presentation/grid_display_mode.gd")
-const PresentationDesignerScript = preload("res://scripts/ui/presentation_designer.gd")
-const DesignLaboratoryPanelScript = preload("res://scripts/ui/design_laboratory_panel.gd")
 const ShellViewportLayout = preload("res://scripts/ui/shell_viewport_layout.gd")
 const SafeAreaInsetsScript = preload("res://scripts/ui/safe_area_insets.gd")
 const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
@@ -206,14 +204,16 @@ var _explorer_cockpit := ExplorerCockpitScript.new()
 var _main_menu_fit
 var _main_menu_fit_room := Vector2.ZERO
 var _main_menu_overflow_scale := 2.0
-# The application enables authoring after shared HUD construction.
+# Only the Designer scene supplies authoring resources.
+@export var presentation_editor_script: GDScript
+@export var laboratory_panel_script: GDScript
 var _design_affordances_enabled := false
 var _main_menu_advanced_button: Button
 var _advanced_replay_button: Button
 var _advanced_diagnostics_button: Button
 var _advanced_back_button: Button
 var _about_label: Label
-var _presentation_designer: PresentationDesigner
+var _presentation_designer
 var _presentation_designer_game_rect := Rect2()
 var _design_laboratory
 var _frame_slider: HSlider
@@ -1107,7 +1107,7 @@ func configure_design_laboratory(callbacks: Dictionary) -> bool:
 		return false
 	if _design_laboratory != null:
 		return true
-	_design_laboratory = DesignLaboratoryPanelScript.new()
+	_design_laboratory = laboratory_panel_script.new()
 	_design_laboratory.z_index = 80
 	_design_laboratory.visible = false
 	add_child(_design_laboratory)
@@ -1129,6 +1129,9 @@ func configure_design_laboratory(callbacks: Dictionary) -> bool:
 
 
 func set_design_affordances_enabled(enabled: bool) -> void:
+	if enabled and (presentation_editor_script == null or laboratory_panel_script == null):
+		push_error("Designer requires both authoring scripts")
+		return
 	_design_affordances_enabled = enabled
 	if enabled and _presentation_designer == null:
 		_build_presentation_designer()
@@ -1254,7 +1257,7 @@ func close_design_laboratory() -> void:
 
 
 func _build_presentation_designer() -> void:
-	_presentation_designer = PresentationDesignerScript.new()
+	_presentation_designer = presentation_editor_script.new()
 	_comparison_toggle_button = Button.new()
 	_comparison_toggle_button.name = "ComparisonToggleAB"
 	_comparison_toggle_button.text = "A | B · CURRENT"
@@ -1286,9 +1289,9 @@ func _build_presentation_designer() -> void:
 			presentation_profile_changed.emit(profile)
 	)
 	_presentation_designer.state_changed.connect(func(_state: String) -> void:
-		_live_cockpit.set_designer_layout_enabled(_state == PresentationDesignerScript.STATE_FULL and _design_affordances_enabled, _game_area)
-		if _state == PresentationDesignerScript.STATE_FULL:
-			var current_preview: bool = _presentation_designer.comparison.shown() == PresentationDesignerScript.CURRENT
+		_live_cockpit.set_designer_layout_enabled(_state == _presentation_designer.STATE_FULL and _design_affordances_enabled, _game_area)
+		if _state == _presentation_designer.STATE_FULL:
+			var current_preview: bool = _presentation_designer.comparison.shown() == _presentation_designer.CURRENT
 			var source = _presentation_designer.working_profile() if current_preview else presentation_profile()
 			var metadata: Dictionary = source.design_state()
 			_live_cockpit.restore_designer_geometry(metadata.get("panel_rects", {}))
@@ -1331,7 +1334,7 @@ func _layout_presentation_designer() -> void:
 	# An editor is an overlay: fit it to the client area without changing the
 	# detached board's geometry or collapsing the editor on a height-only resize.
 	var usable := _usable_overlay_rect(inset)
-	if _presentation_designer.state() == PresentationDesignerScript.STATE_COMPACT:
+	if _presentation_designer.state() == _presentation_designer.STATE_COMPACT:
 		var preferred := Rect2(local_rect.position + Vector2(inset, inset), Vector2(ShellDesignTokensScript.DESIGNER_PREFERRED_WIDTH, _presentation_designer.get_combined_minimum_size().y))
 		var fitted := ResponsivePanelPolicy.fit_rect(preferred, usable)
 		_presentation_designer.position = fitted.position
@@ -2579,7 +2582,7 @@ func _update_live_view_action_labels() -> void:
 	if _cells_opacity_button != null and _display_controls != null and _display_controls.is_usable():
 		_cells_opacity_button.text = _display_controls.button_text(locked_cell_opacity())
 	if _designer_button != null:
-		var designer_state := _presentation_designer.state() if _presentation_designer != null else "hidden"
+		var designer_state: String = _presentation_designer.state() if _presentation_designer != null else "hidden"
 		_designer_button.text = "Designer: %s" % ("Open" if designer_state == "hidden" else designer_state.capitalize())
 
 

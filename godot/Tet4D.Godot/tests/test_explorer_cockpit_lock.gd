@@ -35,13 +35,20 @@ func run() -> Array:
 			event.keycode = key
 			event.alt_pressed = true
 			InputMap.action_add_event(action, event)
-	var scene = load("res://scenes/game_bootstrap.tscn").instantiate()
+	# The frozen snapshot covers Designer's fixed View title. Ordinary Game
+	# uses the disclosure button checked by test_product_bootstraps.
+	var scene = load("res://scenes/designer_bootstrap.tscn").instantiate()
 	var app = scene.get_node("App")
+	# Replacing the script resets exported properties to their defaults.
+	var product: String = app.product_id
 	app.set_script(Probe)
+	app.product_id = product
 	tree.root.add_child(scene)
 	app.set_process(false)
 	await _frames(tree, 10)
 	var hud = scene.get_node("ReplayHud")
+	if not hud.design_affordances_enabled():
+		failures.append("Explorer lock requires the Designer cockpit")
 	var storage := DirAccess.create_temp("explorer-lock")
 	hud._settings_store._storage_path = storage.get_current_dir().path_join("settings.json")
 	hud._apply_ui_scale("standard")

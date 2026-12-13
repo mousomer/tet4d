@@ -203,6 +203,8 @@ func _assert_view_toggle(hud, dimension: int, context: String, host: Control, fa
 # Design Laboratory card and L shortcut were wired to nothing, and the live
 # Designer button opened an authoring tool inside ordinary play.
 func _assert_game_hides_design_affordances(hud, failures: Array) -> void:
+	if hud.presentation_editor_script != null or hud.laboratory_panel_script != null:
+		failures.append("Game must not receive Designer scripts")
 	if hud.design_affordances_enabled():
 		failures.append("game bootstrap must disable Designer affordances")
 	for control_name in ["_design_menu_header", "_design_lab_button", "_designer_button"]:

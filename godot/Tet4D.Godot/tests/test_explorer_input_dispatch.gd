@@ -29,11 +29,15 @@ func run() -> Array:
 	var previous_size := tree.root.size
 	var scene = load("res://scenes/game_bootstrap.tscn").instantiate()
 	var app = scene.get_node("App")
+	# Replacing the script resets exported properties to their defaults.
+	var product: String = app.product_id
 	app.set_script(Probe)
+	app.product_id = product
 	tree.root.add_child(scene)
 	app.set_process(false)
 	for frame in 10: await tree.process_frame
 	var hud = scene.get_node("ReplayHud")
+	check(not hud.design_affordances_enabled(), "input probe must retain the Game product")
 	var saved := {}
 	for action in ["live_3d_move_x_neg", "live_4d_move_x_neg", "explorer_move_x_neg", "live_4d_camera_yaw_left", "explorer_camera_yaw_left", "view_zx_neg", "explorer_view_xz_neg", "explorer_replace_piece"]:
 		saved[action] = InputMap.action_get_events(action)
