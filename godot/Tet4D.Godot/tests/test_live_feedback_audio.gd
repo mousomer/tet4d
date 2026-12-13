@@ -234,10 +234,23 @@ func _app(config: Dictionary) -> void:
 	for key in original_audio:
 		hud._set_persistent_setting("audio." + key, original_audio[key])
 	hud._set_persistent_setting("interface.show_onboarding", original_guide)
-	hud._presentation_designer.open_with_profile(hud.presentation_profile(), "live_2d")
-	var applicable: Array = hud._presentation_designer.deterministic_snapshot().applicable_ids
-	_check(not "audio.master_volume" in applicable and not "audio.sfx_volume" in applicable and not "audio.mute" in applicable, "global Audio controls excluded from appearance Designer")
 	root.queue_free()
+	await tree.process_frame
+
+	# Global audio settings belong to Game. Check the authoring surface in
+	# the product that installs it, with a real live session as its context.
+	var designer_root = load("res://scenes/designer_bootstrap.tscn").instantiate()
+	tree.root.add_child(designer_root)
+	await tree.process_frame
+	await tree.process_frame
+	var designer_app = designer_root.get_node("App")
+	var designer_hud = designer_root.get_node("ReplayHud")
+	_check(designer_app._start_ordinary_live_mode("live_2d", false, false), "Designer enters ordinary 2D Play")
+	designer_hud._open_presentation_designer()
+	_check(designer_hud._presentation_designer.full_editor_visible(), "Designer opens its live editor")
+	var applicable: Array = designer_hud._presentation_designer.deterministic_snapshot().applicable_ids
+	_check(not "audio.master_volume" in applicable and not "audio.sfx_volume" in applicable and not "audio.mute" in applicable, "global Audio controls excluded from appearance Designer")
+	designer_root.queue_free()
 	await tree.process_frame
 
 func _batch(router, attempt: int, kinds: Array, origin: String = "direct", command: String = "hard_drop") -> Array:

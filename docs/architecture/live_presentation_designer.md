@@ -4,6 +4,42 @@ Status: active Godot product-shell contract
 
 Stage: 54F-2, extended by the Stage 54F-4 built-in style catalog surface
 
+## Product direction
+
+Designer extends the playable Game. Its primary purpose is easy customization
+of cockpit, gameplay and other settings while playing. Its secondary purpose
+is controlled concept testing. Keep a single game implementation and route
+configuration through the existing owners. A presentation preview must never
+change deterministic state. Gameplay changes use the validated setup and
+native session boundary. Experimental promotion requires separate review.
+
+For this increment the product selector enables the editor after the shared
+HUD is ready. Ordinary Game must construct neither the presentation editor,
+its comparison control nor the laboratory. Designer adds them once to the
+same HUD. Both products must produce identical native state hashes for the
+same fixed-seed setup and commands across 2D, 3D and 4D. Retain the approved
+product-specific launch, cockpit and replay policies. Standalone packaging,
+new parameters and free-form layout authoring remain separate work.
+
+## Configuration paths
+
+| Edit | Existing owner and application boundary |
+|---|---|
+| Appearance | SettingsRegistry validates the registered property. PresentationDesigner edits a detached PresentationProfile and previews through the shared renderer. Explicit library operations persist profiles. |
+| Cockpit | The live cockpit owns panel geometry. The editor records panel rectangles in design metadata. Keep Game A/B placement and Designer authoring rails distinct until their sizing and focus requirements have equivalent coverage. |
+| Locked-cell opacity | in_game_display_controls.json supplies presets for settled_cells.opacity. The registry owns the value domain. Reuse it for preview and ordinary controls. |
+| Gameplay | GameSetupModel.launch_setup combines the canonical mode, board, pieces, randomization, speed and topology with progression. The shared app validates native setup through live_configure_checked and retains progression for level and cadence. Apply via a new session, never through a presentation preview. |
+| Experiments | The Design Laboratory operates on isolated candidates. Promotion of a candidate cannot write production defaults automatically. |
+
+Inventory at the Game-first change: shell_settings_registry.json has 38
+settings in nine categories, 36 local-shell and two session settings.
+Filtering runtime_applicability by live mode and excluding global-only
+ui_contexts as PresentationDesigner does yields 23, 25 and 27 candidate
+controls for 2D, 3D and 4D respectively. These counts describe the current
+registry, not limits. Cockpit spacing and board gutter values in
+graphical_language.json remain design inputs. Do not copy them into profiles
+without a named owner and range, persistence and compatibility tests.
+
 ## Purpose
 
 Automated geometry acceptance waits for the cockpit's `fit_settled()` lifecycle

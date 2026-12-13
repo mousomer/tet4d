@@ -206,9 +206,8 @@ var _explorer_cockpit := ExplorerCockpitScript.new()
 var _main_menu_fit
 var _main_menu_fit_room := Vector2.ZERO
 var _main_menu_overflow_scale := 2.0
-# The game product hides Designer and Design Laboratory affordances (R3.3);
-# the Designer product keeps them. Defaults to the Designer shell.
-var _design_affordances_enabled := true
+# The application enables authoring after shared HUD construction.
+var _design_affordances_enabled := false
 var _main_menu_advanced_button: Button
 var _advanced_replay_button: Button
 var _advanced_diagnostics_button: Button
@@ -483,7 +482,6 @@ func _ready() -> void:
 	theme = ReplayVisuals.build_theme(_current_display_mode)
 	_install_shell_layout_contract()
 	_build_layout()
-	_build_presentation_designer()
 	_apply_shell_style()
 	call_deferred("_apply_responsive_layout")
 	call_deferred("_log_geometry_diagnostics", "ready")
@@ -1105,6 +1103,8 @@ func presentation_designer_contains_global_point(point: Vector2) -> bool:
 
 
 func configure_design_laboratory(callbacks: Dictionary) -> bool:
+	if not _design_affordances_enabled or _presentation_designer == null:
+		return false
 	if _design_laboratory != null:
 		return true
 	_design_laboratory = DesignLaboratoryPanelScript.new()
@@ -1130,6 +1130,9 @@ func configure_design_laboratory(callbacks: Dictionary) -> bool:
 
 func set_design_affordances_enabled(enabled: bool) -> void:
 	_design_affordances_enabled = enabled
+	if enabled and _presentation_designer == null:
+		_build_presentation_designer()
+	_update_live_view_action_labels()
 	_piece_control_strip.set_meta("shell_chrome", not enabled)
 	_next_piece_panel.set_show_piece_id(enabled)
 	_hold_piece_panel.set_show_piece_id(enabled)
@@ -1252,6 +1255,12 @@ func close_design_laboratory() -> void:
 
 func _build_presentation_designer() -> void:
 	_presentation_designer = PresentationDesignerScript.new()
+	_comparison_toggle_button = Button.new()
+	_comparison_toggle_button.name = "ComparisonToggleAB"
+	_comparison_toggle_button.text = "A | B · CURRENT"
+	_comparison_toggle_button.tooltip_text = "Switch frozen A/B preview; CURRENT DESIGN stays unchanged"
+	_comparison_toggle_button.pressed.connect(func() -> void: _presentation_designer.toggle_slots())
+	_live_display_action_row.add_child(_comparison_toggle_button)
 	_presentation_designer.z_index = 50
 	add_child(_presentation_designer)
 	_presentation_designer.controls_rebuilt.connect(func() -> void:
@@ -2854,12 +2863,6 @@ func _build_layout() -> void:
 	_designer_button.set_meta("semantic_role", "action_button")
 	_designer_button.pressed.connect(_open_presentation_designer)
 	_live_display_action_row.add_child(_designer_button)
-	_comparison_toggle_button = Button.new()
-	_comparison_toggle_button.name = "ComparisonToggleAB"
-	_comparison_toggle_button.text = "A | B · CURRENT"
-	_comparison_toggle_button.tooltip_text = "Switch frozen A/B preview; CURRENT DESIGN stays unchanged"
-	_comparison_toggle_button.pressed.connect(func() -> void: _presentation_designer.toggle_slots())
-	_live_display_action_row.add_child(_comparison_toggle_button)
 	_update_live_view_action_labels()
 
 	_top_status_panel = PanelContainer.new()

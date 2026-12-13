@@ -12,6 +12,7 @@ func run() -> Array:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return ["product bootstrap test requires a SceneTree"]
+	var game_hashes := {}
 	var launch_path := "user://test_product_bootstrap_launch_%d.cfg" % Time.get_ticks_usec()
 	var game_root := GAME_SCENE.instantiate()
 	game_root.get_node("App")._launch_view_path = launch_path
@@ -102,6 +103,7 @@ func run() -> Array:
 	game_app = game_root.get_node("App")
 	if game_app._practice == null or game_app._practice.dimension() != 4 or game_app._waiting_to_start:
 		failures.append("a returning Explore profile must open its dimension ready to explore")
+	game_hashes = _play_seeded_modes(game_app, game_root.get_node("ReplayHud"), failures)
 	game_root.queue_free()
 	await tree.process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(launch_path))
@@ -118,9 +120,47 @@ func run() -> Array:
 		failures.append("Designer bootstrap must configure the Design Laboratory")
 	elif not designer_hud.design_affordances_enabled() or not designer_hud._design_lab_button.visible or not designer_hud._designer_button.visible:
 		failures.append("Designer bootstrap must keep its Design Laboratory and Presentation Designer entries")
+	else:
+		var editor = designer_hud._presentation_designer
+		designer_hud.set_design_affordances_enabled(true)
+		if editor == null or designer_hud._presentation_designer != editor or designer_hud._comparison_toggle_button == null:
+			failures.append("Designer must install its editor and comparison control once")
+		elif _play_seeded_modes(designer_app, designer_hud, failures) != game_hashes:
+			failures.append("Designer must play the same seeded games as Game")
+		else:
+			var before: String = designer_app._live_bridge.live_state_hash(4)
+			designer_hud._open_presentation_designer()
+			if not editor.full_editor_visible() or not editor.set_parameter_value("ghost.opacity", 1.25):
+				failures.append("Designer must edit the active 4D game")
+			if designer_app._live_bridge.live_state_hash(4) != before:
+				failures.append("A presentation edit must preserve the live native state")
 	designer_root.queue_free()
 	await tree.process_frame
 	return failures
+
+
+func _play_seeded_modes(app, hud, failures: Array) -> Dictionary:
+	var hashes := {}
+	hud._set_onboarding_visible(false)
+	for dimension in [2, 3, 4]:
+		var mode := "live_%dd" % dimension
+		var setup: Dictionary = hud.configured_live_setup(mode)
+		if setup.is_empty():
+			failures.append("Missing configured setup for %s" % mode)
+			continue
+		setup["random_mode"] = "fixed_seed"
+		setup["seed"] = 1337
+		if not app._start_configured_live_game(setup):
+			failures.append("Failed to start %s" % mode)
+			continue
+		var initial: String = app._live_bridge.live_state_hash(dimension)
+		if not app._dispatch_live_command(mode, "hard_drop"):
+			failures.append("Hard drop rejected in %s" % mode)
+		var dropped: String = app._live_bridge.live_state_hash(dimension)
+		if initial.is_empty() or dropped.is_empty() or initial == dropped:
+			failures.append("Hard drop must advance native state in %s" % mode)
+		hashes[mode] = [initial, dropped]
+	return hashes
 
 
 func _assert_p3_cockpit(hud, dimension: int, failures: Array) -> void:
@@ -184,5 +224,7 @@ func _assert_game_hides_design_affordances(hud, failures: Array) -> void:
 	if hud.handle_main_menu_shortcut(key) or requested[0]:
 		failures.append("game main-menu L must not request the Design Laboratory")
 	hud._open_presentation_designer()
-	if hud._presentation_designer != null and hud._presentation_designer.state() != "hidden":
-		failures.append("game bootstrap must not open the Presentation Designer")
+	if hud._presentation_designer != null or hud._comparison_toggle_button != null or hud._design_laboratory != null:
+		failures.append("Game must not construct Designer extensions")
+	if hud.configure_design_laboratory({}):
+		failures.append("game bootstrap must refuse laboratory configuration")

@@ -10,6 +10,11 @@
 
 ## Post-0.10.0 technical debt
 
+- [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
+  The editor, comparison control and laboratory now initialize only for Designer.
+  Separate remaining static editor dependencies and replay composition. Preserve
+  Designer controls and test authored versus ordinary cockpit geometry before
+  unifying placement. Defer new editing features and experimental rules.
 - [ ] Review the [proposed C1 matrix](plans/audits/td_foundation.md) before
   enforcing boundaries or moving dependencies. Check the four-extractor cycle
   separately from live input and replay composition.

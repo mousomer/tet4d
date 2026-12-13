@@ -10,7 +10,10 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Post-0.10.0 implementation started from the TD-A audit. Resume with
+Designer extends Game for customization first and experiments second.
+The bootstrap test covers opt-in editor construction and seeded gameplay
+in 2D–4D. Static dependencies and product-specific layouts remain separate
+work under `docs/architecture/live_presentation_designer.md`. Resume with
 `docs/plans/audits/td_foundation.md`. Review the C1 dependency matrix before
 moving edges. B1 requires independent calibration before trials. E1 restored
 both named AV9 revisions and checked evidence copies.
