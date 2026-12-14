@@ -1,7 +1,7 @@
 # Camera actions without cockpit layout changes
 
 Status: Fit Board (9) and temporary inspection (hold backtick in live 3D/4D)
-and preferred views are in scope. Clickable orientation remains a proposal. The view contract in
+and preferred views are in scope. The existing orientation indicator is interactive in live 3D and 4D. The view contract in
 `docs/architecture/camera_gui_preset_semantics.md`
 owns camera semantics. Keep the existing cockpit bounds, buttons, opacity
 access, shortcuts and available board area.
@@ -42,10 +42,11 @@ the current 4D basis. Exclude board state, absolute pixel offsets and transient
 inspection. Confirm replacement. An invalid record leaves the current view
 intact. Reset Camera Preferences and Reset Controls do not erase bookmarks.
 
-A later trial may make the existing orientation indicator clickable within
-its current rectangle. A face activates the corresponding named action.
-Retain keyboard alternatives and avoid intercepting board drags. Do not add
-a second indicator. Defer projection changes and unrestricted roll.
+Click the horizontal arrow for Side, the vertical arrow for Top, or the
+depth arrow for Front. The labels are also targets. Hover highlights the
+target. Dragging from an arrow still orbits. The View Actions menu and
+existing keyboard controls remain available. No extra indicator or panel.
+Projection changes and unrestricted roll remain deferred.
 
 ## Acceptance before enabling proposals
 

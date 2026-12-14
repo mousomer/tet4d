@@ -706,3 +706,15 @@ outer yaw and pitch for 2D and 3D, or the shared local slice angles for
 current bounds without changing the slicing basis, layout or game state.
 No automatic recall. Reset View, camera preferences and controls leave
 saved views alone. Missing or invalid records cannot change the camera.
+
+### Interactive orientation indicator
+
+In normal live 3D and 4D use the existing rendered axes, with no change to
+layout or viewport. Pick the nearest projected arrow or label. Horizontal
+selects Side, gravity selects Top and depth selects Front. These slots
+follow the visible frame even when 4D axis labels change. Dispatch through
+the same named action as the menu and preserve the slicing basis.
+A primary click must finish on the same target. Movement beyond four
+logical pixels becomes an ordinary orbit with the full initial delta.
+Cancel on focus loss or navigation. Keep double-click Fit, pan, wheel,
+inspection and existing keyboard alternatives. Exclude 2D and Explorer.

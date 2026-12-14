@@ -762,7 +762,7 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		_move_view_action_menu(_camera_box)
 		_camera_view_action_menu.visible = mode != GameSetupSpecScript.MODE_2D
 		_camera_view_action_menu.text = "View Actions"
-		_camera_view_action_menu.tooltip_text = "Apply a stateless named view action"
+		_camera_view_action_menu.tooltip_text = "Choose a view or click an axis arrow for Side, Top or Front"
 	if _live_reset_view_button != null and _camera_box != null and _live_reset_view_button.get_parent() != _camera_box:
 		_live_reset_view_button.reparent(_camera_box, false)
 	if _basis_panel != null:

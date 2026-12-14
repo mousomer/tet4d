@@ -366,8 +366,55 @@ func pan_screen(delta: Vector2) -> void:
 	_update_camera()
 
 
+const INDICATOR_VIEWS := {
+	"Horizontal": CameraPresetScript.SIDE,
+	"Gravity": CameraPresetScript.TOP,
+	"Depth": CameraPresetScript.FRONT,
+}
+var _hovered_view := ""
+
+
+func indicator_view_at(pixel: Vector2) -> String:
+	if _orientation_gizmo == null or not _orientation_gizmo.is_visible_in_tree():
+		return ""
+	# Project the rendered nodes so re-slicing, reflection and zoom use the
+	# same transform as the visible arrows. Ignore empty space between axes.
+	var span := _camera.get_viewport().get_visible_rect().size.y * ORIENTATION_GIZMO_SCREEN_SCALE
+	var nearest := span * 0.30
+	var result := ""
+	for slot in INDICATOR_VIEWS:
+		var arrow := _orientation_gizmo.get_node(slot + "Arrow") as Node3D
+		var label := _orientation_gizmo.get_node(slot + "Label") as Node3D
+		if not arrow.visible or not label.visible:
+			continue
+		var shaft := _orientation_gizmo.get_node(slot + "Axis") as Node3D
+		var start := project_world_point(shaft.global_position)
+		var text_point := project_world_point(label.global_position)
+		var closest := Geometry2D.get_closest_point_to_segment(pixel, start, text_point)
+		var distance := pixel.distance_to(closest)
+		if distance < nearest:
+			nearest = distance
+			result = INDICATOR_VIEWS[slot]
+	return result
+
+
+func highlight_indicator(view: String) -> void:
+	if _hovered_view == view or _orientation_gizmo == null:
+		return
+	_hovered_view = view
+	for slot in INDICATOR_VIEWS:
+		var label := _orientation_gizmo.get_node(slot + "Label") as Label3D
+		var highlighted: bool = INDICATOR_VIEWS[slot] == view
+		label.outline_modulate = Color.WHITE if highlighted else Color("10151b")
+		for suffix in ["Axis", "Arrow"]:
+			var mesh := _orientation_gizmo.get_node(slot + suffix) as MeshInstance3D
+			mesh.material_override.albedo_color = Color.WHITE if highlighted else label.modulate
+
+
 func set_orientation_gizmo_visible(visible: bool) -> void:
 	if _orientation_gizmo != null:
+		if not visible:
+			highlight_indicator("")
 		_orientation_gizmo.visible = visible
 		if visible:
 			_update_orientation_gizmo()
@@ -819,12 +866,12 @@ func _update_gizmo_axis(slot: String, label_text: String, direction: Vector3) ->
 	if shaft != null:
 		shaft.position = direction * 0.35
 		shaft.quaternion = _axis_quaternion(direction)
-		shaft.material_override = _gizmo_material(color)
+		shaft.material_override = _gizmo_material(Color.WHITE if INDICATOR_VIEWS[slot] == _hovered_view else color)
 		shaft.set_meta("signed_axis", label_text)
 	if arrow != null:
 		arrow.position = direction * 0.75
 		arrow.quaternion = _axis_quaternion(direction)
-		arrow.material_override = _gizmo_material(color)
+		arrow.material_override = _gizmo_material(Color.WHITE if INDICATOR_VIEWS[slot] == _hovered_view else color)
 		arrow.set_meta("signed_axis", label_text)
 	if label != null:
 		label.text = label_text

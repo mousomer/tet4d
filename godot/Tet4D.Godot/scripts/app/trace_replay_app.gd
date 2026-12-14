@@ -111,6 +111,9 @@ var _bundle: Dictionary = {}
 var _display_mode := ReplayVisuals.default_display_mode()
 var _diagnostics_visible := true
 var _current_snapshot: Dictionary = {}
+const INDICATOR_DRAG_THRESHOLD := 4.0
+var _indicator_press := ""
+var _indicator_origin := Vector2.ZERO
 var _mouse_orbiting := false
 var _mouse_panning := false
 var _inspection := {}
@@ -374,6 +377,7 @@ func _begin_camera_action(event: InputEvent) -> bool:
 
 
 func _end_inspection(restore: bool = true) -> void:
+	_cancel_indicator()
 	if _inspection.is_empty():
 		return
 	var saved := _inspection
@@ -390,6 +394,55 @@ func _end_inspection(restore: bool = true) -> void:
 		_fit_view()
 	_refresh_control_frame_presentation()
 	_refresh_camera_status()
+
+
+func _cancel_indicator() -> void:
+	_indicator_press = ""
+	if _camera_rig != null:
+		_camera_rig.highlight_indicator("")
+
+
+func _route_indicator(event: InputEventMouse) -> bool:
+	if _practice != null or _mode not in [MODE_LIVE_3D, MODE_LIVE_4D] or _camera_rig == null:
+		return false
+	var rect := _hud.game_viewport_global_rect()
+	if not rect.has_point(event.position) or _hud.overlay_contains_global_point(event.position) or _hud.live_interaction_owns_input():
+		_cancel_indicator()
+		if event is InputEventMouseButton and not event.pressed and event.button_index == LiveInputContractScript.CAMERA_ORBIT_BUTTON:
+			_mouse_orbiting = false
+		return false
+	if _mouse_orbiting or _mouse_panning:
+		_cancel_indicator()
+		return false
+	var pixel := _hud.game_viewport_render_delta(event.position - rect.position)
+	var view: String = _camera_rig.indicator_view_at(pixel)
+	if event is InputEventMouseMotion:
+		_camera_rig.highlight_indicator(view)
+		if _indicator_press.is_empty():
+			return false
+		var delta := event.position - _indicator_origin
+		if delta.length() > INDICATOR_DRAG_THRESHOLD:
+			_cancel_indicator()
+			_mouse_orbiting = true
+			_note_guide_action("camera_orbit")
+			var motion := InputEventMouseMotion.new()
+			motion.relative = delta
+			_handle_camera_input(motion)
+		return true
+	if not event is InputEventMouseButton or event.button_index != LiveInputContractScript.CAMERA_ORBIT_BUTTON or event.double_click:
+		_cancel_indicator()
+		return false
+	if event.pressed:
+		_indicator_press = view
+		_indicator_origin = event.position
+		return not view.is_empty()
+	if _indicator_press.is_empty():
+		return false
+	var activate := _indicator_press == view and event.position.distance_to(_indicator_origin) <= INDICATOR_DRAG_THRESHOLD
+	_cancel_indicator()
+	if activate:
+		_hud.camera_preset_requested.emit(view)
+	return true
 
 
 func _input(event: InputEvent) -> void:
@@ -409,6 +462,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not _is_live_viewer_active():
+		return
+	if event is InputEventMouse and _route_indicator(event):
+		get_viewport().set_input_as_handled()
 		return
 	if (
 		_hud != null
@@ -801,6 +857,7 @@ func _wire_hud() -> void:
 	_hud.game_viewport_geometry_changed.connect(_on_game_viewport_geometry_changed)
 	_hud.preferred_view_requested.connect(_recall_preferred_view)
 	_hud.settings_visit_changed.connect(func() -> void:
+		_cancel_indicator()
 		_end_inspection()
 		if _hud.visiting_game_settings() and _is_live_mode() and _practice == null:
 			var pose: Dictionary = _camera_rig.presentation_snapshot()
@@ -851,6 +908,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_system_back_request()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_cancel_indicator()
+		_mouse_orbiting = false
+		_mouse_panning = false
 		_end_inspection()
 		_explorer_window_focused = false
 		_sync_live_feedback_suspension()
@@ -1063,6 +1123,7 @@ func _fit_view() -> void:
 
 
 func _establish_canonical_view_and_fit(mode_name: String) -> void:
+	_cancel_indicator()
 	_end_inspection(false)
 	_resolve_scene_nodes()
 	if _camera_rig == null or _renderer == null:
@@ -1693,6 +1754,7 @@ func _enter_live_mode(mode_name: String, preserve_current_view: bool = false, wa
 
 
 func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = false) -> void:
+	_cancel_indicator()
 	_end_inspection(false)
 	_waiting_to_start = false
 	_clear_retained_live_navigation_state()
@@ -1713,6 +1775,7 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 
 
 func _return_to_main_menu() -> void:
+	_cancel_indicator()
 	_end_inspection()
 	_note_guide_action("main_menu")
 	if _is_live_mode():
