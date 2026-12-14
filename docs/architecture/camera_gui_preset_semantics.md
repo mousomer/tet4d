@@ -696,3 +696,13 @@ pose and framing immediately, including any pending orbit. Resize refits at
 the restored orientation. Block basis turns while inspecting. Reset and
 session replacement supersede the hold. Neither action changes gameplay
 timing, preferences or cockpit geometry. See docs/plans/game_camera_actions.md.
+
+### Preferred views
+
+In-game Settings → Camera & 4D offers one explicit save, recall and clear
+slot per dimension. Confirm replacement or deletion. Save the requested
+outer yaw and pitch for 2D and 3D, or the shared local slice angles for
+4D, after ending inspection. Recall resumes the same session and fits
+current bounds without changing the slicing basis, layout or game state.
+No automatic recall. Reset View, camera preferences and controls leave
+saved views alone. Missing or invalid records cannot change the camera.

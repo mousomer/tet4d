@@ -128,6 +128,7 @@ func _check_game_settings(tree: SceneTree, failures: Array) -> void:
 	var hud = instance.get_node("ReplayHud")
 	var panel = hud._settings_screen_panel
 	var folder := DirAccess.create_temp("tet4d-game-settings")
+	panel.preferred_store.directory = folder.get_current_dir()
 	panel.store._storage_path = folder.get_current_dir().path_join("settings.json")
 	hud.show_screen("settings")
 	tree.root.min_size = Vector2i.ZERO
@@ -224,6 +225,7 @@ func _check_settings_visit(tree: SceneTree, app, hud, panel, failures: Array) ->
 			await tree.process_frame
 		var before: String = app._live_bridge.live_state_hash(dimension)
 		_check_camera_actions(app, hud, dimension, failures)
+		_check_preferred_view(app, hud, panel, dimension, failures)
 		var canonical: Dictionary = app._camera_rig.presentation_snapshot()
 		app._camera_rig.nudge_yaw(0.5)
 		var moved: Dictionary = app._camera_rig.presentation_snapshot()
@@ -320,3 +322,65 @@ func _check_camera_actions(app, hud, dimension: int, failures: Array) -> void:
 	if hud.board_viewport_size() != viewport or app._live_bridge.live_state_hash(dimension) != state:
 		failures.append("Camera actions must preserve board area and game state")
 	app._reset_view()
+
+
+func _check_preferred_view(app, hud, panel, dimension: int, failures: Array) -> void:
+	var rig = app._camera_rig
+	var store = panel.preferred_store
+	var previous: Dictionary = store.read(dimension - 1)
+	var viewport: Vector2 = hud.board_viewport_size()
+	var paused: bool = app._live_mode_paused()
+	if dimension == 4:
+		app._set_live_4d_local_orientation(0.65, 1.0)
+	else:
+		rig.establish_outer_view(0.65, 1.2, 0.0, false)
+	hud._open_cockpit_screen("settings")
+	panel.select_section("Camera & 4D")
+	if not panel._preferred_group.is_visible_in_tree() or panel._recall_view.visible:
+		failures.append("Preferred view must start empty per dimension")
+	panel._save_view.pressed.emit()
+	var saved: Dictionary = store.read(dimension)
+	if saved.is_empty() or not is_equal_approx(saved.yaw, 0.65):
+		failures.append("Preferred orientation did not persist for %dD" % dimension)
+		hud.close_game_settings()
+		return
+	hud.close_game_settings()
+	app._reset_view()
+	if dimension == 4:
+		app._apply_live_4d_basis_turn("xw", 1)
+	var basis = app._live_4d_basis
+	rig.zoom(-1.0)
+	hud._open_cockpit_screen("settings")
+	panel._save_view.pressed.emit()
+	if not panel._cancel_view.visible or store.read(dimension) != saved:
+		failures.append("Replacement requires confirmation")
+	panel._cancel_view.pressed.emit()
+	panel._recall_view.pressed.emit()
+	var pose: Dictionary = rig.presentation_snapshot()
+	var yaw: float = app._live_4d_local_orientation.local_yaw if dimension == 4 else pose.target_yaw
+	var pitch: float = app._live_4d_local_orientation.local_pitch if dimension == 4 else pose.target_pitch
+	if not is_equal_approx(yaw, saved.yaw) or not is_equal_approx(pitch, saved.pitch) or pose.zoom_multiplier != 1.0:
+		failures.append("Recall must restore orientation and refit %dD" % dimension)
+	if hud.visiting_game_settings() or app._live_4d_basis != basis or app._live_mode_paused() != paused or hud.board_viewport_size() != viewport:
+		failures.append("Recall changed basis, play state or viewport")
+	app._reset_view()
+	hud._open_cockpit_screen("settings")
+	panel._save_view.pressed.emit()
+	panel._save_view.pressed.emit()
+	if store.read(dimension) == saved:
+		failures.append("Confirmed replacement did not update the slot")
+	var original: Dictionary = rig.presentation_snapshot()
+	var file := FileAccess.open(store.path(dimension), FileAccess.WRITE)
+	file.store_string('{"version":1,"dimension":4,"yaw":0,"pitch":99}')
+	file.close()
+	panel._recall_view.pressed.emit()
+	if not hud.visiting_game_settings() or rig.presentation_snapshot() != original or panel._recall_view.visible:
+		failures.append("Invalid record must leave camera and screen unchanged")
+	panel._clear_view.pressed.emit()
+	if not store.exists(dimension):
+		failures.append("Clear requires confirmation")
+	panel._clear_view.pressed.emit()
+	if store.exists(dimension) or store.read(dimension - 1) != previous:
+		failures.append("Clear must affect only the current dimension")
+	panel._save_view.pressed.emit()
+	hud.close_game_settings()

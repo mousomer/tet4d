@@ -49,6 +49,18 @@ signal back_requested
 
 signal reset_view_requested
 signal frames_changed
+signal preferred_view_requested(record: Dictionary)
+
+var preferred_store = preload("res://scripts/persistence/preferred_view_store.gd").new()
+var _preferred_group := VBoxContainer.new()
+var _preferred_status := Label.new()
+var _save_view: Button
+var _recall_view: Button
+var _clear_view: Button
+var _cancel_view: Button
+var _confirm_action := ""
+var _dimension := 0
+var _angles := PackedFloat64Array()
 
 var section := "Camera & 4D"
 var reset_view_button := Button.new()
@@ -162,6 +174,14 @@ func _build_panel() -> void:
 			if HELP.has(id):
 				var description := row.find_child("SettingDescription__" + id.replace(".", "__"), true, false) as Label
 				description.text = HELP[id]
+	_pages["Camera & 4D"].add_child(_preferred_group)
+	_preferred_group.hide()
+	_preferred_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preferred_group.add_child(_preferred_status)
+	_save_view = _action(_preferred_group, "Save current view", _preferred_action.bind("save"))
+	_recall_view = _action(_preferred_group, "Recall preferred view", _preferred_action.bind("recall"))
+	_clear_view = _action(_preferred_group, "Clear preferred view", _preferred_action.bind("clear"))
+	_cancel_view = _action(_preferred_group, "Cancel", _refresh_preferred)
 	var camera_reset := _action(_pages["Camera & 4D"], "Reset Camera Preferences", _reset_camera)
 	camera_reset.tooltip_text = "Restore sensitivity and vertical inversion without changing the view"
 	var scope := Label.new()
@@ -174,7 +194,57 @@ func _build_panel() -> void:
 	select_section(section)
 
 
+func set_preferred_context(dimension: int, angles: PackedFloat64Array) -> void:
+	_dimension = dimension
+	_angles = angles
+	_preferred_group.show()
+	_refresh_preferred()
+
+
+func _refresh_preferred(message := "") -> void:
+	_confirm_action = ""
+	var exists: bool = preferred_store.exists(_dimension)
+	var available: bool = not preferred_store.read(_dimension).is_empty()
+	var status := "Saved" if available else ("Unreadable" if exists else "No saved view")
+	_preferred_status.text = "%dD preferred view · %s" % [_dimension, status if message.is_empty() else message]
+	_save_view.text = "Replace preferred view" if exists else "Save current view"
+	_clear_view.text = "Clear preferred view"
+	_recall_view.visible = available
+	_clear_view.visible = exists
+	_cancel_view.hide()
+	_configure_focus_order()
+
+
+func _preferred_action(action: String) -> void:
+	if not _preferred_group.is_visible_in_tree():
+		return
+	if action == "recall":
+		var record: Dictionary = preferred_store.read(_dimension)
+		if record.is_empty():
+			_refresh_preferred("Could not load view")
+		else:
+			preferred_view_requested.emit(record)
+		return
+	var confirmed := _confirm_action == action
+	if not confirmed and (action == "clear" or preferred_store.exists(_dimension)):
+		_refresh_preferred()
+		_confirm_action = action
+		_cancel_view.show()
+		if action == "clear":
+			_clear_view.text = "Confirm clear"
+		else:
+			_save_view.text = "Confirm replacement"
+		_configure_focus_order()
+		return
+	if action == "clear":
+		_refresh_preferred("Cleared" if preferred_store.clear(_dimension) else "Could not clear view")
+		_save_view.grab_focus()
+	else:
+		_refresh_preferred("Saved" if preferred_store.save(_dimension, _angles[0], _angles[1], confirmed) else "Could not save view")
+
+
 func set_play_context(in_play: bool) -> void:
+	_preferred_group.hide()
 	reset_view_button.disabled = not in_play
 	reset_view_button.tooltip_text = "Return to play with the default view" if in_play else "Open Settings from play to reset the current view"
 	_back.text = "Resume" if in_play else "Back"
@@ -274,6 +344,8 @@ func _save_frames(changes: Dictionary) -> void:
 func select_section(key: String) -> void:
 	if not SECTIONS.has(key):
 		return
+	if not _confirm_action.is_empty():
+		_refresh_preferred()
 	section = key
 	if key == "Controls":
 		_sync_frames()
@@ -291,6 +363,8 @@ func select_section(key: String) -> void:
 func _applicable_focus_controls() -> Array[Control]:
 	var result: Array[Control] = []
 	for control in _focus_controls:
+		if _preferred_group.is_ancestor_of(control) and (not _preferred_group.visible or not control.visible):
+			continue
 		if _pages[section].is_ancestor_of(control):
 			result.append(control)
 	return result

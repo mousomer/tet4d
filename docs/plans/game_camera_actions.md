@@ -1,7 +1,7 @@
 # Camera actions without cockpit layout changes
 
 Status: Fit Board (9) and temporary inspection (hold backtick in live 3D/4D)
-are in scope. Favorites and clickable orientation remain proposals. The view contract in
+and preferred views are in scope. Clickable orientation remains a proposal. The view contract in
 `docs/architecture/camera_gui_preset_semantics.md`
 owns camera semantics. Keep the existing cockpit bounds, buttons, opacity
 access, shortcuts and available board area.
@@ -14,7 +14,7 @@ access, shortcuts and available board area.
 | Bring everything on screen | 9 or existing Fit View | Finish a pending orbit, then fit. Preserve requested orientation and slice basis. |
 | Inspect from a known angle | Existing view menu | Reuse Iso, Front, Side, Back, Top and Opposite Iso. Top uses the current pitch limit. In 4D these act on slice orientation, not the slicing basis. |
 | Look behind a stack briefly | Hold backtick | Save the playing view once, orbit, pan or zoom while held, then return on release. |
-| Recover a favorite view | Proposed Camera & 4D settings commands | Save, recall or clear one preferred view per dimension. Recall is explicit. Reset View always means canonical. |
+| Recover a favorite view | In-game Settings → Camera & 4D | Save, recall or clear one preferred view per dimension. Recall is explicit. Reset View always means canonical. |
 | Change 4D slicing | Existing 4D basis commands | Keep separate from orbit and named views. Show the effective movement directions after every change. |
 
 ## Temporary inspection

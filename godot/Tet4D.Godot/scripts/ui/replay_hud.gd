@@ -62,6 +62,7 @@ signal fit_view_requested()
 signal game_viewport_geometry_changed(size: Vector2)
 signal reset_view_requested()
 signal settings_visit_changed()
+signal preferred_view_requested(record: Dictionary)
 signal control_frames_changed()
 signal quit_requested()
 signal viewer_requested()
@@ -3558,6 +3559,11 @@ func _build_advanced_viewer_card(_layout: VBoxContainer) -> Button:
 	return null
 
 
+func set_preferred_context(dimension: int, angles: PackedFloat64Array) -> void:
+	if visiting_game_settings() and _settings_screen_panel is GameSettingsScript:
+		_settings_screen_panel.set_preferred_context(dimension, angles)
+
+
 func visiting_game_settings() -> bool:
 	return _settings_from_play and _current_screen == SCREEN_SETTINGS
 
@@ -3573,6 +3579,7 @@ func _make_settings_panel(_layout: VBoxContainer) -> SettingsPanel:
 	var panel := GameSettingsScript.new()
 	panel.setup_model = _game_setup_model
 	panel.setup_store = _game_setup_store
+	panel.preferred_view_requested.connect(preferred_view_requested.emit)
 	panel.frames_changed.connect(func() -> void: control_frames_changed.emit())
 	panel.back_requested.connect(close_game_settings)
 	panel.reset_view_requested.connect(func() -> void:

@@ -799,8 +799,15 @@ func _wire_hud() -> void:
 		_fit_view()
 	)
 	_hud.game_viewport_geometry_changed.connect(_on_game_viewport_geometry_changed)
+	_hud.preferred_view_requested.connect(_recall_preferred_view)
 	_hud.settings_visit_changed.connect(func() -> void:
 		_end_inspection()
+		if _hud.visiting_game_settings() and _is_live_mode() and _practice == null:
+			var pose: Dictionary = _camera_rig.presentation_snapshot()
+			var angles := PackedFloat64Array([pose.target_yaw, pose.target_pitch])
+			if _mode == MODE_LIVE_4D:
+				angles = PackedFloat64Array([_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch])
+			_hud.set_preferred_context(_live_dimension(_mode), angles)
 		_reset_live_repeat_state()
 		_mouse_orbiting = false
 		_mouse_panning = false
@@ -1092,6 +1099,20 @@ func _establish_canonical_view_and_fit(mode_name: String) -> void:
 	# Fit now only when the render region is already visible and resolved.
 	# Hidden entry remains pending; size/visibility changes use the same path.
 	_fit_view()
+
+
+func _recall_preferred_view(record: Dictionary) -> void:
+	if not _hud.visiting_game_settings() or not _is_live_mode() or _practice != null:
+		return
+	if not preload("res://scripts/persistence/preferred_view_store.gd").matches_camera_schema(record, _live_dimension(_mode)):
+		return
+	_hud.close_game_settings()
+	if _mode == MODE_LIVE_4D:
+		_set_live_4d_local_orientation(record.yaw, record.pitch)
+	else:
+		_camera_rig.establish_outer_view(record.yaw, record.pitch, 0.0, false)
+	_fit_view()
+	_refresh_control_frame_presentation()
 
 
 func _reset_view() -> void:

@@ -196,3 +196,11 @@ frames independently in 3D and 4D. Reset Controls restores relative mapping
 for both modes. Keep these preferences in the validated setup store. Do not
 replace the board, seed, speed or progression to change controls. Keyboard
 rebinding remains outside this surface. No new cockpit controls are required.
+
+### Preferred view storage
+
+Game stores one user://preferred_view_Nd.json per dimension N (2, 3 or 4)
+using the shared replacement writer. Version 1 contains only version,
+dimension, yaw and pitch in radians. Reject mismatched versions or dimensions,
+non-numeric, non-finite or out-of-range angles. Pan, zoom, slice basis and
+game setup stay outside this record. Clear affects only the active slot.
