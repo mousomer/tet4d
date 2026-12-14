@@ -1,7 +1,7 @@
 # Camera actions without cockpit layout changes
 
-Status: proposal for review. Only the Settings entry for existing Reset View
-is in the implementation scope. The view contract in
+Status: Fit Board (9) and temporary inspection (hold backtick in live 3D/4D)
+are in scope. Favorites and clickable orientation remain proposals. The view contract in
 `docs/architecture/camera_gui_preset_semantics.md`
 owns camera semantics. Keep the existing cockpit bounds, buttons, opacity
 access, shortcuts and available board area.
@@ -11,16 +11,15 @@ access, shortcuts and available board area.
 | Intent | Entry point | Result |
 |---|---|---|
 | Recover orientation | Reset View at the top of in-game Settings or existing reset binding | Restore the full canonical view and fit, including the 4D basis, slice orientation and layout. Leave the session and preferences intact. |
-| Bring everything on screen | Existing Fit View | Finish a pending orbit, then fit. Preserve requested orientation and slice basis. |
+| Bring everything on screen | 9 or existing Fit View | Finish a pending orbit, then fit. Preserve requested orientation and slice basis. |
 | Inspect from a known angle | Existing view menu | Reuse Iso, Front, Side, Back, Top and Opposite Iso. Top uses the current pitch limit. In 4D these act on slice orientation, not the slicing basis. |
-| Look behind a stack briefly | Proposed Hold to inspect binding | Save the playing view once, orbit, pan or zoom while held, then return on release. |
+| Look behind a stack briefly | Hold backtick | Save the playing view once, orbit, pan or zoom while held, then return on release. |
 | Recover a favorite view | Proposed Camera & 4D settings commands | Save, recall or clear one preferred view per dimension. Recall is explicit. Reset View always means canonical. |
 | Change 4D slicing | Existing 4D basis commands | Keep separate from orbit and named views. Show the effective movement directions after every change. |
 
 ## Temporary inspection
 
-First trial in 3D and 4D only. Resolve the binding through the input contract
-after a conflict check. Never claim a gameplay key, wheel or mouse button
+Use the live input contract in normal 3D and 4D play only. Never claim a gameplay key, wheel or mouse button
 globally. Begin only in the active board with no text input, modal or editor
 capture. Ignore auto-repeat. The input owner holds a snapshot of the view
 context, current and target orientation, pan, zoom and 4D slice orientation.

@@ -113,6 +113,7 @@ var _diagnostics_visible := true
 var _current_snapshot: Dictionary = {}
 var _mouse_orbiting := false
 var _mouse_panning := false
+var _inspection := {}
 var _pending_fit_view := false
 var _presentation_profile_revision := 0
 var _presentation_layout_guard_revision := 0
@@ -350,7 +351,52 @@ func _process(delta: float) -> void:
 	_process_viewer(delta)
 
 
+func _begin_camera_action(event: InputEvent) -> bool:
+	if not event is InputEventKey or _practice != null or _camera_rig == null:
+		return false
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		return false
+	if event.is_action_pressed("live_fit_board", false, true):
+		_hud.fit_view_requested.emit()
+		return true
+	if _mode not in [MODE_LIVE_3D, MODE_LIVE_4D] or not event.is_action_pressed("live_inspect", false, true):
+		return false
+	if _inspection.is_empty():
+		_inspection = {
+			"pose": _camera_rig.capture_inspection_pose(),
+			"yaw": _live_4d_local_orientation.local_yaw,
+			"pitch": _live_4d_local_orientation.local_pitch,
+			"viewport": _hud.board_viewport_size(),
+			"pending_fit": _pending_fit_view,
+		}
+	return true
+
+
+func _end_inspection(restore: bool = true) -> void:
+	if _inspection.is_empty():
+		return
+	var saved := _inspection
+	_inspection = {}
+	_mouse_orbiting = false
+	_mouse_panning = false
+	if not restore:
+		return
+	if _mode == MODE_LIVE_4D:
+		_set_live_4d_local_orientation(saved.yaw, saved.pitch)
+	_camera_rig.restore_inspection_pose(saved.pose)
+	_pending_fit_view = saved.pending_fit
+	if saved.viewport != _hud.board_viewport_size():
+		_fit_view()
+	_refresh_control_frame_presentation()
+	_refresh_camera_status()
+
+
 func _input(event: InputEvent) -> void:
+	if not _inspection.is_empty() and event is InputEventKey and event.is_action_released("live_inspect"):
+		_end_inspection()
+		get_viewport().set_input_as_handled()
+		return
 	if _p4_inspector != null and _is_live_viewer_active() and _p4_inspector.handle_key(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -374,6 +420,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if _hud != null and _hud.live_interaction_owns_input():
 		_explorer_repeat_state.clear()
+		return
+	if _begin_camera_action(event):
+		get_viewport().set_input_as_handled()
 		return
 	if _claim_explorer_movement_input(event):
 		return
@@ -751,6 +800,7 @@ func _wire_hud() -> void:
 	)
 	_hud.game_viewport_geometry_changed.connect(_on_game_viewport_geometry_changed)
 	_hud.settings_visit_changed.connect(func() -> void:
+		_end_inspection()
 		_reset_live_repeat_state()
 		_mouse_orbiting = false
 		_mouse_panning = false
@@ -794,6 +844,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_system_back_request()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_end_inspection()
 		_explorer_window_focused = false
 		_sync_live_feedback_suspension()
 		_ensure_live_game_paused_for_focus_loss()
@@ -1005,6 +1056,7 @@ func _fit_view() -> void:
 
 
 func _establish_canonical_view_and_fit(mode_name: String) -> void:
+	_end_inspection(false)
 	_resolve_scene_nodes()
 	if _camera_rig == null or _renderer == null:
 		_pending_fit_view = true
@@ -1620,6 +1672,7 @@ func _enter_live_mode(mode_name: String, preserve_current_view: bool = false, wa
 
 
 func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = false) -> void:
+	_end_inspection(false)
 	_waiting_to_start = false
 	_clear_retained_live_navigation_state()
 	if not preserve_current_view or _mode != mode_name:
@@ -1639,6 +1692,7 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 
 
 func _return_to_main_menu() -> void:
+	_end_inspection()
 	_note_guide_action("main_menu")
 	if _is_live_mode():
 		_retained_live_navigation_mode = _mode
@@ -1929,6 +1983,8 @@ static func _legend_directions_close(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _apply_live_4d_basis_turn(plane: String, direction: int) -> void:
+	if not _inspection.is_empty():
+		return
 	if _mode != MODE_LIVE_4D or _renderer == null:
 		return
 	_flash_legend_plane(plane, true)
@@ -1945,6 +2001,8 @@ func _apply_live_4d_basis_turn(plane: String, direction: int) -> void:
 # Internal semantic seam used by lifecycle tests and future non-public tooling.
 # It changes only exact presentation basis B and dependent layout/bounds.
 func _reset_live_4d_basis_only() -> void:
+	if not _inspection.is_empty():
+		return
 	if _mode != MODE_LIVE_4D:
 		return
 	_live_4d_basis = SliceBasis4DScript.free_inspection() if _practice != null else SliceBasis4DScript.identity()
@@ -1981,6 +2039,7 @@ func _clear_live_4d_presentation_state(end_session: bool) -> void:
 
 
 func _reset_native_live_session(mode_name: String) -> void:
+	_end_inspection(false)
 	_live_feedback_router.cancel("reset")
 	_live_bridge.live_reset(_live_dimension(mode_name))
 	_begin_live_feedback_session(mode_name)

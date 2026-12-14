@@ -502,6 +502,32 @@ func set_presentation_preferences(sensitivity_factor: float, invert_y: bool, int
 	_interpolation_scale = clampf(interpolation_scale, 0.0, 1.0)
 
 
+# Only camera-owned pose and framing travel with an inspection. Preferences
+# and the current control mapping remain owned by their normal producers.
+const INSPECTION_FIELDS := [
+	"_current_yaw", "_current_pitch", "_current_roll", "_current_focus", "_current_distance",
+	"_target_yaw", "_target_pitch", "_target_roll", "_target_focus", "_target_distance",
+	"_fit_focus", "_base_distance", "_base_orthographic_size", "_zoom_multiplier",
+	"_fit_horizontal_anchor", "_fit_content_width", "_fit_board_aspect", "_fit_span",
+	"_fit_height_limited", "_view_context", "_framing_status",
+]
+
+
+func capture_inspection_pose() -> Dictionary:
+	var pose := {"size": _camera.size}
+	for field in INSPECTION_FIELDS:
+		pose[field] = get(field)
+	return pose
+
+
+func restore_inspection_pose(pose: Dictionary) -> void:
+	for field in INSPECTION_FIELDS:
+		set(field, pose[field])
+	_camera.size = pose["size"]
+	_update_camera()
+	presented_orientation_changed.emit()
+
+
 func presentation_snapshot() -> Dictionary:
 	return {
 		"sensitivity_factor": _sensitivity_factor,

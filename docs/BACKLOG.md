@@ -955,4 +955,4 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 
 - Game settings redesign — section navigation, responsive picker, Game-only preferences, keyboard access and persistence. See [settings contract](architecture/godot_shell_settings_persistence.md#game-settings-navigation).
 
-- Game Settings follow-up — verify in-play Reset View, controls persistence, Visibility and Motion. [Additional camera actions](plans/game_camera_actions.md) await review. Keep cockpit layout unchanged.
+- Game Settings follow-up — verify in-play Reset View, controls persistence, Visibility and Motion. Playtest [Fit Board and temporary inspection](plans/game_camera_actions.md) on dense boards. Keep cockpit layout unchanged.

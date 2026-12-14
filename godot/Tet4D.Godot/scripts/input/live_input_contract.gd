@@ -142,6 +142,8 @@ const ACTION_SPECS := {
 	# Presentation only, in every live mode: nudge locked-cell opacity by the
 	# registry step. Free of every piece, camera and Explorer binding.
 	"live_locked_opacity_down": {"keys": [KEY_7], "display_key": KEY_7},
+	"live_fit_board": {"keys": [KEY_9], "display_key": KEY_9},
+	"live_inspect": {"keys": [KEY_QUOTELEFT], "display_key": KEY_QUOTELEFT},
 	"live_locked_opacity_up": {"keys": [KEY_8], "display_key": KEY_8},
 }
 
@@ -483,7 +485,7 @@ static func _live_2d_groups(control_frame: Dictionary = {}) -> Array:
 		# 2D double-click is a full Reset View (owner, round 2): the flat board
 		# has nothing a framing-only Fit would keep, so one gesture restores it.
 		# Fit stays on the Fit View button.
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Fit button", "Fit View (framing only)", {"operation": "Fit"}], ["Double-click / %s" % _display_key("reset"), "Reset View (restore flat canonical view)", {"operation": "Reset"}]]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Fit button / %s" % _display_key("live_fit_board"), "Fit View (framing only)", {"operation": "Fit"}], ["Double-click / %s" % _display_key("reset"), "Reset View (restore flat canonical view)", {"operation": "Reset"}]]},
 		# Help lists the 2D mouse camera; with no cockpit role it stays out of
 		# the locked 2D View strip, which holds only Fit and Reset.
 		{"group": "Pointer", "items": camera_helper_items()},
@@ -512,7 +514,7 @@ static func _live_3d_groups(control_frame: Dictionary = {}) -> Array:
 		{"group": "Piece rotation", "cockpit_role": "rotate", "note": rotation_note, "items": [[_pair("live_3d_rotate_xy_neg", "live_3d_rotate_xy_pos"), "Rotate XY"], [_pair("live_3d_rotate_xz_neg", "live_3d_rotate_xz_pos"), "Rotate XZ"], [_pair("live_3d_rotate_yz_neg", "live_3d_rotate_yz_pos"), "Rotate YZ"]]},
 		{"group": "Drop", "cockpit_role": "drop", "items": [[_display_key("live_3d_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_3d_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Double-click", "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore canonical view)", {"operation": "Reset"}]]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only) · Hold %s to inspect" % _display_key("live_inspect"), {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore canonical view)", {"operation": "Reset"}]]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_3d_pause"), "Pause"], [_display_key("live_3d_reset"), "Restart Game"]]},
 		_display_help_group(),
@@ -550,7 +552,7 @@ static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dict
 		# so Play keeps them in the Explorer (owner, 56H round 2).
 		{"group": "Explore-only view turns", "items": [["%s … %s" % [_display_key("explorer_view_xy_neg"), _display_key("explorer_view_yw_pos")], "XY, YZ and YW view turns, in Explore 4D where nothing falls"]]},
 		{"group": "Slice orientation", "cockpit_role": "view_orient", "items": [[_pair("live_4d_camera_pitch_up", "live_4d_camera_pitch_down", " / "), "Pitch up / down", {"operation": "Pitch"}], [_pair("live_4d_camera_yaw_left", "live_4d_camera_yaw_right", " / "), "Yaw left / right", {"operation": "Yaw"}]]},
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["%s / %s" % [_all_keys("live_4d_camera_zoom_out", " / "), _all_keys("live_4d_camera_zoom_in", " / ")], "Zoom out / in", {"operation": "Zoom"}], ["Double-click", "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (basis, slice orientation, framing)", {"operation": "Reset"}]]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [["%s / %s" % [_all_keys("live_4d_camera_zoom_out", " / "), _all_keys("live_4d_camera_zoom_in", " / ")], "Zoom out / in", {"operation": "Zoom"}], ["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only) · Hold %s to inspect" % _display_key("live_inspect"), {"operation": "Fit"}], [_display_key("reset"), "Reset View (basis, slice orientation, framing)", {"operation": "Reset"}]]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": live_4d_pointer_helper_items()},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_4d_pause"), "Pause"], [_display_key("live_4d_reset"), "Restart Game"]]},
@@ -660,6 +662,8 @@ static func _binding_label(event: InputEvent) -> String:
 
 static func _key_label(keycode: int) -> String:
 	match keycode:
+		KEY_QUOTELEFT:
+			return "Backtick"
 		KEY_LEFT:
 			return "Left"
 		KEY_RIGHT:

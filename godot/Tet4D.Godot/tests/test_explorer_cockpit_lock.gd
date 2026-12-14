@@ -132,6 +132,11 @@ func run() -> Array:
 		if not expected is Dictionary:
 			failures.append("Explorer lock: missing or invalid baseline")
 		else:
+			# The live inspection key postdates the frozen Explorer matrix.
+			# Assert all three chords are inert in each Explorer dimension.
+			for dimension in ["2", "3", "4"]:
+				for chord in ["QuoteLeft", "Shift+QuoteLeft", "Alt+QuoteLeft"]:
+					expected[dimension]["keys"][chord] = []
 			failures.append_array(_differences(actual, expected))
 			# Prove the checker catches command, control and helper regressions.
 			for section in ["keys", "tabs", "piece_helper", "view_helper"]:

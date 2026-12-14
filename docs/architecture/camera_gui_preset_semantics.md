@@ -686,3 +686,13 @@ presentation context. Returning via Back preserves the camera. Reset View
 returns to that context and applies section 5. Leaving for Main Menu still
 destroys the view. Additional actions are proposed in
 `docs/plans/game_camera_actions.md`. They are not active policy.
+
+### Fit Board and temporary inspection
+
+In live play 9 invokes the existing Fit View operation. Explorer keeps its
+own 9 binding. In normal 3D and 4D play hold backtick to inspect with the
+usual camera controls. Release, Settings or focus loss restores the previous
+pose and framing immediately, including any pending orbit. Resize refits at
+the restored orientation. Block basis turns while inspecting. Reset and
+session replacement supersede the hold. Neither action changes gameplay
+timing, preferences or cockpit geometry. See docs/plans/game_camera_actions.md.

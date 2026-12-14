@@ -535,7 +535,7 @@ func _check_live_control_maps() -> Array:
 		failures,
 		group_items,
 		"Framing",
-		[["- / = / +", "Zoom out / in"], ["Double-click", "Fit View (framing only)"], ["0", "Reset View (basis, slice orientation, framing)"]]
+		[["- / = / +", "Zoom out / in"], ["Double-click / 9", "Fit View (framing only) · Hold Backtick to inspect"], ["0", "Reset View (basis, slice orientation, framing)"]]
 	)
 	_assert_group_items(
 		failures,
