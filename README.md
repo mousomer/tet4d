@@ -1,307 +1,88 @@
 # Tet4D
 
-Tet4D is a playable 2D/3D/4D Tetris-like project about learning to think spatially beyond ordinary 3D intuition.
+Tet4D is a playable 2D/3D/4D Tetris-like game about learning to think spatially
+beyond ordinary 3D intuition.
 
-The current professional-core product is the **Godot 4.7.2 game**: polished
-bounded 2D, 3D, and 4D live play with NEXT, Ghost, Hold, replay, setup,
-settings, display, and accessibility infrastructure.
+![4D play: the board shown as four W slices, with the next piece, hold and score beside it](docs/design/screenshots/graphical_language_p3/concept-a-4d.png)
 
-The **Python/pygame implementation** remains reference authority for inherited
-semantics that have not been transferred, and it retains topology, sandbox,
-and simulation tools not yet integrated into the Godot product. It is not the
-current professional-core release shell.
+## Download and play
 
-![4D game mode](img.png)
+Get the files from the [latest release](https://github.com/mousomer/tet4d/releases/latest).
 
-## What Tet4D Is
+| You want | Platform | File |
+| --- | --- | --- |
+| The game | macOS 13 or newer, Apple Silicon or Intel | `tet4d-godot-game-<version>-macos-universal.zip` |
+| The Designer | Windows 10 or 11, 64-bit | `tet4d-designer-<version>-windows-x86_64.zip` |
+| The Designer | Android tablet, arm64 | `tet4d-designer-<version>-android-arm64.apk` |
+| The Designer | iPad | `tet4d-designer-<version>-ipados-xcodeproject.zip`, an Xcode project you build and sign yourself |
+| The Python edition | Linux x86-64, macOS Apple Silicon, Windows x64 | `tet4d-python-<version>-…` as `.deb`, `.dmg` or `.msi` |
 
-Tet4D began as a higher-dimensional Tetris experiment: falling pieces, slices, rotations, projections, and the attempt
-to make four-dimensional structure playable rather than merely diagrammed. It now has three connected parts:
+Each release also carries a manifest with the checksum of every file.
 
-- **Game:** the Godot bounded 2D/3D/4D professional-core product.
-- **Structure explorer:** topology and sandbox tools for inspecting how spaces connect and transform.
-- **Reference and simulation tools:** Python-owned inherited semantics,
-  topology experiments, and higher-dimensional simulation work.
+**First launch on macOS.** The game is not notarized by Apple, so macOS blocks
+it the first time. Unzip it, move `Tet4D.app` to Applications and open it once.
+When macOS refuses, Control-click the app and choose **Open**. On macOS 15 and
+later, open **System Settings → Privacy & Security** instead and click
+**Open Anyway**. macOS remembers the choice.
 
-## Python Reference / Legacy Tools
+The game is released for macOS only for now. Windows and Linux players can
+build it from source, as described [below](#build-from-source).
 
-From the repo root:
+## What you get
+
+- **The game.** Live 2D, 3D and 4D play with next-piece preview, ghost piece,
+  hold, configurable level progression, sound, and display and accessibility
+  settings. The Explorer lets you steer a piece through 2D, 3D and 4D boards
+  whose edges are glued together, to learn how those spaces connect.
+- **The Designer.** The same game, plus tools for tuning how it looks: the
+  Presentation Designer, the Design Laboratory for comparing styles, and
+  replays of recorded games and topology traces.
+- **The Python edition.** The original implementation. It still holds the
+  reference rules for gameplay that has not moved to the new engine, and the
+  Topology Playground, which the Godot game does not have yet.
+
+![3D play: the falling piece above its ghost, with the controls for every key along the bottom](docs/design/screenshots/graphical_language_p3/concept-a-3d.png)
+
+## Controls
+
+Each key keeps one meaning across 3D, 4D and the Explorer. Higher dimensions
+add keys rather than changing existing ones.
+
+| Action | Keys |
+| --- | --- |
+| Move left and right | A / D or the arrow keys |
+| Move forward and back (3D, 4D) | W / S or the arrow keys |
+| Move along the fourth axis (4D) | Q / E |
+| Rotate in the screen plane | R / T |
+| Rotate in the other 3D planes | F / G and V / B |
+| Rotate through the fourth axis (4D) | Y / U, H / J and N / M |
+| Soft drop / hard drop | Shift / Space |
+| Hold | C |
+| Pause / restart | P / Backspace |
+| Camera (3D, 4D) | Left drag rotates, right drag pans, the wheel zooms. In 4D, I / K / O / L turn and + / - zoom |
+| Next mode | Tab |
+| Full screen | F11 |
+
+In 2D, Left and Right move, and R / T or W / S rotate. **Help** in the game's
+navigation bar lists every key, including the 4D view turns.
+
+## Build from source
+
+You need git, a C++ compiler, Python 3.11 or newer and the exact Godot 4.7.2.
+On a machine that already has them:
 
 ```bash
 scripts/bootstrap_env.sh
-"$(./scripts/resolve_python_env.sh)" front.py
-```
-
-Or launch a specific Python frontend:
-
-```bash
-PY="$(./scripts/resolve_python_env.sh)"
-"$PY" front.py --frontend 2d
-"$PY" front.py --frontend 3d
-"$PY" front.py --frontend 4d
-"$PY" cli/front.py --topology-playground
-"$PY" cli/front.py --topology-playground 4
-```
-
-## What You Can Do in Python
-
-- `front.py` launches the full game and project tools.
-- `--frontend 2d`, `--frontend 3d`, and `--frontend 4d` open the playable Python front ends.
-- `cli/front.py --topology-playground` opens the Topology Playground, which remains in Python.
-- `cli/front.py --topology-playground 4` opens the 4D topology playground path.
-
-## Godot Product Quick Start
-
-From the repo root, on a machine that is already set up:
-
-```bash
 ./scripts/build_godot_tet4d_core.sh
 godot --headless --editor --path godot/Tet4D.Godot --quit
 godot --path godot/Tet4D.Godot res://scenes/game_bootstrap.tscn
 ```
 
-The second command imports the project once per checkout. This starts the
-game. For the Designer shell (Design Laboratory and Presentation Designer),
-pass `res://scenes/designer_bootstrap.tscn` instead. On a new machine, follow
-[Setting Up Godot From Scratch](#setting-up-godot-from-scratch) first.
+The third command imports the project once per checkout. Without a scene
+argument Godot opens the Designer at `res://scenes/designer_bootstrap.tscn`.
+Building release packages is covered in `docs/RELEASE_INSTALLERS.md`, starting
+from `packaging/godot/build_macos.sh` for the macOS game.
 
-Godot provides:
-
-- `Live Plain 2D`
-- `Live Plain 3D`
-- `Live Plain 4D`
-- `Replay Demos` for exported gameplay, topology, and endgame traces, in the
-  Designer shell only (`Advanced / Diagnostics`); the game has no replay screen
-
-Godot does not currently host the Topology Playground. That remains a Python
-reference/tooling path outside the professional-core release gate.
-
-Build the current macOS 13+ Universal release candidate with the exact pinned
-Godot 4.7.2 editor and matching export templates:
-
-```bash
-GODOT_BIN=/path/to/Godot packaging/godot/build_macos.sh
-```
-
-See `docs/RELEASE_INSTALLERS.md` for the product families, artifact checks,
-outside-tree smoke procedures, and current platform evidence.
-
-## Repository branches
-
-The three long-lived branches are `master` for the product, `design` for
-visual-design integration, and `learning` for educational material. `design`
-was previously named `graphical-design`. Keep each local branch synchronized
-with its matching remote. Temporary work branches are removed after delivery;
-`learning` stays separate and is never merged into `master`.
-
-Each branch requires a unique reason note. These are the durable notes for the
-permanent branches; preserve them as local Git descriptions after cloning.
-
-| Branch | Reason for a separate branch | Base/target and lifetime |
-| --- | --- | --- |
-| `master` | Accepted product and release baseline, separate from design experiments and independently released learning material. | Default product integration target; retained while the product is maintained. |
-| `design` | Integrate and playtest visual design changes before product acceptance, keeping experimental cockpit and board presentation work separate from `master`. | Visual-design integration target; reviewed product deliveries may target `master`; retained while this integration lane is needed. |
-| `learning` | Independently versioned tutorials and offline educational releases with their own gate, separate from game implementation. | Learning-only integration target; never merged into `master`; retained while educational material is maintained. |
-
-Temporary branches record their specific scope, base/target, need for isolation
-and removal condition in a local Git description and a durable PR/task note.
-See [change governance](docs/governance/CHANGE_GOVERNANCE.md#branch-reason-notes).
-
-Run `./scripts/install_git_hooks.sh` in each clone to install shared creation
-and push guards. They remain active across branch switches and linked worktrees.
-Before creating a branch, set `branch.<name>.description` with these non-empty
-labelled lines: `Branch:`, `Base/target:`, `Scope:`, `Why separate:` and
-`Completion/removal:`. The `Branch:` value must match the name being created.
-Missing/incomplete notes and copied scope/reason pairs are rejected before the
-ref is created or published. Inspect existing notes with
-`"$(./scripts/resolve_bootstrap_python.sh)" tools/governance/check_branch_reasons.py --all`.
-Reinstall after hook changes; client hooks do not cover GitHub web/API actions
-or clients that deliberately disable them. Normal content gates still apply;
-branch deletion alone remains exempt.
-For copying/renaming, Git does not reliably invoke the creation hook. Set the
-destination note first and run the checker with `--copy SOURCE DESTINATION` or
-`--rename SOURCE DESTINATION`; these guarded commands check before creating the
-destination and keep its note intact. Direct raw `git branch -c/-m` bypasses
-that creation check, but cannot bypass the installed push guard.
-
-## Learning and tutorials
-
-The learning material lives on the [`learning` branch](https://github.com/mousomer/tet4d/tree/learning/learning): Chapter 1 (gluing edges and recognizing topological surfaces), Chapter 2 (curvature, seam traversal and Mercator maps), Chapter 3 (seam comparisons), the square-gluing viewers and the surface sequences. Each `learning-vN` release on the [releases page](https://github.com/mousomer/tet4d/releases) carries its offline browser edition. Learning changes go to that branch, never to master.
-
-## Why This Exists
-
-Tet4D is motivated by a philosophical question:
-
-**Is ordinary 3D spatial intuition a fixed ceiling, or a trained habit?**
-
-A strong Kantian reading treats Euclidean 3D space as a necessary form of human spatial experience: higher dimensions
-can be calculated, projected, and reasoned about, but not truly inhabited by intuition.
-
-Thomas Reid points in the opposite direction. His “geometry of visibles” suggests that practical spatial understanding
-is not simply read off the eye. It is stabilized through vision, touch, movement, correction, and repeated action in
-the world.
-
-Tet4D turns that question into an artifact. If spatial intuition is trained by action, then a structured 4D world is
-not only something to visualize. It is something a player might gradually learn to move inside.
-
-For the longer philosophical background, see
-[docs/philosophy/PHILOSOPHY.md](docs/philosophy/PHILOSOPHY.md).
-
-## Setup
-
-```bash
-scripts/bootstrap_env.sh
-```
-
-So that `git blame` skips formatting-only commits, point it at the ignore list
-once per clone:
-
-```bash
-git config blame.ignoreRevsFile .git-blame-ignore-revs
-```
-
-No activation is needed, and nothing should invoke a bare `python3`/`python`
-from `PATH`. Governed scripts resolve the interpreter themselves; to get it for
-a command of your own, ask the resolver:
-
-```bash
-"$(./scripts/resolve_python_env.sh)" -m pytest -q
-```
-
-To select one already-approved runtime interpreter for every worktree on a
-machine, declare it once in the inherited workspace overlay:
-
-```bash
-mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/workspace-governance"
-cat > "${XDG_CONFIG_HOME:-$HOME/.config}/workspace-governance/tet4d-workspace.local.json" <<'JSON'
-{"schema_version": 1, "interpreter": "/absolute/path/to/bin/python"}
-JSON
-```
-
-Add `"execution_mode": "source"` there when that interpreter holds no editable
-install of this project: every worktree then imports its own `src`, and
-switching between them costs no reinstall. Ask the resolver for both at once:
-
-```bash
-eval "$(./gov env)"
-```
-
-It is keyed by workspace identity, so a worktree inherits it wherever it lives,
-and it both starts governance and is certified: a fresh worktree with no `.venv`
-and no bootstrap variables can run `./gov check` and `./gov doctor` from this
-declaration alone. A repository `.governance/workspace.local.json` still
-overrides the certified selection per checkout. It does not certify one shared
-editable environment for multiple worktrees: each checkout still needs its own
-editable-origin-valid environment.
-
-`bootstrap_env.sh` is the only command that changes a Python environment, and
-what it builds follows the declared mode: installed mode creates `.venv` and
-installs this checkout editable into it, source mode synchronises declared
-dependencies into the shared interpreter and installs no project, so no
-worktree needs a `.venv` of its own. `verify_local.sh` creates nothing; it
-reports an unready environment and runs the gate.
-
-`bootstrap_env.sh` needs an approved interpreter to create the environment
-from. It uses `GOVERNANCE_PYTHON`, else `$WORKSPACE_VENV/bin/python`, else the
-inherited workspace overlay interpreter, else an existing `.venv`; on a machine
-with none of those, declare the overlay above, export `WORKSPACE_VENV`, or set
-`PYTHON_BOOTSTRAP_BIN` to a Python satisfying `requires-python`. See
-`docs/architecture/workspace_governance_v0_1.md` for the full contract.
-
-## Run Commands
-
-Python launcher:
-
-```bash
-PY="$(./scripts/resolve_python_env.sh)"
-"$PY" front.py
-"$PY" front.py --frontend 2d
-"$PY" front.py --frontend 3d
-"$PY" front.py --frontend 4d
-"$PY" cli/front.py --topology-playground
-"$PY" cli/front.py --topology-playground 4
-```
-
-Godot front end:
-
-```bash
-./scripts/build_godot_tet4d_core.sh
-godot --path godot/Tet4D.Godot res://scenes/game_bootstrap.tscn
-```
-
-Godot tests:
-
-```bash
-godot --headless --path godot/Tet4D.Godot --script tests/run_tests.gd
-```
-
-Native core build and parity tests:
-
-```bash
-./scripts/test_godot_tet4d_core.sh
-native/tet4d_core/build/tests/geometry_core_tests --geometry-parity
-native/tet4d_core/build/tests/query_core_tests --query-parity
-```
-
-Python-golden gameplay parity checks:
-
-```bash
-eval "$(./gov env)"
-"$PYTHON_BIN" tools/migration/compare_cpp_gameplay_trace.py --all-plain-2d
-"$PYTHON_BIN" tools/migration/compare_cpp_gameplay_trace.py --all-plain-nd
-```
-
-Primary verification gate:
-
-```bash
-CODEX_MODE=1 ./scripts/verify.sh
-```
-
-## Known Limitations
-
-- Python remains reference authority for inherited, untransferred semantics;
-  authority is subsystem-specific rather than language-global.
-- Godot is the current bounded 2D/3D/4D professional-core product shell.
-- Native C++ powers accepted live sessions plus geometry/query helpers and
-  owns authoritative Hold under `AE-0055`.
-- Topology Playground, broader topology editing, and Python-first development flows still live in the Python launcher.
-- The current supported release target is a macOS 13+ Universal Godot app/ZIP.
-  Linux and Windows Godot artifacts are development-configured but not
-  runtime-accepted release targets. The Python/PyInstaller desktop packages are
-  an active, separately named product family; macOS arm64, Linux amd64, and
-  Windows x64 package/install/runtime/removal proof is complete from one
-  integrated source SHA. The unified release workflow now builds these three
-  installers plus the four explicitly named Godot Designer packages from one
-  source SHA and emits a checksum manifest after all seven pass.
-
-## More Docs
-
-- Documentation map:
-  - `docs/CONFIGURATION_REFERENCE.md`
-  - `docs/USER_SETTINGS_REFERENCE.md`
-  - `docs/RELEASE_INSTALLERS.md`
-- Godot shell notes: `godot/Tet4D.Godot/README.md`
-- Philosophy and motivation: `docs/philosophy/PHILOSOPHY.md`
-- Canonical governance: `AGENTS.md` and the six owners under `docs/governance/`
-- Reusable governance pack: [docs/WORKSPACE_GOVERNANCE_PACK.md](docs/WORKSPACE_GOVERNANCE_PACK.md)
-- Product requirements: `docs/rds/`
-- Current open work: `docs/BACKLOG.md`
-
-## Developer References
-
-- Packaging:
-  - `packaging/godot/build_macos.sh`
-- Verification:
-  - `scripts/ci_check.sh`
-  - `tools/governance/scan_secrets.py`
-  - `tools/governance/check_pygame_ce.py`
-- Runtime config:
-  - `config/gameplay/score_analyzer.json`
-  - `config/project/io_paths.json`
-  - `config/project/constants.json`
-  - `config/project/policy/manifests/secret_scan.json`
-
-## Setting Up Godot From Scratch
 
 These steps take a machine with nothing installed to the running game on the
 `design` branch. Every platform needs the same pieces: git and a C++
@@ -381,7 +162,7 @@ scripts/bootstrap_env.sh
 `./gov check` must report `"status": "ok"`. The bootstrap check needs
 `packaging` in the new environment before it can certify it, so install that
 first. `PYTHON_BOOTSTRAP_BIN` does not work for a first bootstrap; use the
-declaration above. See [Setup](#setup) for what the declaration means.
+declaration above. See the [workspace governance contract](docs/architecture/workspace_governance_v0_1.md) for what the declaration means.
 
 **6. Build the native core.** This also fetches the `godot-cpp` submodule and
 takes a few minutes the first time:
@@ -566,3 +347,84 @@ The game keeps its log in `logs/godot.log` and its settings in
 `shell_settings.json` under its data folder:
 `~/Library/Application Support/Tet4D` on macOS, `~/.local/share/Tet4D` on
 Linux and `%APPDATA%\Tet4D` on Windows.
+
+## Python edition
+
+![The Python edition's 4D mode: six W slices with the key list beside them](img.png)
+
+After the environment step above, launch the Python front ends from the
+repository root:
+
+```bash
+PY="$(./scripts/resolve_python_env.sh)"
+"$PY" front.py                      # menu with every mode and tool
+"$PY" front.py --frontend 4d        # also 2d or 3d
+"$PY" cli/front.py --topology-playground
+```
+
+Never call a bare `python3` or `python` from `PATH`. Governed scripts resolve
+the interpreter themselves, and `./scripts/resolve_python_env.sh` prints it for
+commands of your own.
+
+## Why this exists
+
+Tet4D is motivated by a philosophical question:
+
+**Is ordinary 3D spatial intuition a fixed ceiling, or a trained habit?**
+
+A strong Kantian reading treats Euclidean 3D space as a necessary form of human spatial experience: higher dimensions
+can be calculated, projected, and reasoned about, but not truly inhabited by intuition.
+
+Thomas Reid points in the opposite direction. His “geometry of visibles” suggests that practical spatial understanding
+is not simply read off the eye. It is stabilized through vision, touch, movement, correction, and repeated action in
+the world.
+
+Tet4D turns that question into an artifact. If spatial intuition is trained by action, then a structured 4D world is
+not only something to visualize. It is something a player might gradually learn to move inside.
+
+For the longer philosophical background, see
+[docs/philosophy/PHILOSOPHY.md](docs/philosophy/PHILOSOPHY.md).
+
+## Learning and tutorials
+
+The learning material lives on the [`learning` branch](https://github.com/mousomer/tet4d/tree/learning/learning): Chapter 1 (gluing edges and recognizing topological surfaces), Chapter 2 (curvature, seam traversal and Mercator maps), Chapter 3 (seam comparisons), the square-gluing viewers and the surface sequences. Each `learning-vN` release on the [releases page](https://github.com/mousomer/tet4d/releases) carries its offline browser edition. Learning changes go to that branch, never to master.
+
+## For contributors and agents
+
+- **Canonical governance:** `AGENTS.md` and the six owners under
+  `docs/governance/`. Run `./gov check` before work.
+- **Verification:** `CODEX_MODE=1 ./scripts/verify.sh` is the main gate. It
+  does not run the Godot suite; run `scripts/verify_godot_4_7.sh` for that.
+  CI entry: `scripts/ci_check.sh`. Reuse rules:
+  [docs/governance/VERIFICATION.md](docs/governance/VERIFICATION.md).
+- **Security checks:** `tools/governance/scan_secrets.py` with
+  `config/project/policy/manifests/secret_scan.json`, and
+  `tools/governance/check_pygame_ce.py` for the Python runtime.
+- **Branches:** `master` is the product, `design` integrates visual design, and
+  `learning` holds educational material and is never merged into `master`.
+  Run `./scripts/install_git_hooks.sh` once per clone. Every branch needs a
+  reason note before it is created; see
+  [change governance](docs/governance/CHANGE_GOVERNANCE.md#branch-reason-notes).
+- **Python environment:** the interpreter declaration, execution modes and
+  bootstrap order are in
+  [docs/architecture/workspace_governance_v0_1.md](docs/architecture/workspace_governance_v0_1.md).
+  Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once per clone.
+- **Configuration:** `docs/CONFIGURATION_REFERENCE.md` and
+  `docs/USER_SETTINGS_REFERENCE.md`. Runtime files include
+  `config/gameplay/score_analyzer.json`, `config/project/io_paths.json` and
+  `config/project/constants.json`.
+- **Godot project notes:** [godot/Tet4D.Godot/README.md](godot/Tet4D.Godot/README.md).
+- **Product requirements:** [docs/rds/](docs/rds/).
+- **Open work:** [docs/BACKLOG.md](docs/BACKLOG.md). **Changes by release:**
+  [docs/CHANGELOG.md](docs/CHANGELOG.md). **All docs:**
+  [docs/README.md](docs/README.md).
+- **Reusable governance pack:** [docs/WORKSPACE_GOVERNANCE_PACK.md](docs/WORKSPACE_GOVERNANCE_PACK.md).
+
+## License and contributing
+
+Tet4D is released under the [PolyForm Noncommercial License 1.0.0](LICENSE):
+free for personal and other noncommercial use, not for commercial use.
+
+The project is in beta and does not accept pull requests. Please report bugs
+and send feedback through [GitHub Issues](https://github.com/mousomer/tet4d/issues).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
