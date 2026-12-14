@@ -263,3 +263,21 @@ accessibility, arbitrary colour settings, and topology remain deferred.
 - `Live Plain 2D` is the easiest first play mode.
 - `Live Plain 3D` and `Live Plain 4D` are accepted playable shells, but they are still plain bounded modes rather than the full topology toolchain.
 - Bundle assets under `res://assets/tet4d_bundle/` are copied inputs, not semantic authority.
+
+### Configure a running game in Designer
+
+Open Designer and use the **All tools** selector to choose Cockpit,
+Appearance, Camera, Gameplay or Presets. All tools retains the original
+style library, comparison tools and individual parameter resets. Use F8
+to try a preview and return to it.
+
+In Gameplay, choose **Edit gameplay**, change Game Setup and choose
+**Keep draft**. Cancel discards the dialog edits. Only **Start new game**
+replaces play. Undo and Redo cover live edits and accepted drafts. Reset
+restores the configuration at opening or launch. An asterisk marks changes
+from that baseline, even after saving a copy.
+
+Presets saves named combinations in the local Designer user directory by
+dimension. Loading previews appearance and stages gameplay. Use a fresh
+name to keep another version. Existing presentation-only exports remain
+available under All tools.

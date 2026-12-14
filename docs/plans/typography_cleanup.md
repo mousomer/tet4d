@@ -204,3 +204,7 @@ live and Explorer controls. The screen fingerprints include the Designer
 toolbar at the existing shell chrome size. Transient hover tooltips depend
 on pointer timing and are excluded from static screen captures. The font,
 theme, glyph, menu and setup baselines remain unchanged.
+
+The P1 workspace adds one task selector and three history buttons to the
+open Designer at both locked sizes. They use the existing 18 px shell
+style. The remaining screen and type fingerprints are unchanged.

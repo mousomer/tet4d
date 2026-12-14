@@ -196,6 +196,7 @@
 			"Label|NextPieceTitle|HBoxContainer|AccentLabel|22|Open Sans SemiBold|600|": 1
 		},
 		"1280x720/live_4d_designer": {
+			"Button|Button|ConfigurationWorkspace||18|Open Sans SemiBold|600|chrome": 3,
 			"Button|Button|DesignerAdvancedSettings||18|Open Sans SemiBold|600|chrome": 1,
 			"Button|Button|DesignerFull||18|Open Sans SemiBold|600|chrome": 1,
 			"Button|Button|HBoxContainer||18|Open Sans SemiBold|600|chrome": 38,
@@ -235,6 +236,7 @@
 			"Label|NextPieceStatus|VBoxContainer|DimLabel|22|Open Sans SemiBold|600|": 1,
 			"Label|NextPieceTitle|HBoxContainer|AccentLabel|22|Open Sans SemiBold|600|": 1,
 			"OptionButton|DesignerPanelChoice|DesignerPanelSelection||18|Open Sans SemiBold|600|chrome": 1,
+			"OptionButton|OptionButton|ConfigurationWorkspace||18|Open Sans SemiBold|600|chrome": 1,
 			"OptionButton|OptionButton|DesignerParameter||18|Open Sans SemiBold|600|chrome": 9,
 			"SpinBoxLineEdit|SpinBoxLineEdit|ExactValue|SpinBoxInnerLineEdit|24|Open Sans SemiBold|600|chrome": 8
 		},
@@ -490,6 +492,7 @@
 			"Label|NextPieceTitle|HBoxContainer|AccentLabel|22|Open Sans SemiBold|600|": 1
 		},
 		"1280x800/live_4d_designer": {
+			"Button|Button|ConfigurationWorkspace||18|Open Sans SemiBold|600|chrome": 3,
 			"Button|Button|DesignerAdvancedSettings||18|Open Sans SemiBold|600|chrome": 1,
 			"Button|Button|DesignerFull||18|Open Sans SemiBold|600|chrome": 1,
 			"Button|Button|HBoxContainer||18|Open Sans SemiBold|600|chrome": 38,
@@ -529,6 +532,7 @@
 			"Label|NextPieceStatus|VBoxContainer|DimLabel|22|Open Sans SemiBold|600|": 1,
 			"Label|NextPieceTitle|HBoxContainer|AccentLabel|22|Open Sans SemiBold|600|": 1,
 			"OptionButton|DesignerPanelChoice|DesignerPanelSelection||18|Open Sans SemiBold|600|chrome": 1,
+			"OptionButton|OptionButton|ConfigurationWorkspace||18|Open Sans SemiBold|600|chrome": 1,
 			"OptionButton|OptionButton|DesignerParameter||18|Open Sans SemiBold|600|chrome": 9,
 			"SpinBoxLineEdit|SpinBoxLineEdit|ExactValue|SpinBoxInnerLineEdit|24|Open Sans SemiBold|600|chrome": 8
 		},

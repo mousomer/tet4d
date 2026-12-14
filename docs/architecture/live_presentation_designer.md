@@ -293,3 +293,24 @@ values remain compatible; `board.cell_volume_opacity` is the legacy internal
 edge opacity key. Named Save/Load includes all three. Each slider edits its
 role material only, preserving grid, style, gameplay and panel geometry.
 Border is the fresh-session grid default; complete saved designs retain grid.
+
+## P1 configuration workspace
+
+Designer owns task navigation and a detached working copy. Cockpit layout
+previews use the existing Game layout path. Appearance and camera controls use
+the current mode's registry specs. Global audio, window preferences and the
+legacy slice spacing field stay outside the workspace. The complete original
+editor remains available for styles, profile exchange, arrangement and A/B.
+
+Gameplay edits use a separate Game Setup model and its native validator.
+Accepting a draft or loading a preset never launches play. Only an explicit
+new-game action commits the validated setup to the session. Undo, redo and
+reset affect previews and accepted drafts within one dimension. They cannot
+reverse a game launch. Version 1 local combined presets carry a dimension,
+validated setup and presentation snapshot including layout. Reject unsupported
+versions, wrong dimensions and invalid data before applying either part.
+Existing appearance-only profiles remain independent.
+
+Branch codex/designer-composition continues PR #271 against codex/game-first
+to isolate Designer composition and configuration from the integration branch.
+Retire after integration or withdrawal with review evidence preserved.

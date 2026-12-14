@@ -952,6 +952,7 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 
 - AV6 owner correction: preserve endgame cell speed by default and verify all-axis extent-aware game-space containment.
 
+- P1 Designer configuration workspace — verify task navigation, detached Game Setup, versioned combined presets and history across 2D–4D. See [contract](architecture/live_presentation_designer.md#p1-configuration-workspace).
 
 - Game settings redesign — section navigation, responsive picker, Game-only preferences, keyboard access and persistence. See [settings contract](architecture/godot_shell_settings_persistence.md#game-settings-navigation).
 

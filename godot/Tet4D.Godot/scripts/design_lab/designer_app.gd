@@ -12,6 +12,8 @@ var _platform_profile = DesignPlatformProfileScript.new()
 func _configure_product_tools() -> void:
 	if not _is_designer_product():
 		return
+	_designer_hud.workspace.launch = _launch_draft
+	_designer_hud.workspace.active_setup = func(): return _active_live_setup.duplicate(true)
 	_designer_hud.design_restoration_requested.connect(restore_presentation_design)
 	_designer_hud.design_laboratory_requested.connect(_open_design_laboratory)
 	if not _designer_hud.configure_design_laboratory({
@@ -147,3 +149,19 @@ static func comparison_pose(camera: Dictionary) -> Dictionary:
 		"projection": camera.get("projection", -1),
 		"view_context": camera.get("view_context", ""),
 	}
+
+
+func _launch_draft(mode: String, entry: Dictionary) -> bool:
+	var model = _designer_hud._game_setup_model
+	var original: Dictionary = model.last_valid_entries()
+	var previous: String = model.current_mode
+	var entries := original.duplicate(true)
+	entries[mode] = entry
+	if not model.set_mode(mode):
+		return false
+	model.apply_last_selected(entries)
+	if model.last_valid_entries()[mode] == entry and model.validate_current_draft() and _start_configured_live_game(model.launch_setup()):
+		return true
+	model.apply_last_selected(original)
+	model.set_mode(previous)
+	return false

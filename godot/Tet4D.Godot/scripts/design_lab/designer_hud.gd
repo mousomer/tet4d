@@ -1,5 +1,8 @@
 extends "res://scripts/ui/replay_viewer_hud.gd"
 
+const Workspace = preload("res://scripts/design_lab/configuration_workspace.gd")
+var workspace: Workspace
+
 const PanelHost = preload("res://scripts/design_lab/designer_panel_host.gd")
 
 signal design_laboratory_requested()
@@ -158,6 +161,8 @@ func _build_presentation_designer() -> void:
 	if not _presentation_designer.configure(_settings_registry):
 		push_error("Presentation Designer requires a valid presentation registry")
 	_panel_host.session.geometry_changed.connect(_presentation_designer.synchronize_panel_geometry)
+	workspace = Workspace.new()
+	workspace.install(self, _presentation_designer)
 	_presentation_designer.comparison.changed.connect(_update_live_view_action_labels)
 	_presentation_designer.comparison_activate = func(side: String) -> bool:
 		if _design_laboratory != null and _design_laboratory.comparison_active():

@@ -145,6 +145,7 @@ func run() -> Array:
 			if designer_app._live_bridge.live_state_hash(4) != before:
 				failures.append("A presentation edit must preserve the live native state")
 		await _check_panel_host(tree, designer_app, designer_hud, failures)
+		await _check_workspace(tree, designer_app, designer_hud, failures)
 		designer_hud.show_screen(designer_hud.SCREEN_MAIN_MENU)
 		var shortcut := InputEventKey.new()
 		shortcut.keycode = KEY_L
@@ -318,3 +319,93 @@ func _check_panel_host(tree: SceneTree, app, hud, failures: Array) -> void:
 	tree.root.size = original_size
 	tree.root.content_scale_size = original_scale
 	tree.root.min_size = original_minimum
+
+
+func _check_workspace(tree: SceneTree, app, hud, failures: Array) -> void:
+	var workspace = hud.workspace
+	var editor = hud._presentation_designer
+	var folder := DirAccess.create_temp("tet4d-combined")
+	workspace.presets.directory = folder.get_current_dir()
+	editor.expand_to_full()
+	var before: String = app._live_bridge.live_state_hash(4)
+	var original: Dictionary = workspace.current.duplicate(true)
+	if original.setup.seed != 1337:
+		failures.append("Draft must reflect the running seed")
+	for index in range(1, 6):
+		workspace.show_page(index)
+		if not workspace.scroll.is_visible_in_tree() or workspace.page.get_child_count() < 2:
+			failures.append("Missing configuration page %d" % index)
+	workspace.show_page(1)
+	var layout: String = hud._cockpit_layout
+	var changed := "concept_b" if layout == "concept_a" else "concept_a"
+	var picker = workspace.page.find_child("SettingControl__display__cockpit_layout", true, false)
+	picker.item_selected.emit(1 if changed == "concept_b" else 0)
+	if hud._cockpit_layout != changed:
+		failures.append("Workspace must preview the other cockpit")
+	workspace.undo()
+	if hud._cockpit_layout != layout:
+		failures.append("Undo must restore the opening layout")
+	workspace.redo()
+	if hud._cockpit_layout != changed:
+		failures.append("Redo must restore the changed layout")
+	workspace.show_page(2)
+	var opacity = workspace.page.find_child("SettingControl__ghost__opacity", true, false)
+	opacity.get_node("Slider").value = 0.75
+	if not is_equal_approx(editor.working_profile().value("ghost.opacity"), 0.75):
+		failures.append("Appearance slider must edit the active profile")
+	workspace.show_page(3)
+	var invert = workspace.page.find_child("SettingControl__camera__invert_y", true, false)
+	invert.button_pressed = not invert.button_pressed
+	if hud._camera_invert_y != invert.button_pressed:
+		failures.append("Camera preview must reach the running cockpit")
+	workspace.show_page(4)
+	workspace.edit_gameplay()
+	await tree.process_frame
+	var panel = workspace.dialog.get_child(0)
+	panel._model.select_speed_level(2)
+	panel.find_child("StartGameButton", true, false).pressed.emit()
+	await tree.process_frame
+	workspace.show_page(5)
+	var staged: Dictionary = workspace.current.duplicate(true)
+	workspace.page.get_child(1).text = "Test"
+	workspace.page.get_child(2).pressed.emit()
+	if staged.setup.initial_speed_level != 2 or not workspace.presets.titles("live_4d").has("Test"):
+		failures.append("Combined preset must save the accepted setup")
+	if workspace.presets.save_new("Test", staged) != ERR_ALREADY_EXISTS:
+		failures.append("Existing presets must not be overwritten")
+	workspace.reset()
+	if workspace.current != workspace.baseline:
+		failures.append("Reset must restore both configuration parts")
+	if not workspace.load_preset("Test") or workspace.current != staged:
+		failures.append("Preset must round-trip gameplay and appearance")
+	var invalid := staged.duplicate(true)
+	invalid.setup.board_shape = [0]
+	workspace.presets.save_new("Invalid", invalid)
+	if workspace.load_preset("Invalid") or workspace.current != staged:
+		failures.append("Invalid preset must leave the entire draft unchanged")
+	if app._live_bridge.live_state_hash(4) != before:
+		failures.append("Preview, history and preset operations must preserve the session")
+	workspace.show_page(4)
+	workspace.start_game()
+	if app._active_live_setup.initial_speed_level != 2 or editor.visible or not workspace.past.is_empty():
+		failures.append("Only explicit start commits the draft and clears history")
+
+	for dim in [2, 3]:
+		var mode := "live_%dd" % dim
+		app._start_configured_live_game(hud.configured_live_setup(mode))
+		hud._open_presentation_designer()
+		for frame in range(10):
+			await tree.process_frame
+		var game_hash: String = app._live_bridge.live_state_hash(dim)
+		for index in range(6):
+			workspace.show_page(index)
+			await tree.process_frame
+			if workspace.current.mode != mode or workspace.scroll.get_h_scroll_bar().visible:
+				failures.append("Task page failed %s %d" % [mode, index])
+		workspace.page.get_child(1).text = "Trial"
+		workspace.page.get_child(2).pressed.emit()
+		if not workspace.load_preset("Trial") or workspace.load_preset("Test"):
+			failures.append("Wrong preset validation %s" % mode)
+		if app._live_bridge.live_state_hash(dim) != game_hash:
+			failures.append("Draft changed state %s" % mode)
+		editor.hide_preserving_preview()
