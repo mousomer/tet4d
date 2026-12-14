@@ -5,6 +5,7 @@ class_name ReplayHud
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const DiagnosticsPanelScript = preload("res://scripts/ui/diagnostics_panel.gd")
 const EventListPanelScript = preload("res://scripts/ui/event_list_panel.gd")
+const GameSettingsScript = preload("res://scripts/ui/game_settings_panel.gd")
 const SettingsPanelScript = preload("res://scripts/ui/settings_panel.gd")
 const ShellStyleManagerScript = preload("res://scripts/ui/style/shell_style_manager.gd")
 const ShellControlStyleApplierScript = preload("res://scripts/ui/style/shell_control_style_applier.gd")
@@ -60,6 +61,8 @@ signal camera_preset_requested(id: String)
 signal fit_view_requested()
 signal game_viewport_geometry_changed(size: Vector2)
 signal reset_view_requested()
+signal settings_visit_changed()
+signal control_frames_changed()
 signal quit_requested()
 signal viewer_requested()
 signal live_2d_requested()
@@ -139,6 +142,7 @@ var _diagnostics_screen_panel: DiagnosticsPanel
 var _event_screen_panel: EventListPanel
 var _settings_panel: SettingsPanel
 var _settings_screen_panel: SettingsPanel
+var _settings_from_play := false
 var _play_button: Button
 var _reset_button: Button
 var _restart_game_button: Button
@@ -373,10 +377,10 @@ static func live_4d_control_hint_groups() -> Array:
 	return LiveInputContractScript.control_hint_groups("live_4d")
 
 
-func live_control_frames() -> Dictionary:
+func live_control_frames(mode: String = "") -> Dictionary:
 	if _game_setup_model == null or not _game_setup_model.has_method("selected_control_frames"):
 		return {"translation_frame": "relative", "rotation_frame": "relative"}
-	return _game_setup_model.selected_control_frames()
+	return _game_setup_model.selected_control_frames(mode)
 
 
 func configured_live_setup(mode: String) -> Dictionary:
@@ -1116,7 +1120,17 @@ func show_screen(screen_name: String) -> void:
 		and (focus_owner as Control).is_visible_in_tree()
 	):
 		_screen_last_focus[_current_screen] = focus_owner
+	var was_visiting := visiting_game_settings()
 	_current_screen = screen_name if _screens.has(screen_name) else SCREEN_MAIN_MENU
+	if _current_screen != SCREEN_SETTINGS:
+		_settings_from_play = false
+	elif _settings_screen_panel is GameSettingsScript:
+		_settings_screen_panel.set_play_context(_settings_from_play)
+		_settings_screen_panel.refresh_all_controls()
+		if _settings_screen_panel.section == "Controls":
+			_settings_screen_panel.select_section("Controls")
+	if was_visiting != visiting_game_settings():
+		settings_visit_changed.emit()
 	if _current_screen == SCREEN_CONTROLS:
 		_apply_controls_help_scope(_controls_help_scope_next)
 	_controls_help_scope_next = ""
@@ -1188,7 +1202,7 @@ func _focus_current_screen() -> void:
 		return
 	var target = _screen_last_focus.get(_current_screen)
 	if not _valid_focus_target(target):
-		target = _screen_focus_targets.get(_current_screen)
+		target = _settings_screen_panel.first_focus_control() if _current_screen == SCREEN_SETTINGS else _screen_focus_targets.get(_current_screen)
 	if not (target is Control):
 		var screen := _screens.get(_current_screen) as Control
 		var buttons := screen.find_children("*", "Button", true, false) if screen != null else []
@@ -3250,6 +3264,10 @@ func _cockpit_button(parent: Container, label: String, action: Callable) -> Butt
 
 
 func _open_cockpit_screen(screen: String) -> void:
+	if screen == SCREEN_SETTINGS and _current_screen == SCREEN_VIEWER and _settings_screen_panel is GameSettingsScript:
+		_settings_from_play = true
+		show_screen(SCREEN_SETTINGS)
+		return
 	# Read the game before main_menu_requested lets the app leave it.
 	var game_mode := _active_live_mode if _current_screen == SCREEN_VIEWER and not _explorer_cockpit.active else ""
 	if _current_screen == SCREEN_VIEWER and _explorer_cockpit.active and _active_live_mode == "live_4d":
@@ -3540,6 +3558,31 @@ func _build_advanced_viewer_card(_layout: VBoxContainer) -> Button:
 	return null
 
 
+func visiting_game_settings() -> bool:
+	return _settings_from_play and _current_screen == SCREEN_SETTINGS
+
+
+func close_game_settings() -> bool:
+	if _current_screen != SCREEN_SETTINGS or not _settings_screen_panel is GameSettingsScript:
+		return false
+	show_screen(SCREEN_VIEWER if _settings_from_play else SCREEN_MAIN_MENU)
+	return true
+
+
+func _make_settings_panel(_layout: VBoxContainer) -> SettingsPanel:
+	var panel := GameSettingsScript.new()
+	panel.setup_model = _game_setup_model
+	panel.setup_store = _game_setup_store
+	panel.frames_changed.connect(func() -> void: control_frames_changed.emit())
+	panel.back_requested.connect(close_game_settings)
+	panel.reset_view_requested.connect(func() -> void:
+		if visiting_game_settings():
+			close_game_settings()
+			reset_view_requested.emit()
+	)
+	return panel
+
+
 func _build_settings_screen(screen: Control) -> void:
 	var layout := VBoxContainer.new()
 	_fill_parent(layout)
@@ -3547,10 +3590,7 @@ func _build_settings_screen(screen: Control) -> void:
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
 	screen.add_child(layout)
-	var navigation := _screen_nav("Settings")
-	navigation.get_child(0).name = "SettingsScreenTitle"
-	layout.add_child(navigation)
-	_settings_screen_panel = SettingsPanelScript.new()
+	_settings_screen_panel = _make_settings_panel(layout)
 	_settings_screen_panel.compact_typography = false
 	_settings_screen_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings_screen_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -3640,6 +3680,13 @@ func _build_diagnostics_screen(screen: Control) -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", ReplayVisuals.PANEL_GAP)
 	scroll.add_child(content)
+	if _settings_screen_panel is GameSettingsScript:
+		var bounds := CheckBox.new()
+		bounds.text = "Show layout bounds"
+		bounds.button_pressed = bool(_settings_store.value("diagnostics.show_layout_bounds"))
+		bounds.toggled.connect(func(enabled: bool) -> void:
+			_settings_screen_panel._on_control_value_changed("diagnostics.show_layout_bounds", enabled))
+		content.add_child(bounds)
 	_diagnostics_screen_panel = DiagnosticsPanelScript.new()
 	_diagnostics_screen_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_diagnostics_screen_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL

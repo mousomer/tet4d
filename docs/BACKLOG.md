@@ -951,3 +951,8 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 - AV6: native fixed-step N-D board-confined release, cell-extent swept boundaries and separate continuous signed-basis point mapping; batched intact cells and terminal/lifecycle integration. Escape/topology transport, pairwise collisions and broad capacity/device acceptance remain deferred.
 
 - AV6 owner correction: preserve endgame cell speed by default and verify all-axis extent-aware game-space containment.
+
+
+- Game settings redesign — section navigation, responsive picker, Game-only preferences, keyboard access and persistence. See [settings contract](architecture/godot_shell_settings_persistence.md#game-settings-navigation).
+
+- Game Settings follow-up — verify in-play Reset View, controls persistence, Visibility and Motion. [Additional camera actions](plans/game_camera_actions.md) await review. Keep cockpit layout unchanged.

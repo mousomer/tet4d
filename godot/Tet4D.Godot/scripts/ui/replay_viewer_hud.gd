@@ -149,3 +149,10 @@ func set_replay_mode_labels(is_playing: bool, speed: float, diagnostics_visible:
 		_update_control_hint_panel(_inspector_hint_panel, "replay")
 	if _help_label != null:
 		_help_label.text = REPLAY_HELP_TEXT
+
+
+func _make_settings_panel(layout: VBoxContainer) -> SettingsPanel:
+	var navigation := _screen_nav("Settings")
+	navigation.get_child(0).name = "SettingsScreenTitle"
+	layout.add_child(navigation)
+	return SettingsPanelScript.new()

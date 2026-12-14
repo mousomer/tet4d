@@ -315,6 +315,10 @@ func _update_p4_visibility() -> void:
 
 
 func _process(delta: float) -> void:
+	if _hud != null and _hud.visiting_game_settings():
+		if _renderer != null and _renderer.endgame_active():
+			_renderer._release_suspended = true
+		return
 	if _renderer != null and _renderer.endgame_active():
 		_renderer._release_suspended = not _is_live_mode() or _live_mode_paused() or not _explorer_window_focused or (_hud != null and _hud.live_interaction_owns_input())
 	_update_p4_visibility()
@@ -476,6 +480,9 @@ func _process_explorer_input_repeat(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _hud != null and _event_is_escape(event) and _hud.close_game_settings():
+		get_viewport().set_input_as_handled()
+		return
 	if _hud != null and _hud.live_interaction_owns_input():
 		_explorer_repeat_state.clear()
 		return
@@ -743,6 +750,19 @@ func _wire_hud() -> void:
 		_fit_view()
 	)
 	_hud.game_viewport_geometry_changed.connect(_on_game_viewport_geometry_changed)
+	_hud.settings_visit_changed.connect(func() -> void:
+		_reset_live_repeat_state()
+		_mouse_orbiting = false
+		_mouse_panning = false
+		if not _hud.visiting_game_settings():
+			_clear_live_ui_focus()
+		_sync_live_feedback_suspension()
+	)
+	_hud.control_frames_changed.connect(func() -> void:
+		if _mode in [MODE_LIVE_3D, MODE_LIVE_4D]:
+			_sync_control_frames_from_setup(_mode)
+			_refresh_control_frame_presentation()
+	)
 	_hud.reset_view_requested.connect(func() -> void:
 		_note_guide_action("reset_view")
 		_reset_view()
@@ -785,6 +805,8 @@ func _notification(what: int) -> void:
 func _handle_system_back_request() -> bool:
 	if _hud == null:
 		return false
+	if _hud.close_game_settings():
+		return true
 	if _is_live_mode():
 		_return_to_main_menu()
 		return true
@@ -1440,10 +1462,10 @@ func _live_4d_basis_hud_snapshot() -> Dictionary:
 	return result
 
 
-func _sync_control_frames_from_setup() -> void:
+func _sync_control_frames_from_setup(mode: String) -> void:
 	if _hud == null or not _hud.has_method("live_control_frames"):
 		return
-	var frames: Dictionary = _hud.live_control_frames()
+	var frames: Dictionary = _hud.live_control_frames(mode)
 	_translation_frame = ControlFrameMappingScript.normalize_frame(str(frames.get("translation_frame", _translation_frame)))
 	_rotation_frame = ControlFrameMappingScript.normalize_frame(str(frames.get("rotation_frame", _rotation_frame)))
 
@@ -1498,8 +1520,8 @@ func _start_configured_live_game(
 	var native_setup := setup.duplicate(true)
 	native_setup.erase("progression")
 	_clear_practice()
-	_sync_control_frames_from_setup()
 	var mode_name := str(setup.get("mode", ""))
+	_sync_control_frames_from_setup(mode_name)
 	if not _live_modes.has(mode_name):
 		push_error("Unknown live mode: %s" % mode_name)
 		return false
@@ -1780,7 +1802,7 @@ func _sync_live_feedback_suspension() -> void:
 	# while it is open still run, so their pops, sounds and endgame release
 	# play as usual; otherwise a game could end in the guide with no release.
 	if _hud != null:
-		suspended = suspended or _hud.live_interaction_owns_input()
+		suspended = suspended or _hud.visiting_game_settings() or _hud.live_interaction_owns_input()
 	_live_feedback_router.set_suspended(suspended)
 
 

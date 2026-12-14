@@ -678,3 +678,11 @@ to logical-size ratio. Translation is excluded from the delta. CameraRig's
 `pan_screen` consumes render pixels; it retains existing direction/reflection
 semantics. A projected point follows the requested root-space drag distance
 across UI scales and render densities. Window stretch is not applied twice.
+
+## Game Settings visit
+
+Opening Game Settings from play is a temporary visit within the same
+presentation context. Returning via Back preserves the camera. Reset View
+returns to that context and applies section 5. Leaving for Main Menu still
+destroys the view. Additional actions are proposed in
+`docs/plans/game_camera_actions.md`. They are not active policy.

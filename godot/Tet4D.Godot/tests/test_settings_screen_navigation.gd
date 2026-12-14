@@ -60,6 +60,7 @@ func run() -> Array:
 		failures.append("returning from Settings should restore the originating Main Menu control")
 	root.queue_free()
 	await tree.process_frame
+	await _check_game_settings(tree, failures)
 	tree.root.size = original_viewport_size
 	return failures
 
@@ -115,3 +116,138 @@ func _assert_theme_change_keeps_screen_position(failures: Array, tree: SceneTree
 		failures.append("changing the theme must keep focus on the Theme choice")
 	if absf(option.global_position.y - screen_y_before) > 1.0:
 		failures.append("changing the theme must keep the Theme choice in place on screen (y %.0f -> %.0f)" % [screen_y_before, option.global_position.y])
+
+
+func _check_game_settings(tree: SceneTree, failures: Array) -> void:
+	var original_minimum := tree.root.min_size
+	var original_scale := tree.root.content_scale_size
+	var instance = load("res://scenes/game_bootstrap.tscn").instantiate()
+	tree.root.add_child(instance)
+	for frame in range(8):
+		await tree.process_frame
+	var hud = instance.get_node("ReplayHud")
+	var panel = hud._settings_screen_panel
+	var folder := DirAccess.create_temp("tet4d-game-settings")
+	panel.store._storage_path = folder.get_current_dir().path_join("settings.json")
+	hud.show_screen("settings")
+	tree.root.min_size = Vector2i.ZERO
+	var original: Dictionary = panel.store.all_values()
+	for size in [Vector2i(1280, 720), Vector2i(800, 500)]:
+		tree.root.size = size
+		tree.root.content_scale_size = size
+		for frame in range(8):
+			await tree.process_frame
+		var compact: bool = size.x == 800
+		if panel._picker.visible != compact or panel._rail.visible == compact:
+			failures.append("Game Settings must use one navigation surface at %s" % size)
+		var visited := {}
+		for key in panel.SECTIONS:
+			if compact:
+				panel._picker.item_selected.emit(panel.SECTIONS.keys().find(key))
+			else:
+				panel._buttons[key].pressed.emit()
+			for frame in range(4):
+				await tree.process_frame
+			var first: Control = panel.first_focus_control()
+			if panel.section != key or first == null or tree.root.gui_get_focus_owner() != first:
+				failures.append("Opening %s must focus the first preference" % key)
+			for id in panel._rows_by_id:
+				var row: Control = panel._rows_by_id[id]
+				if not row.is_visible_in_tree():
+					continue
+				if visited.has(id) or not panel.SECTIONS[key].has(id):
+					failures.append("Misplaced or repeated Game preference %s" % id)
+				visited[id] = true
+				if row.get_global_rect().end.x > panel._scroll.get_global_rect().end.x + 1.0:
+					failures.append("%s must fit the Game settings viewport" % id)
+			var controls: Array = panel._applicable_focus_controls()
+			for index in controls.size():
+				var target: Control = controls[index].get_node(controls[index].focus_neighbor_bottom)
+				var expected: Control = panel._back if index == controls.size() - 1 else controls[index + 1]
+				if target != expected or not target.is_visible_in_tree():
+					failures.append("Game settings focus escaped %s" % key)
+		for spec in panel.registry.settings:
+			var applicable: bool = spec.is_ui_visible() and spec.applies_to_ui_context("global_settings")
+			var replay_only: bool = spec.id() in ["replay.playback_speed", "replay.loop_enabled", "display.projection_strength"]
+			var external: bool = spec.id().begins_with("environment.") or spec.id() == "diagnostics.show_layout_bounds"
+			if visited.has(spec.id()) != (applicable and not replay_only and not external):
+				failures.append("Game settings coverage mismatch for %s" % spec.id())
+		if panel.store.all_values() != original:
+			failures.append("Changing sections must not edit settings")
+		if panel._applicable_focus_controls().size() != 2:
+			failures.append("Defaults must include both reset actions")
+	panel.select_section("Audio")
+	var volume := panel.generated_control("audio.master_volume").get_node("Slider") as HSlider
+	if volume.get_theme_stylebox("slider").get_minimum_size().y < 4.0:
+		failures.append("Game preference slider must have a visible track")
+	var mute := panel.generated_control("audio.mute") as CheckBox
+	mute.grab_focus()
+	mute.button_pressed = not mute.button_pressed
+	for frame in range(5):
+		await tree.process_frame
+	var saved = panel.SettingsStoreScript.new(panel.registry, panel.store._storage_path)
+	if saved.value("audio.mute") != mute.button_pressed or tree.root.gui_get_focus_owner() != mute:
+		failures.append("Game audio preference must persist without losing focus")
+	panel._back.pressed.emit()
+	await tree.process_frame
+	if hud._current_screen != hud.SCREEN_MAIN_MENU:
+		failures.append("Back must return to the main menu")
+	panel.setup_path = folder.get_current_dir().path_join("setup.json")
+	await _check_settings_visit(tree, instance.get_node("App"), hud, panel, failures)
+	instance.queue_free()
+	await tree.process_frame
+	tree.root.min_size = original_minimum
+	tree.root.content_scale_size = original_scale
+
+
+func _check_settings_visit(tree: SceneTree, app, hud, panel, failures: Array) -> void:
+	app.set_process(false)
+	hud.show_screen("settings")
+	if not panel.reset_view_button.disabled:
+		failures.append("Main-menu Settings has no live view to reset")
+	panel.select_section("Controls")
+	var choice: OptionButton = panel._frame_choices.live_4d.translation_frame
+	choice.item_selected.emit(1)
+	var saved: Dictionary = panel.setup_store.load_last_selected(panel.setup_path)
+	if saved.live_4d.translation_frame != "absolute" or saved.live_3d.translation_frame != "relative":
+		failures.append("Control preferences must persist separately per dimension")
+	for dimension in [2, 3, 4]:
+		var mode := "live_%dd" % dimension
+		var setup: Dictionary = hud.configured_live_setup(mode)
+		if not app._start_configured_live_game(setup):
+			failures.append("Could not start %s for Settings visit" % mode)
+			continue
+		if dimension == 4 and app._translation_frame != "absolute":
+			failures.append("Live launch must read controls for the requested dimension")
+		hud._set_onboarding_visible(false)
+		for frame in range(8):
+			await tree.process_frame
+		var before: String = app._live_bridge.live_state_hash(dimension)
+		var canonical: Dictionary = app._camera_rig.presentation_snapshot()
+		app._camera_rig.nudge_yaw(0.5)
+		var moved: Dictionary = app._camera_rig.presentation_snapshot()
+		hud._open_cockpit_screen("settings")
+		app._process(10.0)
+		if panel.reset_view_button.disabled or not hud.visiting_game_settings():
+			failures.append("Cockpit Settings must offer Reset View")
+		panel._back.pressed.emit()
+		if hud.current_screen() != "viewer" or not is_equal_approx(app._camera_rig.presentation_snapshot().target_yaw, moved.target_yaw):
+			failures.append("Back must preserve the camera in %s" % mode)
+		hud._open_cockpit_screen("settings")
+		panel.reset_view_button.pressed.emit()
+		if hud.current_screen() != "viewer" or not is_equal_approx(app._camera_rig.presentation_snapshot().target_yaw, canonical.target_yaw):
+			failures.append("Reset View must restore the canonical view in %s" % mode)
+		if before != app._live_bridge.live_state_hash(dimension) or app._active_live_setup != setup:
+			failures.append("Settings visit must preserve the session in %s" % mode)
+	hud._open_cockpit_screen("settings")
+	panel.select_section("Controls")
+	panel._reset_frames()
+	saved = panel.setup_store.load_last_selected(panel.setup_path)
+	if saved.live_4d.translation_frame != "relative" or app._translation_frame != "relative":
+		failures.append("Reset Controls must restore persistent and active defaults")
+	var escape := InputEventKey.new()
+	escape.pressed = true
+	escape.keycode = KEY_ESCAPE
+	app._unhandled_input(escape)
+	if hud.current_screen() != "viewer":
+		failures.append("Escape must return to the originating cockpit")
