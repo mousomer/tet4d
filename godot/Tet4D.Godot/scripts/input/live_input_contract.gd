@@ -292,6 +292,59 @@ static func control_hint_groups(mode: String, basis_snapshot: Dictionary = {}, c
 			return []
 
 
+# Full Help owns expanded descriptions. Keep the compact legend independent.
+static func full_help_groups(mode: String, basis: Dictionary, frame: Dictionary) -> Array:
+	var explore := mode.begins_with("explore_")
+	var dimension := int(mode.get_slice("_", 1).trim_suffix("d"))
+	var groups := explorer_help_groups(dimension) if explore else control_hint_groups(mode, basis, frame)
+	for group in groups:
+		var rows: Array = group.items
+		match group.group:
+			"Session":
+				rows[0][1] = "Pause / resume — press once to pause, again to continue."
+				rows[1][1] = "Restart Game (Delete on Mac)"
+				if mode in ["live_3d", "live_4d"]:
+					var key := _display_key("live_inspect")
+					var hint := "Hold and drag to inspect. Release to restore the view. Play continues."
+					if key == "Backtick":
+						key = "`  Backtick"
+						hint += " On Mac, use the grave accent (`) without Shift. Look below Esc or beside left Shift, depending on layout."
+					rows.insert(1, [key, hint])
+			"Piece movement":
+				if dimension >= 3 or explore:
+					for index in 2:
+						var prefix := ("explorer" if explore else mode) + "_move_" + ("x" if index == 0 else "z")
+						if dimension == 2:
+							prefix = "explorer_move_x" if index == 0 else "explorer_2d_move_y"
+						rows[index][0] = _all_keys(prefix + "_neg") + " / " + _all_keys(prefix + "_pos")
+						if dimension == 2 and index == 1:
+							rows[index][1] += " (also %s)" % _pair("explorer_move_y_neg", "explorer_move_y_pos")
+			"Drop":
+				if not explore:
+					rows[0][0] = _all_keys("live_soft_drop" if mode == "live_2d" else mode + "_soft_drop")
+			"Pointer":
+				if mode in ["live_3d", "live_4d"]:
+					rows.append(["Axis click", "Bottom-left arrows or labels — horizontal for Side, vertical for Top, depth for Front. Drag to orbit."])
+					rows.append(["View Actions", "Choose Iso, Front, Side, Back, Top or Opposite Iso."])
+			"Display":
+				rows.append(["Settings", "Camera & 4D — save, replace, recall or clear the preferred view for this dimension. Reset View keeps it."])
+			"Navigation":
+				rows.append([_all_keys("shell_toggle_fullscreen", " / "), "Toggle fullscreen. On Mac, Alt means Option and Enter means Return."])
+				if explore:
+					rows.append(["Tab", "Explore %dD" % (2 if dimension == 4 else dimension + 1)])
+				if dimension != 4:
+					rows.append(["H", "Toggle help hints when enabled."])
+				rows.append(["Main menu", "2 / 3 / 4 play · E explore · C setup · S settings · H help · A about · D advanced · Esc quit"])
+	if explore and dimension == 2:
+		groups.append({"group": "Pointer", "items": camera_helper_items()})
+	if not explore:
+		for index in groups.size():
+			if groups[index].group == "Session":
+				groups.push_front(groups.pop_at(index))
+				break
+	return groups
+
+
 # The permanent cockpit strip selects gameplay and session groups through
 # metadata on the existing authoritative help groups. It therefore consumes
 # the same action identities, applicability, plane labels, and display bindings
@@ -514,7 +567,7 @@ static func _live_3d_groups(control_frame: Dictionary = {}) -> Array:
 		{"group": "Piece rotation", "cockpit_role": "rotate", "note": rotation_note, "items": [[_pair("live_3d_rotate_xy_neg", "live_3d_rotate_xy_pos"), "Rotate XY"], [_pair("live_3d_rotate_xz_neg", "live_3d_rotate_xz_pos"), "Rotate XZ"], [_pair("live_3d_rotate_yz_neg", "live_3d_rotate_yz_pos"), "Rotate YZ"]]},
 		{"group": "Drop", "cockpit_role": "drop", "items": [[_display_key("live_3d_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_3d_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only) · Hold %s to inspect" % _display_key("live_inspect"), {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore canonical view)", {"operation": "Reset"}]]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore canonical view)", {"operation": "Reset"}]]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_3d_pause"), "Pause"], [_display_key("live_3d_reset"), "Restart Game"]]},
 		_display_help_group(),
@@ -552,7 +605,7 @@ static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dict
 		# so Play keeps them in the Explorer (owner, 56H round 2).
 		{"group": "Explore-only view turns", "items": [["%s … %s" % [_display_key("explorer_view_xy_neg"), _display_key("explorer_view_yw_pos")], "XY, YZ and YW view turns, in Explore 4D where nothing falls"]]},
 		{"group": "Slice orientation", "cockpit_role": "view_orient", "items": [[_pair("live_4d_camera_pitch_up", "live_4d_camera_pitch_down", " / "), "Pitch up / down", {"operation": "Pitch"}], [_pair("live_4d_camera_yaw_left", "live_4d_camera_yaw_right", " / "), "Yaw left / right", {"operation": "Yaw"}]]},
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["%s / %s" % [_all_keys("live_4d_camera_zoom_out", " / "), _all_keys("live_4d_camera_zoom_in", " / ")], "Zoom out / in", {"operation": "Zoom"}], ["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only) · Hold %s to inspect" % _display_key("live_inspect"), {"operation": "Fit"}], [_display_key("reset"), "Reset View (basis, slice orientation, framing)", {"operation": "Reset"}]]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [["%s / %s" % [_all_keys("live_4d_camera_zoom_out", " / "), _all_keys("live_4d_camera_zoom_in", " / ")], "Zoom out / in", {"operation": "Zoom"}], ["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (basis, slice orientation, framing)", {"operation": "Reset"}]]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": live_4d_pointer_helper_items()},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_4d_pause"), "Pause"], [_display_key("live_4d_reset"), "Restart Game"]]},

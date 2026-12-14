@@ -45,15 +45,15 @@
 		"1280x720/controls": {
 			"Button|Button|HFlowContainer||24|Open Sans SemiBold|600|": 5,
 			"Button|QuitApplicationButton|HFlowContainer||24|Open Sans SemiBold|600|": 1,
-			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 41,
-			"Label|ControlHintAction|HBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 62,
-			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 41,
-			"Label|ControlHintKeycap|HBoxContainer|KeycapLabel|22|Open Sans SemiBold|600|": 62,
-			"Label|ControlHintNote|ControlHintGroup|DimLabel|22|Open Sans SemiBold|600|": 8,
-			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 41,
+			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 54,
+			"Label|ControlHintAction|HBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 106,
+			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 54,
+			"Label|ControlHintKeycap|HBoxContainer|KeycapLabel|22|Open Sans SemiBold|600|": 106,
+			"Label|ControlHintNote|ControlHintGroup|DimLabel|22|Open Sans SemiBold|600|": 12,
+			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 54,
 			"Label|Label|HFlowContainer|AccentLabel|24|Open Sans SemiBold|600|": 1,
-			"Label|Label|VBoxContainer|AccentLabel|24|Open Sans SemiBold|600|": 5,
-			"Label|Label|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 5
+			"Label|Label|VBoxContainer|AccentLabel|24|Open Sans SemiBold|600|": 7,
+			"Label|Label|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 7
 		},
 		"1280x720/explorer_3d": {
 			"Button|Button|HBoxContainer||18|Open Sans SemiBold|600|chrome": 3,
@@ -341,15 +341,15 @@
 		"1280x800/controls": {
 			"Button|Button|HFlowContainer||24|Open Sans SemiBold|600|": 5,
 			"Button|QuitApplicationButton|HFlowContainer||24|Open Sans SemiBold|600|": 1,
-			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 41,
-			"Label|ControlHintAction|HBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 62,
-			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 41,
-			"Label|ControlHintKeycap|HBoxContainer|KeycapLabel|22|Open Sans SemiBold|600|": 62,
-			"Label|ControlHintNote|ControlHintGroup|DimLabel|22|Open Sans SemiBold|600|": 8,
-			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 41,
+			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 54,
+			"Label|ControlHintAction|HBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 106,
+			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 54,
+			"Label|ControlHintKeycap|HBoxContainer|KeycapLabel|22|Open Sans SemiBold|600|": 106,
+			"Label|ControlHintNote|ControlHintGroup|DimLabel|22|Open Sans SemiBold|600|": 12,
+			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 54,
 			"Label|Label|HFlowContainer|AccentLabel|24|Open Sans SemiBold|600|": 1,
-			"Label|Label|VBoxContainer|AccentLabel|24|Open Sans SemiBold|600|": 5,
-			"Label|Label|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 5
+			"Label|Label|VBoxContainer|AccentLabel|24|Open Sans SemiBold|600|": 7,
+			"Label|Label|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 7
 		},
 		"1280x800/explorer_3d": {
 			"Button|Button|HBoxContainer||18|Open Sans SemiBold|600|chrome": 3,

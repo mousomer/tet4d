@@ -208,3 +208,10 @@ theme, glyph, menu and setup baselines remain unchanged.
 The P1 workspace adds one task selector and three history buttons to the
 open Designer at both locked sizes. They use the existing 18 px shell
 style. The remaining screen and type fingerprints are unchanged.
+
+### Full controls Help
+
+The additional Play instructions and Explore 2D and 3D cards change only
+the Help text inventory at 1280×720 and 1280×800. The measured counts per
+size add two titles, two descriptions, four notes, thirteen headers and
+57 pairs of key and action labels. No type size, role, face or glyph changes.

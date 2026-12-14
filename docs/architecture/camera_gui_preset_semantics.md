@@ -718,3 +718,13 @@ A primary click must finish on the same target. Movement beyond four
 logical pixels becomes an ordinary orbit with the full initial delta.
 Cancel on focus loss or navigation. Keep double-click Fit, pan, wheel,
 inspection and existing keyboard alternatives. Exclude 2D and Explorer.
+
+### Help contract
+
+Every player control must ship with visible instructions in Help for its
+applicable modes. Full Help includes alternate bindings, menu and pointer
+actions even when the cockpit omits them. Update the Help coverage test
+alongside input changes. Show pause/resume first. Give temporary inspection
+its own hold/release instructions and display the backtick glyph plus Mac
+key guidance. Do not promise a fixed physical location across layouts.
+These additions are confined to Help and do not change cockpit hints.

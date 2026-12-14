@@ -86,7 +86,7 @@ const SCREEN_ABOUT := "about"
 const SCREEN_ADVANCED := "advanced"
 const SCREEN_GAME_SETUP := "game_setup"
 const CONTROLS_HELP_TITLE := "Controls / Keyboard Hints"
-const CONTROLS_HELP_MODE_NAMES := {"live_2d": "Play 2D", "live_3d": "Play 3D", "live_4d": "Play 4D", "explore_4d": "Explore 4D"}
+const CONTROLS_HELP_MODE_NAMES := {"live_2d": "Play 2D", "live_3d": "Play 3D", "live_4d": "Play 4D", "explore_2d": "Explore 2D", "explore_3d": "Explore 3D", "explore_4d": "Explore 4D"}
 const REPLAY_HELP_TEXT := "Replay controls only: Space toggles replay playback, arrows browse exported frames/cases, 1/2/3 switch trace families, F fits the current trace bounds, Q quits the replay shell. These controls do not move gameplay pieces."
 const LIVE_2D_HELP_TEXT := "Move, rotate, and drop the piece with the controls shown here. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
 const LIVE_3D_HELP_TEXT := "Move on X and Z, drop separately, and rotate in the XY, XZ, or YZ plane. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
@@ -3271,8 +3271,8 @@ func _open_cockpit_screen(screen: String) -> void:
 		return
 	# Read the game before main_menu_requested lets the app leave it.
 	var game_mode := _active_live_mode if _current_screen == SCREEN_VIEWER and not _explorer_cockpit.active else ""
-	if _current_screen == SCREEN_VIEWER and _explorer_cockpit.active and _active_live_mode == "live_4d":
-		game_mode = "explore_4d"
+	if _current_screen == SCREEN_VIEWER and _explorer_cockpit.active:
+		game_mode = _active_live_mode.replace("live_", "explore_")
 	main_menu_requested.emit()
 	if screen == SCREEN_CONTROLS:
 		_controls_help_scope_next = game_mode
@@ -3638,6 +3638,8 @@ func _build_controls_screen(screen: Control) -> void:
 	grid.add_child(_control_mode_card("Live Plain 2D", "Best first play mode with classic movement, rotation, and drop.", "live_2d"))
 	grid.add_child(_control_mode_card("Live Plain 3D", "Playable plain 3D with direct XY, XZ, and YZ plane rotations.", "live_3d"))
 	grid.add_child(_control_mode_card("Live Plain 4D", "Playable plain 4D with W movement, six rotation planes, and camera recovery.", "live_4d"))
+	grid.add_child(_control_mode_card("Explore 2D", "Practice movement and rotation without gravity.", "explore_2d"))
+	grid.add_child(_control_mode_card("Explore 3D", "Move freely along all three axes without gravity.", "explore_3d"))
 	grid.add_child(_control_mode_card("Explore 4D", "Practice 4D without gravity: the view turns in all six planes.", "explore_4d"))
 	_screen_focus_targets[SCREEN_CONTROLS] = _controls_scroll
 
@@ -3656,6 +3658,9 @@ func _apply_controls_help_scope(game_mode: String) -> void:
 	for mode in _control_mode_cards:
 		var available: bool = str(mode) != "replay" or _replay_demos_enabled
 		(_control_mode_cards[mode] as Control).visible = available and (_controls_help_scope.is_empty() or mode == _controls_help_scope)
+		if _control_mode_cards[mode].visible:
+			var hints := _control_mode_cards[mode].find_child("ControlHintPanel__" + str(mode), true, false) as VBoxContainer
+			_update_control_hint_panel(hints, mode)
 	if _controls_title != null:
 		_controls_title.text = CONTROLS_HELP_TITLE if _controls_help_scope.is_empty() else "%s · %s" % [CONTROLS_HELP_TITLE, CONTROLS_HELP_MODE_NAMES.get(_controls_help_scope, _controls_help_scope)]
 	_fit_controls_help_columns()
@@ -3953,12 +3958,9 @@ func _update_control_hint_panel(
 # buttons own them there, but the Help screen is where a player looks them up.
 func _full_control_hint_groups(mode: String) -> Array:
 	match mode:
-		"live_2d", "live_3d":
-			return LiveInputContractScript.control_hint_groups(mode, {}, _control_frame_snapshot)
-		"live_4d":
-			return LiveInputContractScript.control_hint_groups(mode, _live_4d_basis_snapshot, _control_frame_snapshot)
-		"explore_4d":
-			return LiveInputContractScript.explorer_help_groups(4)
+		"live_2d", "live_3d", "live_4d", "explore_2d", "explore_3d", "explore_4d":
+			var basis := _live_4d_basis_snapshot if mode == "live_4d" else {}
+			return LiveInputContractScript.full_help_groups(mode, basis, _control_frame_snapshot)
 		_:
 			return replay_control_hint_groups()
 

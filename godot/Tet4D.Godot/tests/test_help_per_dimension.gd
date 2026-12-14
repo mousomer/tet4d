@@ -7,7 +7,7 @@ const ReplayHudScript = preload("res://scripts/ui/replay_hud.gd")
 const TraceReplayAppScript = preload("res://scripts/app/trace_replay_app.gd")
 
 # The game has no Replay card: Replay Demos is a Designer diagnostic.
-const ALL_MODES := ["live_2d", "live_3d", "live_4d", "explore_4d"]
+const ALL_MODES := ["live_2d", "live_3d", "live_4d", "explore_2d", "explore_3d", "explore_4d"]
 # Each card must name these actions; the in-game legend leaves some of them to
 # buttons, but Help is where a player looks every control up.
 const REQUIRED_TEXT := {
@@ -52,10 +52,32 @@ func run() -> Array:
 		await tree.process_frame
 		_assert_modes(failures, hud, [mode], "Help from %s" % mode)
 		var text := _card_text(hud, mode)
+		var session := hud._full_control_hint_groups(mode)[0] as Dictionary
+		if session.group != "Session" or session.items[0][0] != "P" or not session.items[0][1].contains("Pause / resume"):
+			failures.append("Pause and resume must lead Help for " + mode)
+		for required in ["Ctrl", "fullscreen", "Option", "preferred view", "Cells button", "Delete on Mac"]:
+			if not text.contains(required):
+				failures.append("Missing %s in %s" % [required, mode])
+		if mode != "live_2d":
+			for required in ["Backtick", "`", "without Shift", "Release to restore", "Play continues", "Axis click", "View Actions"]:
+				if not text.contains(required):
+					failures.append("Missing %s in %s" % [required, mode])
+		elif text.contains("Backtick"):
+			failures.append("2D has no temporary inspection")
 		for required in REQUIRED_TEXT.get(mode, []):
 			if not text.contains(str(required)):
 				failures.append("Help for %s must include %s" % [mode, required])
 
+	for dimension in [2, 3]:
+		app._start_practice(dimension)
+		await tree.process_frame
+		hud._open_cockpit_screen(ReplayHudScript.SCREEN_CONTROLS)
+		await tree.process_frame
+		var scope := "explore_%dd" % dimension
+		_assert_modes(failures, hud, [scope], scope)
+		var instructions := _card_text(hud, scope)
+		if instructions.contains("Backtick") or instructions.contains("Pause / resume") or not instructions.contains("Replace piece") or not instructions.contains("Tab"):
+			failures.append("Incorrect practice controls in " + scope)
 	app._start_practice(4)
 	await tree.process_frame
 	hud._open_cockpit_screen(ReplayHudScript.SCREEN_CONTROLS)
