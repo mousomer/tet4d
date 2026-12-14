@@ -957,3 +957,5 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 - Game settings redesign — section navigation, responsive picker, Game-only preferences, keyboard access and persistence. See [settings contract](architecture/godot_shell_settings_persistence.md#game-settings-navigation).
 
 - Game Settings follow-up — verify in-play Reset View, controls persistence, Visibility and Motion. Playtest [Fit Board and temporary inspection](plans/game_camera_actions.md) on dense boards. Check preferred view save, replace, recall and clear across dimensions and viewport sizes. Playtest indicator clicks and drags in both cockpit layouts. Keep Help in sync with all player controls and check Mac key labels on each input change.
+
+- [Gameplay-focused Concept C](plans/gameplay_focused_cockpit_c.md) is with Claude for review. Keep A/B available. Compare slider and presets inside always-accessible VIEW before choosing a widget. Track the remaining [session handoff](plans/audits/designer_session_closeout.md).

@@ -10,6 +10,9 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
+Gameplay-focused Concept C is with Claude for review. A/B remain unchanged.
+See docs/plans/gameplay_focused_cockpit_c.md and the delivery inventory in
+docs/plans/audits/designer_session_closeout.md. Verify each dependent diff before retiring its parent.
 Designer extends Game for customization first and experiments second.
 The bootstrap test covers opt-in editor construction and seeded gameplay
 in 2D–4D. Designer inherits the Game scene and owns its HUD subclass, editor scripts and menu controls.
