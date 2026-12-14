@@ -144,6 +144,7 @@ func run() -> Array:
 				failures.append("Designer must edit the active 4D game")
 			if designer_app._live_bridge.live_state_hash(4) != before:
 				failures.append("A presentation edit must preserve the live native state")
+		await _check_panel_host(tree, designer_app, designer_hud, failures)
 		designer_hud.show_screen(designer_hud.SCREEN_MAIN_MENU)
 		var shortcut := InputEventKey.new()
 		shortcut.keycode = KEY_L
@@ -237,3 +238,83 @@ func _assert_game_excludes_design_affordances(hud, failures: Array) -> void:
 	key.pressed = true
 	if hud.handle_main_menu_shortcut(key):
 		failures.append("Game main-menu L must not request the Design Laboratory")
+
+
+func _check_panel_host(tree: SceneTree, app, hud, failures: Array) -> void:
+	var original_size := tree.root.size
+	var original_scale := tree.root.content_scale_size
+	var original_minimum := tree.root.min_size
+	tree.root.min_size = Vector2i.ZERO
+	tree.root.size = Vector2i(1440, 900)
+	tree.root.content_scale_size = tree.root.size
+	app.set_process(false)
+	hud._apply_ui_scale("standard")
+	hud._set_onboarding_visible(false)
+	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	var host = hud._panel_host
+	var editor = hud._presentation_designer
+	for frame in range(12):
+		await tree.process_frame
+	var board: Rect2 = hud._game_area.get_global_rect()
+	var initial: String = app._live_bridge.live_state_hash(4)
+	if not host.is_ancestor_of(editor) or not host.is_ancestor_of(hud._design_laboratory) or host.session.active():
+		failures.append("Opening the editor must use the panel host without detaching the board")
+	var title := editor.find_child("DesignerTitle", true, false) as Label
+	var start: Vector2 = host.toolbar.position
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.global_position = title.get_global_rect().get_center()
+	title.gui_input.emit(down)
+	var move := InputEventMouseMotion.new()
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT
+	move.global_position = down.global_position + Vector2(32, 12)
+	title.gui_input.emit(move)
+	down.pressed = false
+	title.gui_input.emit(down)
+	await tree.process_frame
+	await tree.process_frame
+	if host.toolbar.position == start or hud._game_area.get_global_rect() != board:
+		failures.append("Dragging the editor must move the overlay alone")
+	host.dock.pressed.emit()
+	for frame in range(12):
+		await tree.process_frame
+	if host.reserved_width <= 0 or hud._shell_root_margin.get_global_rect().intersects(editor.get_global_rect()):
+		failures.append("Dock must reserve a separate column for the editor")
+	host.preview.pressed.emit()
+	for frame in range(12):
+		await tree.process_frame
+	if host.toolbar.is_visible_in_tree() or editor.visible or hud.live_interaction_owns_input() or hud._game_area.get_global_rect() != board:
+		failures.append("Play Preview must return the entire cockpit and release input")
+	if initial != app._live_bridge.live_state_hash(4):
+		failures.append("Panel placement must preserve the live session")
+	app._sync_live_feedback_suspension()
+	if app._live_feedback_router._suspended:
+		failures.append("Play Preview must release ordinary live feedback")
+	var drop := InputEventAction.new()
+	drop.action = "live_4d_hard_drop"
+	drop.pressed = true
+	app._unhandled_input(drop)
+	if app._live_bridge.live_state_hash(4) == initial:
+		failures.append("Play Preview must accept ordinary play input in the running session")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_F8
+	host._input(key)
+	for frame in range(6):
+		await tree.process_frame
+	if not editor.full_editor_visible() or host.reserved_width <= 0:
+		failures.append("F8 must restore the docked editor")
+	tree.root.size = Vector2i(800, 500)
+	tree.root.content_scale_size = tree.root.size
+	for frame in range(10):
+		await tree.process_frame
+	if host.reserved_width != 0 or not editor.visible:
+		failures.append("Narrow screens must float the editor instead of crowding the cockpit")
+	editor.collapse_to_compact()
+	await tree.process_frame
+	if not editor.visible or hud.live_interaction_owns_input() or host.session.active():
+		failures.append("Compact must keep tools available and release play input")
+	tree.root.size = original_size
+	tree.root.content_scale_size = original_scale
+	tree.root.min_size = original_minimum

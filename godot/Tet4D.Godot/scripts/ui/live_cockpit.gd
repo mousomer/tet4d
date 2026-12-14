@@ -2,7 +2,6 @@ extends VBoxContainer
 
 class_name LiveCockpit
 
-const DesignerPanelSession = preload("res://scripts/ui/designer_panel_session.gd")
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
@@ -129,56 +128,26 @@ var _placement := PLACEMENT_BELOW
 var _requested_placement := PLACEMENT_BELOW
 var _full_width_deck := false
 
-signal designer_geometry_changed(rects: Dictionary)
+# External manipulation temporarily owns the controls. Resume the same
+# responsive policy as soon as the controls return to their original slots.
+var _layout_suspended := false
+var _pending_deck_visibility := false
 
-var _designer_session = DesignerPanelSession.new()
 
-
-func set_designer_layout_enabled(enabled: bool, board: Control) -> void:
-	if enabled == _designer_session.active():
+func suspend_layout(suspended: bool) -> void:
+	if suspended == _layout_suspended:
 		return
 	_layout_coordinator.invalidate()
-	if enabled:
+	_layout_suspended = suspended
+	if suspended:
+		_pending_deck_visibility = control_deck.visible
 		_reset_fit()
-		_designer_session.open(self, board_stage, control_deck, [
-			["Board", board, false], ["Piece controls", piece_controls, true],
-			["View controls", view_controls, true], ["NEXT / HOLD", piece_state, true]])
 	else:
-		_designer_session.close()
+		control_deck.visible = _pending_deck_visibility
 		_apply_responsive_policy()
 
 
-func designer_panels() -> Dictionary:
-	return _designer_session.panels()
-
-
-func designer_session_revision() -> int:
-	return _designer_session.revision()
-
-
-func designer_surface_rect() -> Rect2:
-	return _designer_session.surface_rect()
-
-
-func designer_geometry_snapshot() -> Dictionary:
-	return _designer_session.geometry_snapshot()
-
-
-func restore_designer_geometry(rects: Dictionary) -> void:
-	_designer_session.restore_geometry(rects)
-
-
-func raise_designer_panel(panel_name: String) -> void:
-	_designer_session.raise_panel(panel_name)
-
-
-func constrain_designer_panels() -> void:
-	_designer_session.constrain()
-
-
 func _init() -> void:
-	add_child(_designer_session)
-	_designer_session.geometry_changed.connect(func(rects: Dictionary) -> void: designer_geometry_changed.emit(rects))
 	_layout_coordinator.configure(_apply_layout, _on_deck_metrics_changed)
 	add_child(_layout_coordinator)
 	name = "LiveCockpit"
@@ -347,8 +316,8 @@ func deck_placement() -> String:
 
 
 func set_control_deck_visible(enabled: bool, density: String = "standard") -> void:
-	if _designer_session.active():
-		_designer_session.set_restored_deck_visibility(enabled)
+	if _layout_suspended:
+		_pending_deck_visibility = enabled
 	else:
 		control_deck.visible = enabled
 	_density = density
@@ -469,8 +438,7 @@ func _apply_responsive_policy() -> void:
 
 
 func _apply_layout() -> void:
-	if _designer_session.active():
-		constrain_designer_panels()
+	if _layout_suspended:
 		return
 	if _has_game_chrome():
 		# The board keeps its floor first; helpers take what is left and scroll.

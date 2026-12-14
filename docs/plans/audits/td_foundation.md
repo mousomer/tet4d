@@ -57,6 +57,7 @@ within each domain is implicit. The bootstrap reachability test enforces the Gam
 | Designer bootstrap inherits Game and specializes its controller | Designer composition | Complete Game runtime including Gameplay and Explorer, plus customization and optional Diagnostics for evaluations and Replay Demos |
 | Standard settings and saved profiles | Configuration | Validated data and persistence. Game reads supported presets independently of the editor |
 | Gameplay simulation | Engine | Authorized native and data contracts. No Designer or renderer dependencies |
+| Designer panel host | Designer | Attach tools to the Game surface. Reserve dock space without overriding cockpit layout, camera or live feedback |
 | App live input, progression, live bridge and cockpit controls | Gameplay | Neutral runtime and authorized gameplay APIs. Separate HUD signals from trace selection |
 | Practice explorer, surface charts and probe controls | Explorer | Neutral presentation and authorized topology APIs. Keep probe and physical transport rules distinct |
 | Design configuration and profile editing used by Designer | Designer | Read, validate, apply and reset through configuration and runtime APIs. No direct engine internals. Delegate replay launch to composition |

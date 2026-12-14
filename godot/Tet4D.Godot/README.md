@@ -32,6 +32,12 @@ That launches the game product. The project's default main scene is the
 Designer shell (main menu, Design Laboratory, Presentation Designer); launch it
 explicitly with `res://scenes/designer_bootstrap.tscn`.
 
+During live play, open **Designer** to edit the same cockpit as Game.
+Drag the **CURRENT DESIGN** heading to move the floating editor, or choose
+**Dock** to reserve space on wide screens. **Arrange** enables the movable
+cockpit frames. **Compact** releases the gameplay keys. Choose **Play** or
+press **F8** to hide all tools and play. Press **F8** again to restore them.
+
 The executable must report
 `4.7.2.stable.official.ed1daf0bf`. Official Linux and macOS archive URLs,
 SHA-256 checksums, and executable paths are pinned in

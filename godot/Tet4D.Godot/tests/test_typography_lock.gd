@@ -123,6 +123,9 @@ func _fingerprint(hud: Control, scene: Node = null) -> Dictionary:
 		var control := node as Control
 		if not control.is_visible_in_tree():
 			continue
+		# Pointer timing can create a transient tooltip during headless capture.
+		if control.theme_type_variation == &"TooltipLabel" and control.get_parent() is PopupPanel:
+			continue
 		var size_name := "font_size"
 		var font_name := "font"
 		var text := ""

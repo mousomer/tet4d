@@ -35,8 +35,8 @@ func run() -> Array:
 			event.keycode = key
 			event.alt_pressed = true
 			InputMap.action_add_event(action, event)
-	# The frozen snapshot covers Designer's fixed View title. Ordinary Game
-	# uses the disclosure button checked by test_product_bootstraps.
+	# Both products use the Game View disclosure. Keep the Designer host
+	# here to guard Explorer bindings with editor panels available.
 	var scene = load("res://scenes/designer_bootstrap.tscn").instantiate()
 	var app = scene.get_node("App")
 	# Replacing the script resets exported properties to their defaults.

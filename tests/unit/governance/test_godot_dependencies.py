@@ -106,7 +106,13 @@ def test_only_designer_and_replay_reach_authoring_scripts() -> None:
         path.relative_to(PROJECT).as_posix()
         for path in (PROJECT / "scripts/design_lab").rglob("*.gd")
     )
-    editors.add("scripts/platform/design_platform_profile.gd")
+    editors.update(
+        {
+            "scripts/platform/design_platform_profile.gd",
+            "scripts/ui/designer_panel_frame.gd",
+            "scripts/ui/designer_panel_session.gd",
+        }
+    )
     assert game in edges[designer]
     playback = {
         "scripts/app/replay_viewer_app.gd",

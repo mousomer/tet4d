@@ -196,3 +196,11 @@ fingerprint multiplicities at the two locked sizes (one new preference and its
 normal Designer controls). Face, glyphs, themes, fingerprint keys and rendered
 font sizes are unchanged; no blanket re-baseline or typography redesign is
 included. The normal lock must pass after this narrow structural update.
+
+### Shared cockpit
+
+The single-cockpit change replaces Designer's legacy controls with Game's
+live and Explorer controls. The screen fingerprints include the Designer
+toolbar at the existing shell chrome size. Transient hover tooltips depend
+on pointer timing and are excluded from static screen captures. The font,
+theme, glyph, menu and setup baselines remain unchanged.

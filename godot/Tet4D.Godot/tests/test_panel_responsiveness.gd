@@ -80,7 +80,11 @@ func run() -> Array:
 					if checkbox.get_theme_color("font_color") != hud.style_manager().get_color("text.primary"):
 						failures.append("Rebuilt Designer controls must retain readable shell text colours")
 				failures.append_array(await probe.inspect(tree, hud._presentation_designer, "%s/%s/designer/%s" % [size, scale_id, mode]))
-				for frame in hud._live_cockpit.designer_panels().values():
+				if hud.board_viewport_size() != board_before:
+					failures.append("Floating editor must preserve board size")
+				hud._panel_host.arrange.pressed.emit()
+				await probe.settle(tree)
+				for frame in hud._panel_host.session.panels().values():
 					if frame.content.name == "GameArea":
 						continue
 					failures.append_array(await probe.inspect(tree, frame, "%s/%s/helper/%s/%s" % [size, scale_id, mode, frame.content.name]))

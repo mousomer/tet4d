@@ -218,7 +218,7 @@ func _assert_opening_window_legend(failures: Array, hud, geometry: Dictionary, l
 		shown[text_label.text] = true
 		if not _contains_rect(visible_area, text_label.get_global_rect()):
 			failures.append("%s must show legend label '%s' without scrolling: %s in %s" % [label, text_label.text, text_label.get_global_rect(), visible_area])
-	for required in ["MOVE", "ROTATE", "GAME", "Hold", "Pause", "Restart", "Hard drop", "Tip"]:
+	for required in ["Hold", "Pause", "Restart", "Hard drop", "XY", "XZ", "YZ", "XW", "YW", "ZW", "Slice"]:
 		if not shown.has(required):
 			failures.append("%s must show '%s' in the legend, got %s" % [label, required, shown.keys()])
 
@@ -235,20 +235,15 @@ func _assert_deck_safe(failures: Array, geometry: Dictionary, window: Vector2i, 
 		failures.append("%s must keep the board usable beside the legend, got %s" % [label, game_viewport])
 
 
-# A short window still takes deck height for the board. The legend then fits
-# by shrinking, compacting and then scaling uniformly, and scrolls only once
-# it is at the cockpit's scale floor.
+# Game A uses an inline legend at standard widths, even on a short screen.
 func _assert_legend_compacts(failures: Array, geometry: Dictionary, label: String) -> void:
 	var deck: Rect2 = geometry["deck_rect"]
 	var usable := Rect2(Vector2.ZERO, Vector2(HISTORY_SHORT))
 	var unscaled_legend: float = (geometry["legend_content_minimum"] as Vector2).y
-	if deck.size.y >= unscaled_legend - 0.5:
-		failures.append("%s must give up deck height below the full legend: deck %s legend %s" % [label, deck.size.y, unscaled_legend])
-	var at_floor: bool = float(geometry["deck_fit_scale"]) <= LiveCockpitScript.FIT_SCALE_FLOOR + 0.001
-	if float(geometry["deck_fit_scale"]) >= 1.0:
-		failures.append("%s must shrink the legend to fit the short deck" % label)
-	if (geometry["deck_scrollbar_visible"] or geometry["deck_scroll_required"]) and not at_floor:
-		failures.append("%s must not scroll the legend above the scale floor (scale %s)" % [label, geometry["deck_fit_scale"]])
+	if deck.size.y < unscaled_legend - 0.5 or not is_equal_approx(float(geometry["deck_fit_scale"]), 1.0):
+		failures.append("%s must fit the inline legend at full size" % label)
+	if geometry["deck_scrollbar_visible"] or geometry["deck_scroll_required"]:
+		failures.append("%s must show the inline legend without scrolling" % label)
 	if not _contains_rect(usable, deck) or (geometry["game_area"] as Rect2).intersects(deck):
 		failures.append("%s must keep the compact deck inside the window and clear of the board: %s" % [label, deck])
 
@@ -288,6 +283,7 @@ func _check_viewport_case(tree: SceneTree, scene: PackedScene, viewport_case: Di
 	hud._set_onboarding_visible(false)
 	hud._apply_responsive_layout()
 	for mode in ["2D", "3D", "4D"]:
+		hud._apply_cockpit_layout("concept_a" if mode == "4D" else "concept_b")
 		match mode:
 			"2D": app._enter_live_mode("live_2d")
 			"3D": app._enter_live_mode("live_3d")
@@ -332,7 +328,7 @@ func _assert_live_geometry(hud: Node, viewport_case: Dictionary, mode: String, v
 		failures.append("%s must keep the whole control deck inside the usable viewport: deck %s in %s" % [label, deck, usable])
 	if not _contains_rect(usable, game_viewport):
 		failures.append("%s must keep the gameplay surface inside the usable viewport: %s in %s" % [label, game_viewport, usable])
-	# Placement follows the board's shape: 2D and 3D wells take a side rail;
+	# These cases select B for 2D and 3D and A for 4D.
 	# Live 4D keeps its legend in the deck and moves NEXT/HOLD + VIEW to a side
 	# column, falling back to the reflowing deck in narrow and small shells.
 	var placement := str(cockpit.get("deck_placement", ""))
@@ -351,19 +347,20 @@ func _assert_live_geometry(hud: Node, viewport_case: Dictionary, mode: String, v
 	for row in cockpit.get("deck_row_assignment", []):
 		for module_name in row:
 			flattened.append(str(module_name))
-	# Below the board NEXT/HOLD come first, as in the rail and the split column.
 	var expected_order := ["PieceState", "PieceControls", "ViewControls"]
-	if side_rail:
+	if side_rail and mode == "2D":
 		expected_order = ["PieceState", "PieceControls"]
 	elif split:
 		expected_order = ["PieceControls"]
+	elif not side_rail and deck.size.x < LiveCockpitScript.NARROW_MIN_WIDTH:
+		expected_order = ["PieceControls", "PieceState", "ViewControls"]
 	if flattened != expected_order:
 		failures.append("%s must preserve semantic module order %s, got %s" % [label, str(expected_order), str(flattened)])
-	# Rail modes omit VIEW (index 1). In the split, NEXT/HOLD and VIEW live in a
+	# 2D omits VIEW (index 1). In the split, NEXT/HOLD and VIEW live in a
 	# scrolling side column: NEXT/HOLD must be fully visible at its top, VIEW
 	# reachable below it.
 	for index in range(modules.size()):
-		if side_rail and index == 1:
+		if mode == "2D" and index == 1:
 			continue
 		if split and index > 0:
 			continue
@@ -398,7 +395,7 @@ func _assert_live_geometry(hud: Node, viewport_case: Dictionary, mode: String, v
 		for second in range(first + 1, modules.size()):
 			# Omitted VIEW, and side-column content clipped by its scroll, are not
 			# visible geometry that could overlap anything.
-			if (side_rail or split) and (first == 1 or second == 1):
+			if (mode == "2D" or split) and (first == 1 or second == 1):
 				continue
 			if modules[first].intersects(modules[second]):
 				failures.append("%s must not overlap semantic modules %d/%d" % [label, first, second])

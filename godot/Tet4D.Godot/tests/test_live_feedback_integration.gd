@@ -154,7 +154,7 @@ func _app_transactions(scene: PackedScene, with_replay: bool) -> void:
 		var product: String = app.product_id
 		app.product_id = "godot_designer"
 		app._sync_live_feedback_suspension()
-		_check(app._live_feedback_router.begin_attempt(command, "direct").is_empty(), "Designer previews excluded")
+		_check(not app._live_feedback_router.begin_attempt(command, "direct").is_empty(), "Designer gameplay keeps direct feedback")
 		app.product_id = product
 		app._sync_live_feedback_suspension()
 		app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)

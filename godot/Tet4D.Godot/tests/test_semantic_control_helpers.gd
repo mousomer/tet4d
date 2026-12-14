@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Tokens = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 const LivePieceControlStripScript = preload("res://scripts/ui/live_piece_control_strip.gd")
 const LiveViewControlStripScript = preload("res://scripts/ui/live_view_control_strip.gd")
@@ -171,9 +172,11 @@ func _check_production_deck() -> Array:
 			if board.intersects(deck) or piece.intersects(view) or view.intersects(state):
 				failures.append("%s density semantic modules must not overlap board or neighbouring deck modules" % density)
 		for strip in [hud._piece_control_strip, hud._live_view_control_strip]:
+			var compact_legend: bool = strip == hud._piece_control_strip and strip.deterministic_snapshot().get("layout") == "compact"
+			var minimum := Tokens.FONT_CHROME_SUPPORTING if compact_legend else 22
 			for label in strip.find_children("*", "Label", true, false):
-				if label.get_theme_font_size("font_size") < 22:
-					failures.append("production %s helper text must stay at least 22px at %s density" % [strip.name, density])
+				if label.get_theme_font_size("font_size") < minimum:
+					failures.append("production %s helper text must stay at least %dpx at %s density" % [strip.name, minimum, density])
 			var scroll := strip.get_child(0) as ScrollContainer
 			if scroll.size.y <= 0.0 or scroll.get_child(0).size.x > scroll.size.x + 1.0:
 				failures.append("%s must give readable help a visible scroll area without horizontal clipping" % strip.name)

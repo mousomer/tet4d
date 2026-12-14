@@ -246,6 +246,10 @@ func _app(config: Dictionary) -> void:
 	var designer_app = designer_root.get_node("App")
 	var designer_hud = designer_root.get_node("ReplayHud")
 	_check(designer_app._start_ordinary_live_mode("live_2d", false, false), "Designer enters ordinary 2D Play")
+	designer_hud._set_onboarding_visible(false)
+	designer_app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	designer_app._sync_live_feedback_suspension()
+	_check(not designer_app._live_feedback_router._suspended, "Designer ordinary play enables the same live feedback as Game")
 	designer_hud._open_presentation_designer()
 	_check(designer_hud._presentation_designer.full_editor_visible(), "Designer opens its live editor")
 	var applicable: Array = designer_hud._presentation_designer.deterministic_snapshot().applicable_ids

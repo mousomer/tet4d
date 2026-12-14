@@ -30,7 +30,7 @@ func run() -> Array:
 	for i in range(4):
 		await tree.process_frame
 
-	var style_before := _legend_style(hud._piece_control_strip)
+	hud._apply_cockpit_layout("concept_a")
 	var layout: Dictionary = hud.layout_contract_snapshot()
 	var cockpit: Dictionary = layout.get("live_cockpit", {})
 	if cockpit.get("deck_placement") != LiveCockpitScript.PLACEMENT_SPLIT:
@@ -44,6 +44,13 @@ func run() -> Array:
 	if hud._live_cockpit.view_controls.get_parent() != hud._live_cockpit.side_column:
 		failures.append("Live 4D VIEW must sit in the side column")
 
+	# A uses the spatial legend below the standard breakpoint.
+	tree.root.min_size = Vector2i.ZERO
+	tree.root.size = Vector2i(1100, 900)
+	tree.root.content_scale_size = tree.root.size
+	for frame in range(12):
+		await tree.process_frame
+	var style_before := _legend_style(hud._piece_control_strip)
 	var piece: Dictionary = hud._piece_control_strip.deterministic_snapshot()
 	if piece.get("layout") != "wide" or not bool(piece.get("spatial", false)):
 		failures.append("Live 4D must use the wide spatial legend, got %s" % piece.get("layout"))

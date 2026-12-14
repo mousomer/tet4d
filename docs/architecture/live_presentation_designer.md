@@ -13,21 +13,25 @@ configuration through the existing owners. A presentation preview must never
 change deterministic state. Gameplay changes use the validated setup and
 native session boundary. Experimental promotion requires separate review.
 
-Game owns the base scene with the existing controller, HUD and theme.
-Designer inherits that scene. Its controller extends the Game controller and
-owns scenario loading, comparison fingerprints, capture and export provenance.
-Game must load and play with all authoring scripts absent. Supported presets
-must reproduce the same play and presentation through shared configuration
-without requiring the editor. Designer extends the shared HUD. Only that
-subclass receives editor and laboratory scripts, builds authoring controls,
-routes the laboratory shortcut and manages comparison, overlay layout and
-editor input. Game omits those controls from the node tree and menu focus
-order. Shared configuration, navigation and cockpit rendering remain in the
-base HUD. The compatibility trace scene inherits Designer to retain its tools.
-Both products must produce identical native state hashes for the
-same fixed-seed setup and commands across 2D, 3D and 4D. Retain the approved
-product-specific launch, cockpit and replay policies. Standalone packaging,
-new parameters and free-form layout authoring remain separate work.
+## Single cockpit
+
+Game owns the only live cockpit. Designer inherits the playable scene through
+the optional viewer and attaches a panel host alongside the shell. At equal
+content size and configuration both products use the same A/B placement,
+NEXT/HOLD, guidance, camera fit, slice spacing, input and live feedback.
+The product ID selects launch routes and tools only. Ordinary play requires
+no editor, laboratory, panel host, frame or manipulation session.
+
+The host owns the editor, comparison strip and laboratory. Floating tools
+leave the content extent alone. Dock reserves a right column and falls back
+to floating if the supported Game minimum cannot fit. Compact releases play
+keys. Play Preview (F8) hides the entire host UI, releases the column and
+returns input to the current session. F8 restores the tools. Full property
+editing captures play input. Only Arrange enables movable panel handles.
+Closing or collapsing the editor restores normal responsive placement.
+Editor state is transient. Existing profile, setup and persistence owners
+remain authoritative. Replay fixtures and comparison provenance remain in
+Designer and the optional viewer.
 
 ## Replay and diagnostics
 
@@ -45,7 +49,7 @@ A playback frame must never replace a live snapshot during a transition.
 | Edit | Existing owner and application boundary |
 |---|---|
 | Appearance | SettingsRegistry validates the registered property. PresentationDesigner edits a detached PresentationProfile and previews through the shared renderer. Explicit library operations persist profiles. |
-| Cockpit | The live cockpit owns panel geometry. The editor records panel rectangles in design metadata. Keep Game A/B placement and Designer authoring rails distinct until their sizing and focus requirements have equivalent coverage. |
+| Cockpit | The live cockpit owns panel geometry. The editor records panel rectangles in design metadata. Both products use Game A/B placement. Arrange is an explicit editing session. |
 | Locked-cell opacity | in_game_display_controls.json supplies presets for settled_cells.opacity. The registry owns the value domain. Reuse it for preview and ordinary controls. |
 | Gameplay | GameSetupModel.launch_setup combines the canonical mode, board, pieces, randomization, speed and topology with progression. The shared app validates native setup through live_configure_checked and retains progression for level and cadence. Apply via a new session, never through a presentation preview. |
 | Experiments | The Design Laboratory operates on isolated candidates. Promotion of a candidate cannot write production defaults automatically. |
@@ -181,17 +185,17 @@ palette architecture.
 
 ## Cockpit viewability
 
-The Designer is an overlay bounded by the usable application viewport,
+The floating editor is an overlay bounded by the usable application viewport,
 independently of the game-area or detached-board allocation. Its preferred
 position follows the board/cockpit; it contracts, reflows and compacts before
 scrolling readable content. Full mode occupies less than a majority of ordinary
 viewport width and keeps close actions outside the content scroll. Compact mode
 becomes a small A/B strip. Hidden mode removes the overlay while retaining the
 detached session. Width, height, UI scale and fullscreen changes recalculate
-these bounds without reducing the board to accommodate the editor.
+these bounds. Only an explicitly docked editor reserves space beside the game.
 
 The board and active/Ghost pieces remain visible beside/behind the bounded
-panel. NEXT and HOLD remain together in their shared module; full Designer mode
+panel. NEXT and HOLD remain together in their shared module; only Arrange mode
 places cockpit modules in bounded scrollable frames. The 4D basis/slice indicator
 remains visible, and helper/status content remains visible or immediately
 reachable through the established inspector scroll container. Designer rows
@@ -228,13 +232,9 @@ the strip, ordinary gameplay and camera controls resume.
 
 ## Product boundary and authority effect
 
-The accepted shell has development/diagnostic routes but no single runtime
-feature-flag or capability gate suitable for live cockpit tools. Stage 54F-2
-therefore exposes a plainly labelled `Designer` action only in the existing
-live View/Display action family. It is absent from replay and non-viewer
-screens, uses production rendering/application paths, and is described as a
-detached non-saving developer/designer capability. No hidden key, new config
-mechanism, or insecure gate is introduced.
+The Designer toolbar is an overlay on live play. It is absent from ordinary
+Game, replay and non-viewer screens. Its Play button advertises F8 so the
+same running game can be inspected with all editor chrome hidden.
 
 This contract formalizes orchestration within existing Godot presentation
 authority. It transfers or establishes no gameplay, native, replay, profile,
@@ -242,8 +242,8 @@ registry, NEXT, HOLD, geometry, basis, camera, or persistence authority.
 
 ## Stage 56H panel geometry and grid independence
 
-Full Designer mode enables labelled Move and Resize handles for the board,
-piece controls, view controls, and NEXT/HOLD panels. The cockpit delegates
+Arrange in the full editor enables labelled Move and Resize handles for the board,
+piece controls, view controls, and NEXT/HOLD panels. The panel host delegates
 detached panel lifecycle and rectangles to `DesignerPanelSession`; scroll containers preserve access to controls at their minimum
 sizes (300×160 logical pixels for control panels, 320×360 for the board,
 including handles and board chrome; constrained by the available surface). Rectangles are constrained to the available cockpit surface, including

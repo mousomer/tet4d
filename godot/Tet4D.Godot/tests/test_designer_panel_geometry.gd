@@ -69,11 +69,13 @@ func run() -> Array:
 			failures.append("Applying a style must preserve selected grid mode")
 		await probe._layout_frames(tree)
 		app._fit_view() # Establish framing after explicit style changes before geometry edits.
+		hud._panel_host.arrange.pressed.emit()
+		await probe._layout_frames(tree)
 		var profile_before: Dictionary = hud.presentation_profile().snapshot()
 		var orientation_before: Dictionary = app._camera_rig.presentation_snapshot()
 		var basis_before: Dictionary = app._live_4d_basis.indicator_snapshot()
 		var local_before: Dictionary = app._live_4d_local_orientation.snapshot()
-		var panels: Dictionary = hud._live_cockpit.designer_panels()
+		var panels: Dictionary = hud._panel_host.session.panels()
 		if panels.size() != 4:
 			failures.append("Full Designer must expose four movable/resizable panels")
 		for key in panels:
@@ -118,14 +120,14 @@ func run() -> Array:
 		if app._live_4d_basis.indicator_snapshot() != basis_before or app._live_4d_local_orientation.snapshot() != local_before:
 			failures.append("Panel geometry must preserve exact basis and local orientation")
 		# Existing handle edits must become complete saved-design geometry.
-		var saved_geometry: Dictionary = hud._live_cockpit.designer_geometry_snapshot()
+		var saved_geometry: Dictionary = hud._panel_host.session.geometry_snapshot()
 		var current_before: Dictionary = designer.working_profile().snapshot()
 		var saved: Dictionary = designer.save_working_as("Geometry %s %s" % [mode, OS.get_process_id()])
 		var saved_id := str(saved.get("record", {}).get("profile_id", ""))
 		panels["GameArea"].set_geometry(Rect2(Vector2.ZERO, Vector2(500, 400)))
 		designer.load_saved_profile(saved_id)
 		await probe._layout_frames(tree)
-		if hud._live_cockpit.designer_geometry_snapshot() != saved_geometry or designer.working_profile().snapshot() != current_before:
+		if hud._panel_host.session.geometry_snapshot() != saved_geometry or designer.working_profile().snapshot() != current_before:
 			failures.append("Loading a design must restore saved handle geometry and unrelated presentation state")
 		designer.set_comparison_snapshot("A")
 		designer.set_parameter_value("display.grid_mode", "border")
@@ -144,7 +146,7 @@ func run() -> Array:
 		designer._profile_library.delete_profile(saved_id)
 		designer.hide_preserving_preview()
 		await probe._layout_frames(tree)
-		if not hud._live_cockpit.designer_panels().is_empty():
+		if not hud._panel_host.session.panels().is_empty():
 			failures.append("Normal gameplay must not retain drag/resize handles")
 		probe._check_fit(failures, app, hud, "%s Designer exit" % mode)
 	root.queue_free()

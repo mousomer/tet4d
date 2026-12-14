@@ -11,10 +11,9 @@
 ## Post-0.10.0 technical debt
 
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
-  Designer now owns its HUD controls, overlays, comparison and laboratory callbacks.
-  Replay loading, transport and browsing now belong to optional viewer subclasses. Preserve
-  Designer controls and test authored versus ordinary cockpit geometry before
-  unifying placement. Defer new editing features and experimental rules.
+  Game owns shared cockpit placement. Designer adds a panel host, explicit
+  Arrange mode and Play Preview. Review panel ergonomics on target devices
+  before extending configuration and presets.
 - [x] Remove the four-extractor cycle and guard the [C1 dependency direction](plans/audits/td_foundation.md)
   with a transitive graph test and all-family frame coverage.
 - [ ] Independently review B1 prompts and [TD-A scoring key](plans/audits/post_010_technical_debt.md),

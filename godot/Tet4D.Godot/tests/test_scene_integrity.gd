@@ -19,6 +19,8 @@ func run() -> Array:
 	if hud == null:
 		failures.append("trace replay scene should include ReplayHud at the root layout level")
 	else:
+		if hud.get("_panel_host") != null:
+			failures.append("off-tree scene inspection must not allocate Designer controls")
 		if not hud.has_method("set_world_root"):
 			failures.append("ReplayHud should own the GameArea SubViewport install path")
 		if not hud.has_method("game_viewport"):

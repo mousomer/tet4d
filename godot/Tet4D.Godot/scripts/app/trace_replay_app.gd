@@ -226,8 +226,7 @@ func _deferred_ready() -> void:
 	if not _is_designer_product() and "--p4-prototype" in OS.get_cmdline_user_args():
 		_install_p4_inspector()
 	_configure_product_tools()
-	if not _is_designer_product():
-		_renderer.set_slice_spacing(GraphicalLanguageConfigScript.number("cockpit.board.slice_gutter_scale"), GraphicalLanguageConfigScript.number("cockpit.board.slice_label_side_pad"))
+	_renderer.set_slice_spacing(GraphicalLanguageConfigScript.number("cockpit.board.slice_gutter_scale"), GraphicalLanguageConfigScript.number("cockpit.board.slice_label_side_pad"))
 	_renderer.set_display_mode(_display_mode)
 	_apply_world_palette(_display_mode)
 	_hud.set_display_mode(_display_mode)
@@ -965,10 +964,8 @@ func _fit_view() -> void:
 	var margin := 1.14
 	var content_boxes := _renderer.current_content_boxes()
 	if _mode in [MODE_LIVE_2D, MODE_LIVE_3D]:
-		margin = CameraRigScript.LIVE_2D_FIT_MARGIN if _mode == MODE_LIVE_2D else CameraRigScript.LIVE_3D_FIT_MARGIN
-		if not _is_designer_product():
-			var margin_key := "cockpit.board.fit_margin_2d" if _mode == MODE_LIVE_2D else "cockpit.board.fit_margin_3d"
-			margin = GraphicalLanguageConfigScript.number(margin_key)
+		var margin_key := "cockpit.board.fit_margin_2d" if _mode == MODE_LIVE_2D else "cockpit.board.fit_margin_3d"
+		margin = GraphicalLanguageConfigScript.number(margin_key)
 		# The spawning piece is drawn above the board (world +Y is board-up), so
 		# those rows are content too; fitting only the board would clip it.
 		var headroom := Vector3(0.0, CameraRigScript.LIVE_2D_SPAWN_HEADROOM_ROWS, 0.0)
@@ -976,8 +973,7 @@ func _fit_view() -> void:
 		content_boxes = [{"min": bounds["min"], "max": bounds["max"]}]
 	elif _mode == MODE_LIVE_4D:
 		margin = CameraRigScript.LIVE_4D_FIT_MARGIN
-	# Live 2D and 3D show their key legend in a rail on the right.
-	_camera_rig.set_fit_horizontal_anchor(1.0 if _is_designer_product() and _mode in [MODE_LIVE_2D, MODE_LIVE_3D] else 0.0)
+	_camera_rig.set_fit_horizontal_anchor(0.0)
 	_camera_rig.fit_current_bounds(bounds, margin, content_boxes)
 	if _hud != null:
 		_hud.set_board_content_aspect(_camera_rig.fitted_board_aspect())
@@ -1779,7 +1775,7 @@ func _begin_live_feedback_session(mode_name: String) -> void:
 
 
 func _sync_live_feedback_suspension() -> void:
-	var suspended := not _is_live_mode() or _practice != null or _live_mode_paused() or not _explorer_window_focused or _is_designer_product()
+	var suspended := not _is_live_mode() or _practice != null or _live_mode_paused() or not _explorer_window_focused
 	# The guide only freezes elapsed time (gravity). Moves the player makes
 	# while it is open still run, so their pops, sounds and endgame release
 	# play as usual; otherwise a game could end in the guide with no release.

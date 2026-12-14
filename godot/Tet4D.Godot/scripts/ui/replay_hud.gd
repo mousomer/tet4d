@@ -192,7 +192,7 @@ var _explorer_cockpit := ExplorerCockpitScript.new()
 var _main_menu_fit
 var _main_menu_fit_room := Vector2.ZERO
 var _main_menu_overflow_scale := 2.0
-var _standard_cockpit := true
+var _reserved_right := 0.0
 var _replay_demos_enabled := false
 var _main_menu_advanced_button: Button
 var _advanced_replay_button: Button
@@ -889,7 +889,7 @@ func _piece_legend_layout() -> String:
 # rail, with the previews paired, in a window wide enough for both. Called on
 # mode entry and on every resize, so it depends on the current window alone.
 func _refresh_preview_details(side_rail: bool) -> void:
-	var inline_details := side_rail and _standard_cockpit and _piece_preview_row.columns == 2 \
+	var inline_details := side_rail and _piece_preview_row.columns == 2 \
 		and apparent_layout_size().x >= GraphicalLanguageConfigScript.number("cockpit.previews.inline_caption_min_width")
 	_next_piece_panel.set_status_inline(inline_details)
 	_hold_piece_panel.set_status_inline(inline_details)
@@ -900,9 +900,9 @@ func _refresh_preview_details(side_rail: bool) -> void:
 
 func _set_live_4d_deck_active(active: bool) -> void:
 	var side_rail := active and _uses_side_rail()
-	var split := active and not side_rail and (_standard_cockpit or _active_live_mode == GameSetupSpecScript.MODE_4D)
+	var split := active and not side_rail
 	if _piece_preview_row != null:
-		var stack_previews := not _compact_cockpit_legend and (split or (_standard_cockpit and _active_live_mode == GameSetupSpecScript.MODE_2D))
+		var stack_previews := not _compact_cockpit_legend and (split or _active_live_mode == GameSetupSpecScript.MODE_2D)
 		_piece_preview_row.columns = 1 if stack_previews else 2
 		_refresh_preview_details(side_rail)
 	_apply_shell_minimums(active, side_rail or split)
@@ -916,7 +916,7 @@ func _set_live_4d_deck_active(active: bool) -> void:
 		placement = LiveCockpitScript.PLACEMENT_SIDE
 	elif split:
 		placement = LiveCockpitScript.PLACEMENT_SPLIT
-	_live_cockpit.set_deck_placement(placement, _standard_cockpit)
+	_live_cockpit.set_deck_placement(placement, true)
 	if active:
 		_piece_control_strip.reparent(_live_4d_piece_module, false)
 		var view_host := _explorer_cockpit.view_host(_live_4d_view_module)
@@ -979,10 +979,6 @@ func _show_view_legend(_side_rail: bool) -> bool:
 	return _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
 
 
-func _build_product_actions() -> void:
-	pass
-
-
 func _build_product_menu(_layout: VBoxContainer) -> Array[Control]:
 	return []
 
@@ -1012,16 +1008,15 @@ func overlay_contains_global_point(_point: Vector2) -> bool:
 
 
 func configure_product_ui() -> void:
-	_apply_shell_options(true, false)
+	_apply_shell_options(false)
 
 
-func _apply_shell_options(standard_cockpit: bool, replay_demos: bool) -> void:
-	_standard_cockpit = standard_cockpit
+func _apply_shell_options(replay_demos: bool) -> void:
 	_replay_demos_enabled = replay_demos
 	_update_live_view_action_labels()
-	_piece_control_strip.set_meta("shell_chrome", standard_cockpit)
-	_next_piece_panel.set_show_piece_id(not standard_cockpit)
-	_hold_piece_panel.set_show_piece_id(not standard_cockpit)
+	_piece_control_strip.set_meta("shell_chrome", true)
+	_next_piece_panel.set_show_piece_id(false)
+	_hold_piece_panel.set_show_piece_id(false)
 	_configure_main_menu_focus()
 	_apply_replay_demo_availability()
 
@@ -1456,11 +1451,12 @@ func _profile_from_store():
 	return PresentationProfileScript.from_store(_settings_registry, _settings_store)
 
 
-func design_geometry_will_change(profile) -> bool:
-	return (
-		not _live_cockpit.designer_panels().is_empty()
-		and _live_cockpit.designer_geometry_snapshot() != profile.design_state().get("panel_rects", {})
-	)
+func design_geometry_will_change(_profile) -> bool:
+	return false
+
+
+func _restore_panel_geometry(_profile) -> void:
+	pass
 
 
 func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool:
@@ -1468,7 +1464,7 @@ func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool
 		return false
 	_active_presentation_profile = profile.detached_copy()
 	if restore_geometry:
-		_live_cockpit.restore_designer_geometry(profile.design_state().get("panel_rects", {}))
+		_restore_panel_geometry(profile)
 	_accessibility_policy.configure(
 		bool(profile.value("accessibility.high_contrast")),
 		bool(profile.value("accessibility.reduced_motion")),
@@ -1877,7 +1873,7 @@ func _apply_cockpit_padding(live_mode: bool) -> void:
 
 
 func _set_live_declutter_mode(live_mode: bool) -> void:
-	_set_game_cockpit_visible(live_mode and _standard_cockpit)
+	_set_game_cockpit_visible(live_mode)
 	_apply_cockpit_padding(live_mode)
 	if _top_bar != null:
 		_top_bar.custom_minimum_size.y = ReplayVisuals.LIVE_TOP_BAR_HEIGHT if live_mode else ReplayVisuals.TOP_BAR_HEIGHT
@@ -2553,7 +2549,6 @@ func _build_layout() -> void:
 	_grid_toggle_button.set_meta("semantic_role", "action_button")
 	_grid_toggle_button.pressed.connect(_toggle_grid_visibility)
 	_live_display_action_row.add_child(_grid_toggle_button)
-	_build_product_actions()
 	_update_live_view_action_labels()
 
 	_top_status_panel = PanelContainer.new()
@@ -3317,7 +3312,7 @@ func _apply_cockpit_layout(layout: String) -> void:
 		return
 	_cockpit_layout = chosen
 	_apply_cockpit_padding(not _active_live_mode.is_empty())
-	var header_stats := chosen == "concept_b" and _standard_cockpit
+	var header_stats := chosen == "concept_b"
 	var target: Control = _live_cockpit.header_slot if header_stats else _piece_state_module
 	if _cockpit_stats.get_parent() != target:
 		_cockpit_stats.reparent(target, false)
@@ -3349,7 +3344,7 @@ func _update_cockpit_navigation() -> void:
 func _refresh_view_disclosure() -> void:
 	if _live_view_control_strip == null:
 		return
-	var collapsible := _standard_cockpit and _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+	var collapsible := _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
 	_live_view_control_strip.set_collapsible(collapsible)
 	_live_view_control_strip.set_expanded(bool(_view_expanded[_view_disclosure_context()]) if collapsible else true)
 
@@ -4131,10 +4126,18 @@ func _fit_main_menu() -> void:
 # Menu and gameplay canvases magnify above their respective reference sizes.
 # Compact windows reflow; both paths recompute explicit shell offsets
 # because the persisted UI-scale transform changes the available logical extent.
+func reserve_right_column(width: float) -> void:
+	if is_equal_approx(width, _reserved_right):
+		return
+	_reserved_right = width
+	call_deferred("_apply_responsive_layout")
+
+
 func _apply_shell_extents() -> void:
 	var viewport_size := get_viewport_rect().size
 	var ui_scale := maxf(_ui_scale_factor, 0.01)
 	var available := ShellViewportLayout.available_size(viewport_size, ui_scale)
+	available.x = maxf(0.0, available.x - _reserved_right)
 	# Window.min_size owns the physical window floor. Reapplying that floor to
 	# transformed Controls makes large text push the menu's scroll viewport
 	# outside the real window instead of letting the content scroll within it.
@@ -4215,8 +4218,10 @@ func apparent_layout_size() -> Vector2:
 	var window_pixels := Vector2(DisplayServer.window_get_size())
 	if window_pixels.x <= 0.0 or window_pixels.y <= 0.0:
 		return size
-	return ShellViewportLayout.apparent_size(window_pixels, DisplayServer.screen_get_scale(),
+	var apparent := ShellViewportLayout.apparent_size(window_pixels, DisplayServer.screen_get_scale(),
 		_ui_scale_factor, _current_screen != SCREEN_VIEWER, MIN_MENU_WINDOW_SCALE)
+	apparent.x *= size.x / maxf(1.0, size.x + _reserved_right)
+	return apparent
 
 
 func _log_geometry_diagnostics(reason: String) -> void:

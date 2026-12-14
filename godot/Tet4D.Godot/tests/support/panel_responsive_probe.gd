@@ -77,13 +77,18 @@ func inspect_cockpit(cockpit: Control, context: String) -> Array:
 	var deck_scroll: ScrollContainer = cockpit.deck_scroll
 	var side_scroll: ScrollContainer = cockpit.side_scroll
 	if deck_scroll.get_v_scroll_bar().visible:
-		for row in snapshot.get("deck_row_assignment", []):
-			for module_name in row:
-				if not compacted.has(str(module_name)):
-					failures.append("%s deck scrolls before compacting %s (%s in %s)" % [context, module_name, snapshot.get("deck_natural_height"), deck_scroll.size.y])
-		# Text and content shrink together before any scrollbar appears.
-		if float(snapshot.get("deck_fit_scale", 1.0)) > cockpit.FIT_SCALE_FLOOR + 0.001:
-			failures.append("%s deck scrolls at scale %s above the floor %s" % [context, snapshot.get("deck_fit_scale"), cockpit.FIT_SCALE_FLOOR])
+		if placement == "below" and cockpit._readable_below_deck:
+			# Compact Game A intentionally scrolls at full text size.
+			if not is_equal_approx(float(snapshot.deck_fit_scale), 1.0) or not compacted.is_empty():
+				failures.append("%s readable deck must preserve full-size guidance" % context)
+		else:
+			for row in snapshot.get("deck_row_assignment", []):
+				for module_name in row:
+					if not compacted.has(str(module_name)):
+						failures.append("%s deck scrolls before compacting %s (%s in %s)" % [context, module_name, snapshot.get("deck_natural_height"), deck_scroll.size.y])
+			# Text and content shrink together before any scrollbar appears.
+			if float(snapshot.get("deck_fit_scale", 1.0)) > cockpit.FIT_SCALE_FLOOR + 0.001:
+				failures.append("%s deck scrolls at scale %s above the floor %s" % [context, snapshot.get("deck_fit_scale"), cockpit.FIT_SCALE_FLOOR])
 		if placement == "below":
 			# The allowance is the board's spare height, capped by what the
 			# window leaves under the board's minimum.
