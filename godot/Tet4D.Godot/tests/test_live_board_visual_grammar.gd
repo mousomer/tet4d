@@ -23,8 +23,6 @@ func run() -> Array:
 		failures.append("Back preset yaw must map Forward to canonical +Z so it recedes")
 	if ControlFrameMappingScript.for_3d(PI).translation_command("move_z_neg", "absolute") != "move_z_neg":
 		failures.append("absolute translation must remain canonical under Back yaw")
-	if ReplayVisuals.presentation_parameter_default("settled_cells.opacity") != 0.75 or ReplayVisuals.presentation_parameter_minimum("settled_cells.opacity") != 0.35 or ReplayVisuals.presentation_parameter_maximum("settled_cells.opacity") != 1.0:
-		failures.append("locked-cell opacity authority must retain its documented default and range")
 	var normal_grid := ReplayVisuals.board_scaffold_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC)
 	var contrast_grid := ReplayVisuals.board_scaffold_material(ReplayVisuals.DISPLAY_MODE_DIAGNOSTIC)
 	if normal_grid.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:

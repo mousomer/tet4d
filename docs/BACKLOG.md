@@ -1,5 +1,34 @@
 # Tet4D Open Work
 
+## Post-0.10.0 delivery · 15 December 2026
+
+Follow the [manifest](plans/post_010_delivery_manifest.json) and
+[delivery inventory](plans/audits/designer_session_closeout.md).
+Update both when dependencies or evidence change.
+
+- [x] TD-A baseline merged in #268.
+- [ ] P0 Integrate #269, then #270. Verify child bases and remaining diffs.
+- [x] P0 Diagnose #271 failed gates (unassigned macOS runner, not code) and
+  reconcile Claude's Faint candidate with the numeric policy (c3f36a10, 0c0b48fa).
+- [ ] P0 Confirm #271's fresh CI run and integrate it after #270.
+- [ ] P0 Review sidecars and retire eligible branches and worktrees under
+  the [cleanup plan](plans/cleanup_master_plan.md).
+- [ ] P1 Refresh and review independent audio draft #272.
+- [ ] P1 Record [Game and Designer acceptance](plans/game_designer_acceptance.md)
+  including Mac controls, camera, settings, presets, audio and baseline sheets.
+- [ ] P1 Obtain Claude's [Concept C review](plans/gameplay_focused_cockpit_c.md).
+  Decide on a prototype, test VIEW opacity widgets and retain A/B until a decision.
+- [ ] P2 Close remaining TD-B through TD-G evidence in the delivery inventory,
+  including scanner coverage, duplication, serialization, platform performance
+  and integrated baseline approval.
+
+## Numeric governance
+
+- Open shared harness enforcement and fleet evidence per [handoff](plans/harness_numeric_ownership_handoff.md). Tet4D covers camera limits and opacity propagation locally.
+- [x] Locked-opacity invalid-config cases derive from the registry spec and
+  test range and order separately (b4cddd5b).
+- [x] Preferred-view saves enforce the byte budget the reader applies (3339b912).
+
 ## AV9 acceptance and review
 
 - Owner sound/appearance acceptance remains open.
@@ -11,18 +40,16 @@
 ## Post-0.10.0 technical debt
 
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
-  The editor, comparison control and laboratory now initialize only for Designer.
-  Separate remaining static editor dependencies and replay composition. Preserve
-  Designer controls and test authored versus ordinary cockpit geometry before
-  unifying placement. Defer new editing features and experimental rules.
-- [ ] Review the [proposed C1 matrix](plans/audits/td_foundation.md) before
-  enforcing boundaries or moving dependencies. Check the four-extractor cycle
-  separately from live input and replay composition.
+  Game owns shared cockpit placement. Designer adds a panel host, explicit
+  Arrange mode and Play Preview. Review panel ergonomics on target devices
+  before extending configuration and presets.
+- [x] Remove the four-extractor cycle and guard the [C1 dependency direction](plans/audits/td_foundation.md)
+  with a transitive graph test and all-family frame coverage.
 - [ ] Independently review B1 prompts and [TD-A scoring key](plans/audits/post_010_technical_debt.md),
   then run paired trials before considering retrieval automation. Retain the
   E1 restore evidence and explicit named-ref recovery procedure.
 
-Updated: 2026-12-13
+Updated: 2026-12-15
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 
 - Owner playtest: confirm restored level progression and gravity acceleration
@@ -953,3 +980,11 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 - AV6: native fixed-step N-D board-confined release, cell-extent swept boundaries and separate continuous signed-basis point mapping; batched intact cells and terminal/lifecycle integration. Escape/topology transport, pairwise collisions and broad capacity/device acceptance remain deferred.
 
 - AV6 owner correction: preserve endgame cell speed by default and verify all-axis extent-aware game-space containment.
+
+- P1 Designer configuration workspace — verify task navigation, detached Game Setup, versioned combined presets and history across 2D–4D. See [contract](architecture/live_presentation_designer.md#p1-configuration-workspace).
+
+- Game settings redesign — section navigation, responsive picker, Game-only preferences, keyboard access and persistence. See [settings contract](architecture/godot_shell_settings_persistence.md#game-settings-navigation).
+
+- Game Settings follow-up — verify in-play Reset View, controls persistence, Visibility and Motion. Playtest [Fit Board and temporary inspection](plans/game_camera_actions.md) on dense boards. Check preferred view save, replace, recall and clear across dimensions and viewport sizes. Playtest indicator clicks and drags in both cockpit layouts. Keep Help in sync with all player controls and check Mac key labels on each input change.
+
+- [Gameplay-focused Concept C](plans/gameplay_focused_cockpit_c.md) is with Claude for review. Keep A/B available. Compare slider and presets inside always-accessible VIEW before choosing a widget. Track the remaining [session handoff](plans/audits/designer_session_closeout.md).

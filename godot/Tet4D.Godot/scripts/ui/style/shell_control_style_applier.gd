@@ -237,12 +237,21 @@ func _apply_slider(slider: HSlider, style_manager) -> void:
 	track.border_color = style_manager.get_color(ShellStyleRolesScript.GRID_MINOR)
 	track.set_border_width_all(1)
 	track.set_corner_radius_all(4)
-	slider.add_theme_stylebox_override("grabber_area", track)
-	slider.add_theme_stylebox_override("grabber_area_highlight", track)
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = style_manager.get_color(ShellStyleRolesScript.ACCENT_PRIMARY)
 	fill.set_corner_radius_all(4)
-	slider.add_theme_stylebox_override("slider", fill)
+	# Godot sizes both bars from the slider style's vertical margins.
+	# In Game preferences the grabber area is the filled part of the track.
+	if slider.get_meta("semantic_role", "") == "preference_slider":
+		track.content_margin_top = ShellDesignTokensScript.SPACE_1
+		track.content_margin_bottom = ShellDesignTokensScript.SPACE_1
+		slider.add_theme_stylebox_override("slider", track)
+		slider.add_theme_stylebox_override("grabber_area", fill)
+		slider.add_theme_stylebox_override("grabber_area_highlight", fill)
+	else:
+		slider.add_theme_stylebox_override("slider", fill)
+		slider.add_theme_stylebox_override("grabber_area", track)
+		slider.add_theme_stylebox_override("grabber_area_highlight", track)
 	var grabber := StyleBoxFlat.new()
 	grabber.bg_color = style_manager.get_color(ShellStyleRolesScript.ACCENT_FOCUS)
 	grabber.border_color = style_manager.get_color(ShellStyleRolesScript.ACCENT_PRIMARY)

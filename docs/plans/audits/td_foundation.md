@@ -28,13 +28,14 @@ and collapse parallel edges for reachability and strongly connected components.
 | Multi-file cycles | One component of four scripts under scripts/traces |
 | Unresolved load expressions | Three. App selection.load reads configuration, presentation_profile loads its own SCRIPT_PATH, replay_visuals loads a variable theme |
 
-Inspect trace_snapshot_extractor.gd: extract dispatches to the topology,
-gameplay and endgame snapshot extractors. All three use helpers on the dispatcher
-(e.g. nested_array and append_cell). The cycle is inside Diagnostics. It does
-not prove a live gameplay dependency by itself. If approved, first move only
-the helpers used by multiple extractors into a diagnostics-local file, keep
-dispatch one way and compare complete snapshots for all three trace families.
-Reject the change if it changes values or leaves the cycle intact.
+The historical cycle was inside Diagnostics. The dispatcher selected topology,
+gameplay or endgame and each family called helpers on the dispatcher.
+
+The current dependency direction is dispatcher → family extractors → shared
+snapshot helpers. The dispatcher also uses the shared formatter for unknown
+trace types. Keep single-family operations private to that family. The graph
+test checks the dispatcher's entire reachable dependency graph for cycles.
+Preserve complete snapshot values for all three families when moving helpers.
 
 The more important boundary is composition. Both scenes instance
 trace_replay.tscn and select product_id. The scene binds TraceReplayApp,
@@ -45,18 +46,23 @@ and 1510 passes that bridge into practice_explorer. The live cockpit also
 imports replay_visuals. Static reachability does not imply player access.
 Keep test_game_replay_demos_retired and ordinary entry as separate controls.
 
-### Proposed dependency matrix
+### Approved Game and Designer dependency matrix
 
 Rows list allowed outgoing production dependencies after separation. Self-use
-within each domain is implicit. This is a review proposal, not a new gate.
+within each domain is implicit. The bootstrap reachability test enforces the Game to Designer boundary. Other rows describe target ownership.
 
-| Current responsibility and consumers | Proposed owner | Allowed outgoing dependencies and reason |
+| Current responsibility and consumers | Owner | Allowed outgoing dependencies and reason |
 |---|---|---|
-| Game bootstrap instantiates trace scene with Game ID | Game composition | Gameplay, Explorer and verified neutral runtime for ordinary play and practice. No trace selection or playback |
-| Designer bootstrap instantiates the same scene with Designer ID | Designer composition | Complete Game runtime including Gameplay and Explorer, plus customization and optional Diagnostics for evaluations and Replay Demos |
+| Game bootstrap owns the playable scene | Game composition | Gameplay, Explorer and verified neutral runtime for ordinary play and practice. No trace selection or playback |
+| Designer bootstrap inherits Game and specializes its controller | Designer composition | Complete Game runtime including Gameplay and Explorer, plus customization and optional Diagnostics for evaluations and Replay Demos |
+| Standard settings and saved profiles | Configuration | Validated data and persistence. Game reads supported presets independently of the editor |
+| Gameplay simulation | Engine | Authorized native and data contracts. No Designer or renderer dependencies |
+| Designer panel host | Designer | Attach tools to the Game surface. Reserve dock space without overriding cockpit layout, camera or live feedback |
 | App live input, progression, live bridge and cockpit controls | Gameplay | Neutral runtime and authorized gameplay APIs. Separate HUD signals from trace selection |
 | Practice explorer, surface charts and probe controls | Explorer | Neutral presentation and authorized topology APIs. Keep probe and physical transport rules distinct |
-| Design configuration and profile editing used by Designer | Designer | Neutral profile data and authorized setup APIs. Delegate replay launch to composition |
+| Design configuration and profile editing used by Designer | Designer | Read, validate, apply and reset through configuration and runtime APIs. No direct engine internals. Delegate replay launch to composition |
+| Live diagnostics panel | Shared presentation | Snapshot data and shell state. No trace reader or playback requirement |
+| Optional replay controller and browser | Replay composition | Extend Game and consume trace readers. No Designer imports |
 | Trace document, playback, extractors and toolbar used by replay | Diagnostics | Neutral rendering and versioned trace readers. No dependency on live controllers |
 | replay_visuals used by live cockpit, Explorer charts and playback state | Review per symbol | Only demonstrably neutral pieces with two actual domains may enter shared runtime. Retain mode-specific defaults with their consumer |
 | Native bridge used by live play and practice | Existing adapter | Narrow authorized native APIs only. Preserve Python reference ownership until explicit transfer |
@@ -65,8 +71,7 @@ within each domain is implicit. This is a review proposal, not a new gate.
 
 Game-first revision: Designer consumes the same playable implementation.
 Game must be able to run without constructing editor or laboratory objects.
-This construction boundary leaves static script preloads and mixed replay
-responsibilities in place. The graph above is the historical C1 observation.
+Game must have no direct or transitive dependency on Designer scripts, including laboratory and export tooling. Designer may use diagnostics and replay. Game loads configuration and live diagnostics independently. Designer adds the optional replay controller and browser through inheritance. The graph above is the historical C1 observation.
 See the live presentation designer contract for configuration ownership.
 
 Retain current semantic ownership under docs/architecture/authority_map.md,

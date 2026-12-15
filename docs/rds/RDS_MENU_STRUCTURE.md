@@ -927,9 +927,9 @@ row would wrap that row and squeeze the guided Live 4D board (Stage 56G), just
 as the taller action-button style would cost the 3D board its Stage 58B
 allocation. Each press steps to the next preset
 below the current value — Solid 100%, Standard 75%, See-through 50%, Ghostly
-35% — and wraps from the least opaque back to Solid. `7` / `8` make locked
+35%, Faint 20% — and wraps from the least opaque back to Solid. `7` / `8` make locked
 cells more / less see-through by the registry step (5%), stopping at the
-registry range (35–100%); they work in every live mode, also while paused or
+registry range (20–100%); they work in every live mode, also while paused or
 after game over. Presets and the button label live in
 `godot/Tet4D.Godot/config/in_game_display_controls.json`; the range and step
 come from the setting's registry spec, so the in-game control and the Settings

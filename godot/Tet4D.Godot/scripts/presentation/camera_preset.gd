@@ -21,6 +21,23 @@ const PRESETS := {
 }
 
 
+static func outer_pitch_limit_rad() -> float:
+	return ProjectSettings.get_setting("tet4d/camera/outer_pitch_limit_rad")
+
+
+static func clamp_outer_pitch(pitch: float) -> float:
+	var limit := outer_pitch_limit_rad()
+	return clampf(pitch, -limit, limit)
+
+
+static func indicator_pick_radius_ratio() -> float:
+	return ProjectSettings.get_setting("tet4d/camera/indicator_pick_radius_ratio")
+
+
+static func preferred_view_max_bytes() -> int:
+	return ProjectSettings.get_setting("tet4d/camera/preferred_view_max_bytes")
+
+
 static func ids() -> Array:
 	return [ISO, FRONT, SIDE, BACK, TOP, OPPOSITE_ISO]
 

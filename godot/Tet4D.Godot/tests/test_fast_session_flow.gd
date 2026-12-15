@@ -30,6 +30,17 @@ func run() -> Array:
 	for mode in [TraceReplayAppScript.MODE_LIVE_2D, TraceReplayAppScript.MODE_LIVE_3D, TraceReplayAppScript.MODE_LIVE_4D]:
 		await _assert_restart_seed_policy(failures, app, mode)
 		await _assert_game_over_banner(failures, app, mode)
+	_assert_frame_slider_resize_is_silent(failures, app)
+	root.queue_free()
+	await tree.process_frame
+
+	# A retained replay document exists only with the optional viewer installed.
+	root = preload("res://tests/fixtures/replay_game.tscn").instantiate() as Control
+	tree.root.add_child(root)
+	for _frame in range(4):
+		await tree.process_frame
+	app = root.get_node("App")
+	for mode in [TraceReplayAppScript.MODE_LIVE_2D, TraceReplayAppScript.MODE_LIVE_3D, TraceReplayAppScript.MODE_LIVE_4D]:
 		for random_mode in [GameSetupSpecScript.RANDOM_MODE_FIXED_SEED, GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM]:
 			await _assert_restart_keeps_live_board_after_replay(failures, app, mode, random_mode)
 	_assert_frame_slider_resize_is_silent(failures, app)

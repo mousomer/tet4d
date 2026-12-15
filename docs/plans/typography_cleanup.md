@@ -196,3 +196,22 @@ fingerprint multiplicities at the two locked sizes (one new preference and its
 normal Designer controls). Face, glyphs, themes, fingerprint keys and rendered
 font sizes are unchanged; no blanket re-baseline or typography redesign is
 included. The normal lock must pass after this narrow structural update.
+
+### Shared cockpit
+
+The single-cockpit change replaces Designer's legacy controls with Game's
+live and Explorer controls. The screen fingerprints include the Designer
+toolbar at the existing shell chrome size. Transient hover tooltips depend
+on pointer timing and are excluded from static screen captures. The font,
+theme, glyph, menu and setup baselines remain unchanged.
+
+The P1 workspace adds one task selector and three history buttons to the
+open Designer at both locked sizes. They use the existing 18 px shell
+style. The remaining screen and type fingerprints are unchanged.
+
+### Full controls Help
+
+The additional Play instructions and Explore 2D and 3D cards change only
+the Help text inventory at 1280×720 and 1280×800. The measured counts per
+size add two titles, two descriptions, four notes, thirteen headers and
+57 pairs of key and action labels. No type size, role, face or glyph changes.

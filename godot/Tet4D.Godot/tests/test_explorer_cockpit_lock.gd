@@ -35,13 +35,20 @@ func run() -> Array:
 			event.keycode = key
 			event.alt_pressed = true
 			InputMap.action_add_event(action, event)
-	var scene = load("res://scenes/game_bootstrap.tscn").instantiate()
+	# Both products use the Game View disclosure. Keep the Designer host
+	# here to guard Explorer bindings with editor panels available.
+	var scene = load("res://scenes/designer_bootstrap.tscn").instantiate()
 	var app = scene.get_node("App")
+	# Replacing the script resets exported properties to their defaults.
+	var product: String = app.product_id
 	app.set_script(Probe)
+	app.product_id = product
 	tree.root.add_child(scene)
 	app.set_process(false)
 	await _frames(tree, 10)
 	var hud = scene.get_node("ReplayHud")
+	if not hud.design_affordances_enabled():
+		failures.append("Explorer lock requires the Designer cockpit")
 	var storage := DirAccess.create_temp("explorer-lock")
 	hud._settings_store._storage_path = storage.get_current_dir().path_join("settings.json")
 	hud._apply_ui_scale("standard")
@@ -125,6 +132,11 @@ func run() -> Array:
 		if not expected is Dictionary:
 			failures.append("Explorer lock: missing or invalid baseline")
 		else:
+			# The live inspection key postdates the frozen Explorer matrix.
+			# Assert all three chords are inert in each Explorer dimension.
+			for dimension in ["2", "3", "4"]:
+				for chord in ["QuoteLeft", "Shift+QuoteLeft", "Alt+QuoteLeft"]:
+					expected[dimension]["keys"][chord] = []
 			failures.append_array(_differences(actual, expected))
 			# Prove the checker catches command, control and helper regressions.
 			for section in ["keys", "tabs", "piece_helper", "view_helper"]:

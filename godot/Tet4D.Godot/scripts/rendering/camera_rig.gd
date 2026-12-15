@@ -266,7 +266,7 @@ func clear_presentation_state() -> void:
 func orbit(delta: Vector2) -> void:
 	var orbit_delta := camera_orbit_delta(delta, orbit_sensitivity, _sensitivity_factor, _invert_y)
 	_target_yaw += orbit_delta.x
-	_target_pitch = clampf(_target_pitch + orbit_delta.y, -1.2, 1.2)
+	_target_pitch = CameraPresetScript.clamp_outer_pitch(_target_pitch + orbit_delta.y)
 	_mark_manual_view("manual")
 
 
@@ -317,7 +317,7 @@ func nudge_yaw(delta_radians: float) -> void:
 
 func nudge_pitch(delta_radians: float) -> void:
 	var vertical_direction := -1.0 if _invert_y else 1.0
-	_target_pitch = clampf(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction, -1.2, 1.2)
+	_target_pitch = CameraPresetScript.clamp_outer_pitch(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction)
 	_current_pitch = _target_pitch
 	_mark_manual_view("manual")
 	_update_camera()
@@ -366,8 +366,55 @@ func pan_screen(delta: Vector2) -> void:
 	_update_camera()
 
 
+const INDICATOR_VIEWS := {
+	"Horizontal": CameraPresetScript.SIDE,
+	"Gravity": CameraPresetScript.TOP,
+	"Depth": CameraPresetScript.FRONT,
+}
+var _hovered_view := ""
+
+
+func indicator_view_at(pixel: Vector2) -> String:
+	if _orientation_gizmo == null or not _orientation_gizmo.is_visible_in_tree():
+		return ""
+	# Project the rendered nodes so re-slicing, reflection and zoom use the
+	# same transform as the visible arrows. Ignore empty space between axes.
+	var span := _camera.get_viewport().get_visible_rect().size.y * ORIENTATION_GIZMO_SCREEN_SCALE
+	var nearest := span * CameraPresetScript.indicator_pick_radius_ratio()
+	var result := ""
+	for slot in INDICATOR_VIEWS:
+		var arrow := _orientation_gizmo.get_node(slot + "Arrow") as Node3D
+		var label := _orientation_gizmo.get_node(slot + "Label") as Node3D
+		if not arrow.visible or not label.visible:
+			continue
+		var shaft := _orientation_gizmo.get_node(slot + "Axis") as Node3D
+		var start := project_world_point(shaft.global_position)
+		var text_point := project_world_point(label.global_position)
+		var closest := Geometry2D.get_closest_point_to_segment(pixel, start, text_point)
+		var distance := pixel.distance_to(closest)
+		if distance < nearest:
+			nearest = distance
+			result = INDICATOR_VIEWS[slot]
+	return result
+
+
+func highlight_indicator(view: String) -> void:
+	if _hovered_view == view or _orientation_gizmo == null:
+		return
+	_hovered_view = view
+	for slot in INDICATOR_VIEWS:
+		var label := _orientation_gizmo.get_node(slot + "Label") as Label3D
+		var highlighted: bool = INDICATOR_VIEWS[slot] == view
+		label.outline_modulate = Color.WHITE if highlighted else Color("10151b")
+		for suffix in ["Axis", "Arrow"]:
+			var mesh := _orientation_gizmo.get_node(slot + suffix) as MeshInstance3D
+			mesh.material_override.albedo_color = Color.WHITE if highlighted else label.modulate
+
+
 func set_orientation_gizmo_visible(visible: bool) -> void:
 	if _orientation_gizmo != null:
+		if not visible:
+			highlight_indicator("")
 		_orientation_gizmo.visible = visible
 		if visible:
 			_update_orientation_gizmo()
@@ -500,6 +547,32 @@ func set_presentation_preferences(sensitivity_factor: float, invert_y: bool, int
 	_sensitivity_factor = clampf(sensitivity_factor, 0.25, 2.0)
 	_invert_y = invert_y
 	_interpolation_scale = clampf(interpolation_scale, 0.0, 1.0)
+
+
+# Only camera-owned pose and framing travel with an inspection. Preferences
+# and the current control mapping remain owned by their normal producers.
+const INSPECTION_FIELDS := [
+	"_current_yaw", "_current_pitch", "_current_roll", "_current_focus", "_current_distance",
+	"_target_yaw", "_target_pitch", "_target_roll", "_target_focus", "_target_distance",
+	"_fit_focus", "_base_distance", "_base_orthographic_size", "_zoom_multiplier",
+	"_fit_horizontal_anchor", "_fit_content_width", "_fit_board_aspect", "_fit_span",
+	"_fit_height_limited", "_view_context", "_framing_status",
+]
+
+
+func capture_inspection_pose() -> Dictionary:
+	var pose := {"size": _camera.size}
+	for field in INSPECTION_FIELDS:
+		pose[field] = get(field)
+	return pose
+
+
+func restore_inspection_pose(pose: Dictionary) -> void:
+	for field in INSPECTION_FIELDS:
+		set(field, pose[field])
+	_camera.size = pose["size"]
+	_update_camera()
+	presented_orientation_changed.emit()
 
 
 func presentation_snapshot() -> Dictionary:
@@ -793,12 +866,12 @@ func _update_gizmo_axis(slot: String, label_text: String, direction: Vector3) ->
 	if shaft != null:
 		shaft.position = direction * 0.35
 		shaft.quaternion = _axis_quaternion(direction)
-		shaft.material_override = _gizmo_material(color)
+		shaft.material_override = _gizmo_material(Color.WHITE if INDICATOR_VIEWS[slot] == _hovered_view else color)
 		shaft.set_meta("signed_axis", label_text)
 	if arrow != null:
 		arrow.position = direction * 0.75
 		arrow.quaternion = _axis_quaternion(direction)
-		arrow.material_override = _gizmo_material(color)
+		arrow.material_override = _gizmo_material(Color.WHITE if INDICATOR_VIEWS[slot] == _hovered_view else color)
 		arrow.set_meta("signed_axis", label_text)
 	if label != null:
 		label.text = label_text

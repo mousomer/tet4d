@@ -8,6 +8,7 @@ PROJECT = Path(__file__).resolve().parents[1] / "godot" / "Tet4D.Godot"
 # Consume strings and comments before matching names inside them.
 TOKEN = re.compile(
     r"""\#[^\n]*|(?P<string>"{3}.*?"{3}|'{3}.*?'{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')"""
+    r"""|\bextends\s+(?P<delimiter>["'])(?P<base>[^"'\n]+)(?P=delimiter)"""
     r"""|(?P<load>\b(?:preload|load)\s*\(\s*)(?:(?P<quote>["'])(?P<path>res://[^"'\n]+)(?P=quote)\s*\))?"""
     r"|(?P<name>\b[A-Za-z_]\w*)",
     re.DOTALL,
@@ -36,7 +37,18 @@ def references(project: Path) -> Iterator[tuple[str, int, str, str]]:
         for token in TOKEN.finditer(code):
             line += code.count("\n", offset, token.start())
             offset = token.start()
-            if token["load"]:
+            if base := token["base"]:
+                target = (
+                    base.removeprefix("res://")
+                    if base.startswith("res://")
+                    else (project / source)
+                    .parent.joinpath(base)
+                    .resolve()
+                    .relative_to(project.resolve())
+                    .as_posix()
+                )
+                yield source, line, "extends", target
+            elif token["load"]:
                 path = token["path"]
                 kind = token["load"].split("(")[0].strip() if path else "unresolved"
                 yield source, line, kind, path.removeprefix("res://") if path else "?"

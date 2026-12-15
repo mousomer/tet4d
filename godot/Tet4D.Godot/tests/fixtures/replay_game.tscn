@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game_bootstrap.tscn" id="1_game"]
+[ext_resource type="Script" path="res://scripts/app/replay_viewer_app.gd" id="2_app"]
+[ext_resource type="Script" path="res://scripts/ui/replay_viewer_hud.gd" id="3_hud"]
+
+[node name="ReplayTransitionFixture" instance=ExtResource("1_game")]
+
+[node name="App" parent="." index="0"]
+script = ExtResource("2_app")
+
+[node name="ReplayHud" parent="." index="1"]
+script = ExtResource("3_hud")

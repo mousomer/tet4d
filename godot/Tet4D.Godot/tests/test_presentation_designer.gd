@@ -198,8 +198,8 @@ func _test_live_app_integration() -> Array:
 		or not _rect_contains_rect(piece_module_rect, hud._piece_control_strip.get_global_rect())
 	):
 		failures.append("NEXT, HOLD, and primary piece controls must remain simultaneously present while the full Designer is open")
-	if hud._live_cockpit.designer_panels().size() != 4 or hud._right_scroll.is_visible_in_tree():
-		failures.append("shared live guidance must remain reachable in detached panels while the legacy inspector stays retired")
+	if hud._panel_host.session.active() or hud._right_scroll.is_visible_in_tree():
+		failures.append("opening properties must preserve the game cockpit without detached panels")
 
 	var full_owned_hash := str(app._live_bridge.live_state_hash(2))
 	var blocked_drop := InputEventAction.new()

@@ -87,8 +87,9 @@ persistence, reset, focus, and semantic whitelist coverage.
 - Save timing: validated save-on-change; unchanged values do not write.
 - Settings dropdowns accept reselection. Choosing the saved option reapplies it
   to the current presentation after an unsaved Apply Live preview.
-- Save feedback: the Settings screen reports `Shell settings saved automatically.`
-  after a successful write; no separate Save button is required.
+- After a successful write, Game shows `Saved on this device`. The shared
+  store retains `Shell settings saved automatically.` for other surfaces.
+  Neither surface requires a separate Save button.
 - Replacement: use the bounded persistent-file helper shared only at the file-
   mechanics layer with named presentation-profile artifacts. Write and flush a
   sibling temporary file, check Godot's file error before installation, and
@@ -160,3 +161,46 @@ after returning from Live 2D, 3D, or 4D.
 - replay frame position, replay assets, schema, or trace state;
 - key rebinding, controller layouts, new accessibility modes, audio, or accounts;
 - Python configuration, migration bundles, C++ changes, Steam, or exports.
+
+## Game settings navigation
+
+The standalone Game uses a section rail beside a scrolling preference list.
+When the two columns cannot fit, a section picker replaces the rail. The
+current section, keyboard focus and values survive reflow. The first
+preference receives initial focus. Back and Escape return to the originating screen.
+Only Game preferences are listed. Replay controls stay in the viewer.
+Designer and Quick Settings keep their own navigation.
+
+Game reuses the registry, generated rows, store, signal dispatch and existing
+reset scopes. Board and piece controls share Visibility. Motion includes game-over motion.
+Background tuning stays with Designer. Diagnostics owns layout bounds.
+The two existing broad reset actions remain under Defaults.
+A section change never writes a setting. Every visible global Game preference
+belongs to exactly one section. Descriptions wrap and controls stack at
+narrow widths. The layout follows the active palette and text scale.
+
+This continues codex/designer-composition against codex/game-first to keep
+Game and Designer surfaces isolated within the shared cockpit work. Retire
+the branch after integration or withdrawal.
+
+### Game settings during play
+
+Opening Settings from the existing cockpit button suspends the session in
+place. It does not navigate through Main Menu. Back preserves orientation
+and the previous pause state. Reset View at the top returns to play through
+the canonical camera action. It is unavailable without an originating view.
+A camera preference reset changes sensitivity and inversion only.
+
+Controls edits the existing Game Setup translation and rotation reference
+frames independently in 3D and 4D. Reset Controls restores relative mapping
+for both modes. Keep these preferences in the validated setup store. Do not
+replace the board, seed, speed or progression to change controls. Keyboard
+rebinding remains outside this surface. No new cockpit controls are required.
+
+### Preferred view storage
+
+Game stores one user://preferred_view_Nd.json per dimension N (2, 3 or 4)
+using the shared replacement writer. Version 1 contains only version,
+dimension, yaw and pitch in radians. Reject mismatched versions or dimensions,
+non-numeric, non-finite or out-of-range angles. Pan, zoom, slice basis and
+game setup stay outside this record. Clear affects only the active slot.

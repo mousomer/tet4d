@@ -246,14 +246,14 @@ func _check_primary_surfaces(hud, mode: String, label: String) -> Array:
 	# reachable by scrolling, which is the accepted constrained-size tradeoff;
 	# a module outside the row host would be genuinely lost.
 	var rows_rect: Rect2 = (layout.get("live_cockpit", {}) as Dictionary).get("deck_rows_rect", deck)
-	var frames: Dictionary = hud._live_cockpit.designer_panels()
+	var frames: Dictionary = hud._panel_host.session.panels()
 	var floating := not frames.is_empty()
-	var split := mode == "live_4d" and str((layout.get("live_cockpit", {}) as Dictionary).get("deck_placement", "")) == "split"
-	var rail := mode in ["live_2d", "live_3d"]
+	var split := str((layout.get("live_cockpit", {}) as Dictionary).get("deck_placement", "")) == "split"
+	var rail: bool = hud._live_cockpit.deck_placement() == hud._live_cockpit.PLACEMENT_SIDE
 	if floating:
 		# The requested full Designer mode has free rectangles, not dock slots.
 		# Verify its geometry and scrolling, then retain shared content checks.
-		var host: Rect2 = hud._live_cockpit.designer_surface_rect()
+		var host: Rect2 = hud._panel_host.session.surface_rect()
 		if frames.size() != 4:
 			failures.append("Full Designer must expose all four cockpit panels")
 		for key in frames:
@@ -270,7 +270,7 @@ func _check_primary_surfaces(hud, mode: String, label: String) -> Array:
 			var side: Rect2 = (layout.get("live_cockpit", {}) as Dictionary).get("side_column_rect", Rect2())
 			if not layout.get("live_4d_deck_visible", false) or (strict_containment and (not _contains_rect(rows_rect, piece_module) or not _contains_rect(side, state_module))):
 				failures.append("%s %s must show the legend in the deck and NEXT/HOLD in the side column" % [label, mode])
-			if viewport.intersects(side) or not _precedes(state_module, view_module):
+			if viewport.intersects(side) or (hud._live_4d_view_module.is_visible_in_tree() and not _precedes(state_module, view_module)):
 				failures.append("%s %s side column must sit beside the board with NEXT/HOLD above VIEW" % [label, mode])
 		elif rail:
 			if not layout.get("live_4d_deck_visible", false) or (strict_containment and (not _contains_rect(rows_rect, piece_module) or not _contains_rect(rows_rect, state_module))):

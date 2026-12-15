@@ -2488,9 +2488,9 @@
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlTitle",
-						"Label",
-						""
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlToggle",
+						"Button",
+						"view_disclosure"
 					],
 					[
 						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups",
@@ -4520,9 +4520,9 @@
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlTitle",
-						"Label",
-						""
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlToggle",
+						"Button",
+						"view_disclosure"
 					],
 					[
 						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups",

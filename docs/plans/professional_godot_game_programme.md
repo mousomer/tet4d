@@ -5,7 +5,15 @@ Status: active
 Source of truth: this file for product priorities, phase sequencing, and
 completion gates  
 Supersedes: none  
-Last updated: 2026-11-14
+Last updated: 2026-12-15
+
+## Post-0.10.0 delivery checkpoint
+
+The [delivery manifest](post_010_delivery_manifest.json) sequences the
+Game-first integration and independent audio review. Use the
+[acceptance ledger](game_designer_acceptance.md) before selecting further
+Designer capabilities or a replacement cockpit. Record decisions in
+docs/BACKLOG.md. This checkpoint preserves the long-term programme below.
 
 ## 1. Purpose
 

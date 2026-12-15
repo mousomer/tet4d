@@ -3,14 +3,17 @@ extends RefCounted
 class_name TopologySnapshotExtractor
 
 
-static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictionary) -> void:
-	var before_probe := TraceSnapshotExtractor.nested_array(frame, ["before", "probe_coord"])
-	var after_probe := TraceSnapshotExtractor.nested_array(frame, ["after", "probe_coord"])
-	TraceSnapshotExtractor.append_marker(snapshot["probe_markers"], "probe_before", "Probe Before", before_probe)
-	TraceSnapshotExtractor.append_marker(snapshot["probe_markers"], "probe_after", "Probe After", after_probe)
+const Snapshot = preload("res://scripts/traces/snapshot_helpers.gd")
 
-	for moved_cell in TraceSnapshotExtractor.nested_array(frame, ["piece_transport", "moved_cells"]):
-		TraceSnapshotExtractor.append_cell(
+
+static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictionary) -> void:
+	var before_probe := _nested_array(frame, ["before", "probe_coord"])
+	var after_probe := _nested_array(frame, ["after", "probe_coord"])
+	Snapshot.append_marker(snapshot["probe_markers"], "probe_before", "Probe Before", before_probe)
+	Snapshot.append_marker(snapshot["probe_markers"], "probe_after", "Probe After", after_probe)
+
+	for moved_cell in _nested_array(frame, ["piece_transport", "moved_cells"]):
+		Snapshot.append_cell(
 			snapshot["active_cells"],
 			"Transport",
 			1,
@@ -18,30 +21,30 @@ static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictio
 			false
 		)
 
-	var traversal := TraceSnapshotExtractor.nested_dict(frame, ["probe_result", "traversal"])
+	var traversal := _nested_dict(frame, ["probe_result", "traversal"])
 	if not traversal.is_empty():
-		TraceSnapshotExtractor.append_marker(
+		Snapshot.append_marker(
 			snapshot["event_markers"],
 			"seam",
-			TraceSnapshotExtractor._summary_of(traversal),
+			Snapshot.summary_of(traversal),
 			after_probe if not after_probe.is_empty() else before_probe
 		)
-		snapshot["event_lines"].append(TraceSnapshotExtractor._summary_of(traversal))
+		snapshot["event_lines"].append(Snapshot.summary_of(traversal))
 
-	for cell_step in TraceSnapshotExtractor.nested_array(frame, ["piece_transport", "cell_steps"]):
+	for cell_step in _nested_array(frame, ["piece_transport", "cell_steps"]):
 		var cell_traversal_value: Variant = cell_step.get("traversal", {})
 		var cell_traversal: Dictionary = cell_traversal_value if cell_traversal_value is Dictionary else {}
 		if cell_traversal.is_empty():
 			continue
-		TraceSnapshotExtractor.append_marker(
+		Snapshot.append_marker(
 			snapshot["event_markers"],
 			"cell_step",
-			TraceSnapshotExtractor._summary_of(cell_traversal),
+			Snapshot.summary_of(cell_traversal),
 			cell_step.get("to", before_probe)
 		)
-		snapshot["event_lines"].append(TraceSnapshotExtractor._summary_of(cell_traversal))
+		snapshot["event_lines"].append(Snapshot.summary_of(cell_traversal))
 
-	snapshot["metadata_lines"] = TraceSnapshotExtractor.kv_lines(
+	snapshot["metadata_lines"] = Snapshot.kv_lines(
 		[
 			["mode", "Topology Replay"],
 			["case_id", document.case_id],
@@ -58,6 +61,16 @@ static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictio
 		for warning in diagnostics.get("warnings", []):
 			snapshot["diagnostics_lines"].append("warning: %s" % warning)
 		if snapshot["diagnostics_lines"].is_empty():
-			snapshot["diagnostics_lines"].append(TraceSnapshotExtractor._summary_of(diagnostics))
+			snapshot["diagnostics_lines"].append(Snapshot.summary_of(diagnostics))
 	else:
-		snapshot["diagnostics_lines"].append(TraceSnapshotExtractor._summary_of(diagnostics))
+		snapshot["diagnostics_lines"].append(Snapshot.summary_of(diagnostics))
+
+
+static func _nested_dict(source, path: Array) -> Dictionary:
+	var value = Snapshot.nested_value(source, path, {})
+	return value if value is Dictionary else {}
+
+
+static func _nested_array(source, path: Array) -> Array:
+	var value = Snapshot.nested_value(source, path, [])
+	return value if value is Array else []
