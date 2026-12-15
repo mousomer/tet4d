@@ -229,6 +229,7 @@ def test_godot_numeric_consumers_reject_inline_limits(tmp_path, monkeypatch):
     mutations = {
         "camera_rig.gd": "_target_pitch = clampf(angle, -2.0, 2.0)",
         "preferred_view_store.gd": "return absf(data.pitch) <= 2.0",
+        "camera_preset.gd": 'ISO: {"id": ISO, "label": "Iso", "yaw": 0.5585053606381855, "pitch": 0.0},',
         "test_live_board_visual_grammar.gd": (
             'if ReplayVisuals.presentation_parameter_minimum("settled_cells.opacity") != 0.4:'
         ),

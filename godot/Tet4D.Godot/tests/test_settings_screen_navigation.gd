@@ -3,12 +3,12 @@ extends RefCounted
 const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
 const ViewStore = preload("res://scripts/persistence/preferred_view_store.gd")
 const Replacement = preload("res://scripts/persistence/persistent_file_replacement.gd")
+const CameraTuningScript = preload("res://scripts/presentation/camera_tuning.gd")
 
 
 func _check_camera_limits(failures: Array) -> void:
-	var key := "tet4d/camera/outer_pitch_limit_rad"
-	var original = ProjectSettings.get_setting(key)
-	if typeof(original) != TYPE_FLOAT or original <= 0 or original >= PI / 2:
+	var original := CameraConfig.outer_pitch_limit_rad()
+	if not (original > 0 and original < PI / 2):
 		failures.append("outer pitch limit must be configured inside the vertical poles")
 		return
 	if not (0 < CameraConfig.indicator_pick_radius_ratio() and CameraConfig.indicator_pick_radius_ratio() <= 1):
@@ -16,7 +16,7 @@ func _check_camera_limits(failures: Array) -> void:
 	if CameraConfig.preferred_view_max_bytes() <= 0:
 		failures.append("preferred view byte budget must be positive")
 	var reduced: float = original / 2
-	ProjectSettings.set_setting(key, reduced)
+	_use_tuning("orbit", "outer_pitch_limit_rad", reduced)
 	var probe := CameraRig.new()
 	var camera := Camera3D.new()
 	camera.name = "Camera3D"
@@ -39,15 +39,13 @@ func _check_camera_limits(failures: Array) -> void:
 		if ViewStore.matches_camera_schema(data, 3):
 			failures.append("preferred views must follow a changed pitch limit")
 	probe.free()
-	ProjectSettings.set_setting(key, original)
+	CameraTuningScript.reload()
 
 
 # A save must fit the byte budget the reader enforces, or a successful save can
 # leave a file the next read rejects. Two yaw values with equal serialized
 # length let the test tell an untouched previous file from a replaced one.
 func _check_preferred_view_budget(failures: Array) -> void:
-	var key := "tet4d/camera/preferred_view_max_bytes"
-	var original = ProjectSettings.get_setting(key)
 	var store := ViewStore.new()
 	store.directory = "user://test_preferred_view_budget_%d" % OS.get_process_id()
 	var directory_absolute := ProjectSettings.globalize_path(store.directory)
@@ -65,20 +63,28 @@ func _check_preferred_view_budget(failures: Array) -> void:
 		failures.append("budget fixture needs two non-empty payloads of equal length: %s" % [lengths])
 	else:
 		var payload_bytes: int = lengths[0]
-		ProjectSettings.set_setting(key, payload_bytes)
+		_use_tuning("persistence", "preferred_view_max_bytes", payload_bytes)
 		if not store.save(dimension, first_yaw, pitch, true) or not is_equal_approx(float(store.read(dimension).get("yaw", NAN)), first_yaw):
 			failures.append("a preferred view exactly at the byte budget must save and read back")
-		ProjectSettings.set_setting(key, payload_bytes - 1)
+		_use_tuning("persistence", "preferred_view_max_bytes", payload_bytes - 1)
 		if store.save(dimension, second_yaw, pitch, true):
 			failures.append("a preferred view one byte over the budget must be rejected before writing")
-		ProjectSettings.set_setting(key, payload_bytes)
+		_use_tuning("persistence", "preferred_view_max_bytes", payload_bytes)
 		if not is_equal_approx(float(store.read(dimension).get("yaw", NAN)), first_yaw):
 			failures.append("a rejected oversized save must leave the previous preferred view intact")
 		if FileAccess.file_exists(store.path(dimension) + Replacement.TEMPORARY_SUFFIX):
 			failures.append("a rejected oversized save must not leave a temporary file")
-	ProjectSettings.set_setting(key, original)
+	CameraTuningScript.reload()
 	store.clear(dimension)
 	DirAccess.remove_absolute(directory_absolute)
+
+
+# Swaps in a copy of the shipped camera tuning with one value changed; callers
+# restore the shipped file with CameraTuningScript.reload().
+func _use_tuning(section: String, key: String, value) -> void:
+	var document := CameraTuningScript.shipped_document()
+	document[section][key] = value
+	CameraTuningScript.use_document(document)
 
 
 func run() -> Array:

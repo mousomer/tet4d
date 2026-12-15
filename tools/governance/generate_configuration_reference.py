@@ -80,7 +80,8 @@ def _config_targets() -> list[ConfigDocTarget]:
 
 
 # Config files outside config/ that the policy pack declares as canonical
-# tuning sources (godot_settings_externalization_contract.visual_tuning).
+# tuning sources (godot_settings_externalization_contract.visual_tuning and
+# .camera_tuning).
 def _contract_config_targets() -> list[ConfigDocTarget]:
     policy_path = CONFIG_ROOT / "project" / "policy_pack.json"
     if not policy_path.is_file():
@@ -88,11 +89,15 @@ def _contract_config_targets() -> list[ConfigDocTarget]:
     policy = _load_json(policy_path)
     governance = policy.get("governance", {}) if isinstance(policy, dict) else {}
     contract = governance.get("godot_settings_externalization_contract", {})
-    tuning = contract.get("visual_tuning", {}) if isinstance(contract, dict) else {}
-    config_path = tuning.get("config_path") if isinstance(tuning, dict) else None
-    if not isinstance(config_path, str) or not (PROJECT_ROOT / config_path).is_file():
+    if not isinstance(contract, dict):
         return []
-    return [ConfigDocTarget(rel_path=config_path, kind="json")]
+    targets: list[ConfigDocTarget] = []
+    for key in ("visual_tuning", "camera_tuning"):
+        tuning = contract.get(key, {})
+        config_path = tuning.get("config_path") if isinstance(tuning, dict) else None
+        if isinstance(config_path, str) and (PROJECT_ROOT / config_path).is_file():
+            targets.append(ConfigDocTarget(rel_path=config_path, kind="json"))
+    return targets
 
 
 def _json_kind(value: object) -> str:
@@ -243,8 +248,9 @@ def render_configuration_reference() -> str:
         "Coverage:",
         "- Includes source-controlled config assets under `config/`.",
         (
-            "- Includes the Godot visual tuning config declared by the policy "
-            "pack's `godot_settings_externalization_contract.visual_tuning`."
+            "- Includes the Godot visual and camera tuning configs declared by the "
+            "policy pack's `godot_settings_externalization_contract.visual_tuning` "
+            "and `.camera_tuning`."
         ),
         "- Workspace membership in `.governance/workspace.json` is outside this scope; `gov check` validates it.",
         (
