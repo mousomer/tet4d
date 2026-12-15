@@ -1,6 +1,13 @@
 # Gameplay-focused Concept C
 
-Role: proposal for Claude review · 14 December 2026
+Role: reference
+Status: active
+Source of truth: docs/BACKLOG.md
+Supersedes: none
+
+Submitted for Claude review on 14 December 2026. Track device evidence
+in the [acceptance ledger](game_designer_acceptance.md). Decide whether
+to accept the Faint floor independently of the VIEW widget comparison.
 Decision pending. The owner has already sent the concept for review. No runtime change or new default is authorized by this brief.
 
 ## Decision to review

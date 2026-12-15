@@ -1,5 +1,31 @@
 # Tet4D Open Work
 
+## Post-0.10.0 delivery · 15 December 2026
+
+Follow the [manifest](plans/post_010_delivery_manifest.json) and
+[delivery inventory](plans/audits/designer_session_closeout.md).
+Update both when dependencies or evidence change.
+
+- [x] TD-A baseline merged in #268.
+- [ ] P0 Integrate #269, then #270. Verify child bases and remaining diffs.
+- [x] P0 Diagnose #271 failed gates (unassigned macOS runner, not code) and
+  reconcile Claude's Faint candidate with the numeric policy (c3f36a10, 0c0b48fa).
+- [ ] P0 Confirm #271's fresh CI run and integrate it after #270.
+- [ ] P0 Review sidecars and retire eligible branches and worktrees under
+  the [cleanup plan](plans/cleanup_master_plan.md).
+- [ ] P1 Refresh and review independent audio draft #272.
+- [ ] P1 Record [Game and Designer acceptance](plans/game_designer_acceptance.md)
+  including Mac controls, camera, settings, presets, audio and baseline sheets.
+- [ ] P1 Obtain Claude's [Concept C review](plans/gameplay_focused_cockpit_c.md).
+  Decide on a prototype, test VIEW opacity widgets and retain A/B until a decision.
+- [ ] P2 Close remaining TD-B through TD-G evidence in the delivery inventory,
+  including scanner coverage, duplication, serialization, platform performance
+  and integrated baseline approval.
+
+## Numeric governance
+
+- Open shared harness enforcement and fleet evidence per [handoff](plans/harness_numeric_ownership_handoff.md). Tet4D covers camera limits and opacity propagation locally.
+
 ## AV9 acceptance and review
 
 - Owner sound/appearance acceptance remains open.
@@ -20,7 +46,7 @@
   then run paired trials before considering retrieval automation. Retain the
   E1 restore evidence and explicit named-ref recovery procedure.
 
-Updated: 2026-12-13
+Updated: 2026-12-15
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.
 
 - Owner playtest: confirm restored level progression and gravity acceleration

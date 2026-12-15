@@ -1,5 +1,10 @@
 # CURRENT_STATE (Restart Handoff)
 
+15 December 2026 — #268 merged. Resume #269 → #270 → #271. #271 now
+carries the numeric-ownership and Faint commits; confirm its fresh CI run. #272 is independent. See
+[delivery manifest](docs/plans/post_010_delivery_manifest.json) and
+[acceptance plan](docs/plans/game_designer_acceptance.md).
+
 Tet4D consumes distribution 1.8.4 / runtime 1.0.4. `gov op` provides
 profile-owned supervised completion with durable identity and budgets. The
 unchanged full verifier gates product acceptance. See `./gov explain
@@ -17,7 +22,7 @@ Designer extends Game for customization first and experiments second.
 The bootstrap test covers opt-in editor construction and seeded gameplay
 in 2D–4D. Designer inherits the Game scene and owns its HUD subclass, editor scripts and menu controls.
 Designer owns laboratory fingerprinting. Game retains live diagnostics. Optional viewer classes own replay. Trace extractors share helpers without calling the dispatcher. Designer hosts tools over the shared Game cockpit. P1 adds task navigation, detached setup drafts, combined local presets and edit history. Game Settings preserves the live session, groups visibility and edits saved control frames. Fit Board uses 9. Hold backtick for temporary inspection in 3D and 4D. In-game Camera & 4D settings manage one preferred orientation per dimension. Click the existing 3D/4D orientation arrows for Side, Top and Front. Help separates pause from temporary inspection and documents camera and Mac controls. Review interactive panel ergonomics
-under `docs/architecture/live_presentation_designer.md`. Resume with
+under `docs/architecture/live_presentation_designer.md`. Foundation evidence is in
 `docs/plans/audits/td_foundation.md`. Follow the approved C1 dependency matrix. B1 requires independent calibration before trials. E1 restored
 both named AV9 revisions and checked evidence copies.
 Master integrated design in #266. AV0–9 delivery history through #262 is

@@ -4,7 +4,32 @@ Role: ledger
 Status: active
 Source of truth: this file for broad structural cleanup sequencing
 Supersedes: none
-Last updated: 2026-04-20
+Last updated: 2026-12-15
+
+## Post-0.10.0 retirement ledger
+
+The 15 December inventory counted 27 checkouts including 14 locked. Counts
+include unrelated sessions. See the [stack](post_010_delivery_manifest.json).
+
+- Retired with approval and receipts preserved: settings-publication,
+  camera-publication and preferred-publication.
+- Check td-a after #268 and final-publication after preserving verification
+  evidence and confirming publication no longer needs it.
+- Retain td-foundation, game-first and designer-composition through #269,
+  #270 and #271 respectively, including dependent diff checks. Keep
+  audio-lifecycle through #272. Review the 274 pre-existing UID and import
+  sidecars separately. Keep them out of source commits pending review.
+- Audit audiovisual-legacy-audit and AV0 through AV6 for unique commits,
+  local files and retained evidence. Preserve Claude, learning and unrelated
+  checkouts.
+
+Compare each retained branch with its live counterpart separately from
+integration. Identify obsolete remote refs and preserve logs, receipts and
+recovery copies. Check processes, newest files including ignored files,
+recent session logs, branch reachability, open dependencies and locks
+before retirement. Treat activity within 24 hours as in use. Obtain specific
+confirmation for locked folders and follow AGENTS.md before any removal.
+Record actual removals separately from candidates.
 
 ## Purpose
 
