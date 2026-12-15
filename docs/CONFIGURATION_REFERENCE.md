@@ -2344,9 +2344,9 @@ Parameters:
 - `code_rules.loc_guidance.thresholds.refactor_only.tests`: `0` (`int`)
 - `code_rules.loc_guidance.thresholds.refactor_only.tools_scripts`: `0` (`int`)
 - `code_rules.magic_numbers.entrypoints[]`: array[`object`]
-- `code_rules.magic_numbers.entrypoints[].forbidden_regex[]`: array[`empty, string`]; examples: `"\\b999_?999_?999\\b"`, `"\\b0\\.85\\b"`
-- `code_rules.magic_numbers.entrypoints[].path`: varies (`string`); examples: `"src/tet4d/ui/pygame/launch/settings_hub_actions.py"`, `"src/tet4d/engine/runtime/settings_schema.py"`
-- `code_rules.magic_numbers.entrypoints[].required_all_tokens[]`: array[`string`]; examples: `"clamp_game_seed"`, `"clamp_overlay_transparency"`, `"clamp_lines_per_level"`
+- `code_rules.magic_numbers.entrypoints[].forbidden_regex[]`: array[`empty, string`]; examples: `"_target_pitch\\s*=\\s*clampf\\([^\\n]*,\\s*-?\\d"`, `"var nearest\\s*:?=\\s*span\\s*\\*\\s*[\\d.]"`, `"(?:absf\\(data\\.pitch\\)|file\\.get_length\\(\\))\\s*[<>]=?\\s*[\\d.]"`
+- `code_rules.magic_numbers.entrypoints[].path`: varies (`string`); examples: `"godot/Tet4D.Godot/scripts/rendering/camera_rig.gd"`, `"godot/Tet4D.Godot/scripts/persistence/preferred_view_store.gd"`, `"godot/Tet4D.Godot/tests/test_live_board_visual_grammar.gd"`
+- `code_rules.magic_numbers.entrypoints[].required_all_tokens[]`: array[`empty, string`]; examples: `"CameraPresetScript.clamp_outer_pitch("`, `"CameraPresetScript.indicator_pick_radius_ratio()"`, `"CameraConfig.outer_pitch_limit_rad()"`
 - `code_rules.magic_numbers.entrypoints[].severity`: varies (`string`); examples: `"error"`, `"warning"`
 - `code_rules.sanitation.entrypoints[]`: array[`object`]
 - `code_rules.sanitation.entrypoints[].path`: varies (`string`); examples: `"src/tet4d/ui/pygame/launch/settings_hub_actions.py"`, `"src/tet4d/ui/pygame/menu/keybindings_menu.py"`, `"src/tet4d/ui/pygame/launch/leaderboard_menu.py"`

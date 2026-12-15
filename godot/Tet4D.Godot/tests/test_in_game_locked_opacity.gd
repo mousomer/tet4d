@@ -6,6 +6,7 @@ extends RefCounted
 # gameplay state.
 
 const ControlsScript = preload("res://scripts/ui/settings/in_game_display_controls.gd")
+const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const RegistryScript = preload("res://scripts/ui/settings/settings_registry.gd")
 const Contract = preload("res://scripts/input/live_input_contract.gd")
 
@@ -44,6 +45,8 @@ func _test_shipped_config(failures: Array, registry) -> void:
 	var spec = registry.get_spec(SETTING_ID)
 	if controls.setting_id != SETTING_ID or controls.minimum != float(spec.data.min) or controls.maximum != float(spec.data.max) or controls.step != float(spec.data.step):
 		failures.append("range and step must come from the %s registry spec" % SETTING_ID)
+	if ReplayVisuals.presentation_parameter_default(SETTING_ID) != float(spec.data.default) or ReplayVisuals.presentation_parameter_minimum(SETTING_ID) != controls.minimum or ReplayVisuals.presentation_parameter_maximum(SETTING_ID) != controls.maximum:
+		failures.append("renderer opacity default and bounds must match the registry")
 	# The ladder walks down through every preset, then wraps to the top.
 	var value := float(controls.presets[0].value)
 	for index in range(1, controls.presets.size() + 1):
@@ -110,17 +113,22 @@ func _test_mode(failures: Array, tree: SceneTree, app, hud, mode_name: String) -
 	# Any extra footer height is taken from the board's accepted allocation.
 	if button.get_combined_minimum_size().y > hud._restart_game_button.get_combined_minimum_size().y:
 		failures.append("%s: the Cells button must be no taller than the footer's Restart Game button" % mode_name)
-	button.pressed.emit()
-	await _frames(tree, 2)
-	var expected := float(controls.presets[1].value)
-	_expect_everywhere(failures, app, hud, mode_name + " button", expected)
-	if button.text != controls.button_text(expected):
-		failures.append("%s: button label must read %s, got %s" % [mode_name, controls.button_text(expected), button.text])
-	# Keys work while paused: one step down, then hold 8 past the top.
+	for index in range(1, controls.presets.size() + 1):
+		button.pressed.emit()
+		await _frames(tree, 2)
+		var expected := float(controls.presets[index % controls.presets.size()].value)
+		_expect_everywhere(failures, app, hud, mode_name + " button %d" % index, expected)
+		if button.text != controls.button_text(expected):
+			failures.append("%s: button label must read %s, got %s" % [mode_name, controls.button_text(expected), button.text])
 	_press(app, KEY_7)
 	await _frames(tree, 2)
-	_expect_everywhere(failures, app, hud, mode_name + " key 7", expected - controls.step)
-	for press in range(roundi((controls.maximum - controls.minimum) / controls.step) + 2):
+	_expect_everywhere(failures, app, hud, mode_name + " key 7", controls.maximum - controls.step)
+	var beyond_range := ceili((controls.maximum - controls.minimum) / controls.step) + 1
+	for press in range(beyond_range):
+		_press(app, KEY_7)
+	await _frames(tree, 2)
+	_expect_everywhere(failures, app, hud, mode_name + " key 7 held", controls.minimum)
+	for press in range(beyond_range):
 		_press(app, KEY_8)
 	await _frames(tree, 2)
 	_expect_everywhere(failures, app, hud, mode_name + " key 8 held", controls.maximum)

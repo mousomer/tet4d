@@ -1,8 +1,49 @@
 extends RefCounted
 
+const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
+const ViewStore = preload("res://scripts/persistence/preferred_view_store.gd")
+
+
+func _check_camera_limits(failures: Array) -> void:
+	var key := "tet4d/camera/outer_pitch_limit_rad"
+	var original = ProjectSettings.get_setting(key)
+	if typeof(original) != TYPE_FLOAT or original <= 0 or original >= PI / 2:
+		failures.append("outer pitch limit must be configured inside the vertical poles")
+		return
+	if not (0 < CameraConfig.indicator_pick_radius_ratio() and CameraConfig.indicator_pick_radius_ratio() <= 1):
+		failures.append("indicator radius must be a positive fraction of its span")
+	if CameraConfig.preferred_view_max_bytes() <= 0:
+		failures.append("preferred view byte budget must be positive")
+	var reduced: float = original / 2
+	ProjectSettings.set_setting(key, reduced)
+	var probe := CameraRig.new()
+	var camera := Camera3D.new()
+	camera.name = "Camera3D"
+	probe.add_child(camera)
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(probe)
+	for sign_value in [-1, 1]:
+		probe._target_pitch = sign_value * original
+		probe.orbit(Vector2.ZERO)
+		if not is_equal_approx(probe._target_pitch, sign_value * reduced):
+			failures.append("orbit must follow a changed pitch limit")
+		probe._target_pitch = sign_value * original
+		probe.nudge_pitch(0.0)
+		if not is_equal_approx(probe._target_pitch, sign_value * reduced):
+			failures.append("keyboard pitch must follow a changed pitch limit")
+		var data := {"version": ViewStore.VERSION, "dimension": 3, "yaw": 0, "pitch": sign_value * reduced}
+		if not ViewStore.matches_camera_schema(data, 3):
+			failures.append("preferred views must accept the configured pitch boundary")
+		data.pitch = sign_value * original
+		if ViewStore.matches_camera_schema(data, 3):
+			failures.append("preferred views must follow a changed pitch limit")
+	probe.free()
+	ProjectSettings.set_setting(key, original)
+
 
 func run() -> Array:
 	var failures: Array = []
+	_check_camera_limits(failures)
 	var scene := load("res://scenes/trace_replay.tscn") as PackedScene
 	var tree := Engine.get_main_loop() as SceneTree
 	if scene == null or tree == null:
@@ -333,7 +374,7 @@ func _check_preferred_view(app, hud, panel, dimension: int, failures: Array) -> 
 	if dimension == 4:
 		app._set_live_4d_local_orientation(0.65, 1.0)
 	else:
-		rig.establish_outer_view(0.65, 1.2, 0.0, false)
+		rig.establish_outer_view(0.65, CameraConfig.outer_pitch_limit_rad(), 0.0, false)
 	hud._open_cockpit_screen("settings")
 	panel.select_section("Camera & 4D")
 	if not panel._preferred_group.is_visible_in_tree() or panel._recall_view.visible:

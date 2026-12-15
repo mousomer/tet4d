@@ -266,7 +266,7 @@ func clear_presentation_state() -> void:
 func orbit(delta: Vector2) -> void:
 	var orbit_delta := camera_orbit_delta(delta, orbit_sensitivity, _sensitivity_factor, _invert_y)
 	_target_yaw += orbit_delta.x
-	_target_pitch = clampf(_target_pitch + orbit_delta.y, -1.2, 1.2)
+	_target_pitch = CameraPresetScript.clamp_outer_pitch(_target_pitch + orbit_delta.y)
 	_mark_manual_view("manual")
 
 
@@ -317,7 +317,7 @@ func nudge_yaw(delta_radians: float) -> void:
 
 func nudge_pitch(delta_radians: float) -> void:
 	var vertical_direction := -1.0 if _invert_y else 1.0
-	_target_pitch = clampf(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction, -1.2, 1.2)
+	_target_pitch = CameraPresetScript.clamp_outer_pitch(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction)
 	_current_pitch = _target_pitch
 	_mark_manual_view("manual")
 	_update_camera()
@@ -380,7 +380,7 @@ func indicator_view_at(pixel: Vector2) -> String:
 	# Project the rendered nodes so re-slicing, reflection and zoom use the
 	# same transform as the visible arrows. Ignore empty space between axes.
 	var span := _camera.get_viewport().get_visible_rect().size.y * ORIENTATION_GIZMO_SCREEN_SCALE
-	var nearest := span * 0.30
+	var nearest := span * CameraPresetScript.indicator_pick_radius_ratio()
 	var result := ""
 	for slot in INDICATOR_VIEWS:
 		var arrow := _orientation_gizmo.get_node(slot + "Arrow") as Node3D

@@ -728,3 +728,11 @@ alongside input changes. Show pause/resume first. Give temporary inspection
 its own hold/release instructions and display the backtick glyph plus Mac
 key guidance. Do not promise a fixed physical location across layouts.
 These additions are confined to Help and do not change cockpit hints.
+
+## Camera numeric ownership
+
+The tet4d section of project.godot owns the outer orbit pitch limit in
+radians, orientation indicator pick radius as a fraction of span, and maximum
+preferred-view file size in bytes. CameraPreset exposes these values to
+input and persistence. Local 4D pitch retains its own asymmetric bounds.
+The shell settings registry owns locked-cell opacity bounds and default.

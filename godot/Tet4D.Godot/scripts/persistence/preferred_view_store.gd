@@ -2,6 +2,7 @@ extends RefCounted
 
 const Replacement = preload("res://scripts/persistence/persistent_file_replacement.gd")
 const LocalOrientation = preload("res://scripts/presentation/slice_local_orientation.gd")
+const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
 const VERSION := 1
 
 var directory := "user://"
@@ -19,7 +20,7 @@ func read(dimension: int) -> Dictionary:
 	if not exists(dimension):
 		return {}
 	var file := FileAccess.open(path(dimension), FileAccess.READ)
-	if file == null or file.get_length() > 1024:
+	if file == null or file.get_length() > CameraConfig.preferred_view_max_bytes():
 		return {}
 	var data = JSON.parse_string(file.get_as_text())
 	return data if matches_camera_schema(data, dimension) else {}
@@ -35,7 +36,7 @@ static func matches_camera_schema(data: Variant, dimension: int) -> bool:
 		return false
 	if dimension == 4:
 		return data.pitch >= LocalOrientation.NORMAL_GAMEPLAY_MIN_PITCH_RAD and data.pitch <= LocalOrientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
-	return absf(data.pitch) <= 1.2
+	return absf(data.pitch) <= CameraConfig.outer_pitch_limit_rad()
 
 
 func save(dimension: int, yaw: float, pitch: float, replace: bool) -> bool:
