@@ -302,10 +302,11 @@ It is a public symbol skim for navigation, not full API documentation, and it do
 - `src/tet4d/engine/core/rotation_kicks.py`: `normalize_kick_level_name(value, *, allowed_levels=..., default=...)`, `project_plane_offset(*, ndim, axis_a, axis_b, plane_offset)`, `kick_candidate_vectors(*, ndim, axis_a, axis_b, gravity_axis, plane_offsets)`, `resolve_kicked_candidate(rotated_piece, *, candidate_vectors, move_piece, ...)`, `resolve_kicked_piece_2d(rotated_piece, *, candidate_vectors, move_piece, ...)`, `resolve_kicked_piece_nd(rotated_piece, *, candidate_vectors, move_piece, ...)`, `resolve_rotated_piece(rotated_piece, *, ndim, axis_a, axis_b, ...)`, `resolve_and_commit_rotated_piece(rotated_piece, *, ndim, axis_a, axis_b, ...)`
 - `src/tet4d/engine/core/rules/board_rules.py`: `full_levels(dims, cells, gravity_axis)`, `clear_planes(dims, cells, gravity_axis)`
 - `src/tet4d/engine/core/rules/gravity_2d.py`: `apply_gravity_tick_2d(state)`
+- `src/tet4d/engine/core/rules/initial_speed.py`: `clamp_initial_speed(value)`
 - `src/tet4d/engine/core/rules/lifecycle.py`: `install_spawn_candidate(state, candidate, *, can_exist, before_install=...)`, `lock_and_respawn(state)`, `advance_or_lock_and_respawn(state, *, try_advance)`, `run_hard_drop(state, *, try_advance)`
 - `src/tet4d/engine/core/rules/locking.py`: `LockScoreResult`, `apply_lock_and_score(*, board, visible_piece_cells, color_id, ...)`
 - `src/tet4d/engine/core/rules/piece_placement.py`: `CandidatePiecePlacement`, `build_candidate_piece_placement(piece, cells)`, `validate_candidate_piece_placement(candidate, board_cells, *, ignore_cells=..., ...)`, `piece_placement_is_legal(piece, cells, board_cells, *, ignore_cells=..., ...)`, `commit_piece_placement(state, candidate, *, attribute=...)`, `commit_piece_if_legal(state, piece, cells, board_cells, ...)`
-- `src/tet4d/engine/core/rules/scoring.py`: `score_for_clear(cleared_count)`
+- `src/tet4d/engine/core/rules/scoring.py`: `score_for_clear(cleared_count)`, `awarded_score(raw_points, score_multiplier)`
 - `src/tet4d/engine/core/rules/state_queries.py`: `board_cells(state)`, `current_piece_cells(state, *, include_above=...)`, `is_game_over(state)`, `can_piece_exist_2d(state, piece, *, ignore_cells=...)`
 - `src/tet4d/engine/core/step/reducer.py`: `apply_action_2d(state, action)`, `step_2d(state, action)`, `step_nd(state)`
 - `src/tet4d/engine/gameplay/api.py`: `gravity_interval_ms_gameplay(speed_level, *, dimension)`, `map_overlay_cells_gameplay(*args, **kwargs)`, `topology_designer_profiles_runtime(dimension)`, `topology_designer_profile_label_runtime(dimension, index)`, `piece_set_2d_options_gameplay()`, `piece_set_2d_label_gameplay(piece_set_id)`, `piece_set_label_gameplay(piece_set_id)`, `piece_set_options_for_dimension_gameplay(dimension)`, `compute_speed_level_runtime(*args, **kwargs)`, `hud_analysis_lines_runtime(event)`, `piece_pose_legal_gameplay(state, piece, *, allow_self_overlap=...)`, `translated_piece_pose_legal_gameplay(state, delta, *, allow_self_overlap=...)`, ...
@@ -515,6 +516,7 @@ Match labels are shown inline as `(exact)`, `(prefix)`, or `(fallback)`.
 - `src/tet4d/engine/core/model/game_nd_views.py`: `tests/unit/engine/test_game_nd.py` (fallback)
 - `src/tet4d/engine/core/piece_transform.py`: `tests/unit/engine/test_piece_transform.py` (exact)
 - `src/tet4d/engine/core/rotation_kicks.py`: `tests/unit/engine/test_rotation_kicks.py` (exact)
+- `src/tet4d/engine/core/rules/initial_speed.py`: `tests/unit/engine/test_initial_speed_and_awards.py` (prefix)
 - `src/tet4d/engine/core/rules/lifecycle.py`: `tests/unit/engine/test_lifecycle_rules.py` (prefix)
 - `src/tet4d/engine/core/rules/piece_placement.py`: `tests/unit/engine/test_piece_placement.py` (exact)
 - `src/tet4d/engine/gameplay/challenge_mode.py`: `tests/unit/engine/test_challenge_mode.py` (exact)

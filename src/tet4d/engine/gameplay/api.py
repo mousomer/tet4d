@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..core.rules.initial_speed import clamp_initial_speed
 from ..runtime.runtime_config import (
     assist_bot_factor,
     assist_combined_bounds,
@@ -164,6 +165,10 @@ def runtime_collect_cleared_ghost_cells(*args: Any, **kwargs: Any) -> Any:
             continue
         ghost_cells.append((tuple(coord), color_for_cell(cell_id)))
     return tuple(ghost_cells)
+
+
+def clamp_initial_speed_gameplay(value: int) -> int:
+    return clamp_initial_speed(value)
 
 
 __all__ = [name for name in globals() if name.endswith(("_runtime", "_gameplay"))]

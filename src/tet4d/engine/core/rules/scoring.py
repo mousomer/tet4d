@@ -12,4 +12,9 @@ def score_for_clear(cleared_count: int) -> int:
     return table[4] + (cleared_count - 4) * 400
 
 
-__all__ = ["score_for_clear"]
+def awarded_score(raw_points: int, score_multiplier: float) -> int:
+    multiplier = max(0.1, float(score_multiplier))
+    return max(0, round(raw_points * multiplier))
+
+
+__all__ = ["awarded_score", "score_for_clear"]

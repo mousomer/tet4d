@@ -37,6 +37,7 @@ from tet4d.engine.runtime.score_analyzer import set_score_analyzer_logging_enabl
 from tet4d.engine.runtime.settings_schema import (
     ENDGAME_SPEED_PERCENT_STEP,
     clamp_lines_per_level,
+    normalize_windowed_size,
     sanitize_text,
 )
 from tet4d.engine.runtime.topology_cache import (
@@ -177,15 +178,15 @@ def _apply_unified_numeric_text_value(state: _UnifiedSettingsState) -> bool:
         _set_unified_status(state, "Invalid numeric input", is_error=True)
         return False
     if row_key == "display_width":
-        width = max(640, parsed)
         height = int(state.display_settings.windowed_size[1])
+        width = normalize_windowed_size((parsed, height))[0]
         state.display_settings = DisplaySettings(
             state.display_settings.fullscreen,
             (width, height),
         )
     elif row_key == "display_height":
         width = int(state.display_settings.windowed_size[0])
-        height = max(480, parsed)
+        height = normalize_windowed_size((width, parsed))[1]
         state.display_settings = DisplaySettings(
             state.display_settings.fullscreen,
             (width, height),
@@ -453,7 +454,7 @@ def _adjust_unified_display_row(
         width, height = state.display_settings.windowed_size
         state.display_settings = DisplaySettings(
             state.display_settings.fullscreen,
-            (max(640, width + delta_sign * 40), height),
+            (normalize_windowed_size((width + delta_sign * 40, height))[0], height),
         )
         _flash_row(state, row_key)
         return True
@@ -461,7 +462,7 @@ def _adjust_unified_display_row(
         width, height = state.display_settings.windowed_size
         state.display_settings = DisplaySettings(
             state.display_settings.fullscreen,
-            (width, max(480, height + delta_sign * 40)),
+            (width, normalize_windowed_size((width, height + delta_sign * 40))[1]),
         )
         _flash_row(state, row_key)
         return True

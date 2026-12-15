@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from functools import reduce
 from operator import mul
 
-from tet4d.engine.core.rules.scoring import score_for_clear
+from tet4d.engine.core.rules.scoring import awarded_score, score_for_clear
 from tet4d.engine.runtime.runtime_config import (
     clear_scoring_board_clear_bonus,
     clear_scoring_layer_size_weighting,
@@ -54,8 +54,7 @@ def score_with_clear_bonuses(
     raw_points += clear_scoring_multi_layer_bonus(cleared)
     if cleared > 0 and int(board_cell_count_after_clear) == 0:
         raw_points += clear_scoring_board_clear_bonus()
-    multiplier = max(0.1, float(score_multiplier))
-    awarded_points = max(0, round(raw_points * multiplier))
+    awarded_points = awarded_score(raw_points, score_multiplier)
     return raw_points, awarded_points
 
 

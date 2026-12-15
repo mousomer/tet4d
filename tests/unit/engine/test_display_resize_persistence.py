@@ -390,3 +390,57 @@ class RuntimeResizePersistenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_display_edit_round_trip(tmp_path, monkeypatch):
+    import json
+
+    from tet4d.engine.runtime import menu_settings_state as storage
+    from tet4d.ui.pygame.launch import settings_hub_actions as actions
+
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(storage, "STATE_FILE", path)
+    for size in [(600, 400), (640, 480), (800, 600), (610, 750), (920, 440)]:
+        expected = [max(640, size[0]), max(480, size[1])]
+        state = SimpleNamespace(display_settings=DisplaySettings(True, (900, 700)))
+        for key, value in zip(("display_width", "display_height"), size, strict=True):
+            state.text_mode_row_key = key
+            state.text_mode_buffer = str(value)
+            assert actions._apply_unified_numeric_text_value(state)
+        assert state.display_settings.windowed_size == tuple(expected)
+        assert state.display_settings.fullscreen
+        assert storage.save_display_settings(fullscreen=True, windowed_size=size)[0]
+        assert json.loads(path.read_text())["display"]["windowed_size"] == expected
+        assert (
+            storage.load_app_settings_payload()["display"]["windowed_size"] == expected
+        )
+        for axis, key in enumerate(("display_width", "display_height")):
+            assert actions._adjust_unified_display_row(state, key, -1)
+            expected[axis] = max((640, 480)[axis], expected[axis] - 40)
+            assert state.display_settings.windowed_size == tuple(expected)
+    state.display_settings = DisplaySettings(True, (500, 400))
+    state.text_mode_row_key = "display_width"
+    state.text_mode_buffer = "invalid"
+    assert not actions._apply_unified_numeric_text_value(state)
+    assert state.display_settings.windowed_size == (500, 400)
+    assert actions._adjust_unified_display_row(state, "display_width", 1)
+    assert state.display_settings.windowed_size == (640, 400)
+    assert storage.save_display_settings(windowed_size=("820", True))[0]
+    assert storage.load_app_settings_payload()["display"]["windowed_size"] == [820, 480]
+
+
+def test_display_storage_fallback():
+    from tet4d.engine.runtime import menu_settings_state as storage
+    from tet4d.engine.runtime import settings_sanitize, settings_schema
+
+    assert settings_schema.normalize_windowed_size(
+        (700, 500), min_width=800, min_height=600
+    ) == (800, 600)
+    for invalid in [(800, 700), [False, 700], [800], ["800", 700], None]:
+        payload = {"display": {"windowed_size": invalid}}
+        settings_sanitize._sanitize_display_section(
+            payload,
+            {"display": {"windowed_size": [917, 701]}},
+            defaults=storage._RUNTIME_DEFAULTS,
+        )
+        assert payload["display"]["windowed_size"] == [917, 701]

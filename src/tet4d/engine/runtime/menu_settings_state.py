@@ -42,6 +42,7 @@ from .settings_schema import (
     clamp_toggle_index,
     derive_runtime_setting_defaults,
     mode_key_for_dimension,
+    normalize_windowed_size,
 )
 
 STATE_DIR = state_dir_path()
@@ -251,8 +252,9 @@ def save_display_settings(
     if fullscreen is not None:
         updates["fullscreen"] = bool(fullscreen)
     if windowed_size is not None:
-        width = max(640, int(windowed_size[0]))
-        height = max(480, int(windowed_size[1]))
+        width, height = normalize_windowed_size(
+            (int(windowed_size[0]), int(windowed_size[1]))
+        )
         updates["windowed_size"] = [width, height]
     if overlay_transparency is not None:
         updates["overlay_transparency"] = clamp_overlay_transparency(
