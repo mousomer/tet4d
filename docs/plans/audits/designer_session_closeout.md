@@ -46,6 +46,10 @@ This snapshot grants no approval to merge, remove a checkout or change defaults.
    was ineligible for reuse. Published as c3f36a10 (numeric ownership, 11
    files), 0c0b48fa (Faint, 4 files) and this planning commit; generated
    `.uid`/`.import` files stay untracked. Verify the outgoing revision and CI.
+   Follow-up fixes from the numeric review: b4cddd5b splits the locked-opacity
+   invalid-config fixture into registry-derived range and order cases (the old
+   fixture passed with range validation deleted); 3339b912 makes preferred-view
+   saves enforce the reader's byte budget.
 5. Apply the retirement checks (`docs/plans/cleanup_master_plan.md`). Review 272
    independently. Complete device checks, review C and close remaining debt
    before deciding on a new baseline. Prioritizing integration over additional

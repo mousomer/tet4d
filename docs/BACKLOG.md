@@ -25,6 +25,9 @@ Update both when dependencies or evidence change.
 ## Numeric governance
 
 - Open shared harness enforcement and fleet evidence per [handoff](plans/harness_numeric_ownership_handoff.md). Tet4D covers camera limits and opacity propagation locally.
+- [x] Locked-opacity invalid-config cases derive from the registry spec and
+  test range and order separately (b4cddd5b).
+- [x] Preferred-view saves enforce the byte budget the reader applies (3339b912).
 
 ## AV9 acceptance and review
 
