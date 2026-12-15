@@ -1,3 +1,4 @@
+#include "tet4d_core/plain_game_setup.hpp"
 #include "tet4d_core/board_extent_contract.hpp"
 #include "tet4d_core/core_api.hpp"
 #include "tet4d_core/plain_2d.hpp"
@@ -623,6 +624,12 @@ void test_authoritative_hold_transition_2d() {
 } // namespace
 
 int main(int argc, char** argv) {
+    for (int level = 0; level <= 11; ++level) {
+        if (tet4d::core::is_valid_plain_speed(level) != (level >= 1 && level <= 10)) {
+            std::cerr << "Unexpected initial speed validity at " << level << '\n';
+            return EXIT_FAILURE;
+        }
+    }
     require(tet4d::core::compute_speed_level(1, 9, true, 10) == 1 &&
                 tet4d::core::compute_speed_level(1, 10, true, 10) == 2 &&
                 tet4d::core::compute_speed_level(4, 20, true, 10) == 6,

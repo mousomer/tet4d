@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from tet4d.engine.gameplay.api import (
+    clamp_initial_speed_gameplay,
     piece_set_2d_options_gameplay,
     piece_set_options_for_dimension_gameplay,
 )
@@ -415,7 +416,7 @@ def _set_explorer_board_dim(state: _TopologyLabState, axis: int, step: int) -> N
 def _set_explorer_speed_level(state: _TopologyLabState, step: int) -> None:
     settings = _ensure_play_settings(state)
     previous_signature = _preview_signature_for_state(state)
-    level = max(1, min(10, int(settings.speed_level) + int(step)))
+    level = clamp_initial_speed_gameplay(int(settings.speed_level) + int(step))
     replace_play_settings(
         state,
         ExplorerPlaygroundSettings(

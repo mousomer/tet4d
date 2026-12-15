@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import pygame
+import pytest
 
 from tet4d.engine.runtime.menu_config import menu_item_id, setup_fields_for_settings
 from tet4d.ui.pygame.frontend_nd_setup import GameSettingsND, _menu_value_text
@@ -584,3 +585,33 @@ class TestLauncherSettingsLayout(unittest.TestCase):
         )
         self.assertIs(out, screen)
         self.assertEqual(len(state.page_stack), 1)
+
+
+DURATION_KEYS = (
+    "rotation_animation_duration_ms_2d",
+    "rotation_animation_duration_ms_nd",
+    "translation_animation_duration_ms",
+)
+
+
+@pytest.mark.parametrize("key", DURATION_KEYS)
+def test_duration_slider_range(key):
+    from tet4d.engine.runtime import settings_schema as schema
+
+    state = SimpleNamespace(**dict.fromkeys(DURATION_KEYS, 0))
+    low, high = schema.ANIMATION_DURATION_MS_MIN, schema.ANIMATION_DURATION_MS_MAX
+    span = high - low
+    step = schema.ANIMATION_DURATION_MS_STEP
+    for index, expected in enumerate((0, 0.25, 0.5, 0.75, 1)):
+        setattr(state, key, low + index * span // 4)
+        assert launcher_settings._slider_fraction_for_row(state, key) == expected
+    for value, expected in (
+        (low - 1, 0),
+        (high + 1, 1),
+        (low + span // 2 + step, 0.5 + step / span),
+    ):
+        setattr(state, key, value)
+        assert launcher_settings._slider_fraction_for_row(state, key) == expected
+    with mock.patch.object(schema, "ANIMATION_DURATION_MS_MIN", low + span // 2):
+        setattr(state, key, low + 3 * span // 4)
+        assert launcher_settings._slider_fraction_for_row(state, key) == 0.5

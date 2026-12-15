@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from ..core.model import BoardND, Coord, GameConfigNDCoreView, GameStateNDCoreView
 from ..core.rng import RNG_MODE_FIXED_SEED, normalize_rng_mode
 from ..core.rotation_kicks import resolve_and_commit_rotated_piece
+from ..core.rules.initial_speed import MAX_INITIAL_SPEED, MIN_INITIAL_SPEED
 from ..core.rules.lifecycle import (
     advance_or_lock_and_respawn,
     install_spawn_candidate,
@@ -208,8 +209,8 @@ def _normalize_game_config_nd_scalars(config) -> None:
     config.speed_level = require_bounded_integral(
         config.speed_level,
         "speed_level",
-        minimum=1,
-        maximum=10,
+        minimum=MIN_INITIAL_SPEED,
+        maximum=MAX_INITIAL_SPEED,
     )
     config.random_cell_count = require_bounded_integral(
         config.random_cell_count,

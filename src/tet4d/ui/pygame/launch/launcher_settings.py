@@ -5,11 +5,8 @@ from typing import Any
 
 import pygame
 
+from tet4d.engine.runtime import settings_schema
 from tet4d.engine.runtime.menu_config import menu_item_id, settings_menu_id
-from tet4d.engine.runtime.settings_schema import (
-    ENDGAME_SPEED_PERCENT_MAX,
-    ENDGAME_SPEED_PERCENT_MIN,
-)
 from tet4d.ui.pygame.locked_cell_explosion.model import (
     EXPLOSION_COLLISION_ELASTICITY_MAX,
     EXPLOSION_COLLISION_ELASTICITY_MIN,
@@ -202,6 +199,11 @@ def _slider_fraction_for_row(
     return _explosion_slider_fraction(state, row_key)
 
 
+def _range_fraction(value: int, *, minimum: int, maximum: int) -> float:
+    span = max(1, maximum - minimum)
+    return min(1.0, max(0.0, (int(value) - minimum) / span))
+
+
 def _duration_slider_fraction(
     state: _UnifiedSettingsState, row_key: str
 ) -> float | None:
@@ -219,16 +221,16 @@ def _duration_slider_fraction(
     duration_value = duration_values.get(row_key)
     if duration_value is None:
         return None
-    return min(1.0, max(0.0, int(duration_value) / 300.0))
+    return _range_fraction(
+        duration_value,
+        minimum=settings_schema.ANIMATION_DURATION_MS_MIN,
+        maximum=settings_schema.ANIMATION_DURATION_MS_MAX,
+    )
 
 
 def _percent_slider_fraction(
     state: _UnifiedSettingsState, row_key: str
 ) -> float | None:
-    def _percent_fraction(value: int, *, minimum: int, maximum: int) -> float:
-        span = max(1, maximum - minimum)
-        return min(1.0, max(0.0, (int(value) - minimum) / span))
-
     percent_values = {
         "endgame_relic_speed_percent": int(state.endgame_relic_speed_percent),
         "endgame_shatter_speed_percent": int(state.endgame_shatter_speed_percent),
@@ -236,10 +238,10 @@ def _percent_slider_fraction(
     percent_value = percent_values.get(row_key)
     if percent_value is None:
         return None
-    return _percent_fraction(
+    return _range_fraction(
         percent_value,
-        minimum=ENDGAME_SPEED_PERCENT_MIN,
-        maximum=ENDGAME_SPEED_PERCENT_MAX,
+        minimum=settings_schema.ENDGAME_SPEED_PERCENT_MIN,
+        maximum=settings_schema.ENDGAME_SPEED_PERCENT_MAX,
     )
 
 

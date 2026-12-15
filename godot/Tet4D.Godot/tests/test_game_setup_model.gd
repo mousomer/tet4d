@@ -8,6 +8,21 @@ const Tet4DCoreBridgeScript = preload("res://scripts/native/tet4d_core_bridge.gd
 
 func run() -> Array:
 	var failures: Array = []
+	if GameSetupSpecScript.speed_levels() != range(1, 11):
+		failures.append("Initial speed options must be 1 through 10")
+	var probe = GameSetupModelScript.new()
+	for mode in GameSetupSpecScript.modes():
+		probe.set_mode(mode)
+		if probe.selected_speed_level() != 1:
+			failures.append("Missing speed should default to 1 in %s" % mode)
+		for invalid in [0, 11, true, 1.5, null]:
+			if probe.select_speed_level(invalid):
+				failures.append("Invalid speed accepted in %s" % mode)
+		for level in range(1, 11):
+			if not probe.select_speed_level(level) or probe.selected_speed_level() != level:
+				failures.append("Speed %d unavailable in %s" % [level, mode])
+		if not GameSetupSpecScript.is_valid_speed(5.0):
+			failures.append("Integral JSON numbers should remain valid")
 	var model = GameSetupModelScript.new()
 	for mode in GameSetupSpecScript.modes():
 		if not model.set_mode(mode):

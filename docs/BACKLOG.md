@@ -1,5 +1,11 @@
 # Tet4D Open Work
 
+## Bot planning budget
+
+Decide whether the editor (2–220 ms in steps of two) should offer every
+stored budget (integer ≥1 ms). Mode defaults vary. Preserve both contracts
+and planner timing pending a product decision.
+
 ## AV9 acceptance and review
 
 - Owner sound/appearance acceptance remains open.
