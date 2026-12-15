@@ -53,7 +53,7 @@ within each domain is implicit. This is a review proposal, not a new gate.
 | Current responsibility and consumers | Proposed owner | Allowed outgoing dependencies and reason |
 |---|---|---|
 | Game bootstrap instantiates trace scene with Game ID | Game composition | Gameplay, Explorer and verified neutral runtime for ordinary play and practice. No trace selection or playback |
-| Designer bootstrap instantiates the same scene with Designer ID | Designer composition | Designer, Explorer, Diagnostics and neutral runtime for authored views and Replay Demos |
+| Designer bootstrap instantiates the same scene with Designer ID | Designer composition | Complete Game runtime including Gameplay and Explorer, plus customization and optional Diagnostics for evaluations and Replay Demos |
 | App live input, progression, live bridge and cockpit controls | Gameplay | Neutral runtime and authorized gameplay APIs. Separate HUD signals from trace selection |
 | Practice explorer, surface charts and probe controls | Explorer | Neutral presentation and authorized topology APIs. Keep probe and physical transport rules distinct |
 | Design configuration and profile editing used by Designer | Designer | Neutral profile data and authorized setup APIs. Delegate replay launch to composition |
@@ -62,6 +62,12 @@ within each domain is implicit. This is a review proposal, not a new gate.
 | Native bridge used by live play and practice | Existing adapter | Narrow authorized native APIs only. Preserve Python reference ownership until explicit transfer |
 | Golden inputs reused by parity and diagnostics tests | Shared development | Versioned fixture data with generator, provenance and compatibility checks. Keep shipped replay data distinct |
 | Test runners and audit scripts | Tests and tools | May exercise owned APIs and development fixtures. No production imports from these consumers |
+
+Game-first revision: Designer consumes the same playable implementation.
+Game must be able to run without constructing editor or laboratory objects.
+This construction boundary leaves static script preloads and mixed replay
+responsibilities in place. The graph above is the historical C1 observation.
+See the live presentation designer contract for configuration ownership.
 
 Retain current semantic ownership under docs/architecture/authority_map.md,
 docs/ARCHITECTURE_CONTRACT.md and the transfer protocol. Native SConstruct
