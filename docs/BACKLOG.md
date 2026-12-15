@@ -10,9 +10,12 @@
 
 ## Post-0.10.0 technical debt
 
-- [ ] Owner review of the [TD-A audit and proposed sequence](plans/audits/post_010_technical_debt.md).
-  Decide on manual history trials, dependency mapping and recovery rehearsal
-  before implementation. Keep the product and governance boundaries unchanged.
+- [ ] Review the [proposed C1 matrix](plans/audits/td_foundation.md) before
+  enforcing boundaries or moving dependencies. Check the four-extractor cycle
+  separately from live input and replay composition.
+- [ ] Independently review B1 prompts and [TD-A scoring key](plans/audits/post_010_technical_debt.md),
+  then run paired trials before considering retrieval automation. Retain the
+  E1 restore evidence and explicit named-ref recovery procedure.
 
 Updated: 2026-12-13
 Scope: active work, explicit deferrals, and near-term acceptance boundaries.

@@ -10,8 +10,10 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-Post-0.10.0 TD-A is awaiting owner review. Start with
-`docs/plans/audits/post_010_technical_debt.md` before scheduling work.
+Post-0.10.0 implementation started from the TD-A audit. Resume with
+`docs/plans/audits/td_foundation.md`. Review the C1 dependency matrix before
+moving edges. B1 requires independent calibration before trials. E1 restored
+both named AV9 revisions and checked evidence copies.
 Master integrated design in #266. AV0–9 delivery history through #262 is
 preserved in Git and `docs/design/av9_recovery.md`. Earlier AV3–5 branch
 instructions at 6e790e4f are historical. Sound, appearance and other-device
