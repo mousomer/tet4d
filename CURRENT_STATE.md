@@ -10,27 +10,22 @@ This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Active Focus
-PR #252 merged into design at `27031f74`, recording approved A/B direction
-and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
-reviewed contract, fixtures and measured baseline. PR #254 merged into design
-as `27ae5fa2`, completing verified AV1 native receipt/app routing integration.
-PR #255 merged into design as `afb14b1e`, delivering AV2: cached config-driven PCM cues, bounded
-priority/rate policy and persisted Audio controls. Layer removal now targets
-bubble-wrap popping and endgame glass shattering per owner direction. Listening/platform acceptance
-and visual effects remain open. Master/learning and the main checkout unchanged.
+Post-0.10.0 TD-A is awaiting owner review. Start with
+`docs/plans/audits/post_010_technical_debt.md` before scheduling work.
+Master integrated design in #266. AV0–9 delivery history through #262 is
+preserved in Git and `docs/design/av9_recovery.md`. Earlier AV3–5 branch
+instructions at 6e790e4f are historical. Sound, appearance and other-device
+acceptance remain open.
 Individual legacy requirement reconciliation is complete in
 `docs/plans/audits/design_ab_legacy_requirements.md`; baseline sheet S1–S6
-and runtime/human acceptance remain pending. Only manifest integrity checks
-are requested for this documentation audit; no canonical/product gate claim.
+and applicable runtime/human acceptance remain pending.
 Level progression is restored independently on `design` and `master`.
 Learning remains educational-only, as requested. The native calculation follows the existing
 Python oracle; Godot consumes it for current-level HUD and cadence. Owner
 playtest remains open. Scope and contract: `docs/BACKLOG.md` and
 `docs/architecture/plain_game_setup_completion.md`.
 Outgoing verification and reusable evidence follow `docs/governance/VERIFICATION.md`.
-Master is integrated into design. Remaining shared Claude/Codex visual cleanup
-follows `docs/plans/visual_cleanup_completion.md`. Records mirror the board; integrated
-native lifecycle, serialization helpers and dimension-dispatched API are retained.
+Use `docs/plans/visual_cleanup_completion.md` for residual defects only.
 Design keeps Luminous and Concept A/B, direct cockpit launch and compact-window
 refinements. P4 remains opt-in experimental work pending owner playtest; Stage 59
 W-label identity and human visual acceptance remain open. Future Tron language
@@ -80,9 +75,8 @@ Designer text-size review and replay toolbar assessment remain separate; 58B sca
 Stage 58C.7 is owner-accepted with documented tradeoffs; see
 `docs/history/stage_58c_owner_acceptance_2026_11_02.md`. Stage 58D stays separate.
 The Stage 56H human playability checkpoint retains its task contract at
-`docs/tasks/live_4d_cockpit_convergence.md`; Stage 56I polish and the 190/200
-A/B decision remain separate. Governance distribution 1.4.0 / runtime 0.7.0 is active;
-its rollout and proof limits are recorded in
+`docs/tasks/live_4d_cockpit_convergence.md`. The A/B audit supersedes
+the 190/200 choice. Historical rollout limits are recorded in
 `docs/plans/all_repository_governance_rollout.md` and the private fleet audit.
 P1b/P1c/P6 continuation and separate comparison/blocking gates remain required.
 The implemented repair contract is recorded in
@@ -166,32 +160,3 @@ Tutorial wording drift guard:
 3. Recompute the migration coverage and size boundaries if the baseline moved.
 4. Run focused governance checks, generated-document checks, sanitation,
    `git diff --check`, and the full gate before completion.
-
-AV3 starts on `codex/av3-completion-geometry`, based on that merge. Claude released
-its claim and handed off owner-tuned bubble gains; commit `c5444ff4` carries them
-without changing Claude’s worktree. AV3 retains exact native completion geometry
-and projects it through existing signed basis mapping for later AV4/AV5 consumers.
-Branch target is design; master/learning/main remain untouched.
-Focused AV3 evidence: 987 geometry checks, 996 native/app checks and 144 audio
-checks passed in an isolated project. Canonical and exact outgoing verification
-remain required before publication. No AV4 animation or AV3 visual acceptance
-is claimed by this model-only slice.
-
-AV4 active on `codex/av4-sequential-popping`, stacked from AV3 head0712784e while
-PR256 remains unmerged. Exact-cell diagonal popping, held survivors, bounded
-wavefront audio and reduced-motion/lifecycle handling are in implementation.
-Configuration owns every timing/scale/brightness/pitch parameter. Master,
-learning, main and Claude worktrees remain unchanged; AV5 falling is deferred.
-AV4 focused/windowed acceptance passes: 4,376 pop checks (including real GPU
-instance transforms and AudioStreamPlayer wiring), 149 audio checks, 987 geometry
-checks and 996 native/app checks. Rendered fixtures and measured bounds are in
-`docs/design/av4_rendered_popping_evidence.md`. Canonical/outgoing checks precede
-stacked draft publication; PR256 integration and AV5 falling remain separate.
-
-AV5 active on `codex/av5-falling-cleanup`, stacked from AV4 head516872c3 while
-PR256/257 await integration. Native cleanup bonus defaults are generated from
-canonical tuning; fresh native core/build and38 reference checks pass. Survivor
-falling, native cleanup event and delayed celebration are implemented; rendered
-evidence is recorded in docs/reports/av5. Final canonical/outgoing gates precede
-stacked draft publication.
-Master/learning/main/Claude worktrees remain unchanged.
