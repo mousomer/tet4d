@@ -60,15 +60,43 @@ func _test_shipped_config(failures: Array, registry) -> void:
 		failures.append("one step down from the maximum must move by the registry step")
 
 
+# Each validation gets its own case, built from the registry spec, so a range
+# change cannot turn one rejection into another and still satisfy the test.
 func _test_invalid_config(failures: Array, registry) -> void:
+	var spec = registry.get_spec(SETTING_ID)
+	var minimum := float(spec.data.min)
+	var maximum := float(spec.data.max)
+	var step := float(spec.data.step)
+	if not (step > 0.0 and minimum < maximum):
+		failures.append("%s needs a positive step and a minimum below its maximum" % SETTING_ID)
+		return
 	var controls = ControlsScript.new()
-	controls.configure({"schema_version": 1, "locked_cell_opacity": {"setting_id": SETTING_ID, "button_label": "Cells", "presets": [
-		{"label": "Too clear", "value": 0.01}, {"label": "Low", "value": 0.4}, {"label": "Rising", "value": 0.9}]}}, registry)
-	if controls.failures.size() != 2:
-		failures.append("an out-of-range and an ascending preset must both be reported: %s" % [controls.failures])
-	controls.configure({"schema_version": 1, "locked_cell_opacity": {"setting_id": "display.grid_mode", "button_label": "Cells", "presets": []}}, registry)
+	# Range: a legal top preset, then one step below the minimum.
+	controls.configure(_config(SETTING_ID, [{"label": "Top", "value": maximum}, {"label": "Below range", "value": minimum - step}]), registry)
+	if controls.failures.size() != 1 or not "Below range" in str(controls.failures[0]) or not "outside" in str(controls.failures[0]):
+		failures.append("a preset below the registry minimum must be rejected by name: %s" % [controls.failures])
+	if _preset_values(controls) != [maximum]:
+		failures.append("only the in-range preset may remain after a range rejection: %s" % [controls.presets])
+	# Order: both values are legal, but the ladder must run downward.
+	controls.configure(_config(SETTING_ID, [{"label": "Bottom", "value": minimum}, {"label": "Top", "value": maximum}]), registry)
+	if controls.failures.size() != 1 or not "most to least opaque" in str(controls.failures[0]):
+		failures.append("an ascending preset must be rejected for its order: %s" % [controls.failures])
+	if _preset_values(controls) != [minimum]:
+		failures.append("only the first preset may remain after an order rejection: %s" % [controls.presets])
+	controls.configure(_config("display.grid_mode", []), registry)
 	if controls.is_usable():
 		failures.append("a non-float setting must leave the control unusable")
+
+
+func _config(setting_id: String, presets: Array) -> Dictionary:
+	return {"schema_version": ControlsScript.SUPPORTED_SCHEMA_VERSION, "locked_cell_opacity": {"setting_id": setting_id, "button_label": "Cells", "presets": presets}}
+
+
+func _preset_values(controls) -> Array:
+	var values: Array = []
+	for preset in controls.presets:
+		values.append(float(preset.value))
+	return values
 
 
 func _test_bindings(failures: Array) -> void:

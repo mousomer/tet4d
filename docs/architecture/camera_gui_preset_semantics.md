@@ -736,3 +736,6 @@ radians, orientation indicator pick radius as a fraction of span, and maximum
 preferred-view file size in bytes. CameraPreset exposes these values to
 input and persistence. Local 4D pitch retains its own asymmetric bounds.
 The shell settings registry owns locked-cell opacity bounds and default.
+The in-game Cells presets must lie inside that range and descend; the
+invalid-configuration tests derive their cases from the registry spec, so a
+range change cannot let one rejection stand in for another.
