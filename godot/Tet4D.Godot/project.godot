@@ -44,9 +44,3 @@ paths=["res://addons/tet4d_core/tet4d_core.gdextension"]
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
-
-[tet4d]
-
-camera/outer_pitch_limit_rad=1.2
-camera/indicator_pick_radius_ratio=0.3
-camera/preferred_view_max_bytes=1024

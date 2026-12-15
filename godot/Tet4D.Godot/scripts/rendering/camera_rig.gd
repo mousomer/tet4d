@@ -4,59 +4,81 @@ class_name CameraRig
 
 signal presented_orientation_changed
 
-const PYTHON_DISPLAY_YAW_RAD := 0.5585053606381855  # 32 degrees.
-const PYTHON_DISPLAY_PITCH_RAD := -0.4537856055185257  # -26 degrees.
-const LIVE_3D_DISPLAY_YAW_RAD := 0.5585053606381855  # 32 degrees.
-const LIVE_3D_DISPLAY_PITCH_RAD := 0.4537856055185257  # +26 degrees above the board.
-# The fitted gameplay mount sits 25 degrees past the board's far side. A fixed
-# outer rendered-world reflection preserves board-frame +X as screen-right
-# while board-frame +Z recedes into the scene.
-const LIVE_4D_DISPLAY_YAW_RAD := 3.5779249665883754  # 205 degrees.
-const LIVE_4D_DISPLAY_PITCH_RAD := 0.3490658503988659  # +20 degrees above the board.
+# Camera tuning lives in config/camera_tuning.json. These names keep the
+# existing call sites and are read once, when the script loads.
+const CameraTuningScript = preload("res://scripts/presentation/camera_tuning.gd")
+static var PYTHON_DISPLAY_YAW_RAD: float = CameraTuningScript.angle("views.replay.yaw_deg")
+static var PYTHON_DISPLAY_PITCH_RAD: float = CameraTuningScript.angle("views.replay.pitch_deg")
+# Live 3D opens on the Iso preset's angles.
+static var LIVE_3D_DISPLAY_YAW_RAD: float = CameraTuningScript.angle("views.iso.yaw_deg")
+static var LIVE_3D_DISPLAY_PITCH_RAD: float = CameraTuningScript.angle("views.iso.pitch_deg")
+# The fitted gameplay mount sits past the board's far side. A fixed outer
+# rendered-world reflection preserves board-frame +X as screen-right while
+# board-frame +Z recedes into the scene.
+static var LIVE_4D_DISPLAY_YAW_RAD: float = CameraTuningScript.angle("views.live_4d.yaw_deg")
+static var LIVE_4D_DISPLAY_PITCH_RAD: float = CameraTuningScript.angle("views.live_4d.pitch_deg")
 # Live 2D fits the board plus its spawn rows (see LIVE_2D_SPAWN_HEADROOM_ROWS),
 # so the margin is clearance only. At 1.32 a quarter of the board's height went
 # to empty space, on top of the shell already squeezing it.
-const LIVE_2D_FIT_MARGIN := 1.06
+static var LIVE_2D_FIT_MARGIN: float = CameraTuningScript.number("fit.live_2d_margin")
 # Rows above the board where a new piece appears before it enters.
-const LIVE_2D_SPAWN_HEADROOM_ROWS := 2.0
-# Live 3D fits board plus spawn rows; retain 4% clearance around that
+static var LIVE_2D_SPAWN_HEADROOM_ROWS: float = CameraTuningScript.number("fit.live_2d_spawn_headroom_rows")
+# Live 3D fits board plus spawn rows; keep a small clearance around that
 # complete silhouette after reclaiming cockpit space in Stage 58B.
-const LIVE_3D_FIT_MARGIN := 1.04
+static var LIVE_3D_FIT_MARGIN: float = CameraTuningScript.number("fit.live_3d_margin")
 # The authoritative collection bounds already include W-label and spawn
 # clearance. Add one modest projected safety margin without conservatively
 # padding those required attachments a second time.
-const LIVE_4D_FIT_MARGIN := 1.05
-const DEFAULT_ORTHOGRAPHIC_SIZE := 16.0
-const MIN_ORTHOGRAPHIC_SIZE := 2.0
-const MAX_ORTHOGRAPHIC_SIZE := 96.0
-const LIVE_4D_CAMERA_YAW_STEP_RAD := 0.08726646259971647  # 5 degrees.
-const LIVE_4D_MATRIX_SCROLL_STEP := 4.0
-const LIVE_4D_CAMERA_PITCH_STEP_RAD := 0.06981317007977318  # 4 degrees.
-const LIVE_4D_CAMERA_ROLL_STEP_RAD := 0.08726646259971647  # 5 degrees.
+static var LIVE_4D_FIT_MARGIN: float = CameraTuningScript.number("fit.live_4d_margin")
+static var DEFAULT_FIT_MARGIN: float = CameraTuningScript.number("fit.default_margin")
+static var MIN_FIT_HEIGHT: float = CameraTuningScript.number("fit.min_height")
+static var FALLBACK_ASPECT: float = CameraTuningScript.number("fit.fallback_aspect_width") / CameraTuningScript.number("fit.fallback_aspect_height")
+static var MIN_ASPECT: float = CameraTuningScript.number("fit.min_aspect")
+static var DEFAULT_ORTHOGRAPHIC_SIZE: float = CameraTuningScript.number("orthographic.initial_size")
+static var MIN_ORTHOGRAPHIC_SIZE: float = CameraTuningScript.number("orthographic.min_size")
+static var MAX_ORTHOGRAPHIC_SIZE: float = CameraTuningScript.number("orthographic.max_size")
+static var INITIAL_DISTANCE: float = CameraTuningScript.number("distance.initial")
+static var DISTANCE_PER_EXTENT: float = CameraTuningScript.number("distance.per_extent")
+static var DISTANCE_PADDING: float = CameraTuningScript.number("distance.padding")
+static var INTERPOLATION_RATE: float = CameraTuningScript.number("orbit.interpolation_rate")
+static var LIVE_4D_CAMERA_YAW_STEP_RAD: float = CameraTuningScript.angle("live_4d_steps.yaw_deg")
+static var LIVE_4D_MATRIX_SCROLL_STEP: float = CameraTuningScript.number("live_4d_steps.matrix_scroll")
+static var LIVE_4D_CAMERA_PITCH_STEP_RAD: float = CameraTuningScript.angle("live_4d_steps.pitch_deg")
+static var LIVE_4D_CAMERA_ROLL_STEP_RAD: float = CameraTuningScript.angle("live_4d_steps.roll_deg")
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const CameraPresetScript = preload("res://scripts/presentation/camera_preset.gd")
 const ControlFrameMappingScript = preload("res://scripts/presentation/control_frame_mapping.gd")
-const ORIENTATION_GIZMO_SCREEN_SCALE := 0.060
-const ORIENTATION_GIZMO_EDGE_OFFSET := 0.41
-const ORIENTATION_GIZMO_CAMERA_DEPTH := 2.0
+static var ORIENTATION_GIZMO_SCREEN_SCALE: float = CameraTuningScript.number("orientation_gizmo.screen_scale")
+static var ORIENTATION_GIZMO_EDGE_OFFSET: float = CameraTuningScript.number("orientation_gizmo.edge_offset")
+static var ORIENTATION_GIZMO_CAMERA_DEPTH: float = CameraTuningScript.number("orientation_gizmo.camera_depth")
+static var GIZMO_SHAFT_RADIUS: float = CameraTuningScript.number("orientation_gizmo.shaft_radius")
+static var GIZMO_SHAFT_LENGTH: float = CameraTuningScript.number("orientation_gizmo.shaft_length")
+static var GIZMO_SHAFT_OFFSET: float = CameraTuningScript.number("orientation_gizmo.shaft_offset")
+static var GIZMO_HEAD_RADIUS: float = CameraTuningScript.number("orientation_gizmo.head_radius")
+static var GIZMO_HEAD_LENGTH: float = CameraTuningScript.number("orientation_gizmo.head_length")
+static var GIZMO_HEAD_OFFSET: float = CameraTuningScript.number("orientation_gizmo.head_offset")
+static var GIZMO_LABEL_OFFSET: float = CameraTuningScript.number("orientation_gizmo.label_offset")
+static var GIZMO_LABEL_PIXEL_SIZE: float = CameraTuningScript.number("orientation_gizmo.label_pixel_size")
+static var GIZMO_LABEL_FONT_SIZE: int = CameraTuningScript.integer("orientation_gizmo.label_font_size")
+static var GIZMO_LABEL_OUTLINE_SIZE: int = CameraTuningScript.integer("orientation_gizmo.label_outline_size")
 
-@export var min_distance := 8.0
-@export var max_distance := 80.0
-@export var orbit_sensitivity := 0.01
-@export var zoom_sensitivity := 1.1
+var min_distance: float = CameraTuningScript.number("distance.min")
+var max_distance: float = CameraTuningScript.number("distance.max")
+var orbit_sensitivity: float = CameraTuningScript.number("orbit.sensitivity")
+var zoom_sensitivity: float = CameraTuningScript.number("zoom.sensitivity")
 
 var _target_focus := Vector3.ZERO
 var _current_focus := Vector3.ZERO
 var _fit_focus := Vector3.ZERO
-var _target_distance := 22.0
-var _current_distance := 22.0
+var _target_distance := INITIAL_DISTANCE
+var _current_distance := INITIAL_DISTANCE
 var _target_yaw := PYTHON_DISPLAY_YAW_RAD
 var _current_yaw := PYTHON_DISPLAY_YAW_RAD
 var _target_pitch := PYTHON_DISPLAY_PITCH_RAD
 var _current_pitch := PYTHON_DISPLAY_PITCH_RAD
 var _target_roll := 0.0
 var _current_roll := 0.0
-var _base_distance := 22.0
+var _base_distance := INITIAL_DISTANCE
 var _base_orthographic_size := DEFAULT_ORTHOGRAPHIC_SIZE
 var _zoom_multiplier := 1.0
 # 0 centres fitted content; 1 slides it toward the viewport's right edge when
@@ -76,7 +98,7 @@ var _fit_board_aspect := 0.0
 # Projected content span at the last fit, and whether its height set the fit.
 var _fit_span := Vector2.ZERO
 var _fit_height_limited := false
-const FIT_ANCHOR_CLEARANCE := 1.0
+static var FIT_ANCHOR_CLEARANCE: float = CameraTuningScript.number("fit.anchor_clearance")
 var _view_context := "replay view"
 var _framing_status := "initial"
 var _sensitivity_factor := 1.0
@@ -108,7 +130,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var yaw_before := _current_yaw
-	var t: float = 1.0 if _interpolation_scale <= 0.0 else clampf(delta * 8.0 * _interpolation_scale, 0.0, 1.0)
+	var t: float = 1.0 if _interpolation_scale <= 0.0 else clampf(delta * INTERPOLATION_RATE * _interpolation_scale, 0.0, 1.0)
 	_current_focus = _current_focus.lerp(_target_focus, t)
 	_current_distance = lerpf(_current_distance, _target_distance, t)
 	_current_yaw = lerpf(_current_yaw, _target_yaw, t)
@@ -138,7 +160,7 @@ func establish_outer_view(
 	_snap_orientation_to_targets()
 
 
-func fit_current_bounds(bounds: Dictionary, margin: float = 1.14, content_boxes: Array = []) -> void:
+func fit_current_bounds(bounds: Dictionary, margin: float = DEFAULT_FIT_MARGIN, content_boxes: Array = []) -> void:
 	if not bounds.get("ok", false):
 		return
 	# Owner decision: explicit Fit finishes the requested orbit before measuring.
@@ -152,12 +174,12 @@ func fit_current_bounds(bounds: Dictionary, margin: float = 1.14, content_boxes:
 	_fit_focus = _target_focus
 	_framing_status = "fit OK"
 	var max_extent := maxf(size.x, maxf(size.y, maxf(size.z, 1.0)))
-	_base_distance = clampf(max_extent * 1.45 + 6.0, min_distance, max_distance)
+	_base_distance = clampf(max_extent * DISTANCE_PER_EXTENT + DISTANCE_PADDING, min_distance, max_distance)
 	_zoom_multiplier = 1.0
 	_target_distance = _base_distance
 	_base_orthographic_size = maxf(
 		_projected_orthographic_size(min_pos, max_pos, _current_yaw, _current_pitch, margin, content_boxes),
-		4.0
+		MIN_FIT_HEIGHT
 	)
 	if _camera != null and _camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
 		_camera.size = _base_orthographic_size
@@ -167,7 +189,7 @@ func fit_current_bounds(bounds: Dictionary, margin: float = 1.14, content_boxes:
 	_fit_span = fit_span
 	# The size is the larger of the height and width needs; equal to the height
 	# need means nothing beside the board narrowed what it draws.
-	var height_need := maxf(_projected_span(min_pos, max_pos, _current_yaw, _current_pitch, content_boxes).y * margin, 4.0)
+	var height_need := maxf(_projected_span(min_pos, max_pos, _current_yaw, _current_pitch, content_boxes).y * margin, MIN_FIT_HEIGHT)
 	_fit_height_limited = _base_orthographic_size <= height_need * 1.0001
 	_snap_framing_to_targets()
 	# Finishing an orbit can cross a relative-control quadrant. Notify after all
@@ -233,9 +255,9 @@ func clear_presentation_state() -> void:
 	_target_focus = Vector3.ZERO
 	_current_focus = Vector3.ZERO
 	_fit_focus = Vector3.ZERO
-	_target_distance = 22.0
-	_current_distance = 22.0
-	_base_distance = 22.0
+	_target_distance = INITIAL_DISTANCE
+	_current_distance = INITIAL_DISTANCE
+	_base_distance = INITIAL_DISTANCE
 	_target_yaw = PYTHON_DISPLAY_YAW_RAD
 	_current_yaw = PYTHON_DISPLAY_YAW_RAD
 	_target_pitch = PYTHON_DISPLAY_PITCH_RAD
@@ -758,12 +780,12 @@ func _add_gizmo_axis(slot: String, label_text: String, direction: Vector3, color
 	var shaft := MeshInstance3D.new()
 	shaft.name = "%sAxis" % slot
 	var shaft_mesh := CylinderMesh.new()
-	shaft_mesh.top_radius = 0.035
-	shaft_mesh.bottom_radius = 0.035
-	shaft_mesh.height = 0.58
+	shaft_mesh.top_radius = GIZMO_SHAFT_RADIUS
+	shaft_mesh.bottom_radius = GIZMO_SHAFT_RADIUS
+	shaft_mesh.height = GIZMO_SHAFT_LENGTH
 	shaft.mesh = shaft_mesh
 	shaft.material_override = material
-	shaft.position = direction * 0.35
+	shaft.position = direction * GIZMO_SHAFT_OFFSET
 	shaft.quaternion = _axis_quaternion(direction)
 	_orientation_gizmo.add_child(shaft)
 
@@ -771,24 +793,24 @@ func _add_gizmo_axis(slot: String, label_text: String, direction: Vector3, color
 	arrow.name = "%sArrow" % slot
 	var arrow_mesh := CylinderMesh.new()
 	arrow_mesh.top_radius = 0.0
-	arrow_mesh.bottom_radius = 0.10
-	arrow_mesh.height = 0.22
+	arrow_mesh.bottom_radius = GIZMO_HEAD_RADIUS
+	arrow_mesh.height = GIZMO_HEAD_LENGTH
 	arrow.mesh = arrow_mesh
 	arrow.material_override = material
-	arrow.position = direction * 0.75
+	arrow.position = direction * GIZMO_HEAD_OFFSET
 	arrow.quaternion = _axis_quaternion(direction)
 	_orientation_gizmo.add_child(arrow)
 
 	var label := Label3D.new()
 	label.name = "%sLabel" % slot
 	label.text = label_text
-	label.font_size = 36
-	label.pixel_size = 0.006
+	label.font_size = GIZMO_LABEL_FONT_SIZE
+	label.pixel_size = GIZMO_LABEL_PIXEL_SIZE
 	label.modulate = color
 	label.outline_modulate = Color("10151b")
-	label.outline_size = 8
+	label.outline_size = GIZMO_LABEL_OUTLINE_SIZE
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position = direction * 1.02
+	label.position = direction * GIZMO_LABEL_OFFSET
 	_orientation_gizmo.add_child(label)
 
 
@@ -864,19 +886,19 @@ func _update_gizmo_axis(slot: String, label_text: String, direction: Vector3) ->
 		return
 	var color := ReplayVisuals.axis_color(label_text)
 	if shaft != null:
-		shaft.position = direction * 0.35
+		shaft.position = direction * GIZMO_SHAFT_OFFSET
 		shaft.quaternion = _axis_quaternion(direction)
 		shaft.material_override = _gizmo_material(Color.WHITE if INDICATOR_VIEWS[slot] == _hovered_view else color)
 		shaft.set_meta("signed_axis", label_text)
 	if arrow != null:
-		arrow.position = direction * 0.75
+		arrow.position = direction * GIZMO_HEAD_OFFSET
 		arrow.quaternion = _axis_quaternion(direction)
 		arrow.material_override = _gizmo_material(Color.WHITE if INDICATOR_VIEWS[slot] == _hovered_view else color)
 		arrow.set_meta("signed_axis", label_text)
 	if label != null:
 		label.text = label_text
 		label.modulate = color
-		label.position = direction * 1.02
+		label.position = direction * GIZMO_LABEL_OFFSET
 		label.set_meta("signed_axis", label_text)
 	_orientation_axis_snapshot[slot.to_lower()] = {
 		"signed_axis": label_text,
@@ -1020,8 +1042,8 @@ static func _fit_camera_basis(yaw: float, pitch: float, roll: float) -> Basis:
 func _viewport_aspect() -> float:
 	var viewport := _camera.get_viewport()
 	if viewport == null:
-		return 16.0 / 9.0
+		return FALLBACK_ASPECT
 	var rect := viewport.get_visible_rect()
 	if rect.size.y <= 0.0:
-		return 16.0 / 9.0
-	return maxf(rect.size.x / rect.size.y, 0.1)
+		return FALLBACK_ASPECT
+	return maxf(rect.size.x / rect.size.y, MIN_ASPECT)
