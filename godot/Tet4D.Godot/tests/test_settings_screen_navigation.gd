@@ -2,6 +2,7 @@ extends RefCounted
 
 const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
 const ViewStore = preload("res://scripts/persistence/preferred_view_store.gd")
+const Replacement = preload("res://scripts/persistence/persistent_file_replacement.gd")
 
 
 func _check_camera_limits(failures: Array) -> void:
@@ -41,9 +42,49 @@ func _check_camera_limits(failures: Array) -> void:
 	ProjectSettings.set_setting(key, original)
 
 
+# A save must fit the byte budget the reader enforces, or a successful save can
+# leave a file the next read rejects. Two yaw values with equal serialized
+# length let the test tell an untouched previous file from a replaced one.
+func _check_preferred_view_budget(failures: Array) -> void:
+	var key := "tet4d/camera/preferred_view_max_bytes"
+	var original = ProjectSettings.get_setting(key)
+	var store := ViewStore.new()
+	store.directory = "user://test_preferred_view_budget_%d" % OS.get_process_id()
+	var directory_absolute := ProjectSettings.globalize_path(store.directory)
+	DirAccess.make_dir_recursive_absolute(directory_absolute)
+	var dimension := 3
+	var pitch := 0.125
+	var first_yaw := 0.25
+	var second_yaw := 0.75
+	var lengths: Array = []
+	for yaw in [first_yaw, second_yaw]:
+		if not store.save(dimension, yaw, pitch, true):
+			failures.append("preferred view must save within the shipped byte budget")
+		lengths.append(FileAccess.get_file_as_bytes(store.path(dimension)).size())
+	if lengths[0] != lengths[1] or lengths[0] <= 0:
+		failures.append("budget fixture needs two non-empty payloads of equal length: %s" % [lengths])
+	else:
+		var payload_bytes: int = lengths[0]
+		ProjectSettings.set_setting(key, payload_bytes)
+		if not store.save(dimension, first_yaw, pitch, true) or not is_equal_approx(float(store.read(dimension).get("yaw", NAN)), first_yaw):
+			failures.append("a preferred view exactly at the byte budget must save and read back")
+		ProjectSettings.set_setting(key, payload_bytes - 1)
+		if store.save(dimension, second_yaw, pitch, true):
+			failures.append("a preferred view one byte over the budget must be rejected before writing")
+		ProjectSettings.set_setting(key, payload_bytes)
+		if not is_equal_approx(float(store.read(dimension).get("yaw", NAN)), first_yaw):
+			failures.append("a rejected oversized save must leave the previous preferred view intact")
+		if FileAccess.file_exists(store.path(dimension) + Replacement.TEMPORARY_SUFFIX):
+			failures.append("a rejected oversized save must not leave a temporary file")
+	ProjectSettings.set_setting(key, original)
+	store.clear(dimension)
+	DirAccess.remove_absolute(directory_absolute)
+
+
 func run() -> Array:
 	var failures: Array = []
 	_check_camera_limits(failures)
+	_check_preferred_view_budget(failures)
 	var scene := load("res://scenes/trace_replay.tscn") as PackedScene
 	var tree := Engine.get_main_loop() as SceneTree
 	if scene == null or tree == null:

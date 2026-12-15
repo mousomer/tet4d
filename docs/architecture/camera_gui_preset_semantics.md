@@ -739,3 +739,6 @@ The shell settings registry owns locked-cell opacity bounds and default.
 The in-game Cells presets must lie inside that range and descend; the
 invalid-configuration tests derive their cases from the registry spec, so a
 range change cannot let one rejection stand in for another.
+Saving a preferred view checks the same byte budget before replacement
+(equality fits), so the reader never rejects a file the writer accepted and
+an oversized save leaves the previous file and creates no temporary file.

@@ -43,7 +43,12 @@ func save(dimension: int, yaw: float, pitch: float, replace: bool) -> bool:
 	var data := {"version": VERSION, "dimension": dimension, "yaw": wrapf(yaw, -PI, PI), "pitch": pitch}
 	if not matches_camera_schema(data, dimension):
 		return false
-	return Replacement.write_text(path(dimension), JSON.stringify(data, "", true, true), replace).get("ok", false)
+	# read() rejects files over the byte budget, so never write one: check before
+	# replacement leaves the previous file and creates no temporary file.
+	var text := JSON.stringify(data, "", true, true)
+	if text.to_utf8_buffer().size() > CameraConfig.preferred_view_max_bytes():
+		return false
+	return Replacement.write_text(path(dimension), text, replace).get("ok", false)
 
 
 func clear(dimension: int) -> bool:
