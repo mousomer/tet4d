@@ -15,6 +15,38 @@ Game-first integration and independent audio review. Use the
 Designer capabilities or a replacement cockpit. Record decisions in
 docs/BACKLOG.md. This checkpoint preserves the long-term programme below.
 
+### Configuration independence and static piece catalog debt
+
+Within the post-0.10.0 technical-debt stage, after the P0 structural integration
+and before new piece-set features, implement the architecture configuration/data
+boundary under
+`docs/governance/CONFIG_AND_GENERATED_DATA.md` (Constants).
+This work is data/code separation, not a Python-to-Godot migration mandate.
+The Python game may later retire; the data's identity and schema must not depend
+on it. Python reference/replay/research consumers continue only as required by
+explicit authority and compatibility decisions.
+
+Start with the static piece catalog. `config/gameplay/piece_sets_nd.json` already
+owns inherited ND definitions; `pieces2d.py` and native `plain_piece_catalog.cpp`
+contain handwritten data, while Godot `game_setup_spec.gd` lists supported sets.
+Inventory actual consumers and choose a minimal language-independent schema;
+retain the existing schema if suitable. Externalize classic 2D and remove native
+static-definition duplication using the existing deterministic generation pattern
+(`tools/codegen/generate_debug_blocks.py`), or an equivalent justified adapter.
+Read supported-set identity from the actual runtime capability owner; keep UI
+labels/presentation separate. Do not add a second editable catalog.
+
+Acceptance: preserve the currently supported set IDs, membership, order, local
+coordinates (including otherwise unusual shapes), colour IDs, embedding, seed
+sequences, spawn/extent checks and replay/trace identity. Validate malformed
+catalog data, unsupported sets and stale generated artifacts; compare against
+independently retained approved fixtures and verify actual consumers. Keep the
+packaged product independent of a Python game installation. Record existing
+compatibility consumers and any retired adapters. No implicit gameplay redesign,
+new piece family activation, random-generator parity or authority transfer.
+Apply the same ownership rule incrementally to other domains as their debt is
+reviewed; no wholesale schema conversion or speculative compatibility framework.
+
 ## 1. Purpose
 
 This document defines the active long-term product programme for Tet4D.

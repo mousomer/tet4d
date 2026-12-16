@@ -212,6 +212,61 @@ diagnostics, pack identity, and environment inspection. Tet4D project facts and
 human semantic ownership remain outside the pack as defined by
 `docs/architecture/workspace_governance_v0_1.md`.
 
+## Configuration and data boundary
+
+The binding data/code and schema-independence rule is in
+[`CONFIG_AND_GENERATED_DATA.md`](governance/CONFIG_AND_GENERATED_DATA.md#constants).
+The following contract defines its application. Pure deterministic core code
+receives validated values rather than adding file I/O or reverse dependencies.
+
+Separate declarative configuration and domain data from executable code. Every
+configuration domain must have one named semantic owner, a documented schema
+and validated consumption boundary. Design data and schemas independently of the
+implementation language, engine, directory layout and consumer lifecycle
+wherever their semantics permit. Engine-specific settings remain legitimate
+but must still be separated from executable logic where practical. Do not
+externalize algorithms or true invariants merely to create configuration.
+
+- Define piece geometry, set membership/order, topology, tunable gameplay rules,
+  presentation parameters and other declarative data at their canonical data
+  owner. Consumers must not maintain handwritten copies, including local
+  constants, defaults or parallel tables that encode the same fact.
+- Load validated data through existing narrow adapters or generate deterministic
+  typed artifacts at build time. Generated C++ tables and Godot Resources are
+  legitimate representations; neither becomes a second authority. A shipped
+  Godot game must not need a Python game installation to consume shared data.
+- Keep schemas as owner-defined contracts, not serialized Python/C++/GDScript
+  object layouts where avoidable. Platform- or engine-specific fields require
+  distinct semantics, not duplicated owners. Validate types, units, bounds,
+  identities, references and applicability as appropriate to the domain.
+- Retain or evolve existing data and schemas on merit. Do not maintain a
+  compatibility schema, loader or mirror solely because Python used it first.
+  Record actual compatibility consumers and the retirement condition. Retiring
+  a frontend never implicitly transfers its inherited semantic authority or
+  retires a replay, research or reference contract; apply the existing authority
+  and compatibility procedures before any such change.
+- Every new configuration field must have a real consumer or an explicit,
+  bounded planned activation with an owner and retirement/review condition.
+  Remove obsolete fields and adapters when their last required use ends.
+
+**Review and verification:** reject new unowned or duplicated declarative data,
+undeclared schema changes and gratuitous compatibility layers. An exception must
+name the owner, affected sites, rationale, boundary evidence and review/removal
+condition. Existing debt is recorded in `docs/BACKLOG.md`; do not enlarge it.
+Check schema validation (including invalid inputs), consumer agreement, stale
+output detection and compatibility where applicable. Extend existing targeted
+validators with negative controls when migrating a domain; do not claim that
+literal scanners or advisory checks establish complete semantic compliance.
+Review of ownership, independence and proportionality remains mandatory.
+
+The target for static piece geometry and set membership is one versioned data
+catalog, with runtime-specific supported-set exposure and presentation metadata
+kept distinct. Existing Python and native implementations are not yet unified;
+see the programme's post-0.10.0 configuration work. Do not treat this target as
+an authority transfer, completed migration, or a requirement to keep the Python
+frontend alive. Preserve the existing authority map and compatibility contracts
+until an explicit, evidenced change retires or transfers them.
+
 ## Semantic Boundary Validation
 
 Identity-bearing replay, trace/hash, gameplay-configuration, derived-cache,
