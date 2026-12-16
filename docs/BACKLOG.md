@@ -37,6 +37,9 @@ and planner timing pending a product decision.
 
 ## AV9 acceptance and review
 
+- [ ] Recheck [abrupt WAV teardown](design/audio_lifecycle_evidence.md) on an
+  audio-enabled device and after Godot upgrades. Headless warning reproduced
+  without Tet4D. Settled playback references did not accumulate over 90 drops.
 - Owner sound/appearance acceptance remains open.
 - Other-device acceptance remains open; same-device automated evidence does not
   establish acceptance on other hardware.
