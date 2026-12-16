@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from tet4d.engine.core.rules.initial_speed import clamp_initial_speed
+
 from ..core.rng import RNG_MODE_OPTIONS
 from ..gameplay.topology import TOPOLOGY_MODE_OPTIONS
 from .runtime_config import kick_level_names
@@ -17,6 +19,7 @@ from .settings_schema import (
     clamp_game_seed,
     clamp_lines_per_level,
     clamp_overlay_transparency,
+    normalize_windowed_size,
 )
 
 
@@ -116,7 +119,9 @@ def _normalize_int_setting(
         return default_value
     if attr_name == "game_seed":
         return clamp_game_seed(value, default=defaults.game_seed)
-    if attr_name in ("speed_level", "bot_speed_level"):
+    if attr_name == "speed_level":
+        return clamp_initial_speed(value)
+    if attr_name == "bot_speed_level":
         return max(1, min(10, int(value)))
     if attr_name == "lines_per_level":
         return clamp_lines_per_level(value, default=default_value)
@@ -326,8 +331,7 @@ def _sanitize_display_section(
         or any(isinstance(v, bool) or not isinstance(v, int) for v in raw_size)
     ):
         raw_size = default_windowed_size
-    width = max(640, raw_size[0])
-    height = max(480, raw_size[1])
+    width, height = normalize_windowed_size(raw_size)
     display["fullscreen"] = fullscreen
     display["windowed_size"] = [width, height]
     display["overlay_transparency"] = clamp_overlay_transparency(

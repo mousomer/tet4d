@@ -29,6 +29,12 @@ Update both when dependencies or evidence change.
   test range and order separately (b4cddd5b).
 - [x] Preferred-view saves enforce the byte budget the reader applies (3339b912).
 
+## Bot planning budget
+
+Decide whether the editor (2–220 ms in steps of two) should offer every
+stored budget (integer ≥1 ms). Mode defaults vary. Preserve both contracts
+and planner timing pending a product decision.
+
 ## AV9 acceptance and review
 
 - Owner sound/appearance acceptance remains open.

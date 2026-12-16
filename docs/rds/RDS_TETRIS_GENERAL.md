@@ -969,3 +969,13 @@ separate from automated conformance evidence.
 3. Clear-rule tests: region clears are deterministic and invariant to iteration order.
 4. Replay tests: same input stream yields same final state per geometry profile.
 5. Bot dry-run tests: no geometry profile may generate invalid/zero-sized placements.
+
+### Python settings and scoring compatibility
+
+Python duration sliders interpolate over the entire settings schema range,
+clamping only the displayed fraction. Window edits clamp the selected axis
+to the settings minimum. Persistence normalizes both axes and stores a list.
+Final awards round raw points times the multiplier (minimum 0.1) to the
+nearest integer with ties to even, then clamp to zero. Initial game speed
+is an integer from 1 through 10 across dimensions. Bot speed has its own
+bounds and earned levels may exceed the initial range.
