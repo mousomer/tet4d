@@ -126,8 +126,8 @@ pseudo-ID into `PRESETS` or a new public action.
 That unknown-ID fallback is only one defect class. Current fit and application
 paths can also assign a known public ID while the rig orientation does not
 match that action target. In Live 4D, `_fit_view()` passes `iso` to
-`fit_bounds()` while establishing the fixed outer yaw
-`3.5779249665883754` (approximately 205 degrees), so the rig can display
+`fit_bounds()` while establishing the fixed outer yaw of 205 degrees
+(`views.live_4d.yaw_deg`), so the rig can display
 `Camera: Iso` for a non-Iso outer mount. `_apply_live_4d_preset()` similarly
 routes yaw/pitch to `L` and then lets `apply_framing_preset(id)` label the rig
 with that public ID without changing its outer orientation. Retiring
@@ -356,12 +356,12 @@ all framing-only helpers always preserve reflection-active state.
 
 | Action ID / label | Absolute yaw target | Absolute pitch target |
 | --- | --- | --- |
-| `iso` / Iso | `0.5585053606381855` | `0.4537856055185257` |
+| `iso` / Iso | 32° (`views.iso.yaw_deg`) | 26° (`views.iso.pitch_deg`) |
 | `front` / Front | `0.0` | `0.0` |
 | `side` / Side | `PI / 2` | `0.0` |
 | `back` / Back | `PI` | `0.0` |
-| `top` / Top | `0.0` | `NORMAL_GAMEPLAY_MAX_PITCH_RAD` (`PI / 3` today) |
-| `opposite_iso` / Opposite Iso | `-2.5830872929516078` | `0.4537856055185257` |
+| `top` / Top | `0.0` | 60° (`views.top.pitch_deg`), equal to `NORMAL_GAMEPLAY_MAX_PITCH_RAD` today |
+| `opposite_iso` / Opposite Iso | −148° (`views.opposite_iso.yaw_deg`) | 26° (`views.opposite_iso.pitch_deg`) |
 
 The UI behaves as an action surface, not proof that one option remains
 selected. Subsequent manual changes do not create a new identity.
@@ -438,7 +438,7 @@ The canonical view composes identity `B`, default `L`, adaptive canonical
 layout, the accepted fixed outer mount/reflection, orthographic projection,
 and fitted framing. Canonical/default `L` is explicitly
 `local_yaw = 0.0`, `local_pitch = 0.0`. The current accepted mount is yaw
-`3.5779249665883754`, pitch `0.3490658503988659`, zero roll, with horizontal
+205° and pitch 20° (`views.live_4d`), zero roll, with horizontal
 reflection active. Reset View restores all of it through the separate owners.
 Fit View preserves `B`, `L`, layout, requested outer mount/orientation,
 reflection-active state and projection. Any pending outer orbit completes
@@ -731,10 +731,18 @@ These additions are confined to Help and do not change cockpit hints.
 
 ## Camera numeric ownership
 
-The tet4d section of project.godot owns the outer orbit pitch limit in
-radians, orientation indicator pick radius as a fraction of span, and maximum
-preferred-view file size in bytes. CameraPreset exposes these values to
-input and persistence. Local 4D pitch retains its own asymmetric bounds.
+`godot/Tet4D.Godot/config/camera_tuning.json` owns every camera tuning value:
+view angles in degrees (replay, Iso, Opposite Iso, Top, Live 4D mount), orbit
+pitch limit, sensitivity and interpolation rate, zoom sensitivity, distance and
+orthographic bounds, fit margins, Live 4D step angles, orientation-indicator
+geometry and pick radius, and the preferred-view file budget in bytes.
+`CameraTuning` (`scripts/presentation/camera_tuning.gd`) validates the file and
+reads it; a missing value fails loudly with NAN. CameraRig keeps its constant
+names as static variables read from the file at load, CameraPreset builds Iso,
+Top and Opposite Iso from it and exposes the pitch limit, pick radius and file
+budget to input and persistence. Live 3D opens on the Iso angles, so the two
+share one value. Front, Side and Back stay cardinal directions in code. Local
+4D pitch retains its own asymmetric bounds.
 The shell settings registry owns locked-cell opacity bounds and default.
 The in-game Cells presets must lie inside that range and descend; the
 invalid-configuration tests derive their cases from the registry spec, so a

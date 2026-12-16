@@ -290,27 +290,51 @@ def _validate_runtime_sources(
                 )
 
 
-def _validate_visual_tuning(
+# Each tuning source is one config file behind one loader: (contract key, label).
+TUNING_SOURCES = (
+    ("visual_tuning", "visual tuning"),
+    ("camera_tuning", "camera tuning"),
+)
+
+
+def _validate_tuning_sources(
     root: Path, contract: dict[str, Any], issues: list[str]
 ) -> None:
-    """Graphical-language tuning lives in one config file behind one loader."""
-    tuning = contract.get("visual_tuning")
+    for key, label in TUNING_SOURCES:
+        _validate_tuning_source(root, contract, key, label, issues)
+
+
+def _validate_tuning_source(
+    root: Path, contract: dict[str, Any], key: str, label: str, issues: list[str]
+) -> None:
+    """Tuning values live in one config file behind one loader."""
+    tuning = contract.get(key)
     if not isinstance(tuning, dict):
-        issues.append("visual tuning contract is missing")
+        issues.append(f"{label} contract is missing")
         return
     config_path = str(tuning.get("config_path", ""))
-    config = _load_json(root / config_path, issues, "visual tuning config")
-    if config and not isinstance(config.get("luminous"), dict):
-        issues.append(f"{config_path} must declare a luminous section")
+    config = _load_json(root / config_path, issues, f"{label} config")
+    section = str(tuning.get("required_section", ""))
+    if not section:
+        issues.append(f"{label} contract must name its required_section")
+    elif config and not isinstance(config.get(section), dict):
+        issues.append(f"{config_path} must declare a {section} section")
     loader_path = root / str(tuning.get("loader_path", ""))
     if not loader_path.is_file():
-        issues.append(f"visual tuning loader is missing: {loader_path}")
+        issues.append(f"{label} loader is missing: {loader_path}")
         return
     loader_source = loader_path.read_text(encoding="utf-8")
     if _expected_resource_path(config_path) not in loader_source:
         issues.append(
             f"{tuning.get('loader_path')} must load {_expected_resource_path(config_path)}"
         )
+    _validate_tuning_consumers(root, tuning, label, config_path, issues)
+
+
+def _validate_tuning_consumers(
+    root: Path, tuning: dict[str, Any], label: str, config_path: str, issues: list[str]
+) -> None:
+    """Consumers load the declared loader and declare no tuning constants."""
     loader_resource = _expected_resource_path(str(tuning.get("loader_path", "")))
     prefixes = [str(prefix) for prefix in tuning.get("forbidden_constant_prefixes", [])]
     forbidden = (
@@ -325,7 +349,7 @@ def _validate_visual_tuning(
     for consumer in tuning.get("consumer_paths", []):
         consumer_path = root / str(consumer)
         if not consumer_path.is_file():
-            issues.append(f"visual tuning consumer is missing: {consumer}")
+            issues.append(f"{label} consumer is missing: {consumer}")
             continue
         source = consumer_path.read_text(encoding="utf-8")
         if forbidden is not None:
@@ -357,7 +381,7 @@ def validate_repository(root: Path) -> list[str]:
         root, registry, settings_by_id, contract, issues
     )
     _validate_runtime_sources(root, settings_by_id, contract, issues, legacy_migrations)
-    _validate_visual_tuning(root, contract, issues)
+    _validate_tuning_sources(root, contract, issues)
     return issues
 
 

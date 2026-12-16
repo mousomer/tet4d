@@ -28,9 +28,10 @@ def _contract_root(tmp_path: Path) -> Path:
         Path(declaration["consumer"])
         for declaration in registry.get("legacy_setting_migrations", {}).values()
     )
-    tuning = contract["visual_tuning"]
-    copied_paths += (Path(tuning["config_path"]), Path(tuning["loader_path"]))
-    copied_paths += tuple(Path(path) for path in tuning["consumer_paths"])
+    for key in ("visual_tuning", "camera_tuning"):
+        tuning = contract[key]
+        copied_paths += (Path(tuning["config_path"]), Path(tuning["loader_path"]))
+        copied_paths += tuple(Path(path) for path in tuning["consumer_paths"])
     for relative_path in copied_paths:
         destination = tmp_path / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -193,11 +194,9 @@ def test_gate_rejects_malformed_legacy_migrations(tmp_path: Path) -> None:
     assert "legacy setting migrations must be an object" in validate_repository(root)
 
 
-def _tuning(root: Path) -> dict:
+def _tuning(root: Path, key: str = "visual_tuning") -> dict:
     policy = json.loads((root / POLICY_PACK_PATH).read_text(encoding="utf-8"))
-    return policy["governance"]["godot_settings_externalization_contract"][
-        "visual_tuning"
-    ]
+    return policy["governance"]["godot_settings_externalization_contract"][key]
 
 
 def test_gate_rejects_tuning_constant_in_consumer(tmp_path: Path) -> None:
@@ -235,3 +234,60 @@ def test_gate_rejects_missing_tuning_config(tmp_path: Path) -> None:
     (root / _tuning(root)["config_path"]).unlink()
     issues = validate_repository(root)
     assert any("visual tuning config" in issue for issue in issues)
+
+
+def test_contract_root_copy_satisfies_contract(tmp_path: Path) -> None:
+    assert validate_repository(_contract_root(tmp_path)) == []
+
+
+def test_gate_rejects_camera_constant_in_consumer(tmp_path: Path) -> None:
+    root = _contract_root(tmp_path)
+    consumer = root / _tuning(root, "camera_tuning")["consumer_paths"][0]
+    consumer.write_text(
+        consumer.read_text(encoding="utf-8") + "\nconst LIVE_3D_FIT_MARGIN := 1.04\n",
+        encoding="utf-8",
+    )
+    issues = validate_repository(root)
+    assert any(
+        "declares tuning constant LIVE_3D_FIT_MARGIN" in issue for issue in issues
+    )
+
+
+def test_gate_rejects_camera_consumer_that_bypasses_loader(tmp_path: Path) -> None:
+    root = _contract_root(tmp_path)
+    tuning = _tuning(root, "camera_tuning")
+    consumer = root / tuning["loading_consumer_paths"][0]
+    loader_resource = "res://" + str(
+        Path(tuning["loader_path"]).relative_to("godot/Tet4D.Godot")
+    )
+    consumer.write_text(
+        consumer.read_text(encoding="utf-8").replace(
+            loader_resource, "res://elsewhere.gd"
+        ),
+        encoding="utf-8",
+    )
+    issues = validate_repository(root)
+    assert any(
+        f"{tuning['loading_consumer_paths'][0]} must read tuning through" in issue
+        for issue in issues
+    )
+
+
+def test_gate_rejects_camera_config_without_views(tmp_path: Path) -> None:
+    root = _contract_root(tmp_path)
+    config_path = root / _tuning(root, "camera_tuning")["config_path"]
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    del config["views"]
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    issues = validate_repository(root)
+    assert any("must declare a views section" in issue for issue in issues)
+
+
+def test_gate_rejects_missing_camera_contract(tmp_path: Path) -> None:
+    root = _contract_root(tmp_path)
+    policy_path = root / POLICY_PACK_PATH
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    del policy["governance"]["godot_settings_externalization_contract"]["camera_tuning"]
+    policy_path.write_text(json.dumps(policy), encoding="utf-8")
+    issues = validate_repository(root)
+    assert "camera tuning contract is missing" in issues
