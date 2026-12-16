@@ -74,7 +74,7 @@ Use the [original assessment](post_010_technical_debt.md) and
 | TD-A | Measurement merged. Retain the baseline and retirement evidence. |
 | TD-B | Independently calibrate B1 prompts and scoring key, run matched trials, then decide whether retrieval automation is justified. |
 | TD-C | Cover scanner blind spots and negative controls across loading and build paths. Check neutral presentation and native edges against C1. No blanket API extension. |
-| TD-D | Measure residual HUD duplication, review progression serialization and follow through on numeric ownership. |
+| TD-D | Measure residual HUD duplication, review progression serialization, follow through on numeric ownership and migrate static piece data under the `docs/plans/professional_godot_game_programme.md` (Configuration independence and static piece catalog debt). Preserve gameplay. |
 | TD-E | Preserve E1 named-ref recovery evidence for both AV9 revisions. Gather E2 performance, CI timing, audio and platform evidence. |
 | TD-F | Review policy consistency, shared numeric enforcement and fleet adoption. Keep memory improvements conditional on B1 results. |
 | TD-G | Verify integrated revisions, collect human and platform acceptance and record the baseline decision. |
