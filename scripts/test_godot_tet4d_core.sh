@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CORE_DIR="$ROOT_DIR/native/tet4d_core"
+PIECES_DIR="$ROOT_DIR/pieces/native"
 BUILD_DIR="$CORE_DIR/build/tests"
 TEST_2D_BIN="$BUILD_DIR/plain_2d_core_tests"
 TEST_ND_BIN="$BUILD_DIR/plain_nd_core_tests"
@@ -48,7 +49,7 @@ if [[ "${1:-}" == "--explorer-piece-conformance" ]]; then
   exit 0
 fi
 "$CXX_BIN" -std=c++17 -Wall -Wextra -Werror \
-  -I"$CORE_DIR/include" \
+  -I"$CORE_DIR/include" -I"$PIECES_DIR/include" \
   "$CORE_DIR/src/core/core_api.cpp" \
   "$CORE_DIR/src/core/plain_game_setup.cpp" \
   "$CORE_DIR/src/core/plain_2d.cpp" \
@@ -56,6 +57,7 @@ fi
   "$CORE_DIR/src/core/plain_2d_trace.cpp" \
   "$CORE_DIR/src/core/plain_nd.cpp" \
   "$CORE_DIR/src/core/plain_piece_catalog.cpp" \
+  "$PIECES_DIR/src/catalogue.cpp" \
   "$CORE_DIR/src/core/board_extent_contract.cpp" \
   "$CORE_DIR/src/core/geometry.cpp" \
   "$CORE_DIR/src/core/query.cpp" \
@@ -82,7 +84,7 @@ fi
   -o "$TEST_QUERY_BIN"
 
 "$CXX_BIN" -std=c++17 -Wall -Wextra -Werror \
-  -I"$CORE_DIR/include" \
+  -I"$CORE_DIR/include" -I"$PIECES_DIR/include" \
   "$CORE_DIR/src/core/core_api.cpp" \
   "$CORE_DIR/src/core/plain_game_setup.cpp" \
   "$CORE_DIR/src/core/plain_nd.cpp" \
@@ -90,6 +92,7 @@ fi
   "$CORE_DIR/src/core/plain_nd_trace.cpp" \
   "$CORE_DIR/src/core/plain_2d.cpp" \
   "$CORE_DIR/src/core/plain_piece_catalog.cpp" \
+  "$PIECES_DIR/src/catalogue.cpp" \
   "$CORE_DIR/src/core/board_extent_contract.cpp" \
   "$CORE_DIR/src/core/geometry.cpp" \
   "$CORE_DIR/src/core/query.cpp" \
@@ -120,7 +123,7 @@ fi
   -o "$TEST_TOPOLOGY_TRANSPORT_BIN"
 
 "$CXX_BIN" -std=c++17 -Wall -Wextra -Werror \
-  -I"$CORE_DIR/include" \
+  -I"$CORE_DIR/include" -I"$PIECES_DIR/include" \
   "$CORE_DIR/src/core/core_api.cpp" \
   "$CORE_DIR/src/core/plain_game_setup.cpp" \
   "$CORE_DIR/src/core/plain_2d.cpp" \
@@ -128,6 +131,7 @@ fi
   "$CORE_DIR/src/core/plain_nd.cpp" \
   "$CORE_DIR/src/core/plain_nd_session.cpp" \
   "$CORE_DIR/src/core/plain_piece_catalog.cpp" \
+  "$PIECES_DIR/src/catalogue.cpp" \
   "$CORE_DIR/src/core/board_extent_contract.cpp" \
   "$CORE_DIR/src/core/geometry.cpp" \
   "$CORE_DIR/src/core/query.cpp" \

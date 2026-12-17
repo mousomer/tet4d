@@ -16,6 +16,7 @@ tet4d/
 |- migration/                   checked-in migration traces plus generated engine-consumption bundle
 |- native/                      C++ GDExtension skeleton and third-party native dependencies
 |- packaging/                   PyInstaller spec and OS packaging scripts
+|- pieces/                      independent piece module: config, C++ and Python runtimes, tools
 |- release-candidates/          validator-approved binaries nominated for cross-machine testing
 |- scripts/                     local verification and architecture checks
 |- src/tet4d/
@@ -320,9 +321,8 @@ It is a public symbol skim for navigation, not full API documentation, and it do
 - `src/tet4d/engine/gameplay/game_nd.py`: `GameConfigND`, `GameStateND`
 - `src/tet4d/engine/gameplay/leveling.py`: `compute_speed_level(*, start_level, lines_cleared, enabled, ...)`
 - `src/tet4d/engine/gameplay/lock_flow.py`: `LockFlowResult`, `visible_locked_cells(mapped_cells, *, gravity_axis)`, `has_cells_above_gravity(mapped_cells, *, gravity_axis)`, `apply_lock_flow(*, board, board_pre, dims, gravity_axis, ...)`, `apply_current_piece_lock_flow(state, *, mapped_cells, dims, gravity_axis)`
-- `src/tet4d/engine/gameplay/pieces2d.py`: `PieceShape2D`, `get_standard_tetrominoes()`, `normalize_piece_set_2d(piece_set)`, `piece_set_2d_label(piece_set)`, `get_random_pieces_2d(rng, cell_count=..., bag_size=...)`, `get_debug_rectangles_2d(board_dims=...)`, `get_piece_bag_2d(piece_set=..., *, rng=..., random_cell_count=..., ...)`, `ActivePiece2D`
-- `src/tet4d/engine/gameplay/pieces_nd.py`: `piece_set_options_for_dimension(ndim)`, `piece_set_label(piece_set_id)`, `normalize_piece_set_4d(piece_set_4d)`, `normalize_piece_set_for_dimension(ndim, piece_set_id)`, `lift_2d_blocks_to_nd(blocks_2d, ndim)`, `get_debug_rectangles_nd(ndim, board_dims=...)`, `PieceShapeND`, `get_piece_shapes_nd(ndim, *, piece_set_id=..., piece_set_4d=..., ...)`, `get_standard_pieces_nd(ndim, piece_set_4d=...)`, `ActivePieceND`
-- `src/tet4d/engine/gameplay/pieces_shared.py`: `scaled_span(axis_size, ratio, min_size, max_cap=...)`
+- `src/tet4d/engine/gameplay/pieces2d.py`: `ActivePiece2D`
+- `src/tet4d/engine/gameplay/pieces_nd.py`: `ActivePieceND`
 - `src/tet4d/engine/gameplay/play_move_intents.py`: `is_drop_intent(intent)`, `crosses_gravity_seam(step_result, *, gravity_axis)`
 - `src/tet4d/engine/gameplay/rotation_anim.py`: `RigidPieceOverlay2D`, `PieceRenderStateND`, `PieceRotationAnimator2D`, `PieceRotationAnimatorND`
 - `src/tet4d/engine/gameplay/scoring_bonus.py`: `plane_cell_count_for_dims(dims, *, gravity_axis)`, `score_with_clear_bonuses(*, raw_base_points, cleared_count, ...)`

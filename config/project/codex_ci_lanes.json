@@ -192,6 +192,18 @@
         ]
       },
       {
+        "id": "piece_module",
+        "patterns": [
+          "pieces/**"
+        ],
+        "requirements": [
+          "python",
+          "native",
+          "godot",
+          "deterministic"
+        ]
+      },
+      {
         "id": "documentation",
         "patterns": [
           "*.md",

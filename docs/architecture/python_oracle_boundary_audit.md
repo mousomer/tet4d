@@ -89,7 +89,7 @@ found; their current equivalents are under `src/tet4d/engine/core/`,
 | `src/tet4d/engine/gameplay/` | Mixed | Contains central gameplay/topology semantics plus mode adapters and some runtime glue. |
 | `src/tet4d/engine/gameplay/game2d.py` | Semantic oracle | Owns current 2D gameplay loop behavior. |
 | `src/tet4d/engine/gameplay/game_nd.py` | Semantic oracle | Owns current 3D/4D plain-ND gameplay behavior. |
-| `src/tet4d/engine/gameplay/pieces2d.py`, `pieces_nd.py`, `pieces_shared.py` | Semantic oracle | Piece shapes, dimensional coordinates, and lifecycle expectations affect legal gameplay. |
+| `pieces/python/tet4d_pieces/` (piece module, AT-0001), re-exported by `src/tet4d/engine/gameplay/pieces2d.py` and `pieces_nd.py` | Semantic oracle | Piece shapes, dimensional coordinates, and lifecycle expectations affect legal gameplay. The module's C++ library is held to its Python package by `pieces/tests/test_native.py`. |
 | `src/tet4d/engine/gameplay/lock_flow.py` | Semantic oracle | Lock/drop policy is explicitly oracle material. |
 | `src/tet4d/engine/gameplay/play_move_intents.py` | Semantic oracle | Movement intent mapping affects legal movement semantics. |
 | `src/tet4d/engine/gameplay/topology.py` | Semantic oracle | Topology behavior and labels affect movement and trace meaning. |

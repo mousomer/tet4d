@@ -15,8 +15,6 @@
       "config/governance/workspace.lock.json"
     ],
     "gameplay_defaults": [
-      "config/gameplay/debug_blocks.json",
-      "config/gameplay/piece_sets_nd.json",
       "config/gameplay/score_analyzer.json",
       "config/gameplay/tuning.json"
     ],
@@ -34,6 +32,11 @@
     "menu_defaults": [
       "config/menu/defaults.json",
       "config/menu/structure.json"
+    ],
+    "piece_module": [
+      "pieces/config/debug_blocks.json",
+      "pieces/config/generators.json",
+      "pieces/config/piece_sets.json"
     ],
     "playbot_defaults": [
       "config/playbot/policy.json"
@@ -64,7 +67,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "388fea3616b2d39d2259269f2147f440879a0ab438a51a54f4eb1a10d5b99250",
+  "combined_digest": "920fe1797c4c58d5f8cb827fb7cccf11be9f038291e36542b89690b1b2279dd3",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -134,8 +137,6 @@
   ],
   "source_file_digests": {
     "config/audio/sfx.json": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093",
-    "config/gameplay/debug_blocks.json": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c",
-    "config/gameplay/piece_sets_nd.json": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242",
     "config/gameplay/score_analyzer.json": "eb720c5a9c7b1b2f7f0dce635a82eecbf62a88559437ee990c6828f42610fe42",
     "config/gameplay/tuning.json": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d",
     "config/governance/project.json": "8c0eb285ade81f9d2d044d882cf4d1def995a6ee58e50badbd9d000d6d2ebae5",
@@ -151,7 +152,7 @@
     "config/menu/structure.json": "94a52df1986dcf9194c3704ba6e68c4cb43b53addc9251c3f22707b26b1a6e7a",
     "config/playbot/policy.json": "8b3aa9f093e7123ca7dcbf68d0d4d484fafe7b30c816bbbf9d8141e990ba45ea",
     "config/project/backlog_debt.json": "b5837703b4190a1f7fd149f6ae0f52653282f95663b495a0de2ba1584d329581",
-    "config/project/codex_ci_lanes.json": "caf9c7c1162a2b3149619028d28ad5234ffd24e3cef1d0665eab95840b023695",
+    "config/project/codex_ci_lanes.json": "2a02d3d9bd85331de342d2450eafb01a535cbaa157a3a39af2d624a130513f95",
     "config/project/constants.json": "40b3fb2f1847a2be04eb0667a1162b44534af3c65984f34dc77b87fa8a7b3a22",
     "config/project/folder_balance_budgets.json": "40be71886ddf09abed928139b9dae1377e3cd7f5d957501508322067481f3247",
     "config/project/format_allowlist.txt": "8cf5def88437d157738243eea6c4ee69cb9c18cc5c8402daa4a66977fa5631c0",
@@ -160,13 +161,16 @@
     "config/project/policy/manifests/replay_manifest.json": "04bd5feb7c312f94043585b09eb62d5707075861c13660697f4599b14ae81395",
     "config/project/policy/manifests/sanitation_references.json": "5034a7dcbb7c4c3678c6412719d4f5163edb9358b53269524844ebcb8e47f44c",
     "config/project/policy/manifests/secret_scan.json": "719c0d7f5792df85d3d7a773a90703c1bd9c46b88c101aa072fe5ed3f9c3414c",
-    "config/project/policy_pack.json": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c",
+    "config/project/policy_pack.json": "3a5fe8b8f54398dafb9e6d9e079aff39ded4c5ae61ea1ed54d5030c9386e7a60",
     "config/topology/designer_presets.json": "aa580530ae440285615e6f4d27f168a637efd481dfe688de4580fdfd16957a6a",
     "config/topology/lab_menu.json": "66dca73fdd7d141d6d2d001c1af0da6a5718b5cde6bd01d471502089b468110c",
     "config/tutorial/lessons.json": "54b4c6d166ca55d309d8eeb024a98f7c7c7bb9f6a7444f6170ab35d3cf6538dd",
     "config/tutorial/plan.json": "571f0e443914ff5075b40232d0f23c89ffaed4061328b62dc3e42fe72393318b",
     "config/ui/gameplay_feedback.json": "a3ef5ef3430feb182b085bc68f58e355b8dd6b1a88c50fc533865d7d0d2a12bb",
-    "config/ui/theme.json": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216"
+    "config/ui/theme.json": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216",
+    "pieces/config/debug_blocks.json": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c",
+    "pieces/config/generators.json": "04c550302be7887f6ec93b50aa7b0cda95af105167bf0572dad88e6a64e89ab3",
+    "pieces/config/piece_sets.json": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242"
   },
   "source_files": {
     "config/audio/sfx.json": {
@@ -682,1502 +686,6 @@
       },
       "payload_included": true,
       "sha256": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093"
-    },
-    "config/gameplay/debug_blocks.json": {
-      "category": "gameplay_defaults",
-      "format": "json",
-      "payload": {
-        "pieces": [
-          {
-            "color_id": 1,
-            "height": 1,
-            "name": "DBG_FULL_SLAB",
-            "transverse_divisor": 1
-          },
-          {
-            "color_id": 2,
-            "height": 2,
-            "name": "DBG_THICK_SLAB",
-            "transverse_divisor": 1
-          },
-          {
-            "color_id": 3,
-            "height": 2,
-            "name": "DBG_HALF_BLOCK",
-            "transverse_divisor": 2
-          },
-          {
-            "color_id": 4,
-            "height": 3,
-            "name": "DBG_COLUMN",
-            "transverse_divisor": 4
-          }
-        ],
-        "version": 1
-      },
-      "payload_included": true,
-      "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
-    },
-    "config/gameplay/piece_sets_nd.json": {
-      "category": "gameplay_defaults",
-      "format": "json",
-      "payload": {
-        "pieces_3d": [
-          {
-            "blocks": [
-              [
-                -1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0
-              ],
-              [
-                2,
-                0,
-                0
-              ]
-            ],
-            "color_id": 1,
-            "name": "I3"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                0
-              ]
-            ],
-            "color_id": 2,
-            "name": "O3"
-          },
-          {
-            "blocks": [
-              [
-                -1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0
-              ]
-            ],
-            "color_id": 3,
-            "name": "L3"
-          },
-          {
-            "blocks": [
-              [
-                -1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0
-              ]
-            ],
-            "color_id": 4,
-            "name": "T3"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0
-              ],
-              [
-                -1,
-                1,
-                0
-              ],
-              [
-                0,
-                1,
-                0
-              ]
-            ],
-            "color_id": 5,
-            "name": "S3"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1
-              ]
-            ],
-            "color_id": 6,
-            "name": "J3D"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 7,
-            "name": "SCREW3"
-          }
-        ],
-        "pieces_4d_5": [
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                1
-              ]
-            ],
-            "color_id": 1,
-            "name": "CROSS4"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 2,
-            "name": "SKEW4_A"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                -1,
-                0,
-                0
-              ],
-              [
-                1,
-                -1,
-                1,
-                0
-              ],
-              [
-                1,
-                -1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 3,
-            "name": "SKEW4_B"
-          },
-          {
-            "blocks": [
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 4,
-            "name": "TEE4"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 5,
-            "name": "CORK4"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 6,
-            "name": "STAIR4"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                1
-              ],
-              [
-                0,
-                0,
-                1,
-                1
-              ]
-            ],
-            "color_id": 7,
-            "name": "FORK4"
-          }
-        ],
-        "pieces_4d_6": [
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                1
-              ]
-            ],
-            "color_id": 1,
-            "name": "CROSS6"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 2,
-            "name": "RIBBON6_A"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                1,
-                0,
-                0
-              ],
-              [
-                -1,
-                1,
-                1,
-                0
-              ],
-              [
-                -1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 3,
-            "name": "RIBBON6_B"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                2,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 4,
-            "name": "STAIR6"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 5,
-            "name": "FORK6"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                2,
-                1,
-                1,
-                0
-              ],
-              [
-                2,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 6,
-            "name": "TWIST6"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 7,
-            "name": "PLANE6"
-          }
-        ],
-        "pieces_4d_7": [
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                -1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                1
-              ]
-            ],
-            "color_id": 1,
-            "name": "CROSS7"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ],
-              [
-                -1,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 2,
-            "name": "RIBBON7_A"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                1,
-                0,
-                0
-              ],
-              [
-                -1,
-                1,
-                1,
-                0
-              ],
-              [
-                -1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 3,
-            "name": "RIBBON7_B"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                2,
-                1,
-                1,
-                1
-              ],
-              [
-                2,
-                2,
-                1,
-                1
-              ]
-            ],
-            "color_id": 4,
-            "name": "STAIR7"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 5,
-            "name": "FORK7"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 6,
-            "name": "PLANE7"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                2,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 7,
-            "name": "BRIDGE7"
-          }
-        ],
-        "pieces_4d_8": [
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                -1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                -1,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                1
-              ]
-            ],
-            "color_id": 1,
-            "name": "CROSS8"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ],
-              [
-                -1,
-                1,
-                1,
-                1
-              ],
-              [
-                -1,
-                0,
-                1,
-                1
-              ]
-            ],
-            "color_id": 2,
-            "name": "RIBBON8_A"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                1,
-                0,
-                0
-              ],
-              [
-                -1,
-                1,
-                1,
-                0
-              ],
-              [
-                -1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                1,
-                0,
-                1,
-                1
-              ]
-            ],
-            "color_id": 3,
-            "name": "RIBBON8_B"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                2,
-                1,
-                1,
-                1
-              ],
-              [
-                2,
-                2,
-                1,
-                1
-              ],
-              [
-                2,
-                2,
-                2,
-                1
-              ]
-            ],
-            "color_id": 4,
-            "name": "STAIR8"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                -1,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                -1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 5,
-            "name": "FORK8"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0
-              ],
-              [
-                1,
-                0,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 6,
-            "name": "PLANE8"
-          },
-          {
-            "blocks": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                0,
-                0,
-                0
-              ],
-              [
-                2,
-                0,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                0,
-                1,
-                1,
-                1
-              ],
-              [
-                2,
-                1,
-                1,
-                1
-              ]
-            ],
-            "color_id": 7,
-            "name": "BRIDGE8"
-          }
-        ],
-        "version": 1
-      },
-      "payload_included": true,
-      "sha256": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242"
     },
     "config/gameplay/score_analyzer.json": {
       "category": "gameplay_defaults",
@@ -9285,6 +7793,18 @@
               ]
             },
             {
+              "id": "piece_module",
+              "patterns": [
+                "pieces/**"
+              ],
+              "requirements": [
+                "python",
+                "native",
+                "godot",
+                "deterministic"
+              ]
+            },
+            {
               "id": "documentation",
               "patterns": [
                 "*.md",
@@ -9570,7 +8090,7 @@
         "schema_version": 1
       },
       "payload_included": true,
-      "sha256": "caf9c7c1162a2b3149619028d28ad5234ffd24e3cef1d0665eab95840b023695"
+      "sha256": "2a02d3d9bd85331de342d2450eafb01a535cbaa157a3a39af2d624a130513f95"
     },
     "config/project/constants.json": {
       "category": "project_governance",
@@ -10484,7 +9004,7 @@
       "format": "json",
       "payload_included": false,
       "payload_omitted_reason": "Governance policy pack is indexed by digest; source file remains the machine-readable authority.",
-      "sha256": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c"
+      "sha256": "3a5fe8b8f54398dafb9e6d9e079aff39ded4c5ae61ea1ed54d5030c9386e7a60"
     },
     "config/topology/designer_presets.json": {
       "category": "topology_defaults",
@@ -14785,6 +13305,1537 @@
       },
       "payload_included": true,
       "sha256": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216"
+    },
+    "pieces/config/debug_blocks.json": {
+      "category": "piece_module",
+      "format": "json",
+      "payload": {
+        "pieces": [
+          {
+            "color_id": 1,
+            "height": 1,
+            "name": "DBG_FULL_SLAB",
+            "transverse_divisor": 1
+          },
+          {
+            "color_id": 2,
+            "height": 2,
+            "name": "DBG_THICK_SLAB",
+            "transverse_divisor": 1
+          },
+          {
+            "color_id": 3,
+            "height": 2,
+            "name": "DBG_HALF_BLOCK",
+            "transverse_divisor": 2
+          },
+          {
+            "color_id": 4,
+            "height": 3,
+            "name": "DBG_COLUMN",
+            "transverse_divisor": 4
+          }
+        ],
+        "version": 1
+      },
+      "payload_included": true,
+      "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
+    },
+    "pieces/config/generators.json": {
+      "category": "piece_module",
+      "format": "json",
+      "payload": {
+        "random_cells": {
+          "color_cycle": 7,
+          "dimensions": {
+            "2": {
+              "bag_attempts_per_piece": 120,
+              "bag_size": 7,
+              "cell_attempts_per_cell": 80,
+              "cell_count": 4,
+              "min_cell_attempts": 0
+            },
+            "3": {
+              "bag_attempts_per_piece": 160,
+              "bag_size": 7,
+              "cell_attempts_per_cell": 120,
+              "cell_count": 5,
+              "min_cell_attempts": 50
+            },
+            "4": {
+              "bag_attempts_per_piece": 160,
+              "bag_size": 7,
+              "cell_attempts_per_cell": 120,
+              "cell_count": 5,
+              "min_cell_attempts": 50
+            }
+          }
+        },
+        "version": 1
+      },
+      "payload_included": true,
+      "sha256": "04c550302be7887f6ec93b50aa7b0cda95af105167bf0572dad88e6a64e89ab3"
+    },
+    "pieces/config/piece_sets.json": {
+      "category": "piece_module",
+      "format": "json",
+      "payload": {
+        "pieces_3d": [
+          {
+            "blocks": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ],
+            "color_id": 1,
+            "name": "I3"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            "color_id": 2,
+            "name": "O3"
+          },
+          {
+            "blocks": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            "color_id": 3,
+            "name": "L3"
+          },
+          {
+            "blocks": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "color_id": 4,
+            "name": "T3"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                -1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "color_id": 5,
+            "name": "S3"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ],
+            "color_id": 6,
+            "name": "J3D"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 7,
+            "name": "SCREW3"
+          }
+        ],
+        "pieces_4d_5": [
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "color_id": 1,
+            "name": "CROSS4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 2,
+            "name": "SKEW4_A"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                -1,
+                0,
+                0
+              ],
+              [
+                1,
+                -1,
+                1,
+                0
+              ],
+              [
+                1,
+                -1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 3,
+            "name": "SKEW4_B"
+          },
+          {
+            "blocks": [
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 4,
+            "name": "TEE4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 5,
+            "name": "CORK4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 6,
+            "name": "STAIR4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ]
+            ],
+            "color_id": 7,
+            "name": "FORK4"
+          }
+        ],
+        "pieces_4d_6": [
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "color_id": 1,
+            "name": "CROSS6"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 2,
+            "name": "RIBBON6_A"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                1,
+                0,
+                0
+              ],
+              [
+                -1,
+                1,
+                1,
+                0
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 3,
+            "name": "RIBBON6_B"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 4,
+            "name": "STAIR6"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 5,
+            "name": "FORK6"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                2,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 6,
+            "name": "TWIST6"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 7,
+            "name": "PLANE6"
+          }
+        ],
+        "pieces_4d_7": [
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "color_id": 1,
+            "name": "CROSS7"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 2,
+            "name": "RIBBON7_A"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                1,
+                0,
+                0
+              ],
+              [
+                -1,
+                1,
+                1,
+                0
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 3,
+            "name": "RIBBON7_B"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                2,
+                1,
+                1
+              ]
+            ],
+            "color_id": 4,
+            "name": "STAIR7"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 5,
+            "name": "FORK7"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 6,
+            "name": "PLANE7"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 7,
+            "name": "BRIDGE7"
+          }
+        ],
+        "pieces_4d_8": [
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -1,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "color_id": 1,
+            "name": "CROSS8"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                0,
+                1,
+                1
+              ]
+            ],
+            "color_id": 2,
+            "name": "RIBBON8_A"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                1,
+                0,
+                0
+              ],
+              [
+                -1,
+                1,
+                1,
+                0
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                1,
+                1
+              ]
+            ],
+            "color_id": 3,
+            "name": "RIBBON8_B"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                2,
+                1,
+                1
+              ],
+              [
+                2,
+                2,
+                2,
+                1
+              ]
+            ],
+            "color_id": 4,
+            "name": "STAIR8"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 5,
+            "name": "FORK8"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 6,
+            "name": "PLANE8"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 7,
+            "name": "BRIDGE8"
+          }
+        ],
+        "version": 1
+      },
+      "payload_included": true,
+      "sha256": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242"
     }
   },
   "trace_index": {

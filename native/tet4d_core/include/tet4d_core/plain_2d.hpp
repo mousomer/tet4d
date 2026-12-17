@@ -106,6 +106,7 @@ class GameStepper2D {
 PieceShape2D trace_domino_shape_2d();
 PieceShape2D trace_dot_shape_2d();
 PieceShape2D trace_t_shape_2d();
+// Classic shapes come from the piece module through plain_piece_catalog.cpp.
 PieceShape2D classic_i_shape_2d();
 PieceShape2D classic_s_shape_2d();
 Coord2D canonical_spawn_pose_2d(int width, const PieceShape2D& shape);
