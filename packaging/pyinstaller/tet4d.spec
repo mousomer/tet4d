@@ -21,12 +21,14 @@ def _bundle_tree(rel: str) -> list[tuple[str, str]]:
 
 
 datas: list[tuple[str, str]] = []
-for relative in ("assets", "config", "keybindings", "docs/help"):
+for relative in ("assets", "config", "keybindings", "docs/help", "pieces/config"):
     datas.extend(_bundle_tree(relative))
+# The piece module reads pieces/config and pieces/VERSION beside the bundle root.
+datas.append((str(ROOT / "pieces" / "VERSION"), "pieces"))
 
 a = Analysis(
     [str(ENTRY)],
-    pathex=[str(ROOT), str(ROOT / "src")],
+    pathex=[str(ROOT), str(ROOT / "src"), str(ROOT / "pieces" / "python")],
     binaries=[],
     datas=datas,
     hiddenimports=[

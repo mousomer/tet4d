@@ -53,7 +53,7 @@ def build_checkout(root: Path) -> Path:
     # their outputs; sharing writable renderer/target files with ROOT would
     # make this fixture violate the actual consumer boundary.
     shutil.copytree(ROOT / "docs", root / "docs")
-    for name in ("godot", "native", "src"):
+    for name in ("godot", "native", "pieces", "src"):
         (root / name).symlink_to(ROOT / name, target_is_directory=True)
     shutil.copytree(ROOT / "tools/governance", root / "tools/governance")
     # Fresh consumer fixtures need the same versioned hook bindings as a clone.

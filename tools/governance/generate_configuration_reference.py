@@ -13,6 +13,9 @@ CONFIG_ROOT = PROJECT_ROOT / "config"
 CONFIG_DOC_PATH = PROJECT_ROOT / "docs" / "CONFIGURATION_REFERENCE.md"
 USER_SETTINGS_DOC_PATH = PROJECT_ROOT / "docs" / "USER_SETTINGS_REFERENCE.md"
 CONFIG_SCHEMA_DIR = CONFIG_ROOT / "schema"
+# The independent piece module owns its config outside config/.
+# Repository-relative, resolved against PROJECT_ROOT when used.
+MODULE_CONFIG_ROOTS = (Path("pieces") / "config",)
 MENU_SETTINGS_SCHEMA_PATH = CONFIG_SCHEMA_DIR / "menu_settings.schema.json"
 KEYBINDINGS_DEFAULTS_PATH = CONFIG_ROOT / "keybindings" / "defaults.json"
 GODOT_SHELL_SETTINGS_REGISTRY_PATH = (
@@ -65,7 +68,12 @@ def _load_json(path: Path) -> object:
 
 def _config_targets() -> list[ConfigDocTarget]:
     targets: list[ConfigDocTarget] = []
-    for path in sorted(CONFIG_ROOT.rglob("*")):
+    module_paths = [
+        path
+        for root in MODULE_CONFIG_ROOTS
+        for path in (PROJECT_ROOT / root).rglob("*")
+    ]
+    for path in sorted(CONFIG_ROOT.rglob("*")) + sorted(module_paths):
         if not path.is_file():
             continue
         if path.is_relative_to(CONFIG_SCHEMA_DIR):
