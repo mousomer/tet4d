@@ -101,7 +101,67 @@ func run() -> Array:
 	await tree.process_frame
 	if str(app._live_bridge.live_state_hash(3)) != hash_before:
 		failures.append("Live-3D cockpit density changes must not mutate deterministic gameplay state")
+	failures.append_array(await _check_keyboard_camera(app, hud, tree, hash_before))
 	root.queue_free()
 	await tree.process_frame
 	tree.root.size = original_size
 	return failures
+
+
+# Live 3D looks and zooms from the keyboard with the Live 4D keys, and shows
+# those keys in its VIEW module and Help like 4D and Explore 3D do (owner:
+# "camera operations are missing in 3d"). The keys turn only the camera.
+func _check_keyboard_camera(app, hud, tree: SceneTree, hash_before: String) -> Array:
+	var failures: Array = []
+	var looks := {"Pitch": ["live_4d_camera_pitch_up", "live_4d_camera_pitch_down"], "Yaw": ["live_4d_camera_yaw_left", "live_4d_camera_yaw_right"], "Zoom": ["live_4d_camera_zoom_out", "live_4d_camera_zoom_in"]}
+	var shown: Dictionary = {}
+	for group in LiveInputContractScript.view_control_groups("live_3d"):
+		for item in group.get("items", []):
+			var metadata: Dictionary = item[2] if item.size() > 2 and item[2] is Dictionary else {}
+			shown["%s:%s" % [group.get("cockpit_role", ""), metadata.get("operation", "")]] = str(item[0])
+	for role_operation in ["view_orient:Pitch", "view_orient:Yaw", "view_framing:Zoom", "view_framing:Fit", "view_framing:Reset"]:
+		if not shown.has(role_operation):
+			failures.append("Live-3D VIEW must list %s, got %s" % [role_operation, shown.keys()])
+	for operation in looks:
+		var binding := str(shown.get(("view_framing:" if operation == "Zoom" else "view_orient:") + operation, ""))
+		for action in looks[operation]:
+			if not binding.contains(LiveInputContractScript.display_key(action)):
+				failures.append("Live-3D %s row must show the %s key, got %s" % [operation, action, binding])
+	var strip_roles: Array = hud._live_view_control_strip._groups.map(func(group): return str(group.get("cockpit_role", "")))
+	if not strip_roles.has("view_orient"):
+		failures.append("Live-3D VIEW module must render the LOOK section, got %s" % strip_roles)
+	var help_groups: Array = LiveInputContractScript.full_help_groups("live_3d", {}, {}).map(func(group): return str(group.get("group", "")))
+	if not help_groups.has("Look"):
+		failures.append("Live-3D Help must list the Look keys, got %s" % help_groups)
+	var rig = app._camera_rig
+	rig.set_process(false)
+	# Earlier suite tests share this HOME; pin sensitivity and Invert Y so the
+	# pitch signs below are the default ones.
+	rig.set_presentation_preferences(1.0, false)
+	var cases := [
+		["live_4d_camera_yaw_left", "_target_yaw", 1.0],
+		["live_4d_camera_yaw_right", "_target_yaw", -1.0],
+		["live_4d_camera_pitch_down", "_target_pitch", -1.0],
+		["live_4d_camera_pitch_up", "_target_pitch", 1.0],
+		["live_4d_camera_zoom_in", "_zoom_multiplier", -1.0],
+		["live_4d_camera_zoom_out", "_zoom_multiplier", 1.0],
+	]
+	for record in cases:
+		var before: float = rig.get(record[1])
+		_action(app, record[0])
+		var change: float = float(rig.get(record[1])) - before
+		if change * float(record[2]) <= 0.0:
+			failures.append("Live-3D %s must move the camera's %s (sign %+d), changed by %f" % [record[0], record[1], int(record[2]), change])
+	await tree.process_frame
+	if str(app._live_bridge.live_state_hash(3)) != hash_before:
+		failures.append("Live-3D keyboard camera must not mutate deterministic gameplay state")
+	return failures
+
+
+func _action(app, action_name: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action_name
+	event.pressed = true
+	app._unhandled_input(event)
+	event.pressed = false
+	app._unhandled_input(event)
