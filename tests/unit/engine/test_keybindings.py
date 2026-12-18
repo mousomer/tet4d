@@ -1139,7 +1139,7 @@ class TestCrossShellOrientationParity(unittest.TestCase):
     So a key that raises the rotation angle in one shell must raise it in the
     other. These are the Godot Live-4D bindings this parity is asserted
     against, from `scripts/input/live_input_contract.gd` and the
-    `_handle_live_4d_camera_input` adapter in `scripts/app/trace_replay_app.gd`:
+    `_handle_live_camera_key_input` adapter in `scripts/app/trace_replay_app.gd`:
 
       O -> lowers local_yaw     L -> raises local_yaw
       I -> raises local_pitch   K -> lowers local_pitch

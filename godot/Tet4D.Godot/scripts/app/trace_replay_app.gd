@@ -482,7 +482,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if _claim_explorer_movement_input(event):
 		return
-	if _practice == null and _mode == MODE_LIVE_4D and _handle_live_4d_camera_input(event):
+	if _practice == null and _mode in [MODE_LIVE_3D, MODE_LIVE_4D] and _handle_live_camera_key_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if _is_live_mode() and _event_is_camera_mouse_input(event) and _mouse_event_in_game_viewport(event):
@@ -673,9 +673,10 @@ func _handle_live_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("mode_toggle_replay_live"):
 		_select_play_dimension(_next_play_mode(_mode))
 		return true
-	if _mode == MODE_LIVE_4D and _practice == null:
-		if _handle_live_4d_camera_input(event) or _handle_live_4d_basis_input(event):
-			return true
+	if _mode in [MODE_LIVE_3D, MODE_LIVE_4D] and _practice == null and _handle_live_camera_key_input(event):
+		return true
+	if _mode == MODE_LIVE_4D and _practice == null and _handle_live_4d_basis_input(event):
+		return true
 	# Presentation only: allowed while paused or over, never touches gameplay.
 	if _event_action_pressed(event, ["live_locked_opacity_down", "live_locked_opacity_up"]):
 		_hud.step_locked_cell_opacity(1 if event.is_action_pressed("live_locked_opacity_up") else -1)
@@ -720,22 +721,18 @@ func _handle_live_input(event: InputEvent) -> bool:
 	return false
 
 
-func _handle_live_4d_camera_input(event: InputEvent) -> bool:
-	if _event_action_pressed_once(event, ["live_4d_camera_yaw_left"]):
-		# `L` is passive relative to the outer camera, so its adapter inverts
-		# a camera-space delta. Pass the inverse here to retain the public
-		# local-orientation contract: O lowers L.local_yaw and L raises it.
-		_nudge_live_4d_local_yaw(CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD)
-		return true
-	if _event_action_pressed_once(event, ["live_4d_camera_yaw_right"]):
-		_nudge_live_4d_local_yaw(-CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD)
-		return true
-	if _event_action_pressed_once(event, ["live_4d_camera_pitch_up"]):
-		_nudge_live_4d_local_pitch(CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD)
-		return true
-	if _event_action_pressed_once(event, ["live_4d_camera_pitch_down"]):
-		_nudge_live_4d_local_pitch(-CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD)
-		return true
+# Live 3D and 4D share the look/zoom keys. 4D turns the slice orientation;
+# 3D turns the outer camera with the same steps and signs as Explore 3D.
+func _handle_live_camera_key_input(event: InputEvent) -> bool:
+	for record in [
+		["live_4d_camera_yaw_left", true, 1.0],
+		["live_4d_camera_yaw_right", true, -1.0],
+		["live_4d_camera_pitch_up", false, 1.0],
+		["live_4d_camera_pitch_down", false, -1.0],
+	]:
+		if _event_action_pressed_once(event, [record[0]]):
+			_nudge_live_look(bool(record[1]), float(record[2]))
+			return true
 	if _event_is_live_4d_zoom_in(event):
 		if _camera_rig != null:
 			_camera_rig.zoom(-1.0)
@@ -747,6 +744,25 @@ func _handle_live_4d_camera_input(event: InputEvent) -> bool:
 			_refresh_camera_status()
 		return true
 	return false
+
+
+# One look step for Play and Explore. In 4D the local slice orientation turns:
+# `L` is passive relative to the outer camera, so a positive step here lowers
+# L.local_yaw for O and raises it for L. In 3D the outer camera turns.
+func _nudge_live_look(yaw: bool, direction: float) -> void:
+	var step := (CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD if yaw else CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD) * direction
+	var four_d: bool = _practice.dimension() == 4 if _practice != null else _mode == MODE_LIVE_4D
+	if four_d:
+		if yaw:
+			_nudge_live_4d_local_yaw(step)
+		else:
+			_nudge_live_4d_local_pitch(step)
+	elif _camera_rig != null:
+		if yaw:
+			_camera_rig.nudge_yaw(step)
+		else:
+			_camera_rig.nudge_pitch(step)
+		_refresh_camera_status()
 
 
 func _apply_live_4d_orientation_drag(delta: Vector2) -> void:
@@ -1432,19 +1448,8 @@ func _practice_action(action: String) -> void:
 		"view_fit":
 			_fit_view()
 		"look_yaw_left", "look_yaw_right", "look_pitch_up", "look_pitch_down":
-			var yaw := action.begins_with("look_yaw")
 			var positive := action.ends_with("left") or action.ends_with("up")
-			var step: float = (CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD if yaw else CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD) * (1 if positive else -1)
-			if _practice.dimension() == 4:
-				if yaw:
-					_nudge_live_4d_local_yaw(step)
-				else:
-					_nudge_live_4d_local_pitch(step)
-			elif _camera_rig != null:
-				if yaw:
-					_camera_rig.nudge_yaw(step)
-				else:
-					_camera_rig.nudge_pitch(step)
+			_nudge_live_look(action.begins_with("look_yaw"), 1.0 if positive else -1.0)
 		"zoom_out", "zoom_in":
 			if _camera_rig != null:
 				_camera_rig.zoom(1.0 if action == "zoom_out" else -1.0)
