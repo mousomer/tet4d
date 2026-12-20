@@ -410,10 +410,12 @@ func run() -> Array:
 			failures.append("Live 4D zoom should still work through pre-UI input capture")
 		var outer_yaw_before: float = app._camera_rig._current_yaw
 		var local_yaw_before: float = app._live_4d_local_orientation.local_yaw
+		# VIEW keys are claimed in _input, before GUI dispatch, like a real key
+		# press; they never reach _unhandled_input.
 		var camera_event := InputEventKey.new()
 		camera_event.keycode = KEY_O
 		camera_event.pressed = true
-		app._unhandled_input(camera_event)
+		app._input(camera_event)
 		if str(app._live_bridge.live_state_hash(4)) != camera_hash_before:
 			failures.append("Live 4D orientation keys should not mutate gameplay state")
 		if app._live_4d_local_orientation.local_yaw >= local_yaw_before:
@@ -422,7 +424,7 @@ func run() -> Array:
 		var yaw_right_event := InputEventKey.new()
 		yaw_right_event.keycode = KEY_L
 		yaw_right_event.pressed = true
-		app._unhandled_input(yaw_right_event)
+		app._input(yaw_right_event)
 		if app._live_4d_local_orientation.local_yaw <= local_yaw_after_o:
 			failures.append("Live 4D L key should adjust shared L yaw right")
 		if not is_equal_approx(app._camera_rig._current_yaw, outer_yaw_before):
@@ -440,7 +442,7 @@ func run() -> Array:
 		var xz_event := InputEventKey.new()
 		xz_event.keycode = KEY_2
 		xz_event.pressed = true
-		app._unhandled_input(xz_event)
+		app._input(xz_event)
 		if app._live_4d_basis.slots() != [-3, 2, 1, 4] or app._live_4d_basis.slice_axis_label() != "+W":
 			failures.append("Live 4D 2 key must apply XZ+ without re-slicing")
 		if app._live_4d_local_orientation.snapshot() != exact_local_before or not is_equal_approx(app._camera_rig._current_yaw, exact_outer_before) or str(app._live_bridge.live_state_hash(4)) != exact_hash_before:
@@ -449,14 +451,14 @@ func run() -> Array:
 		var xw_event := InputEventKey.new()
 		xw_event.keycode = KEY_4
 		xw_event.pressed = true
-		app._unhandled_input(xw_event)
+		app._input(xw_event)
 		if app._live_4d_basis.slots() != [4, 2, 3, -1] or app._live_4d_basis.slice_axis_label() != "-X":
 			failures.append("Live 4D 4 key must apply XW+ and re-slice to -X")
 		app._reset_view()
 		var zw_event := InputEventKey.new()
 		zw_event.keycode = KEY_6
 		zw_event.pressed = true
-		app._unhandled_input(zw_event)
+		app._input(zw_event)
 		if app._live_4d_basis.slots() != [1, 2, 4, -3] or app._live_4d_basis.slice_axis_label() != "-Z":
 			failures.append("Live 4D 6 key must apply ZW+ and re-slice to -Z")
 		if str(app._live_bridge.live_state_hash(4)) != exact_hash_before:
@@ -481,7 +483,7 @@ func run() -> Array:
 			var keyboard_event := InputEventKey.new()
 			keyboard_event.keycode = int(basis_case["key"])
 			keyboard_event.pressed = true
-			app._unhandled_input(keyboard_event)
+			app._input(keyboard_event)
 			var keyboard_slots: Array = app._live_4d_basis.slots()
 			var keyboard_slice: String = app._live_4d_basis.slice_axis_label()
 			if keyboard_slots == [1, 2, 3, 4]:
@@ -520,7 +522,7 @@ func run() -> Array:
 		var pitch_event := InputEventKey.new()
 		pitch_event.keycode = KEY_I
 		pitch_event.pressed = true
-		app._unhandled_input(pitch_event)
+		app._input(pitch_event)
 		if is_equal_approx(app._live_4d_local_orientation.local_pitch, local_pitch_before):
 			failures.append("Live 4D I key should adjust shared L pitch using the active invert-Y preference")
 		if not is_equal_approx(app._camera_rig._current_pitch, outer_pitch_before):
