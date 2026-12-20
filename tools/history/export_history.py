@@ -13,6 +13,9 @@ from jsonschema import Draft7Validator
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "config/schema/game_history_v6.schema.json"
 VALIDATE = Draft7Validator(json.loads(SCHEMA.read_text(encoding="utf-8")))
+WINDOW_MS = VALIDATE.schema["oneOf"][0]["properties"]["windows"]["items"]["properties"][
+    "duration_ms"
+]["maximum"]
 COLUMNS = {
     "games": "record player schema day ordinal build dimension piece_set shape topology initial_level gravity_ms binding view actor assistance rules active_ms locks start_score score layers max_level occupied end clears",
     "activities": "record player schema day ordinal build dimension piece_set shape topology initial_level gravity_ms binding view actor assistance rules active_ms kind completed end lesson",
@@ -36,9 +39,9 @@ def decode(path, player):
     if len(data["config"]["shape"]) != data["config"]["dimension"]:
         raise ValueError("Invalid board rank")
     windows = data["windows"]
-    if any(w["start_ms"] != i * 120000 for i, w in enumerate(windows)):
+    if any(w["start_ms"] != i * WINDOW_MS for i, w in enumerate(windows)):
         raise ValueError("Invalid window order")
-    if any(w["duration_ms"] != 120000 for w in windows[:-1]):
+    if any(w["duration_ms"] != WINDOW_MS for w in windows[:-1]):
         raise ValueError("Non-final partial window")
     if sum(w["duration_ms"] for w in windows) != data["active_ms"]:
         raise ValueError("Invalid exposure")

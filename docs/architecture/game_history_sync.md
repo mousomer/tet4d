@@ -231,3 +231,12 @@ The queue checks that player's consent even during a profile switch. Store,
 recording and synchronization failures remain distinct. A lost deletion reply
 does not prove an account was removed. Pending deletions remain retryable and
 are scoped by profile, with explicit local abandonment under Guest.
+
+The shipped scripts/history/policy.json owns the development project reference,
+recording policy and client pacing. The only endpoint override accepted by the
+client is TET4D_DEV_URL=http://127.0.0.1:54321, with a separate Keychain service.
+Keep the eight-character client floor even when the disposable server permits six.
+SQL independently enforces the budgets. Schema 6 keeps the legacy allowlist,
+reserved null peak, lesson and tutorial fields for wire and CSV compatibility.
+Count only observed travel receipts. A keyboard camera command is an attempt,
+not a measured distance. Treat missing measurements as unavailable.

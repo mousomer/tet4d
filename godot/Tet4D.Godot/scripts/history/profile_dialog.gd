@@ -1,5 +1,9 @@
 extends AcceptDialog
 
+const FORM_SIZE := Vector2(498,350)
+const DIALOG_SIZE := Vector2i(550,680)
+const VIEWPORT_RATIO := 0.92
+const DETAIL_SIZE := Vector2(400,96)
 var store
 var recorder
 var auth
@@ -42,7 +46,7 @@ func _init(model, activity, session, queue) -> void:
 	exclusive = true
 	ok_button_text = "Done"
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(498,350)
+	scroll.custom_minimum_size = FORM_SIZE
 	add_child(scroll)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
@@ -98,7 +102,7 @@ func refresh() -> void:
 	records.clear()
 	history_rows.clear()
 	for file in sync.files():
-		if not file.begins_with("short-"):
+		if not file.begins_with(store.DAILY_PREFIX):
 			var data = JSON.parse_string(FileAccess.get_file_as_string(store.root.path_join(store.active).path_join(file)))
 			if data is Dictionary:
 				history_rows.append(data)
@@ -110,7 +114,7 @@ func refresh() -> void:
 
 func open() -> void:
 	refresh()
-	popup_centered_clamped(Vector2i(550,680),0.92)
+	popup_centered_clamped(DIALOG_SIZE,VIEWPORT_RATIO)
 
 
 func install_sync() -> void:
@@ -121,7 +125,7 @@ func install_sync() -> void:
 	box.add_child(history)
 	history.add_child(records)
 	records.item_selected.connect(show_record)
-	detail.custom_minimum_size = Vector2(400,96)
+	detail.custom_minimum_size = DETAIL_SIZE
 	box.add_child(detail)
 	button(history,"Delete record",func():
 		if records.item_count: confirm_record.popup_centered())

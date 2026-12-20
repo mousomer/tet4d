@@ -48,3 +48,35 @@ def test_bad_document(change, tmp_path):
     p.write_text(json.dumps(bad))
     with pytest.raises(ValueError):
         decode(p, owner)
+
+
+def test_policy_matches_effective_limits():
+    policy = json.loads(
+        (ROOT / "godot/Tet4D.Godot/scripts/history/policy.json").read_text()
+    )
+    migrations = ROOT / "supabase/migrations"
+    sql = next(migrations.glob("*_history_budget.sql")).read_text()
+    for assignment in (
+        "max_body constant int := 512 * 1024;",
+        "max_windows constant int := 360;",
+        "max_actions constant int := 500000;",
+        "account_budget constant int := 4 * 1024 * 1024;",
+        "calls_per_minute constant int := 30;",
+    ):
+        assert assignment in sql
+    assert policy["sync"]["submission_ms"] * 30 >= 60000
+    assert policy["sync"]["cooldown_ms"] >= 60000
+    assert policy["auth"]["password_length"] >= 6
+    play = VALIDATE.schema["oneOf"][0]["properties"]
+    assert policy["recording"]["minimum_locks"] == play["locks"]["minimum"] == 10
+    for branch in VALIDATE.schema["oneOf"]:
+        window = branch["properties"]["windows"]["items"]["properties"]
+        assert (
+            policy["recording"]["window_ms"]
+            == window["duration_ms"]["maximum"]
+            == 120000
+        )
+    assert (
+        "window_ms constant integer := 120000;"
+        in next(migrations.glob("*_history_conformance.sql")).read_text()
+    )

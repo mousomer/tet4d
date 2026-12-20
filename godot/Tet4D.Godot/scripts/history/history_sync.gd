@@ -1,5 +1,7 @@
 extends Node
 
+const Policy = preload("res://scripts/history/history_policy.gd")
+static var policy: Dictionary = Policy.settings.sync
 const Store = preload("res://scripts/history/player_store.gd")
 const Session = preload("res://scripts/history/account_session.gd")
 signal updated
@@ -8,10 +10,7 @@ var auth: Session
 var message := ""
 
 const Safe = preload("res://scripts/persistence/persistent_file_replacement.gd")
-# One attempt every two seconds fits the server's 30/minute account budget.
-const SUBMISSION_INTERVAL_MS := 2000
-const RATE_COOLDOWN_MS := 60000
-const MAX_BACKOFF_SECONDS := 300
+const QUEUE_INDEX := "sync.json"
 var index := {}
 var busy := false
 var locked := false
@@ -22,7 +21,7 @@ var rebuild_required := {}
 func setup(model, session: Session) -> void:
 	auth = session
 	store = model
-	var path: String = store.root.path_join("sync.json")
+	var path: String = store.root.path_join(QUEUE_INDEX)
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary and valid_index(parsed):
@@ -40,7 +39,9 @@ func setup(model, session: Session) -> void:
 
 func _resume_deletions() -> void:
 	for item in index.values():
-		if item.owner == auth.account_id and item.state.begins_with("delete"): item.next = 0
+		if item.owner == auth.account_id and item.state.begins_with("delete"):
+			item.erase("await_login")
+			item.next = 0
 
 
 func erase_local_account(subject: String) -> bool:
@@ -66,7 +67,7 @@ func valid_index(entries: Dictionary) -> bool:
 
 func persist() -> bool:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(store.root))
-	if locked or not Safe.write_text(store.root.path_join("sync.json"),JSON.stringify(index)).ok:
+	if locked or not Safe.write_text(store.root.path_join(QUEUE_INDEX),JSON.stringify(index)).ok:
 		message = "Needs attention · cannot save sync state"
 		locked = true
 		return false
@@ -101,7 +102,7 @@ func enqueue(player: String, path: String) -> void:
 	var digest := FileAccess.get_file_as_string(path).sha256_text()
 	var previous: Dictionary = index.get(id,{})
 	# A cumulative day may include games predating opt-in. Keep that day local.
-	if previous.get("state") == "local" and path.get_file().begins_with("short-"): return
+	if previous.get("state") == "local" and path.get_file().begins_with(Store.DAILY_PREFIX): return
 	if previous.get("state","").begins_with("delete") or previous.get("digest") == digest:
 		return
 	index[id] = entry(id,digest,"pending",profile.owner)
@@ -177,15 +178,15 @@ func status() -> String:
 
 func _process(_delta: float) -> void:
 	if auth.refreshing or locked or busy or auth.token == "" or Time.get_ticks_msec() < next_scan: return
-	next_scan = Time.get_ticks_msec()+SUBMISSION_INTERVAL_MS
+	next_scan = Time.get_ticks_msec()+int(policy.submission_ms)
 	if upload_enabled():
 		for file in files():
 			var id: String = store.active+"/"+file.get_basename()
-			if not index.has(id) or file.begins_with("short-"):
+			if not index.has(id) or file.begins_with(Store.DAILY_PREFIX):
 				enqueue(store.active,store.root.path_join(store.active).path_join(file))
 	for id in index.keys():
 		var item: Dictionary = index[id]
-		if item.owner != auth.account_id or item.next > Time.get_unix_time_from_system(): continue
+		if item.get("await_login",false) or item.owner != auth.account_id or item.next > Time.get_unix_time_from_system(): continue
 		if item.state.begins_with("delete") or (item.state == "pending" and upload_enabled() and id.begins_with(store.active+"/")):
 			send(item)
 			return
@@ -207,7 +208,7 @@ func send(item: Dictionary) -> void:
 			item.state = "attention"
 			persist()
 			return
-		if record.begins_with("short-"):
+		if record.begins_with(Store.DAILY_PREFIX):
 			var totals = JSON.parse_string(body)
 			if not totals is Dictionary or not totals.has_all(["day","revision","count","active_ms"]):
 				item.state = "attention"
@@ -234,16 +235,16 @@ func handle_result(session: int,item: Dictionary,result: Dictionary,expected: St
 		else: item.state = "synced"
 	elif result.code == 0 or result.code in [408,429] or result.code >= 500:
 		if result.code == 429:
-			next_scan = Time.get_ticks_msec()+RATE_COOLDOWN_MS
+			next_scan = Time.get_ticks_msec()+int(policy.cooldown_ms)
 		item.retry += 1
-		item.next = Time.get_unix_time_from_system()+mini(MAX_BACKOFF_SECONDS,1 << mini(9,int(item.retry)))
+		item.next = Time.get_unix_time_from_system()+minf(policy.backoff_seconds,pow(2,item.retry))
 	elif not deleting and result.code in [400,409,413,422]:
 		# A rejected record must not stall unrelated offline work or erase the session.
 		item.state = "attention"
 		message = "Storage limit reached · kept locally" if result.code == 413 else "Upload rejected · kept locally"
 	else:
 		if not deleting: item.state = "attention"
-		else: item.next = 9223372036854
+		else: item.await_login = true
 		auth.sign_out()
 		message = "Needs attention · sign in again"
 	persist()

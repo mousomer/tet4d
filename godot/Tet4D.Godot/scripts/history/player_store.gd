@@ -1,5 +1,7 @@
 extends RefCounted
 
+const DAILY_PREFIX := "short-"
+const PROFILE_INDEX := "profiles.json"
 const Safe = preload("res://scripts/persistence/persistent_file_replacement.gd")
 const MAX_ALIAS_LENGTH := 40
 signal changing(previous: Dictionary, discard: bool)
@@ -26,15 +28,15 @@ static func valid_id(id: String) -> bool:
 
 
 static func valid_record(stem: String) -> bool:
-	if not stem.begins_with("short-"): return valid_id(stem)
+	if not stem.begins_with(DAILY_PREFIX): return valid_id(stem)
 	var daily := RegEx.new()
-	daily.compile("^short-[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+	daily.compile("^"+DAILY_PREFIX+"[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 	return daily.search(stem) != null
 
 
 func _init(path := "user://players") -> void:
 	root = path
-	var index := root.path_join("profiles.json")
+	var index := root.path_join(PROFILE_INDEX)
 	if not FileAccess.file_exists(index):
 		return
 	var parsed := JSON.new()
@@ -65,7 +67,7 @@ func _save(rows: Dictionary, selected: String) -> bool:
 	if blocked:
 		return false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(root))
-	var result := Safe.write_text(root.path_join("profiles.json"), JSON.stringify({"players":rows,"active":selected}))
+	var result := Safe.write_text(root.path_join(PROFILE_INDEX), JSON.stringify({"players":rows,"active":selected}))
 	if not result.ok:
 		error = "Could not save profiles. Check available space and retry."
 		return false

@@ -1,8 +1,8 @@
 extends Node
 
+const Policy = preload("res://scripts/history/history_policy.gd")
+static var policy: Dictionary = Policy.settings.auth
 const Store = preload("res://scripts/history/player_store.gd")
-const URL := "https://lkuyquydxbrqndmvxvsc.supabase.co"
-const MIN_PASSWORD_LENGTH := 8
 signal updated
 var store
 var account_id := ""
@@ -10,6 +10,7 @@ var token := ""
 var generation := 0
 var message := ""
 var key := ""
+var endpoint := "https://%s.supabase.co" % policy.project
 var vault
 var refreshing := false
 var refresh_after := 0
@@ -19,6 +20,8 @@ var refresh_value := ""
 
 func setup(model) -> void:
 	store = model
+	if OS.get_environment("TET4D_DEV_URL") == "http://127.0.0.1:54321":
+		endpoint = OS.get_environment("TET4D_DEV_URL")
 	key = OS.get_environment("TET4D_DEV_PUBLISHABLE_KEY")
 	if key == "" and OS.has_feature("macos") and not OS.has_feature("editor"):
 		var resource := OS.get_executable_path().get_base_dir().path_join("../Resources/tet4d-public.txt")
@@ -30,6 +33,7 @@ func setup(model) -> void:
 		if not discard: sign_out())
 	if key != "" and ClassDB.class_exists("Tet4DSession"):
 		vault = ClassDB.instantiate("Tet4DSession")
+		vault.configure("local" if endpoint.begins_with("http://") else policy.project)
 		call_deferred("restore")
 
 
@@ -40,12 +44,12 @@ func bound() -> bool:
 func request(route: String, data: Dictionary, bearer := "", method := HTTPClient.METHOD_POST) -> Dictionary:
 	var http := HTTPRequest.new()
 	add_child(http)
-	http.timeout = 12.0
+	http.timeout = policy.timeout_seconds
 	http.max_redirects = 0
 	var headers := PackedStringArray(["Content-Type: application/json","apikey: "+key])
 	if bearer != "": headers.append("Authorization: Bearer "+bearer)
 	var result := {"code":0,"data":null}
-	if http.request(URL+route,headers,method,JSON.stringify(data) if method != HTTPClient.METHOD_GET else "") == OK:
+	if http.request(endpoint+route,headers,method,JSON.stringify(data) if method != HTTPClient.METHOD_GET else "") == OK:
 		var response: Array = await http.request_completed
 		if response[0] == HTTPRequest.RESULT_SUCCESS:
 			result.code = response[1]
@@ -99,7 +103,7 @@ func renew() -> void:
 	if session != generation: return
 	refreshing = false
 	if response.code == 0 or response.code >= 500 or response.code == 429:
-		reconnect_after = Time.get_ticks_msec()+15000
+		reconnect_after = Time.get_ticks_msec()+int(policy.reconnect_ms)
 		token = ""
 		inform("Offline · retrying session")
 	elif response.code == 200 and response.data is Dictionary:
@@ -128,7 +132,7 @@ func accept_session(data: Dictionary) -> void:
 	account_id = id
 	token = data.access_token
 	refresh_value = data.refresh_token
-	refresh_after = Time.get_ticks_msec()+1000*maxi(1,int(data.get("expires_in",3600))-90)
+	refresh_after = Time.get_ticks_msec()+1000*maxi(1,int(data.get("expires_in",policy.expiry_seconds))-int(policy.renewal_margin_seconds))
 	reconnect_after = 0
 	var remembered: bool = vault != null and slot() != "" and vault.save_refresh(slot(),refresh_value)
 	signed_in.emit()
@@ -150,8 +154,8 @@ func login(email: String,password: String) -> void:
 
 func email_action(email: String,password: String,recovery: bool) -> void:
 	if key == "" or token != "" or refreshing: return
-	if not email.contains("@") or (not recovery and password.length()<MIN_PASSWORD_LENGTH):
-		inform("Enter an email and a password of at least %d characters." % MIN_PASSWORD_LENGTH)
+	if not email.contains("@") or (not recovery and password.length()<policy.password_length):
+		inform("Enter an email and a password of at least %d characters." % policy.password_length)
 		return
 	var session := generation
 	var fields := {"email":email}
@@ -168,12 +172,12 @@ func email_action(email: String,password: String,recovery: bool) -> void:
 
 func verify_email(email: String,proof: String,recovery: bool,new_password: String) -> void:
 	if key == "" or token != "" or refreshing: return
-	if proof == "" or (recovery and new_password.length()<MIN_PASSWORD_LENGTH):
+	if proof == "" or (recovery and new_password.length()<policy.password_length):
 		inform("Enter the code or link and, for recovery, a new password.")
 		return
 	var kind := "recovery" if recovery else "signup"
 	var args := {"type":kind}
-	if proof.begins_with(URL+"/auth/v1/verify?"):
+	if proof.begins_with(endpoint+"/auth/v1/verify?"):
 		for field in proof.split("?",true,1)[1].split("&"):
 			if field.begins_with("token="): args.token_hash = field.trim_prefix("token=").uri_decode()
 		if not args.has("token_hash"):

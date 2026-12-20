@@ -1,9 +1,11 @@
 extends RefCounted
 
+const Policy = preload("res://scripts/history/history_policy.gd")
+static var policy: Dictionary = Policy.settings.recording
 const Store = preload("res://scripts/history/player_store.gd")
 const Safe = preload("res://scripts/persistence/persistent_file_replacement.gd")
-const PERIOD := 120000
-const MIN_GAME_LOCKS := 10
+static var period: int = policy.window_ms
+enum Stat { ATTEMPTS, REJECTED, REVERSALS, REPEATS, INTERVALS, SUM_MS, SUM_MS2 }
 signal completed(player: String, path: String)
 signal failed
 var error := ""
@@ -62,9 +64,9 @@ func interrupt() -> void:
 
 
 func window(terminal := false) -> Dictionary:
-	var index := maxi(0,elapsed - int(terminal)) / PERIOD
+	var index := maxi(0,elapsed - int(terminal)) / period
 	while doc.windows.size() <= index:
-		var start: int = doc.windows.size() * PERIOD
+		var start: int = doc.windows.size() * period
 		var row := {"start_ms":start,"duration_ms":0,"complete":true,"help_ms":0,"help_count":0,
 			"actions":{},"pairs":{},"planning":[0,0,0],"travel":{},"changes":[]}
 		if doc.kind == "play":
@@ -79,7 +81,7 @@ func advance(ms: int) -> void:
 	var remaining := ms
 	while remaining > 0:
 		var w := window()
-		var step := mini(remaining,PERIOD - elapsed % PERIOD)
+		var step := mini(remaining,period - elapsed % period)
 		w.duration_ms += step
 		elapsed += step
 		remaining -= step
@@ -134,8 +136,8 @@ func action(name: String, ok := true, terminal := false, automatic := false) -> 
 	var key := ("auto_" if automatic else "") + name
 	var row: Array = w.actions.get(key,[0,0,0,0,0,0,0])
 	w.actions[key] = row
-	row[0] += 1
-	row[1] += int(not ok)
+	row[Stat.ATTEMPTS] += 1
+	row[Stat.REJECTED] += int(not ok)
 	if automatic:
 		return
 	if previous < 0:
@@ -145,15 +147,15 @@ func action(name: String, ok := true, terminal := false, automatic := false) -> 
 		w.planning[2] += ms*ms
 	else:
 		var ms := elapsed-previous
-		row[3] += int(previous_action == name)
-		row[4] += 1
-		row[5] += ms
-		row[6] += ms*ms
+		row[Stat.REPEATS] += int(previous_action == name)
+		row[Stat.INTERVALS] += 1
+		row[Stat.SUM_MS] += ms
+		row[Stat.SUM_MS2] += ms*ms
 	previous = elapsed
 	previous_action = name
 	if ok:
 		if accepted != "":
-			row[2] += int(elapsed-accepted_at <= 1000 and inverse(accepted,name))
+			row[Stat.REVERSALS] += int(elapsed-accepted_at <= policy.reversal_ms and inverse(accepted,name))
 			var pair := family(accepted)+"/"+family(name)
 			w.pairs[pair] = w.pairs.get(pair,0)+1
 		accepted = name
@@ -174,7 +176,7 @@ func observe(command: String, origin: String, receipt: Dictionary, snapshot: Dic
 		w.complete = false
 	revision = rev
 	if command != "tick":
-		action(command,receipt.outcome == "accepted",terminal,origin in ["repeat","auto_repeat","bot"])
+		action(command,receipt.outcome == "accepted",terminal,origin == "repeat")
 	if receipt.get("lock",{}).get("completed",false):
 		w.locks += 1
 		doc.locks += 1
@@ -217,11 +219,11 @@ func finish(reason: String) -> void:
 	var player: String = saved.player_id
 	var folder: String = store.root.path_join(saved.player_id)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-	var short_game: bool = saved.kind == "play" and saved.locks < MIN_GAME_LOCKS
+	var short_game: bool = saved.kind == "play" and saved.locks < policy.minimum_locks
 	var path := folder.path_join(saved.record_id+".json")
 	if short_game:
 		var day := Time.get_date_string_from_system(true)
-		path = folder.path_join("short-"+day+".json")
+		path = folder.path_join(Store.DAILY_PREFIX+day+".json")
 		var totals = {"day":day,"revision":0,"count":0,"active_ms":0}
 		if FileAccess.file_exists(path):
 			totals = JSON.parse_string(FileAccess.get_file_as_string(path))
