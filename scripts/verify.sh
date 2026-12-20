@@ -207,6 +207,7 @@ run_governance_step "topology_contract_codegen" "$PYTHON_BIN" tools/codegen/gene
 run_governance_step "governance" "$PYTHON_BIN" tools/governance/validate_governance.py
 run_governance_step "maintenance_docs" "$PYTHON_BIN" tools/governance/generate_maintenance_docs.py --check
 run_governance_step "secret_scan" "$PYTHON_BIN" tools/governance/scan_secrets.py
+run_step "history_credentials" "$PYTHON_BIN" tools/governance/scan_history_credentials.py
 run_governance_step "pygame_ce" "$PYTHON_BIN" tools/governance/check_pygame_ce.py
 run_governance_step "godot_settings_externalization" "$PYTHON_BIN" tools/governance/check_godot_settings_externalization.py
 

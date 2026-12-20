@@ -1000,3 +1000,45 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 - AV6: native fixed-step N-D board-confined release, cell-extent swept boundaries and separate continuous signed-basis point mapping; batched intact cells and terminal/lifecycle integration. Escape/topology transport, pairwise collisions and broad capacity/device acceptance remain deferred.
 
 - AV6 owner correction: preserve endgame cell speed by default and verify all-axis extent-aware game-space containment.
+
+## Optional game history sync
+
+Verify schema 6 aggregate retries, account isolation, offline deletion and
+explicit upload consent with synthetic profiles in local and packaged builds.
+Keep production collection disabled. See docs/architecture/game_history_sync.md.
+
+The synthetic development migration and local export are implemented.
+Keep detailed camera and tutorial coverage, hosted sign-in acceptance,
+and real-user consent review separate from the development smoke checks.
+
+## Development account lifecycle
+
+Verify packaged sign-up, confirmation, password recovery, account linking,
+macOS Keychain restoration, logout and sync against synthetic identities.
+Exercise self-deletion only on disposable local Supabase. Keep production
+deployment and real-user enrollment disabled.
+
+Hosted password login, owner isolation, restart and offline synchronization
+passed in the development package. Ordinary signup, confirmation, recovery
+and self-deletion passed locally. Hosted Auth rejected reserved synthetic
+email domains. A deliverable, controlled test mailbox remains necessary
+for the hosted mail path.
+
+- Game history ownership constraints validated. Check the storage monitor before synthetic batches and weekly during testing. See docs/architecture/game_history_sync.md.
+
+### Production readiness for game history
+
+Keep production collection disabled until these items are reviewed.
+
+- Verify hosted registration, confirmation and password recovery with a
+  controlled, deliverable test mailbox. Keep administrative provisioning
+  separate from ordinary signup acceptance.
+- Approve player consent, data retention and deletion procedures before
+  enrolling real users. Reassess limits against representative gameplay
+  under an approved collection plan.
+- Assign storage alert ownership and evaluate automated warning and
+  intervention notifications. Continue the documented manual checks.
+- Bound malformed request traffic before database validation. The current
+  submission counter limits successful transactions only.
+- Investigate macOS Keychain writes stalling with a substituted HOME.
+  Use the normal Keychain environment with isolated test data in the interim.

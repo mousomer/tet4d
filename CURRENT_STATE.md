@@ -9,6 +9,9 @@ The Stage 56H unified baseline is committed at `0cb30958`.
 This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
+## Game history checkpoint
+Synthetic history development is on design. Hosted sign-in and Keychain restore verified. Hosted synthetic signup rejected. Exact synthetic orphan removed. Both ownership constraints validated. Check storage before test batches. See docs/architecture/game_history_sync.md.
+
 ## Active Focus
 PR #252 merged into design at `27031f74`, recording approved A/B direction
 and P5 AV0–AV9. PR #253 merged into design at `fd80ee17`, completing AV0's
@@ -119,7 +122,7 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 6.09` (`low`)
+- `tech_debt.score = 6.10` (`low`)
 
 Dominant remaining pressure:
 
