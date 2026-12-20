@@ -232,6 +232,9 @@ func _ready() -> void:
 
 
 func _deferred_ready() -> void:
+	_players = preload("res://scripts/history/player_store.gd").new()
+	_account = preload("res://scripts/history/account_session.gd").new()
+	_sync = preload("res://scripts/history/history_sync.gd").new()
 	add_child(_account)
 	_account.setup(_players)
 	add_child(_sync)
@@ -815,9 +818,9 @@ func _handle_live_4d_basis_input(event: InputEvent) -> bool:
 
 
 var _history
-var _players = preload("res://scripts/history/player_store.gd").new()
-var _account = preload("res://scripts/history/account_session.gd").new()
-var _sync = preload("res://scripts/history/history_sync.gd").new()
+var _players
+var _account
+var _sync
 
 
 func _history_start(kind := "play") -> void:

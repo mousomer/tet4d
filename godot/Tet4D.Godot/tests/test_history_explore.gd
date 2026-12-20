@@ -7,7 +7,13 @@ const Store = preload("res://scripts/history/player_store.gd")
 func run() -> Array:
 	var failures := []
 	var tree := Engine.get_main_loop() as SceneTree
-	var scene = load("res://scenes/game_bootstrap.tscn").instantiate()
+	var bootstrap = load("res://scenes/game_bootstrap.tscn")
+	var unused = bootstrap.instantiate()
+	var pending = unused.get_node("App")
+	if pending._account != null or pending._sync != null:
+		failures.append("unparented services before startup")
+	unused.free()
+	var scene = bootstrap.instantiate()
 	tree.root.add_child(scene)
 	await tree.process_frame
 	await tree.process_frame
