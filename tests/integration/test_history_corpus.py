@@ -1,6 +1,7 @@
 """Consume files from the Godot job. No network access or synthetic reconstruction."""
 
 import csv
+import json
 import os
 from pathlib import Path
 
@@ -70,3 +71,105 @@ def test_disposable_history(recorded_profile):
         pytest.fail(f"Disposable Supabase check failed (exit {result.returncode})")
     assert b"Recorder corpus accepted" in result.stdout
     assert b"cascade and stale retry passed" in result.stdout
+
+
+def test_compact(recorded_profile, tmp_path):
+    records, _ = read_profile(recorded_profile)
+    controlled = [doc for doc in records.values() if doc.get("locks") == 10]
+    assert {doc["config"]["set"] for doc in controlled} == {
+        "classic",
+        "embedded_2d",
+        "embedded_3d",
+    }
+    for doc in controlled:
+        assert set(doc) == {
+            "active_ms",
+            "build",
+            "clears",
+            "config",
+            "end",
+            "kind",
+            "layers",
+            "locks",
+            "max_level",
+            "occupied",
+            "player_id",
+            "record_id",
+            "schema",
+            "score",
+            "start_score",
+            "started",
+            "windows",
+        }
+        assert set(doc["config"]) == {
+            "actor",
+            "assistance",
+            "binding",
+            "dimension",
+            "gravity_ms",
+            "initial_level",
+            "rules",
+            "set",
+            "shape",
+            "topology",
+            "view",
+        }
+        assert doc["active_ms"] == 240350
+        first, middle, last = doc["windows"]
+        assert [(w["start_ms"], w["duration_ms"]) for w in doc["windows"]] == [
+            (0, 120000),
+            (120000, 120000),
+            (240000, 350),
+        ]
+        for window in doc["windows"]:
+            assert set(window) == {
+                "actions",
+                "changes",
+                "complete",
+                "duration_ms",
+                "help_count",
+                "help_ms",
+                "layers",
+                "level",
+                "locks",
+                "occupied",
+                "pairs",
+                "peak",
+                "planning",
+                "score_delta",
+                "start_level",
+                "start_ms",
+                "travel",
+            }
+            assert window["occupied"] is window["peak"] is None
+            assert window["complete"] is True
+        assert first["planning"] == [1, 100, 10000]
+        assert first["travel"] == {"orbit": 90, "pan": 0.5, "zoom": 0.25}
+        assert first["pairs"] == {"camera/camera": 2, "move/camera": 1, "move/move": 1}
+        assert first["actions"]["move_right"] == [2, 1, 1, 1, 2, 250, 42500]
+        assert first["actions"]["auto_move_left"] == [1, 0, 0, 0, 0, 0, 0]
+        assert middle["actions"] == last["actions"] == {}
+        assert (last["locks"], last["layers"], last["score_delta"]) == (10, 2, 17)
+        assert json.loads(json.dumps(doc)) == doc
+    # Identical receipts produce identical windows independent of catalogue.
+    assert all(doc["windows"] == controlled[0]["windows"] for doc in controlled)
+    export(recorded_profile, tmp_path / "compact")
+    with (tmp_path / "compact/actions.csv").open() as stream:
+        right = [
+            row
+            for row in csv.DictReader(stream)
+            if row["action"] == "move_right" and row["interval_ms"] == "250"
+        ]
+    assert len(right) == 3
+    for row in right:
+        assert [
+            int(row[k])
+            for k in (
+                "attempts",
+                "rejected",
+                "reversals",
+                "repeats",
+                "interval_count",
+                "interval_squared_ms2",
+            )
+        ] == [2, 1, 1, 1, 2, 42500]

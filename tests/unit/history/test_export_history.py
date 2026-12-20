@@ -52,27 +52,3 @@ class HistoryExport(unittest.TestCase):
         self.assertNotIn(self.profile.name, str(rows))
         self.assertNotIn(self.data["record_id"], str(rows))
         self.assertNotIn(self.data["started"], str(rows))
-
-    def test_compact(self):
-        w = self.data["windows"][0]
-        sparse = len(json.dumps(w))
-        for axis in "xyzw":
-            for direction in ("pos", "neg"):
-                w["actions"][f"move_{axis}_{direction}"] = [
-                    42,
-                    3,
-                    7,
-                    10,
-                    40,
-                    12000,
-                    3800000,
-                ]
-        dense = len(json.dumps(w))
-        size = len(json.dumps(w))
-        self.data["config"]["set"] = "standard_4d_5"
-        self.assertEqual(size, len(json.dumps(w)))
-        print("Synthetic window bytes", sparse, dense)
-
-
-if __name__ == "__main__":
-    unittest.main()

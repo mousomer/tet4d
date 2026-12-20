@@ -248,3 +248,11 @@ CI starts a disposable local Supabase CLI project there. To include that check
 locally set TET4D_DISPOSABLE_DB to its database container, TET4D_SUPABASE_CLI
 to the CLI executable and TET4D_STACK_DIR to the disposable project directory.
 Never use a persistent project. Without this selection the DB check reports a skip.
+
+Interpret a drag as one action on press, and a key or wheel notch as one
+discrete action. Basis turns contribute a nominal quarter-turn. Do not compare
+travel across devices as if coverage were identical. Planning ends on the first
+manual action including camera input. Transition counts include camera actions.
+Missing actions cannot distinguish unused from unavailable controls such as hold.
+A profile change closes the previous player's activity. The replacement player
+starts recording with their next game.

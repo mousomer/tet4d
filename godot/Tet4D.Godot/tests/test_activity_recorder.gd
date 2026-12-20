@@ -44,7 +44,9 @@ func run() -> Array:
 	if data.locks != 10 or data.windows[0].locks != 0: return ["qualification"]
 	r.begin("play",{}, {})
 	r.advance(40000)
-	r.doc.locks = 6
+	for i in 6:
+		receipt.revision = i+1
+		r.observe("tick","gravity",receipt,{"score":2},false)
 	r.finish("quit")
 	var short := root.path_join(store.active).path_join("short-"+Time.get_date_string_from_system(true)+".json")
 	var totals = JSON.parse_string(FileAccess.get_file_as_string(short))
@@ -55,10 +57,10 @@ func run() -> Array:
 	if not r.doc.is_empty(): return ["opt out"]
 	store.edit({"record":true})
 	r.begin("play",{}, {})
-	r.last_tick = 0
-	r.tick(false,true,75000)
-	r.tick(true,false,82000)
-	r.tick(false,false,127000)
+	var origin := r.last_tick
+	r.tick(false,true,origin+75000)
+	r.tick(true,false,origin+82000)
+	r.tick(false,false,origin+127000)
 	if r.elapsed != 120000 or r.doc.windows.size() != 1 or r.doc.windows[0].help_ms != 7000:
 		return ["help exposure"]
 	r.doc.clear()
@@ -76,7 +78,9 @@ func run() -> Array:
 			return ["qualifying duration or gravity"]
 	r.begin("play",{}, {})
 	r.advance(40000)
-	r.doc.locks = 9
+	for i in 9:
+		receipt.revision = i+1
+		r.observe("tick","gravity",receipt,{"score":2},false)
 	var old_id := store.active
 	store.create("B")
 	if not r.doc.is_empty() or JSON.parse_string(FileAccess.get_file_as_string(short)).count != 2:
