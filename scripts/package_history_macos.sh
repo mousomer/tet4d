@@ -40,4 +40,4 @@ PY
 printf '%s' "$TET4D_DEV_PUBLISHABLE_KEY" > "$out/Contents/Resources/tet4d-public.txt"
 codesign --force --deep --sign - "$out"
 codesign --verify --deep --strict "$out"
-python3 tools/governance/scan_history_credentials.py --bundle "$out"
+python3 tools/governance/scan_secrets.py --bundle "$out"

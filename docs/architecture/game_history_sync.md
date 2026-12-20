@@ -154,7 +154,7 @@ rate ledger private and cascade it with the account. Validate each legacy FK
 only after its own orphan check. Never discard historical records to pass it.
 Scan working sources and exported macOS bundles without logging matched data.
 
-Run `python3 tools/governance/scan_history_credentials.py --history` in a full
+Run `python3 tools/governance/scan_secrets.py --history` in a full
 clone for a redacted audit of all locally reachable Git objects. The regular
 verification command checks Git working files and state/m3 app bundles.
 The export script also scans its output when given a custom path.
