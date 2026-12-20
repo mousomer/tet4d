@@ -8,11 +8,16 @@ func run() -> Array:
 	var failures := []
 	var tree := Engine.get_main_loop() as SceneTree
 	var bootstrap = load("res://scenes/game_bootstrap.tscn")
-	var unused = bootstrap.instantiate()
-	var pending = unused.get_node("App")
-	if pending._account != null or pending._sync != null:
-		failures.append("unparented services before startup")
-	unused.free()
+	# Scenes freed before they attach, or before deferred startup, must leave no orphan Nodes.
+	await tree.process_frame
+	var orphans := _orphans()
+	bootstrap.instantiate().free()
+	var early = bootstrap.instantiate()
+	tree.root.add_child(early)
+	early.free()
+	await tree.process_frame
+	if _orphans() != orphans:
+		failures.append("orphan nodes after early teardown: %d" % (_orphans() - orphans))
 	var scene = bootstrap.instantiate()
 	tree.root.add_child(scene)
 	await tree.process_frame
@@ -73,8 +78,36 @@ func run() -> Array:
 			failures.append("duplicate top-out")
 		model.edit({"record":false})
 		model.remove_current()
+	# If Explorer cannot place its piece, the configured board stays live and is recorded as play.
+	model.create("Fallback")
+	var fallback = Cases.new()._setup("live_2d","",[10,20],"classic",1337,3)
+	app._start_configured_live_game(fallback)
+	hud._set_onboarding_visible(false)
+	app._history.advance(30000)
+	for i in 12:
+		app._live_command("live_2d","hard_drop")
+	var bridge = app._live_bridge
+	var failing := FailingPose.new()
+	failing._api_instance = bridge._api_instance
+	app._live_bridge = failing
+	hud._cockpit_explore.pressed.emit()
+	app._live_bridge = bridge
+	var fallback_files := DirAccess.get_files_at(path.path_join(model.active))
+	if app._practice != null or app._history.doc.get("kind","") != "play" or fallback_files.size() != 1:
+		failures.append("explorer failure left live play unrecorded")
+	model.edit({"record":false})
+	model.remove_current()
 	DirAccess.remove_absolute(path.path_join("profiles.json"))
 	DirAccess.remove_absolute(path)
 	scene.queue_free()
 	await tree.process_frame
 	return failures
+
+
+func _orphans() -> int:
+	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+
+
+class FailingPose extends "res://scripts/native/tet4d_core_bridge.gd":
+	func native_piece_pose_diagnostic(_dims: Array, _piece_cells: Array, _occupied_cells: Array = []) -> Dictionary:
+		return {"legal": false}
