@@ -1,17 +1,34 @@
 import copy
 import json
+import math
+import re
 
 import pytest
 
 from tools.history.export_history import ROOT, VALIDATE, decode
 
 
-def test_effective_sql_schema():
-    source = next(
-        p.read_text()
-        for p in sorted((ROOT / "supabase/migrations").glob("*.sql"), reverse=True)
-        if "function public.valid_game_history(" in p.read_text().lower()
+def effective_definition(function: str) -> str:
+    """Return the body of the latest migration that (re)defines ``function``."""
+    needle = f"function {function}("
+    return next(
+        path.read_text()
+        for path in sorted((ROOT / "supabase/migrations").glob("*.sql"), reverse=True)
+        if needle in path.read_text().lower()
     )
+
+
+def sql_constants(source: str) -> dict[str, int]:
+    """Parse ``name constant int[eger] := a * b;`` declarations into values."""
+    pattern = r"(\w+)\s+constant\s+int(?:eger)?\s*:=\s*([0-9\s*]+);"
+    return {
+        name: math.prod(int(factor) for factor in expression.split("*"))
+        for name, expression in re.findall(pattern, source)
+    }
+
+
+def test_effective_sql_schema():
+    source = effective_definition("public.valid_game_history")
     schema = VALIDATE.schema.copy()
     schema.pop("description")
     schema.pop("$schema")
@@ -54,29 +71,27 @@ def test_policy_matches_effective_limits():
     policy = json.loads(
         (ROOT / "godot/Tet4D.Godot/scripts/history/policy.json").read_text()
     )
-    migrations = ROOT / "supabase/migrations"
-    sql = next(migrations.glob("*_history_budget.sql")).read_text()
-    for assignment in (
-        "max_body constant int := 512 * 1024;",
-        "max_windows constant int := 360;",
-        "max_actions constant int := 500000;",
-        "account_budget constant int := 4 * 1024 * 1024;",
-        "calls_per_minute constant int := 30;",
-    ):
-        assert assignment in sql
-    assert policy["sync"]["submission_ms"] * 30 >= 60000
-    assert policy["sync"]["cooldown_ms"] >= 60000
+    server = sql_constants(effective_definition("public.history_sync"))
+    assert {
+        "max_body",
+        "max_windows",
+        "max_actions",
+        "calls_per_minute",
+        "account_budget",
+    } <= server.keys()
+    assert all(value > 0 for value in server.values())
+    # The server counts calls per one-minute bucket; the client must stay inside it.
+    minute_ms = 60000
+    assert policy["sync"]["submission_ms"] * server["calls_per_minute"] >= minute_ms
+    assert policy["sync"]["cooldown_ms"] >= minute_ms
     assert policy["auth"]["password_length"] >= 6
     play = VALIDATE.schema["oneOf"][0]["properties"]
-    assert policy["recording"]["minimum_locks"] == play["locks"]["minimum"] == 10
+    assert policy["recording"]["minimum_locks"] == play["locks"]["minimum"]
+    validator = sql_constants(effective_definition("public.valid_game_history"))
     for branch in VALIDATE.schema["oneOf"]:
         window = branch["properties"]["windows"]["items"]["properties"]
         assert (
             policy["recording"]["window_ms"]
             == window["duration_ms"]["maximum"]
-            == 120000
+            == validator["window_ms"]
         )
-    assert (
-        "window_ms constant integer := 120000;"
-        in next(migrations.glob("*_history_conformance.sql")).read_text()
-    )

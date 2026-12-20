@@ -1576,6 +1576,9 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	var candidate = preload("res://scripts/presentation/practice_explorer.gd").new(_live_bridge)
 	if not candidate.begin(_current_snapshot):
 		push_error("Explorer could not initialize a bounded native piece pose")
+		# The configured board stays live as ordinary play, so it is recorded as play.
+		_history_start()
+		_history_tick()
 		return
 	_live_feedback_router.cancel("explorer_entry")
 	_practice = candidate
