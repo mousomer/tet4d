@@ -10,11 +10,9 @@ from uuid import UUID
 
 from jsonschema import Draft7Validator
 
-MIGRATION = (
-    Path(__file__).resolve().parents[2]
-    / "supabase/migrations/20261219191350_activity_fields.sql"
-)
-VALIDATE = Draft7Validator(json.loads(MIGRATION.read_text().split("$schema$")[1]))
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = ROOT / "config/schema/game_history_v6.schema.json"
+VALIDATE = Draft7Validator(json.loads(SCHEMA.read_text(encoding="utf-8")))
 COLUMNS = {
     "games": "record player schema day ordinal build dimension piece_set shape topology initial_level gravity_ms binding view actor assistance rules active_ms locks start_score score layers max_level occupied end clears",
     "activities": "record player schema day ordinal build dimension piece_set shape topology initial_level gravity_ms binding view actor assistance rules active_ms kind completed end lesson",
@@ -31,25 +29,56 @@ def decode(path, player):
     if not isinstance(data, dict):
         raise TypeError("Expected one aggregate per file")
     if set(data) == {"count", "revision", "active_ms", "day"}:
-        date.fromisoformat(data["day"])
-        if any(
-            type(data[k]) is not int or data[k] < 0
-            for k in ("count", "active_ms", "revision")
-        ):
-            raise ValueError("Invalid daily totals")
-        return data
+        return decode_daily(data)
+
     if not VALIDATE.is_valid(data) or data["player_id"] != player:
         raise ValueError("Unsupported or foreign record")
+    if len(data["config"]["shape"]) != data["config"]["dimension"]:
+        raise ValueError("Invalid board rank")
     windows = data["windows"]
     if any(w["start_ms"] != i * 120000 for i, w in enumerate(windows)):
         raise ValueError("Invalid window order")
+    if any(w["duration_ms"] != 120000 for w in windows[:-1]):
+        raise ValueError("Non-final partial window")
     if sum(w["duration_ms"] for w in windows) != data["active_ms"]:
         raise ValueError("Invalid exposure")
-    if data["kind"] == "play":
-        for key in ("locks", "layers"):
-            if sum(w[key] for w in windows) != data[key]:
-                raise ValueError("Inconsistent totals")
+    check_counters(data, windows)
     return data
+
+
+def decode_daily(data):
+    date.fromisoformat(data["day"])
+    if any(
+        type(data[k]) is not int or data[k] < 0
+        for k in ("count", "active_ms", "revision")
+    ):
+        raise ValueError("Invalid daily totals")
+    return data
+
+
+def check_counters(data, windows):
+    for window in windows:
+        for attempts, rejected, reversed_count, repeats, intervals, _, _ in window[
+            "actions"
+        ].values():
+            if (
+                rejected + reversed_count > attempts
+                or max(repeats, intervals) > attempts
+            ):
+                raise ValueError("Impossible action counters")
+    if data["kind"] != "play":
+        return
+    for key in ("locks", "layers"):
+        if sum(w[key] for w in windows) != data[key]:
+            raise ValueError("Inconsistent totals")
+    if sum(int(k) * v for k, v in data["clears"].items()) != data["layers"]:
+        raise ValueError("Inconsistent clear histogram")
+    if (
+        all(w["complete"] for w in windows)
+        and sum(w["score_delta"] for w in windows)
+        != data["score"] - data["start_score"]
+    ):
+        raise ValueError("Inconsistent score")
 
 
 def append_record(rows, doc, player, day, ordinal):
@@ -58,7 +87,7 @@ def append_record(rows, doc, player, day, ordinal):
     common = [
         record,
         player,
-        6,
+        doc["schema"],
         day,
         ordinal,
         doc["build"],

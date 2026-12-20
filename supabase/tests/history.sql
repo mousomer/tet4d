@@ -9,6 +9,7 @@ declare
     r constant uuid := gen_random_uuid();
     body text := (current_setting('tet4d.test_play')::jsonb || jsonb_build_object('player_id',p,'record_id',r))::text;
     receipt text;
+    invalid jsonb;
 begin
     perform set_config('request.jwt.claim.sub',a::text,true);
     assert not has_function_privilege('anon','public.history_sync(text,uuid,uuid,text,date,bigint,bigint,bigint)','execute');
@@ -30,6 +31,21 @@ begin
             '{windows,0,actions,hard_drop,0}','499999')::text);
         raise exception 'aggregate overflow' using errcode='XX000';
     exception when raise_exception then assert sqlerrm='action limit'; end;
+    foreach invalid in array array[
+        jsonb_set(body::jsonb,'{windows,0,actions,hard_drop,1}','13'),
+        jsonb_set(body::jsonb,'{score}','61'),
+        jsonb_set(body::jsonb,'{clears}','{"2":1}'),
+        jsonb_set(body::jsonb,'{schema}','7'),
+        jsonb_set(body::jsonb,'{windows,0,planning}','[1]'),
+        jsonb_set(body::jsonb,'{windows,0,actions,bad_key}','[1,0,0,0,0,0,0]'),
+        body::jsonb - 'build'
+    ] loop
+        begin
+            perform public.history_sync('upload',p,r,invalid::text);
+            raise exception 'invalid document accepted' using errcode='XX000';
+        exception when raise_exception then assert sqlerrm='invalid aggregate'; end;
+    end loop;
+    body := jsonb_set(body::jsonb,'{config,dimension}','2.0')::text;
     receipt := public.history_sync('upload',p,r,body);
     assert receipt = public.history_sync('upload',p,r,body);
     assert (select count(*) from public.history where record_id=r) = 1;

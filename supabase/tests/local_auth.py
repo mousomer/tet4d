@@ -1,5 +1,6 @@
 """Run directly against a disposable local Supabase CLI project after migration."""
 
+import hashlib
 import json
 import os
 import secrets
@@ -32,8 +33,46 @@ def assert_cascade(runner, owner):
         assert count.strip() == b"0"
 
 
-def main():
-    status = json.loads(
+def ingest_corpus(request, token):
+    if "TET4D_HISTORY_CORPUS" not in os.environ:
+        return
+    folder = Path(os.environ["TET4D_HISTORY_CORPUS"])
+    rpc = "/rest/v1/rpc/history_sync"
+    receipts = 0
+    for path in folder.glob("*.json"):
+        text = path.read_text()
+        data = json.loads(text)
+        if "day" in data:
+            reply = request(
+                rpc,
+                token,
+                {
+                    "operation": "totals",
+                    "profile_id": folder.name,
+                    "day_utc": data["day"],
+                    "version_no": data["revision"],
+                    "games": data["count"],
+                    "duration_ms": data["active_ms"],
+                },
+            )
+            assert str(reply) == str(data["revision"])
+            continue
+        args = {
+            "operation": "upload",
+            "profile_id": folder.name,
+            "item_id": data["record_id"],
+            "body": text,
+        }
+        assert (
+            request(rpc, token, args) == hashlib.sha256(path.read_bytes()).hexdigest()
+        )
+        receipts += 1
+    assert receipts == 9
+    print("Recorder corpus accepted with nine exact receipts")
+
+
+def stack_status():
+    return json.loads(
         subprocess.check_output(
             (
                 [os.environ["TET4D_SUPABASE_CLI"]]
@@ -43,6 +82,10 @@ def main():
             + ["status", "--output", "json"]
         )
     )
+
+
+def main():
+    status = stack_status()
     url = "http://127.0.0.1:54321"
     if status["API_URL"] != url:
         raise RuntimeError("Only a disposable local stack on port 54321 is supported")
@@ -103,6 +146,7 @@ def main():
     )
     request(rpc, second, {"operation": "delete_profile", "profile_id": profile})
     assert request(query, first)[0]["digest"] == receipt
+    ingest_corpus(request, first)
     if runner := os.environ.get("TET4D_DISPOSABLE_DB"):
         if not runner.startswith("supabase_db_"):
             raise ValueError("Expected disposable Supabase container name")

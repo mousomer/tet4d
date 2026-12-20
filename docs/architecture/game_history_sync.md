@@ -207,3 +207,17 @@ A setup board used only to enter Explorer has no independent play exposure.
 Reconfiguration and restart end the prior activity. Menu, close and shutdown
 finish once. Profile changes finish under the old identity and do not assign
 the remainder to the new player. Explicit recording opt-out discards the buffer.
+
+## Schema 6 conformance
+config/schema/game_history_v6.schema.json owns the interchange format. Its
+description defines positional units and the separate daily reduction. The
+deployed SQL embeds a frozen validation copy. New identifiers require a
+conformance test and a forward migration before a producer can emit them.
+The notebook consumes named export columns. Catalogue sizes there describe
+a particular build, never determine upload validity. An absent action means
+no observation, which cannot distinguish an unavailable control from disuse.
+Planning starts at spawn or resume and ends with the first manual action,
+including camera input. Drag counts use presses, keys and notches count steps.
+Travel is measured input, not a device-normalized effort measure. Only level
+changes are logged mid-game. Daily totals use the UTC finish day. Explorer
+is activity, so any positive exposure qualifies independently of game locks.
