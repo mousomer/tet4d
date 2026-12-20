@@ -197,24 +197,19 @@ func _assert_p3_cockpit(hud, dimension: int, failures: Array) -> void:
 	_assert_view_toggle(hud, dimension, "Play", hud._live_4d_view_module, failures)
 
 
-# The View toggle heads the panel whose camera controls it shows, in 3D and 4D
-# Play and Explore. 2D has no camera, so it has no toggle.
+# The View toggle heads the panel whose view controls it shows, in every mode,
+# Play and Explore.
 func _assert_view_toggle(hud, dimension: int, context: String, host: Control, failures: Array) -> void:
 	var strip = hud._live_view_control_strip
 	var toggle: Button = strip._toggle
 	var name := "%dD %s" % [dimension, context]
 	if hud._cockpit_footer.find_child("ViewControlToggle", true, false) != null or hud._cockpit_actions.get_children().any(func(child) -> bool: return child is Button and (child as Button).text == "View"):
 		failures.append("%s must not keep a View button in the status footer" % name)
-	if dimension == 2:
-		if toggle.is_visible_in_tree():
-			failures.append("%s has no camera and must not show a View toggle" % name)
-		return
 	if not toggle.is_visible_in_tree() or not host.is_ancestor_of(toggle) or not strip.is_ancestor_of(toggle):
 		failures.append("%s must show the View toggle inside the view-controls panel" % name)
 	var before: bool = strip.is_expanded()
 	toggle.button_pressed = not before
-	var body: Control = strip._wide_box if strip._layout == strip.LAYOUT_WIDE else strip._groups_box
-	if strip.is_expanded() == before or body.visible != strip.is_expanded():
+	if strip.is_expanded() == before or strip._body.visible != strip.is_expanded():
 		failures.append("%s View toggle must show and hide its camera controls" % name)
 	toggle.button_pressed = before
 

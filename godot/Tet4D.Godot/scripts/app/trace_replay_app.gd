@@ -759,6 +759,14 @@ func _execute_view_command(command: String) -> bool:
 	return true
 
 
+# A VIEW panel press. Explorer commands also refresh the practice snapshot.
+func _on_view_requested(command: String) -> void:
+	if _practice != null:
+		_practice_action(command)
+	else:
+		_execute_view_command(command)
+
+
 # One look step. 4D turns the local slice orientation: it is passive relative
 # to the outer camera, so a positive step lowers local yaw for Yaw left (O) and
 # raises it for Yaw right (L). 3D turns the outer camera.
@@ -862,6 +870,7 @@ func _wire_hud() -> void:
 		_refresh_hud()
 	)
 	_hud.fit_view_requested.connect(_execute_view_command.bind("view_fit"))
+	_hud.view_requested.connect(_on_view_requested)
 	_hud.game_viewport_geometry_changed.connect(_on_game_viewport_geometry_changed)
 	_hud.preferred_view_requested.connect(_recall_preferred_view)
 	_hud.settings_visit_changed.connect(func() -> void:

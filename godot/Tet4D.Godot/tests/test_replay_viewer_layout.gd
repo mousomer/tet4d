@@ -426,7 +426,9 @@ func _check_live_mode_progression(hud: Node, viewport_size: Vector2i) -> Array:
 		failures.append("live 3D viewport %s: stateless View Actions must remain available below piece controls" % str(viewport_size))
 	if hud._basis_panel.is_visible_in_tree() or hud._camera_panel.is_visible_in_tree() or hud._camera_status_label.is_visible_in_tree():
 		failures.append("live 3D viewport %s: 4D basis and legacy inspector diagnostics must stay hidden" % str(viewport_size))
-	var three_d_view_rows: Array = three_d.get("view_control_strip", {}).get("row_ids", [])
+	# Pointer gestures are named in the View header's tooltip and in Help.
+	var three_d_view: Dictionary = three_d.get("view_control_strip", {})
+	var three_d_view_rows: Array = three_d_view.get("row_ids", []) + three_d_view.get("pointer", []).map(func(operation): return "view_pointer:%s" % operation)
 	for required in ["view_framing:Fit", "view_framing:Reset", "view_pointer:Orient", "view_pointer:Translate", "view_pointer:Zoom"]:
 		if required not in three_d_view_rows:
 			failures.append("live 3D viewport %s: shared View module must explain %s" % [str(viewport_size), required])

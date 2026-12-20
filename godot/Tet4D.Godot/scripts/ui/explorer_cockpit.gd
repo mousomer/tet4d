@@ -22,7 +22,7 @@ func update_panel(host: VBoxContainer, dimension: int, feedback: String, pieces:
 	if panel != null:
 		panel.visible = show
 	if show:
-		panel.set_meta("shell_chrome", dimension == 2)
+		panel.set_meta("shell_chrome", true)
 		if not same_dimension:
 			panel.configure(dimension)
 		panel.update_state(feedback)
@@ -42,5 +42,3 @@ func place_view_helper(helper: Control, live_host: Control) -> void:
 	var host := view_host(live_host)
 	if helper.get_parent() != host:
 		helper.reparent(host, false)
-	helper.set_detached_layout(active)
-	helper.set_fit_to_content(active)

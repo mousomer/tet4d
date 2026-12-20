@@ -259,10 +259,18 @@ static func _explorer_view_groups(dimension: int) -> Array:
 				items.append(_view_item(row.operation, "explore"))
 		if not items.is_empty():
 			groups.append({"cockpit_role": role, "items": items})
-	# 2D's VIEW holds framing only; the pointer gestures are listed in Help.
-	if dimension > 2:
-		groups.append({"cockpit_role": "view_pointer", "items": camera_helper_items()})
+	var pointer := pointer_items("explore", dimension)
+	if not pointer.is_empty():
+		groups.append({"cockpit_role": "view_pointer", "items": pointer})
 	return groups
+
+
+# The mouse gestures that move the view, where it has a camera to move: none
+# in 2D, whose pointer gestures are listed in Help.
+static func pointer_items(context: String, dimension: int) -> Array:
+	if dimension <= 2:
+		return []
+	return live_4d_pointer_helper_items() if context == "live" and dimension == 4 else camera_helper_items()
 
 
 static func action_specs() -> Dictionary:
