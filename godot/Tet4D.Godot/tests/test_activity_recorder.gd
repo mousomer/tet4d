@@ -62,7 +62,7 @@ func run() -> Array:
 	if r.elapsed != 120000 or r.doc.windows.size() != 1 or r.doc.windows[0].help_ms != 7000:
 		return ["help exposure"]
 	r.doc.clear()
-	for duration in [275000,90000]:
+	for duration in [275000,90000,120000]:
 		r.begin("play",{}, {})
 		r.advance(duration)
 		for i in 10:
@@ -70,6 +70,7 @@ func run() -> Array:
 			r.observe("tick","gravity",receipt,{"score":2},false)
 		var filename := root.path_join(store.active).path_join(r.doc.record_id+".json")
 		r.finish("quit")
+		r.finish("restart")
 		var result = JSON.parse_string(FileAccess.get_file_as_string(filename))
 		if result.windows.size() != (3 if duration==275000 else 1) or not result.windows.back().actions.is_empty():
 			return ["qualifying duration or gravity"]

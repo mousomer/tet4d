@@ -828,7 +828,7 @@ func _history_start(kind := "play") -> void:
 
 
 func _history_tick() -> void:
-	if _history == null or _hud == null or _history.doc.is_empty():
+	if _history == null or not is_instance_valid(_hud) or _history.doc.is_empty():
 		return
 	var help := _hud.current_screen() == ReplayHud.SCREEN_CONTROLS or (_is_live_viewer_active() and _hud.onboarding_suspends_live_gameplay())
 	var active := _is_live_viewer_active() and _explorer_window_focused and not _waiting_to_start
@@ -1560,7 +1560,7 @@ func _clear_practice() -> void:
 func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	var mode_name: String = {2: MODE_LIVE_2D, 3: MODE_LIVE_3D, 4: MODE_LIVE_4D}[dimension]
 	var setup: Dictionary = _hud.configured_live_setup(mode_name).duplicate(true)
-	if not _start_configured_live_game(setup):
+	if not _start_configured_live_game(setup, false, false, true):
 		return
 	var candidate = preload("res://scripts/presentation/practice_explorer.gd").new(_live_bridge)
 	if not candidate.begin(_current_snapshot):
@@ -1568,7 +1568,6 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 		return
 	_live_feedback_router.cancel("explorer_entry")
 	_practice = candidate
-	_history.doc.clear() # Explorer uses a configured board only as its starting pose.
 	_history_start("explorer")
 	_sync_live_feedback_suspension()
 	# Explorer keys, buttons and glyphs use shared camera-relative frames in every dimension.
@@ -1866,7 +1865,8 @@ func _bundle_case_count() -> int:
 func _start_configured_live_game(
 	setup: Dictionary,
 	preserve_current_view: bool = false,
-	wait_for_start: bool = false
+	wait_for_start: bool = false,
+	for_explorer: bool = false
 ) -> bool:
 	var native_setup := setup.duplicate(true)
 	native_setup.erase("progression")
@@ -1876,7 +1876,7 @@ func _start_configured_live_game(
 	if not _live_modes.has(mode_name):
 		push_error("Unknown live mode: %s" % mode_name)
 		return false
-	_finish_history("restart")
+	_finish_history("switch" if for_explorer else "restart")
 	_live_feedback_router.cancel("configuration")
 	var validation: Dictionary = _live_bridge.live_configure_checked(_live_dimension(mode_name), native_setup)
 	var configured := bool(validation.get("ok", false))
@@ -1888,8 +1888,9 @@ func _start_configured_live_game(
 	_active_live_setup = setup.duplicate(true)
 	_live_gravity_interval_seconds = _gravity_interval_for_setup(_active_live_setup)
 	_enter_live_mode(mode_name, preserve_current_view, wait_for_start)
-	_history_start()
-	_history_tick()
+	if not for_explorer:
+		_history_start()
+		_history_tick()
 	return true
 
 
@@ -2194,8 +2195,7 @@ func _sync_live_feedback_suspension() -> void:
 
 
 func _exit_tree() -> void:
-	if _history != null:
-		_history.finish("quit")
+	_finish_history("quit")
 	_live_completion_geometry.dispose()
 	_live_feedback_router.dispose()
 

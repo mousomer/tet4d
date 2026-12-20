@@ -200,3 +200,10 @@ select * from tet4d_history.storage_monitor;
 Cross-check the provider dashboard for disk usage and any additional
 databases. The view covers the project Postgres database, including non-game
 relations. It does not measure object storage or WAL.
+
+## Recording boundaries
+A successful transition to Explorer ends the previous activity with switch.
+A setup board used only to enter Explorer has no independent play exposure.
+Reconfiguration and restart end the prior activity. Menu, close and shutdown
+finish once. Profile changes finish under the old identity and do not assign
+the remainder to the new player. Explicit recording opt-out discards the buffer.

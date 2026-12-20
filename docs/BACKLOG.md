@@ -1042,3 +1042,6 @@ Keep production collection disabled until these items are reviewed.
   submission counter limits successful transactions only.
 - Investigate macOS Keychain writes stalling with a substituted HOME.
   Use the normal Keychain environment with isolated test data in the interim.
+
+- History review acceptance requires cockpit transition, wire conformance,
+  UI lifecycle, credential policy and disposable backend regression checks.
