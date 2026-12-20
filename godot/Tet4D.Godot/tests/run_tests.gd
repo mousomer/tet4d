@@ -26,6 +26,8 @@ const TEST_SCRIPTS := [
 	"res://tests/test_persistent_file_replacement.gd",
 	"res://tests/test_player_store.gd",
 	"res://tests/test_activity_recorder.gd",
+	"res://tests/test_history_sync.gd",
+	"res://tests/test_account_session.gd",
 	"res://tests/test_history_game.gd",
 	"res://tests/test_presentation_profile_library.gd",
 	"res://tests/test_built_in_style_catalog.gd",

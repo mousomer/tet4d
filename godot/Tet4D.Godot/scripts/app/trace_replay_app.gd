@@ -844,6 +844,7 @@ func _finish_history(reason: String) -> void:
 
 func _wire_hud() -> void:
 	_history = preload("res://scripts/history/activity_recorder.gd").new(_hud.player_store)
+	_history.completed.connect(_hud.profile_dialog.sync.enqueue)
 	_hud.trace_family_selected.connect(func(trace_type: String) -> void:
 		_select_trace_family(trace_type, "", false, false)
 	)

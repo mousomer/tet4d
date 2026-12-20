@@ -37,13 +37,14 @@ func _init(model) -> void:
 	button(line,"Create",create_player)
 	button(line,"Rename",rename_player)
 	button(line,"Delete",func(): confirm_delete.popup_centered())
-	confirm_delete.dialog_text = "Delete this local profile and history?"
+	confirm_delete.dialog_text = "Delete profile and history, including linked remote results?"
 	add_child(confirm_delete)
 	confirm_delete.confirmed.connect(delete_player)
 	recording.text = "Record completed games on this device"
 	box.add_child(recording)
 	recording.toggled.connect(func(on): store.edit({"record":on}); refresh())
 	box.add_child(notice)
+	install_sync()
 	alias_input.text_submitted.connect(func(_value): create_player())
 
 
@@ -60,7 +61,7 @@ func rename_player() -> void:
 
 
 func delete_player() -> void:
-	store.remove_current()
+	sync.remove()
 	refresh()
 
 
@@ -75,9 +76,158 @@ func refresh() -> void:
 			picker.select(picker.item_count-1)
 	recording.disabled = store.active == ""
 	recording.set_pressed_no_signal(store.current().get("record",false))
-	notice.text = store.error
+	records.clear()
+	history_rows.clear()
+	for file in sync.files():
+		if not file.begins_with("short-"):
+			var data = JSON.parse_string(FileAccess.get_file_as_string(store.root.path_join(store.active).path_join(file)))
+			if data is Dictionary:
+				history_rows.append(data)
+				records.add_item(str(data.get("started",""))+" · "+str(data.get("kind","")))
+				records.set_item_metadata(records.item_count-1,file.get_basename())
+	show_record(records.selected)
+	update_status()
 
 
 func open() -> void:
 	refresh()
 	popup_centered_clamped(Vector2i(550,680),0.92)
+
+
+var sync
+var email := LineEdit.new()
+var password := LineEdit.new()
+var sync_toggle := CheckBox.new()
+var proof := LineEdit.new()
+var credentials := VBoxContainer.new()
+var authorized := HBoxContainer.new()
+var login_button: Button
+var previous_files := ConfirmationDialog.new()
+var records := OptionButton.new()
+var detail := RichTextLabel.new()
+var history_rows := []
+var confirm_record := ConfirmationDialog.new()
+
+
+func install_sync() -> void:
+	sync = preload("res://scripts/history/history_sync.gd").new()
+	add_child(sync)
+	sync.setup(store)
+	sync.updated.connect(update_status)
+	var history := HBoxContainer.new()
+	box.add_child(history)
+	history.add_child(records)
+	records.item_selected.connect(show_record)
+	detail.custom_minimum_size = Vector2(400,96)
+	box.add_child(detail)
+	button(history,"Delete record",func():
+		if records.item_count: confirm_record.popup_centered())
+	add_child(confirm_record)
+	confirm_record.dialog_text = "Delete this result locally and request deletion from the linked account?"
+	confirm_record.confirmed.connect(func():
+		if records.item_count:
+			if not sync.remove(records.get_item_metadata(records.selected)):
+				store.error = "Unable to delete record."
+			refresh())
+	if sync.key == "":
+		for unused in [email,password,sync_toggle,previous_files,proof,authorized,credentials]:
+			add_child(unused)
+			unused.hide()
+		return
+	var warning := Label.new()
+	warning.text = "Development only · use a synthetic account"
+	box.add_child(warning)
+	box.add_child(credentials)
+	email.placeholder_text = "Development account email"
+	password.placeholder_text = "Password or new password"
+	password.secret = true
+	credentials.add_child(email)
+	credentials.add_child(password)
+	var line := HBoxContainer.new()
+	credentials.add_child(line)
+	login_button = button(line,"Sign in",sign_in)
+	button(line,"Create account",func(): email_action(false))
+	button(line,"Forgot password",func(): email_action(true))
+	proof.placeholder_text = "Unused email link or verification code"
+	proof.secret = true
+	credentials.add_child(proof)
+	var verify := HBoxContainer.new()
+	credentials.add_child(verify)
+	button(verify,"Confirm email",func(): verify_email(false))
+	button(verify,"Reset password",func(): verify_email(true))
+	box.add_child(authorized)
+	button(authorized,"Sign out",sync.sign_out)
+	var confirm := ConfirmationDialog.new()
+	confirm.title = "Delete online account permanently?"
+	confirm.dialog_text = "Remove the signed-in account, all its online history,
+ and every linked local profile on this device.
+This cannot be undone."
+	confirm.ok_button_text = "Delete permanently"
+	add_child(confirm)
+	button(authorized,"Delete account",func(): confirm.popup_centered())
+	confirm.confirmed.connect(func():
+		await sync.delete_account()
+		refresh())
+	sync_toggle.text = "Sync completed results"
+	box.add_child(sync_toggle)
+	add_child(previous_files)
+	previous_files.dialog_text = "Upload existing local history too?"
+	previous_files.ok_button_text = "Include existing"
+	previous_files.cancel_button_text = "Future only"
+	previous_files.confirmed.connect(func(): sync.enable(true); refresh())
+	previous_files.canceled.connect(func(): sync.enable(false); refresh())
+	sync_toggle.toggled.connect(func(on):
+		if on: previous_files.popup_centered()
+		else: sync.disable(); refresh())
+	visibility_changed.connect(func():
+		if not visible: password.clear(); email.clear(); proof.clear())
+
+
+func sign_in() -> void:
+	var secret := password.text
+	password.clear()
+	await sync.login(email.text.strip_edges(),secret)
+	refresh()
+
+
+func email_action(recovery: bool) -> void:
+	var secret := password.text
+	password.clear()
+	await sync.email_action(email.text.strip_edges(),secret,recovery)
+	refresh()
+
+
+func verify_email(recovery: bool) -> void:
+	var code := proof.text.strip_edges()
+	var secret := password.text
+	password.clear()
+	proof.clear()
+	await sync.verify_email(email.text.strip_edges(),code,recovery,secret)
+	refresh()
+
+
+func update_status() -> void:
+	if login_button != null:
+		credentials.visible = sync.token == ""
+		authorized.visible = not credentials.visible
+		login_button.text = "Sign in and link" if store.active != "" and store.current().owner == "" else "Sign in"
+		sync_toggle.visible = store.active != ""
+
+	sync_toggle.disabled = not sync.bound() and not store.current().get("sync",false)
+	sync_toggle.set_pressed_no_signal(store.current().get("sync",false))
+	notice.text = store.error if store.error else sync.status()+"\n"+sync.message
+
+func show_record(index: int) -> void:
+	detail.text = ""
+	detail.visible = index >= 0 and index < history_rows.size()
+	if not detail.visible: return
+	var data: Dictionary = history_rows[index]
+	if not data.get("config") is Dictionary or not data.get("windows") is Array:
+		detail.text = "Unsupported history file"
+		return
+	detail.text = "%s · %s · %.1f s" % [data.get("started",""), data.config.get("set",""),float(data.get("active_ms",0))/1000.0]
+	if data.get("kind") == "play":
+		detail.text += "\nScore %s · %s layers · %s locks" % [data.get("score","–"), data.get("layers","–"),data.get("locks","–")]
+	for w in data.windows:
+		if w is Dictionary:
+			detail.text += "\n%.1f–%.1f s · %s locks · %s layers" % [float(w.get("start_ms",0))/1000.0,(float(w.get("start_ms",0))+float(w.get("duration_ms",0)))/1000.0,w.get("locks","–"),w.get("layers","–")]
