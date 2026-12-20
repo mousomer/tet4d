@@ -1,4 +1,11 @@
-extends "res://scripts/history/account_session.gd"
+extends Node
+
+const Store = preload("res://scripts/history/player_store.gd")
+const Session = preload("res://scripts/history/account_session.gd")
+signal updated
+var store
+var auth: Session
+var message := ""
 
 const Safe = preload("res://scripts/persistence/persistent_file_replacement.gd")
 # One attempt every two seconds fits the server's 30/minute account budget.
@@ -12,15 +19,9 @@ var next_scan := 0
 var rebuild_required := {}
 
 
-func setup(model) -> void:
+func setup(model, session: Session) -> void:
+	auth = session
 	store = model
-	key = OS.get_environment("TET4D_DEV_PUBLISHABLE_KEY")
-	if key == "" and OS.has_feature("macos") and not OS.has_feature("editor"):
-		var resource := OS.get_executable_path().get_base_dir().path_join("../Resources/tet4d-public.txt")
-		if FileAccess.file_exists(resource):
-			key = FileAccess.get_file_as_string(resource).strip_edges()
-	if not key.begins_with("sb_publishable_"):
-		key = ""
 	var path: String = store.root.path_join("sync.json")
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -29,22 +30,17 @@ func setup(model) -> void:
 		else:
 			locked = true
 			message = "Needs attention · unreadable sync index"
-	elif not locked:
+	else:
 		# Never infer consent from a missing index. Preserve future-only exclusions.
 		for id in store.players:
 			if store.players[id].sync:
 				rebuild_required[id] = true
-	store.changing.connect(func(_profile,discard):
-		if not discard: sign_out())
-	if key != "" and ClassDB.class_exists("Tet4DSession"):
-		vault = ClassDB.instantiate("Tet4DSession")
-		call_deferred("restore")
-	signed_in.connect(_resume_deletions)
+	auth.signed_in.connect(_resume_deletions)
 
 
 func _resume_deletions() -> void:
 	for item in index.values():
-		if item.owner == account_id and item.state.begins_with("delete"): item.next = 0
+		if item.owner == auth.account_id and item.state.begins_with("delete"): item.next = 0
 
 
 func erase_local_account(subject: String) -> bool:
@@ -78,12 +74,8 @@ func persist() -> bool:
 	return true
 
 
-func bound() -> bool:
-	return account_id != "" and store.current().get("owner","") == account_id and token != ""
-
-
 func upload_enabled() -> bool:
-	return bound() and not rebuild_required.has(store.active) and store.current().get("sync",false)
+	return auth.bound() and not rebuild_required.has(store.active) and store.current().get("sync",false)
 
 
 func files() -> PackedStringArray:
@@ -100,12 +92,12 @@ func entry(id: String,digest: String,state: String,account: String) -> Dictionar
 	return {"owner":account,"id":id,"digest":digest,"state":state,"retry":0,"next":0}
 
 
-func enqueue(path: String) -> void:
-	var profile: Dictionary = store.current()
-	if rebuild_required.has(store.active) or index.has(store.active+"/"): return
-	if not profile.get("sync",false) or profile.owner == "" or path.get_base_dir().get_file() != store.active:
+func enqueue(player: String, path: String) -> void:
+	var profile: Dictionary = store.players.get(player,{})
+	if rebuild_required.has(player) or index.has(player+"/"): return
+	if not profile.get("sync",false) or profile.owner == "" or path.get_base_dir().get_file() != player:
 		return
-	var id: String = store.active+"/"+path.get_file().get_basename()
+	var id: String = player+"/"+path.get_file().get_basename()
 	var digest := FileAccess.get_file_as_string(path).sha256_text()
 	var previous: Dictionary = index.get(id,{})
 	# A cumulative day may include games predating opt-in. Keep that day local.
@@ -117,7 +109,7 @@ func enqueue(path: String) -> void:
 
 
 func enable(include_old: bool) -> void:
-	if locked or not bound(): return
+	if locked or not auth.bound(): return
 	for file in files():
 		var id: String = store.active+"/"+file.get_basename()
 		var previous: Dictionary = index.get(id,{})
@@ -125,7 +117,7 @@ func enable(include_old: bool) -> void:
 		var path: String = store.root.path_join(store.active).path_join(file)
 		var digest := FileAccess.get_file_as_string(path).sha256_text()
 		if previous.get("state","") == "synced" and previous.digest == digest: continue
-		index[id] = entry(id,digest,"pending" if include_old else "local",account_id)
+		index[id] = entry(id,digest,"pending" if include_old else "local",auth.account_id)
 	if persist() and store.edit({"sync":true}):
 		rebuild_required.erase(store.active)
 		updated.emit()
@@ -160,43 +152,51 @@ func remove(record := "") -> bool:
 	return not FileAccess.file_exists(path) or DirAccess.remove_absolute(path) == OK
 
 
+# Only a signed-out Guest may explicitly abandon a removed profile tombstone.
+func forget_removed_profiles() -> void:
+	if store.active != "" or auth.account_id != "" or busy or locked: return
+	for id in index.keys():
+		if index[id].state == "delete_profile" and not store.players.has(id.get_slice("/",0)):
+			index.erase(id)
+	persist()
+
+
 func status() -> String:
 	if rebuild_required.has(store.active): return "Needs attention · disable and re-enable to review existing files"
 	var pending := false
 	for id in index:
-		if index[id].state.begins_with("delete"):
+		if index[id].state.begins_with("delete") and (id.begins_with(store.active+"/") or (store.active=="" and (auth.account_id=="" or index[id].owner==auth.account_id))):
 			return "Pending remote deletion · sign in as owner"
 		if id.begins_with(store.active+"/"):
 			if index[id].state == "attention": return "Needs attention"
 			if index[id].state == "pending": pending = true
 	if pending: return "Pending"
 	if not store.current().get("sync",false): return "Local only"
-	return "Synced" if bound() else "Sign in to sync"
+	return "Synced" if auth.bound() else "Sign in to sync"
 
 
 func _process(_delta: float) -> void:
-	service_session()
-	if refreshing or locked or busy or token == "" or Time.get_ticks_msec() < next_scan: return
+	if auth.refreshing or locked or busy or auth.token == "" or Time.get_ticks_msec() < next_scan: return
 	next_scan = Time.get_ticks_msec()+SUBMISSION_INTERVAL_MS
 	if upload_enabled():
 		for file in files():
 			var id: String = store.active+"/"+file.get_basename()
 			if not index.has(id) or file.begins_with("short-"):
-				enqueue(store.root.path_join(store.active).path_join(file))
+				enqueue(store.active,store.root.path_join(store.active).path_join(file))
 	for id in index.keys():
 		var item: Dictionary = index[id]
-		if item.owner != account_id or item.next > Time.get_unix_time_from_system(): continue
+		if item.owner != auth.account_id or item.next > Time.get_unix_time_from_system(): continue
 		if item.state.begins_with("delete") or (item.state == "pending" and upload_enabled() and id.begins_with(store.active+"/")):
 			send(item)
 			return
 
 
 func send(item: Dictionary) -> void:
-	var session := generation
+	var session := auth.generation
 	var profile: String = item.id.get_slice("/",0)
 	var record: String = item.id.get_slice("/",1)
 	var deleting: bool = item.state.begins_with("delete")
-	if item.owner != account_id or token == "" or (not deleting and (not upload_enabled() or profile != store.active)): return
+	if item.owner != auth.account_id or auth.token == "" or (not deleting and (not upload_enabled() or profile != store.active)): return
 	var args := {"profile_id":profile,"operation":item.state}
 	if Store.valid_id(record): args.item_id = record
 	var expected := "deleted"
@@ -221,14 +221,14 @@ func send(item: Dictionary) -> void:
 			args.body = body
 			expected = item.digest
 	busy = true
-	var result := await request("/rest/v1/rpc/history_sync",args,token)
+	var result := await auth.request("/rest/v1/rpc/history_sync",args,auth.token)
 	busy = false
 	handle_result(session,item,result,expected,deleting)
 
 
 func handle_result(session: int,item: Dictionary,result: Dictionary,expected: String,deleting: bool) -> void:
 	if not deleting and (not upload_enabled() or store.active != item.id.get_slice("/",0)): return
-	if generation != session or account_id != item.owner or not is_same(index.get(item.id),item): return
+	if auth.generation != session or auth.account_id != item.owner or not is_same(index.get(item.id),item): return
 	if result.code == 200 and result.data == expected:
 		if deleting: index.erase(item.id)
 		else: item.state = "synced"
@@ -244,24 +244,24 @@ func handle_result(session: int,item: Dictionary,result: Dictionary,expected: St
 	else:
 		if not deleting: item.state = "attention"
 		else: item.next = 9223372036854
-		sign_out()
+		auth.sign_out()
 		message = "Needs attention · sign in again"
 	persist()
 
 
 func delete_account() -> void:
-	if token == "" or busy or refreshing:
-		inform("Sign in and wait for sync to finish.")
+	if auth.token == "" or busy or auth.refreshing:
+		auth.inform("Sign in and wait for sync to finish.")
 		return
-	var subject := account_id
-	var session := generation
+	var subject := auth.account_id
+	var session := auth.generation
 	busy = true
-	var result := await request("/functions/v1/delete-own-account",{"confirmation":"DELETE"},token)
+	var result := await auth.request("/functions/v1/delete-own-account",{"confirmation":"DELETE"},auth.token)
 	busy = false
 	if result.code == 200 and result.data is Dictionary and result.data.get("deleted") == true:
-		if account_id == subject:
-			sign_out()
+		if auth.account_id == subject:
+			auth.sign_out()
 		var removed := erase_local_account(subject)
-		inform("Account and history deleted." if removed else "Account deleted. Local cleanup needs attention.")
-	elif session == generation:
-		inform("Deletion not confirmed. Check connectivity and sign in again.")
+		auth.inform("Account and history deleted." if removed else "Account deleted. Local cleanup needs attention.")
+	elif session == auth.generation:
+		auth.inform("Deletion not confirmed. Check connectivity and sign in again.")

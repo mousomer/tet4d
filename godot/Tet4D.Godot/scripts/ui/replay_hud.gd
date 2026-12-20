@@ -65,7 +65,6 @@ signal camera_preset_requested(id: String)
 signal fit_view_requested()
 signal game_viewport_geometry_changed(size: Vector2)
 signal reset_view_requested()
-var player_store = preload("res://scripts/history/player_store.gd").new()
 var profile_dialog
 var _profile_card: Button
 
@@ -469,6 +468,13 @@ static func _control_groups_text(groups: Array) -> String:
 		for item in group.get("items", []):
 			parts.append("%s %s" % [str(item[0]), str(item[1])])
 	return " · ".join(parts)
+
+
+func bind_profiles(store, recorder, account, queue) -> void:
+	if is_instance_valid(profile_dialog): profile_dialog.free()
+	profile_dialog = preload("res://scripts/history/profile_dialog.gd").new(store,recorder,account,queue)
+	add_child(profile_dialog)
+	_profile_card.pressed.connect(profile_dialog.open)
 
 
 func _ready() -> void:
@@ -1408,7 +1414,7 @@ func handle_main_menu_shortcut(event: InputEvent) -> bool:
 		return false
 	match key_event.keycode:
 		KEY_P:
-			if _design_affordances_enabled: return false
+			if _design_affordances_enabled or profile_dialog == null: return false
 			profile_dialog.open()
 		KEY_E:
 			practice_requested.emit("dimension_4")
@@ -3767,12 +3773,9 @@ func _build_main_menu_screen(screen: Control) -> void:
 	)
 	layout.add_child(about_button)
 	layout.add_child(_menu_group_header("SYSTEM"))
-	profile_dialog = preload("res://scripts/history/profile_dialog.gd").new(player_store)
-	add_child(profile_dialog)
 	var profiles := _make_command_card("Player profiles", "Guest, local history and optional sync", "P")
 	_profile_card = profiles
 	profiles.visible = not _design_affordances_enabled
-	profiles.pressed.connect(profile_dialog.open)
 	layout.add_child(profiles)
 	var settings_button := _make_command_card("Settings", "Display, replay, diagnostics, and shell options", "S")
 	settings_button.pressed.connect(func() -> void:

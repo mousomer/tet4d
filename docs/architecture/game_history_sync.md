@@ -221,3 +221,13 @@ including camera input. Drag counts use presses, keys and notches count steps.
 Travel is measured input, not a device-normalized effort measure. Only level
 changes are logged mid-game. Daily totals use the UTC finish day. Explorer
 is activity, so any positive exposure qualifies independently of game locks.
+
+## Application ownership
+TraceReplayApp owns the store, recorder, account session and queue. A replacement
+HUD receives references without restarting the services. Session renewal and
+queue scheduling run on app children even with no visible profile controls.
+The recorder emits a stable player ID and path only after atomic persistence.
+The queue checks that player's consent even during a profile switch. Store,
+recording and synchronization failures remain distinct. A lost deletion reply
+does not prove an account was removed. Pending deletions remain retryable and
+are scoped by profile, with explicit local abandonment under Guest.

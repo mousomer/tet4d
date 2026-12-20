@@ -17,6 +17,26 @@ var reconnect_after := 0
 var refresh_value := ""
 
 
+func setup(model) -> void:
+	store = model
+	key = OS.get_environment("TET4D_DEV_PUBLISHABLE_KEY")
+	if key == "" and OS.has_feature("macos") and not OS.has_feature("editor"):
+		var resource := OS.get_executable_path().get_base_dir().path_join("../Resources/tet4d-public.txt")
+		if FileAccess.file_exists(resource):
+			key = FileAccess.get_file_as_string(resource).strip_edges()
+	if not key.begins_with("sb_publishable_"):
+		key = ""
+	store.changing.connect(func(_profile,discard):
+		if not discard: sign_out())
+	if key != "" and ClassDB.class_exists("Tet4DSession"):
+		vault = ClassDB.instantiate("Tet4DSession")
+		call_deferred("restore")
+
+
+func bound() -> bool:
+	return account_id != "" and store.current().get("owner","") == account_id and token != ""
+
+
 func request(route: String, data: Dictionary, bearer := "", method := HTTPClient.METHOD_POST) -> Dictionary:
 	var http := HTTPRequest.new()
 	add_child(http)
@@ -89,7 +109,7 @@ func renew() -> void:
 		inform("Session expired. Sign in again.")
 
 
-func service_session() -> void:
+func _process(_delta: float) -> void:
 	if refreshing or refresh_value == "": return
 	var now := Time.get_ticks_msec()
 	if reconnect_after > 0 and now < reconnect_after: return

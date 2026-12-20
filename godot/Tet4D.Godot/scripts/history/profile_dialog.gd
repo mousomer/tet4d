@@ -1,6 +1,22 @@
 extends AcceptDialog
 
 var store
+var recorder
+var auth
+var forget := Button.new()
+var sync
+var email := LineEdit.new()
+var password := LineEdit.new()
+var sync_toggle := CheckBox.new()
+var proof := LineEdit.new()
+var credentials := VBoxContainer.new()
+var authorized := HBoxContainer.new()
+var login_button: Button
+var previous_files := ConfirmationDialog.new()
+var records := OptionButton.new()
+var detail := RichTextLabel.new()
+var history_rows := []
+var confirm_record := ConfirmationDialog.new()
 var picker := OptionButton.new()
 var alias_input := LineEdit.new()
 var recording := CheckBox.new()
@@ -17,7 +33,10 @@ func button(parent: Control, title: String, action: Callable) -> Button:
 	return control
 
 
-func _init(model) -> void:
+func _init(model, activity, session, queue) -> void:
+	recorder = activity
+	auth = session
+	sync = queue
 	store = model
 	title = "Player profiles"
 	exclusive = true
@@ -94,25 +113,9 @@ func open() -> void:
 	popup_centered_clamped(Vector2i(550,680),0.92)
 
 
-var sync
-var email := LineEdit.new()
-var password := LineEdit.new()
-var sync_toggle := CheckBox.new()
-var proof := LineEdit.new()
-var credentials := VBoxContainer.new()
-var authorized := HBoxContainer.new()
-var login_button: Button
-var previous_files := ConfirmationDialog.new()
-var records := OptionButton.new()
-var detail := RichTextLabel.new()
-var history_rows := []
-var confirm_record := ConfirmationDialog.new()
-
-
 func install_sync() -> void:
-	sync = preload("res://scripts/history/history_sync.gd").new()
-	add_child(sync)
-	sync.setup(store)
+	auth.updated.connect(update_status)
+	recorder.failed.connect(update_status)
 	sync.updated.connect(update_status)
 	var history := HBoxContainer.new()
 	box.add_child(history)
@@ -127,9 +130,16 @@ func install_sync() -> void:
 	confirm_record.confirmed.connect(func():
 		if records.item_count:
 			if not sync.remove(records.get_item_metadata(records.selected)):
-				store.error = "Unable to delete record."
+				sync.message = "Unable to delete record."
 			refresh())
-	if sync.key == "":
+	var abandon := ConfirmationDialog.new()
+	abandon.dialog_text = "Forget local requests for removed profiles? Remote history may remain. This cannot be undone."
+	add_child(abandon)
+	abandon.confirmed.connect(sync.forget_removed_profiles)
+	forget.text = "Forget pending profile deletions"
+	box.add_child(forget)
+	forget.pressed.connect(func(): abandon.popup_centered())
+	if auth.key == "":
 		for unused in [email,password,sync_toggle,previous_files,proof,authorized,credentials]:
 			add_child(unused)
 			unused.hide()
@@ -156,7 +166,7 @@ func install_sync() -> void:
 	button(verify,"Confirm email",func(): verify_email(false))
 	button(verify,"Reset password",func(): verify_email(true))
 	box.add_child(authorized)
-	button(authorized,"Sign out",sync.sign_out)
+	button(authorized,"Sign out",auth.sign_out)
 	var confirm := ConfirmationDialog.new()
 	confirm.title = "Delete online account permanently?"
 	confirm.dialog_text = "Remove the signed-in account, all its online history,
@@ -186,14 +196,14 @@ This cannot be undone."
 func sign_in() -> void:
 	var secret := password.text
 	password.clear()
-	await sync.login(email.text.strip_edges(),secret)
+	await auth.login(email.text.strip_edges(),secret)
 	refresh()
 
 
 func email_action(recovery: bool) -> void:
 	var secret := password.text
 	password.clear()
-	await sync.email_action(email.text.strip_edges(),secret,recovery)
+	await auth.email_action(email.text.strip_edges(),secret,recovery)
 	refresh()
 
 
@@ -202,20 +212,25 @@ func verify_email(recovery: bool) -> void:
 	var secret := password.text
 	password.clear()
 	proof.clear()
-	await sync.verify_email(email.text.strip_edges(),code,recovery,secret)
+	await auth.verify_email(email.text.strip_edges(),code,recovery,secret)
 	refresh()
 
 
 func update_status() -> void:
 	if login_button != null:
-		credentials.visible = sync.token == ""
+		credentials.visible = auth.token == ""
 		authorized.visible = not credentials.visible
 		login_button.text = "Sign in and link" if store.active != "" and store.current().owner == "" else "Sign in"
 		sync_toggle.visible = store.active != ""
 
-	sync_toggle.disabled = not sync.bound() and not store.current().get("sync",false)
+	sync_toggle.disabled = not auth.bound() and not store.current().get("sync",false)
 	sync_toggle.set_pressed_no_signal(store.current().get("sync",false))
-	notice.text = store.error if store.error else sync.status()+"\n"+sync.message
+	var status: String = sync.status()
+	forget.visible = store.active == "" and auth.account_id == "" and status.begins_with("Pending remote deletion")
+	var lines := PackedStringArray([status])
+	for text in [store.error,recorder.error,sync.message,auth.message]:
+		if text != "": lines.append(text)
+	notice.text = "\n".join(lines)
 
 func show_record(index: int) -> void:
 	detail.text = ""

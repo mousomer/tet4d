@@ -19,7 +19,7 @@ class MemoryVault:
 		return true
 
 
-class Offline extends Sync:
+class Offline extends "res://scripts/history/account_session.gd":
 	var response := {"code":0,"data":null}
 
 	func request(_route: String, _data: Dictionary, _bearer := "", _method := HTTPClient.METHOD_POST) -> Dictionary:
@@ -68,8 +68,11 @@ func run() -> Array:
 	client.store.create("Two")
 	client.accept_session(session)
 	var second: String = client.store.active
-	if not client.erase_local_account(subject) or client.store.players.has(first) or not client.store.players.has(second):
+	var queue := Sync.new()
+	queue.setup(client.store,client)
+	if not queue.erase_local_account(subject) or client.store.players.has(first) or not client.store.players.has(second):
 		failures.append("Deletion must affect the requested owner only")
+	queue.free()
 	client.store.remove_current()
 	client.free()
 	for file in DirAccess.get_files_at(root): DirAccess.remove_absolute(root.path_join(file))

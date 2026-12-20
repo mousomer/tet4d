@@ -4,7 +4,9 @@ const Store = preload("res://scripts/history/player_store.gd")
 const Safe = preload("res://scripts/persistence/persistent_file_replacement.gd")
 const PERIOD := 120000
 const MIN_GAME_LOCKS := 10
-signal completed(path: String)
+signal completed(player: String, path: String)
+signal failed
+var error := ""
 var store
 var doc := {}
 var elapsed := 0
@@ -212,6 +214,7 @@ func finish(reason: String) -> void:
 	if saved.kind != "play": saved.completed = reason == "completed"
 	if saved.windows.back().duration_ms == 0:
 		saved.windows.pop_back()
+	var player: String = saved.player_id
 	var folder: String = store.root.path_join(saved.player_id)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var short_game: bool = saved.kind == "play" and saved.locks < MIN_GAME_LOCKS
@@ -223,13 +226,16 @@ func finish(reason: String) -> void:
 		if FileAccess.file_exists(path):
 			totals = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if not totals is Dictionary or not totals.has_all(["count","revision","active_ms","day"]):
-				store.error = "Unable to load short totals."
+				error = "Unable to load short totals."
+				failed.emit()
 				return
 		totals.count = int(totals.count)+1
 		totals.revision = int(totals.revision)+1
 		totals.active_ms = int(totals.active_ms)+elapsed
 		saved = totals
 	if Safe.write_text(path,JSON.stringify(saved),short_game).ok:
-		completed.emit(path)
+		error = ""
+		completed.emit(player,path)
 	else:
-		store.error = "Unable to save completed history."
+		error = "Unable to save completed history."
+		failed.emit()

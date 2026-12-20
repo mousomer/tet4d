@@ -232,6 +232,12 @@ func _ready() -> void:
 
 
 func _deferred_ready() -> void:
+	add_child(_account)
+	_account.setup(_players)
+	add_child(_sync)
+	_sync.setup(_players,_account)
+	_history = preload("res://scripts/history/activity_recorder.gd").new(_players)
+	_history.completed.connect(_sync.enqueue)
 	_wire_hud()
 	_hud.set_design_affordances_enabled(_is_designer_product())
 	_build_world_in_game_viewport()
@@ -809,6 +815,9 @@ func _handle_live_4d_basis_input(event: InputEvent) -> bool:
 
 
 var _history
+var _players = preload("res://scripts/history/player_store.gd").new()
+var _account = preload("res://scripts/history/account_session.gd").new()
+var _sync = preload("res://scripts/history/history_sync.gd").new()
 
 
 func _history_start(kind := "play") -> void:
@@ -843,8 +852,7 @@ func _finish_history(reason: String) -> void:
 
 
 func _wire_hud() -> void:
-	_history = preload("res://scripts/history/activity_recorder.gd").new(_hud.player_store)
-	_history.completed.connect(_hud.profile_dialog.sync.enqueue)
+	_hud.bind_profiles(_players,_history,_account,_sync)
 	_hud.trace_family_selected.connect(func(trace_type: String) -> void:
 		_select_trace_family(trace_type, "", false, false)
 	)
