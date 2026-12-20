@@ -1,4 +1,4 @@
-"""Run with python -m unittest discover -s tools/history."""
+"""Exercise the history exporter through standard pytest discovery."""
 
 import json
 import tempfile
@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from uuid import uuid4
 
-from export_history import export
+from tools.history.export_history import export
 
 
 class HistoryExport(unittest.TestCase):
@@ -16,7 +16,7 @@ class HistoryExport(unittest.TestCase):
         self.root = Path(temporary.name)
         self.profile = self.root / str(uuid4())
         self.profile.mkdir()
-        fixture = Path(__file__).resolve().parents[2] / "supabase/tests/play.json"
+        fixture = Path(__file__).resolve().parents[3] / "supabase/tests/play.json"
         self.data = json.loads(fixture.read_text())
         self.data.update(player_id=self.profile.name, record_id=str(uuid4()))
         self.file = self.profile / "record.json"

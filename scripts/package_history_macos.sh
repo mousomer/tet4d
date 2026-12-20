@@ -2,6 +2,7 @@
 # Private arm64 development export with the macOS session adapter.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+eval "$(./gov env)"
 : "${TET4D_MACOS_TEMPLATE:?Set TET4D_MACOS_TEMPLATE to the matching macos.zip}"
 : "${TET4D_DEV_PUBLISHABLE_KEY:?Set the development publishable key}"
 [[ "$TET4D_DEV_PUBLISHABLE_KEY" =~ ^sb_publishable_[a-zA-Z0-9_-]+$ ]] || exit 2
@@ -9,7 +10,7 @@ out="${1:-$PWD/state/m3/Tet4D-Accounts.app}"
 [[ "$out" == /*.app && ! -e "$out" ]] || { echo "Choose a new absolute .app path"; exit 2; }
 mkdir -p "$(dirname "$out")"
 work=$(mktemp -d "${TMPDIR:-/tmp}/tet4d-accounts.XXXXXXXX")
-trap 'python3 -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$work"' EXIT
+trap '"$PYTHON_BIN" -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$work"' EXIT
 game="$work/game"
 cp -R godot/Tet4D.Godot "$game"
 cpp=native/third_party/godot-cpp
@@ -27,7 +28,7 @@ compatibility_minimum = "4.7"
 macos.debug = "res://addons/session/session.dylib"
 EXT
 printf '\nres://addons/session/session.gdextension\n' >> "$game/.godot/extension_list.cfg"
-python3 - "$game" <<'PY'
+"$PYTHON_BIN" - "$game" <<'PY'
 import os,sys
 from pathlib import Path
 root=Path(sys.argv[1])
@@ -40,4 +41,4 @@ PY
 printf '%s' "$TET4D_DEV_PUBLISHABLE_KEY" > "$out/Contents/Resources/tet4d-public.txt"
 codesign --force --deep --sign - "$out"
 codesign --verify --deep --strict "$out"
-python3 tools/governance/scan_secrets.py --bundle "$out"
+"$PYTHON_BIN" tools/governance/scan_secrets.py --bundle "$out"

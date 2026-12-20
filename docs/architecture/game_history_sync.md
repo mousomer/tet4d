@@ -61,13 +61,13 @@ destructive checks on the hosted project.
 ## Export
 
 Use Python with jsonschema and Jupyter installed. Run
-`python3 tools/history/export_history.py PROFILE_DIRECTORY EMPTY_OUTPUT`
+`"$PYTHON_BIN" tools/history/export_history.py PROFILE_DIRECTORY EMPTY_OUTPUT`
 for one UUID-named folder. The same decoder accepts the downloaded payloads
 of one profile saved individually under its source UUID. Copy
 `tools/history/history.ipynb` beside the CSVs and open it in Jupyter.
 Identifiers are random within each export. Exact dates and display names
 are omitted. The notebook uses the native 0.10.0 production catalogue and
-flags unknown versions. Run `python3 -m unittest discover -s tools/history`
+flags unknown versions. Run `"$PYTHON_BIN" -m pytest tests/unit/history`
 for the exporter checks.
 
 ## Coverage at design 9d7a552b
@@ -154,7 +154,7 @@ rate ledger private and cascade it with the account. Validate each legacy FK
 only after its own orphan check. Never discard historical records to pass it.
 Scan working sources and exported macOS bundles without logging matched data.
 
-Run `python3 tools/governance/scan_secrets.py --history` in a full
+Run `"$PYTHON_BIN" tools/governance/scan_secrets.py --history` in a full
 clone for a redacted audit of all locally reachable Git objects. The regular
 verification command checks Git working files and state/m3 app bundles.
 The export script also scans its output when given a custom path.
@@ -240,3 +240,11 @@ SQL independently enforces the budgets. Schema 6 keeps the legacy allowlist,
 reserved null peak, lesson and tutorial fields for wire and CSV compatibility.
 Count only observed travel receipts. A keyboard camera command is an attempt,
 not a measured distance. Treat missing measurements as unavailable.
+
+Run `eval "$(./gov env)"` before using the Python commands above. Standard
+pytest discovers exporter and schema tests. The full Godot verifier produces a
+private temporary corpus on shard zero and runs tests/integration/test_history_corpus.py.
+CI starts a disposable local Supabase CLI project there. To include that check
+locally set TET4D_DISPOSABLE_DB to its database container, TET4D_SUPABASE_CLI
+to the CLI executable and TET4D_STACK_DIR to the disposable project directory.
+Never use a persistent project. Without this selection the DB check reports a skip.

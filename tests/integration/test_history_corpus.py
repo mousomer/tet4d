@@ -48,3 +48,25 @@ def test_recorder_export(recorded_profile, tmp_path):
         "retry",
         "move_y_pos",
     } <= explorer
+
+
+def test_disposable_history(recorded_profile):
+    import subprocess
+    import sys
+
+    if "TET4D_DISPOSABLE_DB" not in os.environ:
+        pytest.skip("Disposable Supabase lane only")
+    assert os.environ["TET4D_DISPOSABLE_DB"].startswith("supabase_db_")
+    assert recorded_profile.is_dir()
+    # Suppress raw CLI and server diagnostics, including local keys.
+    driver = Path(__file__).resolve().parents[2] / "supabase/tests/local_auth.py"
+    result = subprocess.run(
+        [sys.executable, str(driver)],
+        cwd=os.environ.get("TET4D_STACK_DIR"),
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode:
+        pytest.fail(f"Disposable Supabase check failed (exit {result.returncode})")
+    assert b"Recorder corpus accepted" in result.stdout
+    assert b"cascade and stale retry passed" in result.stdout
