@@ -65,6 +65,10 @@ signal camera_preset_requested(id: String)
 signal fit_view_requested()
 signal game_viewport_geometry_changed(size: Vector2)
 signal reset_view_requested()
+var player_store = preload("res://scripts/history/player_store.gd").new()
+var profile_dialog
+var _profile_card: Button
+
 signal quit_requested()
 signal replay_mode_requested()
 signal viewer_requested()
@@ -1130,6 +1134,8 @@ func configure_design_laboratory(callbacks: Dictionary) -> bool:
 
 func set_design_affordances_enabled(enabled: bool) -> void:
 	_design_affordances_enabled = enabled
+	if _profile_card != null:
+		_profile_card.visible = not enabled
 	_piece_control_strip.set_meta("shell_chrome", not enabled)
 	_next_piece_panel.set_show_piece_id(enabled)
 	_hold_piece_panel.set_show_piece_id(enabled)
@@ -1401,6 +1407,9 @@ func handle_main_menu_shortcut(event: InputEvent) -> bool:
 	if not key_event.is_pressed() or key_event.echo or key_event.alt_pressed or key_event.ctrl_pressed or key_event.meta_pressed:
 		return false
 	match key_event.keycode:
+		KEY_P:
+			if _design_affordances_enabled: return false
+			profile_dialog.open()
 		KEY_E:
 			practice_requested.emit("dimension_4")
 		KEY_2:
@@ -3758,6 +3767,13 @@ func _build_main_menu_screen(screen: Control) -> void:
 	)
 	layout.add_child(about_button)
 	layout.add_child(_menu_group_header("SYSTEM"))
+	profile_dialog = preload("res://scripts/history/profile_dialog.gd").new(player_store)
+	add_child(profile_dialog)
+	var profiles := _make_command_card("Player profiles", "Guest, local history and optional sync", "P")
+	_profile_card = profiles
+	profiles.visible = not _design_affordances_enabled
+	profiles.pressed.connect(profile_dialog.open)
+	layout.add_child(profiles)
 	var settings_button := _make_command_card("Settings", "Display, replay, diagnostics, and shell options", "S")
 	settings_button.pressed.connect(func() -> void:
 		show_screen(SCREEN_SETTINGS)
@@ -3772,7 +3788,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 	var quit_button := _make_command_card("Quit", "Close the Godot product shell", "Esc")
 	quit_button.pressed.connect(_emit_quit_requested)
 	layout.add_child(quit_button)
-	_main_menu_focus_order = [live_button, live_2d_button, live_3d_button, live_4d_button, change_setup_button, design_lab_button, explorer_button, controls_button, about_button, settings_button, advanced_button, quit_button]
+	_main_menu_focus_order = [live_button, live_2d_button, live_3d_button, live_4d_button, change_setup_button, design_lab_button, explorer_button, controls_button, about_button, profiles, settings_button, advanced_button, quit_button]
 	# Keep the primary list readable without needing a tiny whole-menu scale.
 	# Every command retains its full description in the existing tooltip.
 	for command in _main_menu_focus_order:
