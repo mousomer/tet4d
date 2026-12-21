@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
+import subprocess
 from dataclasses import dataclass
 from fnmatch import fnmatch
 from pathlib import Path
@@ -292,6 +294,107 @@ def format_findings(findings: list[Finding], *, limit: int | None = None) -> lis
     return lines
 
 
+# Only prefixed rules apply to unrestricted bytes. Binary engine builds
+# contain PEM headers as constants, so require a body in that mode.
+_POLICY = _load_json(CONFIG_PATH)
+PATTERNS = [
+    (item["prefix"].encode(), re.compile(item["regex"].encode()))
+    for item in _POLICY["patterns"]
+    if "prefix" in item
+]
+
+
+def sensitive(data):
+    return any(prefix in data and regex.search(data) for prefix, regex in PATTERNS)
+
+
+def scan_file(path):
+    if path.name == "tet4d-public.txt":
+        return not re.fullmatch(
+            _POLICY["publishable_resource"].encode(), path.read_bytes().strip()
+        )
+    with path.open("rb") as stream:
+        tail = b""
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            data = tail + block
+            if sensitive(data):
+                return True
+            tail = data[-2048:]
+    return False
+
+
+def scan_bundle(root):
+    if not root.is_dir():
+        raise ValueError("Missing package")
+    count = 0
+    for path in root.rglob("*"):
+        if path.is_symlink() and not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError("External bundle link")
+        if path.is_file():
+            count += 1
+            if scan_file(path):
+                return True
+    if not count:
+        raise ValueError("Empty package")
+    return False
+
+
+def scan_history():
+    if (
+        subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"]).strip()
+        != b"false"
+    ):
+        raise ValueError("Full history required")
+    objects = subprocess.check_output(
+        ["git", "rev-list", "--objects", "--all", "--no-object-names"]
+    )
+    count = hits = 0
+    with subprocess.Popen(
+        ["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as proc:
+        # Send one request at a time to keep both pipes bounded.
+        for oid in objects.splitlines():
+            proc.stdin.write(oid + b"\n")
+            proc.stdin.flush()
+            _, kind, size = proc.stdout.readline().split()
+            data = proc.stdout.read(int(size))
+            if proc.stdout.read(1) != b"\n":
+                raise ValueError("Incomplete object")
+            if kind in (b"blob", b"commit", b"tag"):
+                count += 1
+                if sensitive(data):
+                    print("Credential pattern in Git object", oid.decode("ascii"))
+                    hits += 1
+        proc.stdin.close()
+        if proc.wait():
+            raise ValueError("Git read failed")
+    print("Git objects scanned", count, "findings", hits)
+    return hits
+
+
+def scan_artifacts(custom=None):
+    if custom:
+        bundles = [custom]
+    else:
+        paths = subprocess.check_output(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+        )
+        for name in paths.split(b"\0"):
+            path = Path(os.fsdecode(name))
+            if path.is_file() and not path.is_symlink() and scan_file(path):
+                print("Credential pattern in source", path)
+                return 1
+        bundles = list(Path("state/m3").rglob("*.app"))
+    for bundle in bundles:
+        if scan_bundle(bundle):
+            print(
+                "Credential pattern or invalid public resource in package", bundle.name
+            )
+            return 1
+    print("Binary credential scan passed. Packages scanned", len(bundles))
+    return 0
+
+
 def main() -> int:
     findings = run_scan()
     if not findings:
@@ -305,4 +408,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--history", action="store_true")
+    modes.add_argument("--bundle", type=Path)
+    args = parser.parse_args()
+    if args.history:
+        raise SystemExit(int(bool(scan_history())))
+    raise SystemExit((0 if args.bundle else main()) or scan_artifacts(args.bundle))

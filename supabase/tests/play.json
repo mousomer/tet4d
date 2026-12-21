@@ -1,0 +1,87 @@
+{
+  "active_ms": 12381,
+  "build": "0.10.0",
+  "clears": {},
+  "config": {
+    "actor": "human",
+    "assistance": "none",
+    "binding": "relative",
+    "dimension": 2,
+    "gravity_ms": 1000,
+    "initial_level": 1,
+    "rules": 1,
+    "set": "classic",
+    "shape": [
+      10.0,
+      20.0
+    ],
+    "topology": "bounded",
+    "view": "live_2d"
+  },
+  "end": "quit",
+  "kind": "play",
+  "layers": 0,
+  "locks": 12,
+  "max_level": 1,
+  "occupied": 48,
+  "schema": 6,
+  "score": 60,
+  "start_score": 0,
+  "started": "2026-12-19T18:59:24Z",
+  "windows": [
+    {
+      "actions": {
+        "hard_drop": [
+          12,
+          0,
+          0,
+          0,
+          12,
+          102,
+          898
+        ],
+        "move_left": [
+          24,
+          5,
+          0,
+          18,
+          18,
+          102,
+          594
+        ],
+        "move_right": [
+          24,
+          1,
+          0,
+          18,
+          18,
+          101,
+          591
+        ]
+      },
+      "changes": [],
+      "complete": true,
+      "duration_ms": 12381,
+      "help_count": 0,
+      "help_ms": 0,
+      "layers": 0,
+      "level": 1,
+      "locks": 12,
+      "occupied": 48,
+      "pairs": {
+        "move/drop": 12,
+        "move/move": 30
+      },
+      "peak": null,
+      "planning": [
+        12,
+        12076,
+        12152508
+      ],
+      "score_delta": 60,
+      "start_level": 1,
+      "start_ms": 0,
+      "travel": {}
+    }
+  ]
+}
