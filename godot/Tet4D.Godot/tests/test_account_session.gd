@@ -75,6 +75,6 @@ func run() -> Array:
 	queue.free()
 	client.store.remove_current()
 	client.free()
-	for file in DirAccess.get_files_at(root): DirAccess.remove_absolute(root.path_join(file))
+	for file in DirAccess.get_files_at(ProjectSettings.globalize_path(root)): DirAccess.remove_absolute(root.path_join(file))
 	DirAccess.remove_absolute(root)
 	return failures

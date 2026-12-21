@@ -29,7 +29,8 @@ func _read(path: String) -> Dictionary:
 
 func titles(mode: String) -> Array[String]:
 	var result: Array[String] = []
-	var folder := DirAccess.open(directory)
+	# A user:// path given to DirAccess can open the project root instead; globalize it.
+	var folder := DirAccess.open(ProjectSettings.globalize_path(directory))
 	if folder == null:
 		return result
 	for filename in folder.get_files():
