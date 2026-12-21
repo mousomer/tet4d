@@ -203,6 +203,17 @@ run_godot_step "editor import" "$EDITOR_IMPORT_LOG" stream env "${GODOT_ENV[@]}"
   --headless --editor --path "$PROJECT_COPY" --quit
 assert_no_teardown_leak "editor import" "$EDITOR_IMPORT_LOG"
 # Fail on Explorer regressions before the expensive full acceptance partition.
+if [[ "${TET4D_GODOT_SHARD:-0}" == 0 ]]; then
+  mkdir "$VERIFY_ROOT/corpus"
+  run_godot_step "history corpus" "$VERIFY_ROOT/history.log" stream \
+    env "${GODOT_ENV[@]}" "$GODOT_BIN" --headless --path "$PROJECT_COPY" \
+    --script tests/history_corpus.gd -- "$VERIFY_ROOT/corpus"
+  assert_no_script_error "history corpus" "$VERIFY_ROOT/history.log"
+  profiles=("$VERIFY_ROOT"/corpus/*/)
+  [[ ${#profiles[@]} == 1 && -d "${profiles[0]}" ]] || exit 1
+  TET4D_HISTORY_CORPUS="${profiles[0]}" "$PYTHON_BIN" -m pytest -q -rs tests/integration/test_history_corpus.py
+fi
+
 EXPLORER_TEST_LOG="$VERIFY_ROOT/explorer_tests.log"
 run_godot_step "focused Explorer tests" "$EXPLORER_TEST_LOG" stream \
   env "${GODOT_ENV[@]}" TET4D_GODOT_TEST_GROUP=explorer "$GODOT_BIN" \

@@ -401,6 +401,15 @@ jobs:
           path: ${{ env.SCONS_CACHE }}
           key: ${{ steps.native-cache.outputs.key }}
 
+      - name: Start disposable history database on shard zero
+        if: matrix.shard == 0
+        run: |
+          npm install --prefix "$RUNNER_TEMP/history-cli" supabase@3.7.0
+          cli="$RUNNER_TEMP/history-cli/node_modules/.bin/supabase"
+          "$cli" start -x studio,postgres-meta,logflare,vector,supavisor,imgproxy >/dev/null 2>&1
+          echo "TET4D_SUPABASE_CLI=$cli" >> "$GITHUB_ENV"
+          echo "TET4D_DISPOSABLE_DB=supabase_db_tet4d" >> "$GITHUB_ENV"
+
       - name: Verify Godot import, scripts, resources, GDExtension, and startup
         run: |
           set -o pipefail
