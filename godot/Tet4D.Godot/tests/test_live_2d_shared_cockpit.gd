@@ -23,6 +23,7 @@ func run() -> Array:
 	await tree.process_frame
 	var app = root.get_node("App")
 	var hud = root.get_node("ReplayHud")
+	hud._apply_cockpit_layout("concept_b")
 	app._enter_live_mode("live_2d")
 	# Compare board allocation with guidance hidden; guide layout has separate acceptance.
 	hud._set_onboarding_visible(false)

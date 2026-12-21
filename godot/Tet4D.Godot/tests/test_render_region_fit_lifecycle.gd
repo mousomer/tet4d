@@ -1,5 +1,7 @@
 extends RefCounted
 
+const DesignerApp = preload("res://scripts/design_lab/designer_app.gd")
+
 const DirectionProbe = preload("res://tests/support/legend_direction_probe.gd")
 
 
@@ -70,12 +72,12 @@ func run() -> Array:
 		app._live_modes["live_4d"].paused = true
 		await _layout_frames(tree)
 		_check_fit(failures, app, hud, "%s Restart" % mode)
-		var fingerprint: Dictionary = app._design_laboratory_fingerprint()
+		var fingerprint: Dictionary = DesignerApp.comparison_pose(app._camera_rig.presentation_snapshot())
 		app._camera_rig.pan_focus(Vector3(0.25, 0.5, 0.0))
-		if app._design_laboratory_fingerprint()["camera_pose"]["target_focus"] == fingerprint["camera_pose"]["target_focus"]:
+		if DesignerApp.comparison_pose(app._camera_rig.presentation_snapshot())["target_focus"] == fingerprint["target_focus"]:
 			failures.append("%s comparison fingerprint must still detect authored pan" % mode)
 		app._fit_view()
-		if app._design_laboratory_fingerprint()["camera_pose"]["target_focus"] != fingerprint["camera_pose"]["target_focus"]:
+		if DesignerApp.comparison_pose(app._camera_rig.presentation_snapshot())["target_focus"] != fingerprint["target_focus"]:
 			failures.append("%s refit must restore the comparison's unpanned pose" % mode)
 	root.queue_free()
 	await tree.process_frame

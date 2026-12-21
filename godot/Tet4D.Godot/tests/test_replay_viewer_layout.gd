@@ -248,8 +248,8 @@ func _check_true_random_action_layout(hud: Node, viewport_size: Vector2i) -> Arr
 	var body_rect: Rect2 = snapshot.get("body", Rect2())
 	if not bool(snapshot.get("new_random_game_button_visible", false)):
 		failures.append("live 4D viewport %s: true-random setup should expose New Random Game" % str(viewport_size))
-	if button_rect.size.x <= 0.0 or button_rect.end.y > body_rect.position.y + 0.5:
-		failures.append("live 4D viewport %s: visible New Random Game action should fit above the live body, button=%s body=%s" % [str(viewport_size), button_rect, body_rect])
+	if button_rect.size.x <= 0.0 or not hud._cockpit_footer.get_global_rect().grow(1.0).encloses(button_rect):
+		failures.append("live 4D viewport %s: visible New Random Game action should fit in the Game footer, button=%s body=%s" % [str(viewport_size), button_rect, body_rect])
 	return failures
 
 
@@ -299,10 +299,10 @@ func _check_live_4d_cockpit_contract(hud: Node, viewport_size: Vector2i, replay_
 		failures.append("%s: game-over status badge should use error styling" % label)
 	if not restart_game_button_visible or restart_game_button_text != "Play Again":
 		failures.append("%s: live game-over status should expose a Play Again button" % label)
-	if restart_game_button_rect.size.x <= 0.0 or restart_game_button_rect.end.y > body_rect.position.y + 0.5:
-		failures.append("%s: visible Play Again action should fit above the live body, button=%s body=%s" % [label, restart_game_button_rect, body_rect])
-	if not change_setup_button_visible or change_setup_button_rect.size.x <= 0.0 or change_setup_button_rect.end.y > body_rect.position.y + 0.5:
-		failures.append("%s: visible Change Setup action should fit above the live body, button=%s body=%s" % [label, change_setup_button_rect, body_rect])
+	if restart_game_button_rect.size.x <= 0.0 or not hud._cockpit_footer.get_global_rect().grow(1.0).encloses(restart_game_button_rect):
+		failures.append("%s: visible Play Again action should fit in the Game footer, button=%s body=%s" % [label, restart_game_button_rect, body_rect])
+	if not change_setup_button_visible or change_setup_button_rect.size.x <= 0.0 or not hud._cockpit_footer.get_global_rect().grow(1.0).encloses(change_setup_button_rect):
+		failures.append("%s: visible Change Setup action should fit in the Game footer, button=%s body=%s" % [label, change_setup_button_rect, body_rect])
 	if top_status_badge_text.find("out_of_bounds") != -1 or top_summary_text.find("out_of_bounds") != -1 or inspector_status_text.find("out_of_bounds") != -1:
 		failures.append("%s: user-facing live status should not expose raw out_of_bounds reason" % label)
 	if top_summary_text.find("SCORE") == -1 or top_summary_text.find("CLEARS") == -1 or top_summary_text.find("Speed") == -1:
@@ -535,7 +535,7 @@ func _check_live_control_maps() -> Array:
 		failures,
 		group_items,
 		"Framing",
-		[["- / = / +", "Zoom out / in"], ["Double-click", "Fit View (framing only)"], ["0", "Reset View (basis, slice orientation, framing)"]]
+		[["- / = / +", "Zoom out / in"], ["Double-click / 9", "Fit View (framing only)"], ["0", "Reset View (basis, slice orientation, framing)"]]
 	)
 	_assert_group_items(
 		failures,

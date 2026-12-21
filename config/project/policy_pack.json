@@ -185,10 +185,20 @@
       "visual_tuning": {
         "config_path": "godot/Tet4D.Godot/config/graphical_language.json",
         "loader_path": "godot/Tet4D.Godot/scripts/ui/style/graphical_language_config.gd",
+        "required_section": "luminous",
         "consumer_paths": ["godot/Tet4D.Godot/scripts/ui/replay_visuals.gd", "godot/Tet4D.Godot/scripts/rendering/cell_renderer.gd", "godot/Tet4D.Godot/scripts/ui/style/shell_control_style_applier.gd", "godot/Tet4D.Godot/scripts/ui/style/shell_design_tokens.gd"],
         "loading_consumer_paths": ["godot/Tet4D.Godot/scripts/ui/replay_visuals.gd", "godot/Tet4D.Godot/scripts/ui/style/shell_control_style_applier.gd"],
         "forbidden_constant_prefixes": ["LUMINOUS_"],
         "statement": "Graphical-language tuning values (emission, halo, bevel, seam, ghost form, edges, face shades and shell skin radii) live only in the checked-in graphical_language.json and are read through its validated loader; consumer scripts must not declare numeric constants for them."
+      },
+      "camera_tuning": {
+        "config_path": "godot/Tet4D.Godot/config/camera_tuning.json",
+        "loader_path": "godot/Tet4D.Godot/scripts/presentation/camera_tuning.gd",
+        "required_section": "views",
+        "consumer_paths": ["godot/Tet4D.Godot/scripts/rendering/camera_rig.gd", "godot/Tet4D.Godot/scripts/presentation/camera_preset.gd", "godot/Tet4D.Godot/scripts/persistence/preferred_view_store.gd"],
+        "loading_consumer_paths": ["godot/Tet4D.Godot/scripts/rendering/camera_rig.gd", "godot/Tet4D.Godot/scripts/presentation/camera_preset.gd"],
+        "forbidden_constant_prefixes": ["PYTHON_DISPLAY_", "LIVE_2D_", "LIVE_3D_", "LIVE_4D_", "DEFAULT_ORTHOGRAPHIC", "MIN_ORTHOGRAPHIC", "MAX_ORTHOGRAPHIC", "ORIENTATION_GIZMO_", "GIZMO_", "FIT_ANCHOR_", "DEFAULT_FIT_", "MIN_FIT_", "FALLBACK_ASPECT", "MIN_ASPECT", "INITIAL_DISTANCE", "DISTANCE_", "INTERPOLATION_", "PRESETS"],
+        "statement": "Camera tuning values (view angles, orbit, zoom, distance and orthographic bounds, fit margins, Live 4D steps, orientation-indicator geometry and the preferred-view file budget) live only in the checked-in camera_tuning.json and are read through its validated loader; consumer scripts must not declare numeric constants for them."
       }
     },
     "contributor_directives": {
@@ -461,6 +471,36 @@
     },
     "magic_numbers": {
       "entrypoints": [
+        {
+          "path": "godot/Tet4D.Godot/scripts/rendering/camera_rig.gd",
+          "required_all_tokens": ["CameraPresetScript.clamp_outer_pitch(", "CameraPresetScript.indicator_pick_radius_ratio()"],
+          "forbidden_regex": ["_target_pitch\\s*=\\s*clampf\\([^\\n]*,\\s*-?\\d", "var nearest\\s*:?=\\s*span\\s*\\*\\s*[\\d.]", "direction\\s*\\*\\s*\\d", "max_extent\\s*\\*\\s*\\d", "delta\\s*\\*\\s*\\d", "_distance\\s*:?=\\s*\\d", "margin\\s*:\\s*float\\s*=\\s*\\d", "(?:font|outline|pixel)_size\\s*=\\s*\\d", "(?:bottom_radius|height)\\s*=\\s*\\d", "return\\s+\\d+\\.\\d+\\s*/\\s*\\d"],
+          "severity": "error"
+        },
+        {
+          "path": "godot/Tet4D.Godot/scripts/presentation/camera_preset.gd",
+          "required_all_tokens": ["CameraTuningScript.angle(\"views.iso.yaw_deg\")", "CameraTuningScript.number(\"orbit.outer_pitch_limit_rad\")", "CameraTuningScript.integer(\"persistence.preferred_view_max_bytes\")"],
+          "forbidden_regex": ["\"(?:yaw|pitch)\":\\s*-?\\d+\\.\\d*[1-9]", "ProjectSettings\\.get_setting\\(\"tet4d/camera"],
+          "severity": "error"
+        },
+        {
+          "path": "godot/Tet4D.Godot/scripts/persistence/preferred_view_store.gd",
+          "required_all_tokens": ["CameraConfig.outer_pitch_limit_rad()", "CameraConfig.preferred_view_max_bytes()"],
+          "forbidden_regex": ["(?:absf\\(data\\.pitch\\)|file\\.get_length\\(\\))\\s*[<>]=?\\s*[\\d.]"],
+          "severity": "error"
+        },
+        {
+          "path": "godot/Tet4D.Godot/tests/test_live_board_visual_grammar.gd",
+          "required_all_tokens": [],
+          "forbidden_regex": ["presentation_parameter_(?:default|minimum|maximum)\\(\"settled_cells\\.opacity\"\\)\\s*[!=]=\\s*[\\d.]"],
+          "severity": "error"
+        },
+        {
+          "path": "godot/Tet4D.Godot/tests/test_in_game_locked_opacity.gd",
+          "required_all_tokens": ["registry.get_spec(SETTING_ID)", "controls.minimum", "controls.maximum"],
+          "forbidden_regex": ["presentation_parameter_(?:default|minimum|maximum)\\(SETTING_ID\\)\\s*[!=]=\\s*[\\d.]"],
+          "severity": "error"
+        },
         {
           "path": "src/tet4d/ui/pygame/launch/settings_hub_actions.py",
           "required_all_tokens": ["clamp_game_seed", "clamp_overlay_transparency", "clamp_lines_per_level", "GAME_SEED_STEP"],

@@ -24,6 +24,7 @@ func run() -> Array:
 	await tree.process_frame
 	var app = root.get_node("App")
 	var hud = root.get_node("ReplayHud")
+	hud._apply_cockpit_layout("concept_b")
 	# Compare board allocation with guidance hidden; guide layout has separate
 	# acceptance. Live 3D has no presentation-profile layout guard.
 	hud._set_onboarding_visible(false)
@@ -41,8 +42,8 @@ func run() -> Array:
 	# The well is taller than wide, so its controls go beside it, as in 2D.
 	if cockpit.get("deck_placement") != LiveCockpitScript.PLACEMENT_SIDE or deck.position.x < game_area.end.x:
 		failures.append("Live 3D must place the control rail to the right of the board: board %s rail %s placement %s" % [game_area, deck, cockpit.get("deck_placement")])
-	if hud._live_cockpit.view_controls.visible:
-		failures.append("Live-3D rail must omit the VIEW module; mouse orbit and the Fit View button cover it")
+	if not hud._live_cockpit.view_controls.is_visible_in_tree():
+		failures.append("Live-3D Game B rail must expose VIEW controls")
 	var reset_rows: Array = hud._piece_control_strip.find_children("*", "HBoxContainer", true, false).filter(func(row):
 		var operation = row.get_node_or_null("LegendOperation")
 		return operation != null and operation.text == "Reset View"

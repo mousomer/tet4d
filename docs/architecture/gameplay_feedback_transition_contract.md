@@ -81,8 +81,10 @@ Configuration and ordinary reset cancel/reanchor the owner using their latest
 receipt as a baseline; they do not replay a prior transaction as a cue. No
 initial/read/settings/view refresh synthesizes an event. Future effects attach
 to the app event signal and router invalidation signal; the app retains no
-feedback event history. UI-owned interaction and Designer previews also suspend
-ordinary feedback at the app transaction/process boundary.
+feedback event history. UI-owned interaction, including a full property editor or active
+laboratory, suspends ordinary feedback at the app transaction/process boundary.
+Designer itself does not mute gameplay. Compact tools and Play Preview retain
+the same feedback rules and audio settings as ordinary Game.
 The native-core and Godot CI jobs run the corpus check after building the native
 test binary, so that comparison cannot silently skip in those jobs.
 Provider clear geometry must match the reviewed oracle corpus; real session
@@ -174,7 +176,7 @@ uncapped earned levels, default 20 clears and the separate configured speed curv
 | Terminal game_over | Gameplay is frozen, but valid terminal presentation may continue via its own presentation process; score/Restart immediately reachable. Focus/pause/Reduced Motion still apply |
 | New transition while pop/fall active | Finish/shorten old overlay, remove duplicate suppression, then apply new one; no queue accumulation and no input/gravity blocking |
 | Resize or supported basis/view change | Reproject with the current reviewed mapping or cancel cleanly; never replay events or refit from released-cell bounds |
-| Replay/Explorer/Designer entry, app/session destruction | Cancel ordinary-live feedback and release resources; initial delivery has no playback/Explorer audio |
+| Replay/Explorer/editor input capture, app/session destruction | Cancel ordinary-live feedback and release resources; initial delivery has no playback/Explorer audio |
 | Mute/volume/Reduced Motion/High Contrast changes | Apply immediately through settings/accessibility owners; no session restart or canonical identity change; static equivalent for reduced motion |
 
 Clear overlays use exact receipt cells and endpoints, with the approved
@@ -272,7 +274,7 @@ legacy Python menu defaults retain their existing owner. Audio preferences are
 global controls, excluded from appearance imports/restoration; mute/zero gain
 stops active voices immediately, unmute replays nothing. Settings changes use a
 dedicated signal and do not rebuild layout or restart sessions. Cancellation,
-pause/focus/UI/Designer/navigation/Explorer/replay/destruction stop voices.
+pause/focus/UI/navigation/Explorer/replay/destruction stop voices.
 Audio data errors disable sound with a diagnostic and cannot gate gameplay.
 
 Acceptance: configuration/bundle availability; cached valid PCM; bounded priority
@@ -356,7 +358,7 @@ briefly expands/brightens, then disappears intact. No particle substitutes.
 and reduced-motion static-cue duration. Defaults are a 300 ms wave and 90 ms pop.
 Reduced Motion uses an unanimated, unbrightened static cue and immediate survivor
 settlement. Switching it on mid-effect finishes the effect. Pause, focus loss,
-UI/Designer/navigation/session disposal cancel overlay and wave audio. The
+UI/navigation/session disposal cancel overlay and wave audio. The
 first-run guide does not: it freezes gravity, not the player's own moves.
 A new clear replaces the old effect; another lock/terminal outcome finishes it.
 Ordinary active-piece movement does not restart or discard the completion wave.

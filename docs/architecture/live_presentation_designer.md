@@ -4,6 +4,65 @@ Status: active Godot product-shell contract
 
 Stage: 54F-2, extended by the Stage 54F-4 built-in style catalog surface
 
+## Product direction
+
+Designer extends the playable Game. Its primary purpose is easy customization
+of cockpit, gameplay and other settings while playing. Its secondary purpose
+is controlled concept testing. Keep a single game implementation and route
+configuration through the existing owners. A presentation preview must never
+change deterministic state. Gameplay changes use the validated setup and
+native session boundary. Experimental promotion requires separate review.
+
+## Single cockpit
+
+Game owns the only live cockpit. Designer inherits the playable scene through
+the optional viewer and attaches a panel host alongside the shell. At equal
+content size and configuration both products use the same A/B placement,
+NEXT/HOLD, guidance, camera fit, slice spacing, input and live feedback.
+The product ID selects launch routes and tools only. Ordinary play requires
+no editor, laboratory, panel host, frame or manipulation session.
+
+The host owns the editor, comparison strip and laboratory. Floating tools
+leave the content extent alone. Dock reserves a right column and falls back
+to floating if the supported Game minimum cannot fit. Compact releases play
+keys. Play Preview (F8) hides the entire host UI, releases the column and
+returns input to the current session. F8 restores the tools. Full property
+editing captures play input. Only Arrange enables movable panel handles.
+Closing or collapsing the editor restores normal responsive placement.
+Editor state is transient. Existing profile, setup and persistence owners
+remain authoritative. Replay fixtures and comparison provenance remain in
+Designer and the optional viewer.
+
+## Replay and diagnostics
+
+Game reads the exported configuration directly. Its Advanced menu opens live
+diagnostics without discovering trace cases or installing a replay browser.
+The optional replay controller and HUD extend Game at the composition layer.
+They own bundle discovery, case selection, transport, frame extraction and
+browser navigation. Designer extends those two classes to support Replay
+Demos and laboratory fixtures. Trace readers and extractors remain independent
+of both controllers. The shared renderer and live diagnostics consume snapshots.
+A playback frame must never replace a live snapshot during a transition.
+
+## Configuration paths
+
+| Edit | Existing owner and application boundary |
+|---|---|
+| Appearance | SettingsRegistry validates the registered property. PresentationDesigner edits a detached PresentationProfile and previews through the shared renderer. Explicit library operations persist profiles. |
+| Cockpit | The live cockpit owns panel geometry. The editor records panel rectangles in design metadata. Both products use Game A/B placement. Arrange is an explicit editing session. |
+| Locked-cell opacity | in_game_display_controls.json supplies presets for settled_cells.opacity. The registry owns the value domain. Reuse it for preview and ordinary controls. |
+| Gameplay | GameSetupModel.launch_setup combines the canonical mode, board, pieces, randomization, speed and topology with progression. The shared app validates native setup through live_configure_checked and retains progression for level and cadence. Apply via a new session, never through a presentation preview. |
+| Experiments | The Design Laboratory operates on isolated candidates. Promotion of a candidate cannot write production defaults automatically. |
+
+Inventory at the Game-first change: shell_settings_registry.json has 38
+settings in nine categories, 36 local-shell and two session settings.
+Filtering runtime_applicability by live mode and excluding global-only
+ui_contexts as PresentationDesigner does yields 23, 25 and 27 candidate
+controls for 2D, 3D and 4D respectively. These counts describe the current
+registry, not limits. Cockpit spacing and board gutter values in
+graphical_language.json remain design inputs. Do not copy them into profiles
+without a named owner and range, persistence and compatibility tests.
+
 ## Purpose
 
 Automated geometry acceptance waits for the cockpit's `fit_settled()` lifecycle
@@ -126,17 +185,17 @@ palette architecture.
 
 ## Cockpit viewability
 
-The Designer is an overlay bounded by the usable application viewport,
+The floating editor is an overlay bounded by the usable application viewport,
 independently of the game-area or detached-board allocation. Its preferred
 position follows the board/cockpit; it contracts, reflows and compacts before
 scrolling readable content. Full mode occupies less than a majority of ordinary
 viewport width and keeps close actions outside the content scroll. Compact mode
 becomes a small A/B strip. Hidden mode removes the overlay while retaining the
 detached session. Width, height, UI scale and fullscreen changes recalculate
-these bounds without reducing the board to accommodate the editor.
+these bounds. Only an explicitly docked editor reserves space beside the game.
 
 The board and active/Ghost pieces remain visible beside/behind the bounded
-panel. NEXT and HOLD remain together in their shared module; full Designer mode
+panel. NEXT and HOLD remain together in their shared module; only Arrange mode
 places cockpit modules in bounded scrollable frames. The 4D basis/slice indicator
 remains visible, and helper/status content remains visible or immediately
 reachable through the established inspector scroll container. Designer rows
@@ -173,13 +232,9 @@ the strip, ordinary gameplay and camera controls resume.
 
 ## Product boundary and authority effect
 
-The accepted shell has development/diagnostic routes but no single runtime
-feature-flag or capability gate suitable for live cockpit tools. Stage 54F-2
-therefore exposes a plainly labelled `Designer` action only in the existing
-live View/Display action family. It is absent from replay and non-viewer
-screens, uses production rendering/application paths, and is described as a
-detached non-saving developer/designer capability. No hidden key, new config
-mechanism, or insecure gate is introduced.
+The Designer toolbar is an overlay on live play. It is absent from ordinary
+Game, replay and non-viewer screens. Its Play button advertises F8 so the
+same running game can be inspected with all editor chrome hidden.
 
 This contract formalizes orchestration within existing Godot presentation
 authority. It transfers or establishes no gameplay, native, replay, profile,
@@ -187,8 +242,8 @@ registry, NEXT, HOLD, geometry, basis, camera, or persistence authority.
 
 ## Stage 56H panel geometry and grid independence
 
-Full Designer mode enables labelled Move and Resize handles for the board,
-piece controls, view controls, and NEXT/HOLD panels. The cockpit delegates
+Arrange in the full editor enables labelled Move and Resize handles for the board,
+piece controls, view controls, and NEXT/HOLD panels. The panel host delegates
 detached panel lifecycle and rectangles to `DesignerPanelSession`; scroll containers preserve access to controls at their minimum
 sizes (300×160 logical pixels for control panels, 320×360 for the board,
 including handles and board chrome; constrained by the available surface). Rectangles are constrained to the available cockpit surface, including
@@ -238,3 +293,24 @@ values remain compatible; `board.cell_volume_opacity` is the legacy internal
 edge opacity key. Named Save/Load includes all three. Each slider edits its
 role material only, preserving grid, style, gameplay and panel geometry.
 Border is the fresh-session grid default; complete saved designs retain grid.
+
+## P1 configuration workspace
+
+Designer owns task navigation and a detached working copy. Cockpit layout
+previews use the existing Game layout path. Appearance and camera controls use
+the current mode's registry specs. Global audio, window preferences and the
+legacy slice spacing field stay outside the workspace. The complete original
+editor remains available for styles, profile exchange, arrangement and A/B.
+
+Gameplay edits use a separate Game Setup model and its native validator.
+Accepting a draft or loading a preset never launches play. Only an explicit
+new-game action commits the validated setup to the session. Undo, redo and
+reset affect previews and accepted drafts within one dimension. They cannot
+reverse a game launch. Version 1 local combined presets carry a dimension,
+validated setup and presentation snapshot including layout. Reject unsupported
+versions, wrong dimensions and invalid data before applying either part.
+Existing appearance-only profiles remain independent.
+
+Branch codex/designer-composition continues PR #271 against codex/game-first
+to isolate Designer composition and configuration from the integration branch.
+Retire after integration or withdrawal with review evidence preserved.

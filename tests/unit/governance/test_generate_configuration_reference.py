@@ -538,3 +538,22 @@ def test_render_configuration_reference_includes_declared_visual_tuning(
     rendered = config_doc.render_configuration_reference()
     assert f"### `{tuning_path}`" in rendered
     assert "`luminous.board.halo.alpha`" in rendered
+
+
+def test_render_configuration_reference_includes_declared_camera_tuning(
+    monkeypatch, tmp_path: Path
+) -> None:
+    config_root = tmp_path / "config"
+    camera_path = "godot/Tet4D.Godot/config/camera_tuning.json"
+    _write_text(
+        config_root / "project" / "policy_pack.json",
+        '{"governance": {"godot_settings_externalization_contract": '
+        '{"camera_tuning": {"config_path": "' + camera_path + '"}}}}\n',
+    )
+    _write_text(tmp_path / camera_path, '{"views": {"iso": {"yaw_deg": 32}}}\n')
+    monkeypatch.setattr(config_doc, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(config_doc, "CONFIG_ROOT", config_root)
+    monkeypatch.setattr(config_doc, "CONFIG_SCHEMA_DIR", config_root / "schema")
+    rendered = config_doc.render_configuration_reference()
+    assert f"### `{camera_path}`" in rendered
+    assert "`views.iso.yaw_deg`" in rendered

@@ -1116,7 +1116,7 @@ func _assert_camera_command_help_is_executable_truth(
 		failures.append("live 2D hint text should advertise Double-click as a full Reset View (owner, round 2)")
 	if not live_3d_hint.contains("%s Reset View" % reset_key):
 		failures.append("live 3D hint text should advertise Reset View by its real key binding")
-	if not live_3d_hint.contains("Double-click Fit View (framing only)"):
+	if not live_3d_hint.contains("Double-click / 9 Fit View (framing only)"):
 		failures.append("live 3D hint text should advertise the double-click Fit View affordance it actually routes")
 	if live_3d_hint.contains("F Fit View"):
 		failures.append("live 3D hint text must not advertise F as Fit View; F is Rotate XZ in Live 3D")
@@ -1124,7 +1124,7 @@ func _assert_camera_command_help_is_executable_truth(
 		failures.append("live 3D hint text should keep F/G documented as Rotate XZ")
 	if not live_4d_hint.contains("%s Reset View" % reset_key):
 		failures.append("live 4D hint text should keep advertising Reset View by its real key binding")
-	if not live_4d_hint.contains("Double-click Fit View (framing only)"):
+	if not live_4d_hint.contains("Double-click / 9 Fit View (framing only)"):
 		failures.append("live 4D hint text should keep advertising the double-click Fit View affordance")
 	for hint in [live_2d_hint, live_3d_hint, live_4d_hint]:
 		if hint.contains("Reset View button"):

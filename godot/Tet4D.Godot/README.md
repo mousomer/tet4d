@@ -32,6 +32,12 @@ That launches the game product. The project's default main scene is the
 Designer shell (main menu, Design Laboratory, Presentation Designer); launch it
 explicitly with `res://scenes/designer_bootstrap.tscn`.
 
+During live play, open **Designer** to edit the same cockpit as Game.
+Drag the **CURRENT DESIGN** heading to move the floating editor, or choose
+**Dock** to reserve space on wide screens. **Arrange** enables the movable
+cockpit frames. **Compact** releases the gameplay keys. Choose **Play** or
+press **F8** to hide all tools and play. Press **F8** again to restore them.
+
 The executable must report
 `4.7.2.stable.official.ed1daf0bf`. Official Linux and macOS archive URLs,
 SHA-256 checksums, and executable paths are pinned in
@@ -257,3 +263,21 @@ accessibility, arbitrary colour settings, and topology remain deferred.
 - `Live Plain 2D` is the easiest first play mode.
 - `Live Plain 3D` and `Live Plain 4D` are accepted playable shells, but they are still plain bounded modes rather than the full topology toolchain.
 - Bundle assets under `res://assets/tet4d_bundle/` are copied inputs, not semantic authority.
+
+### Configure a running game in Designer
+
+Open Designer and use the **All tools** selector to choose Cockpit,
+Appearance, Camera, Gameplay or Presets. All tools retains the original
+style library, comparison tools and individual parameter resets. Use F8
+to try a preview and return to it.
+
+In Gameplay, choose **Edit gameplay**, change Game Setup and choose
+**Keep draft**. Cancel discards the dialog edits. Only **Start new game**
+replaces play. Undo and Redo cover live edits and accepted drafts. Reset
+restores the configuration at opening or launch. An asterisk marks changes
+from that baseline, even after saving a copy.
+
+Presets saves named combinations in the local Designer user directory by
+dimension. Loading previews appearance and stages gameplay. Use a fresh
+name to keep another version. Existing presentation-only exports remain
+available under All tools.

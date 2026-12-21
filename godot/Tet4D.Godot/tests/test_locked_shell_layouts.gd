@@ -4,12 +4,7 @@ extends RefCounted
 # - Main Menu: one list of options in the original order and grouping, with
 #   Play 2D/3D/4D always selectable; it keeps its font sizes and scales as a
 #   whole to fit the window rather than reflowing into columns.
-# - Live 2D/3D: the side rail beside a height-limited board shows every helper
-#   without a scrollbar at the standard windows, with whole NEXT/HOLD names and,
-#   in 3D, the MOVE compass beside its drop keys.
-# - Live 4D: the split shows every helper without a scrollbar at the standard
-#   windows (the side column shrinks to fit), and in a small window the deck
-#   below the board leads with NEXT/HOLD and keeps that row on screen.
+# - Both products share the Game A/B layouts and camera constraints.
 # A change to any of these is a product decision, not a layout fix.
 
 const DirectionProbe = preload("res://tests/support/legend_direction_probe.gd")
@@ -61,38 +56,21 @@ func run() -> Array:
 		tree.root.content_scale_size = size
 		await _frames(tree, 10)
 		failures.append_array(await _check_menu(tree, hud, size))
-		for mode in ["live_2d", "live_3d"]:
-			app._start_configured_live_game(hud.configured_live_setup(mode))
-			await _frames(tree, 10)
-			await _settle_cockpit(tree, hud._live_cockpit)
-			failures.append_array(_check_rail(hud, app, mode, size))
-		app._start_configured_live_game(hud.configured_live_setup("live_4d"))
-		await _frames(tree, 10)
-		await _settle_cockpit(tree, hud._live_cockpit)
-		failures.append_array(_check_4d_split(hud, size))
-		hud.show_screen("main_menu")
-	# A small window: the 4D deck moves below the board and must lead with
-	# NEXT/HOLD on screen rather than collapse to a strip.
-	tree.root.size = SMALL_4D
-	tree.root.content_scale_size = SMALL_4D
-	app._start_configured_live_game(hud.configured_live_setup("live_4d"))
-	await _frames(tree, 10)
-	await _settle_cockpit(tree, hud._live_cockpit)
-	failures.append_array(_check_4d_small(hud))
 	instance.queue_free()
 	await tree.process_frame
-	failures.append_array(await _check_p3_game(tree))
+	var geometry := {}
+	failures.append_array(await _check_p3_game(tree, "game", geometry))
+	failures.append_array(await _check_p3_game(tree, "designer", geometry))
 	tree.root.size = original_size
 	tree.root.content_scale_size = original_scale
 	tree.root.min_size = original_minimum
 	return failures
 
 
-# P3 game lock. The Designer checks above preserve its established authoring
-# layout. The game shares the board, footer and controls across both choices.
-func _check_p3_game(tree: SceneTree) -> Array:
+# Run every placement assertion on both products, then compare actual geometry.
+func _check_p3_game(tree: SceneTree, product: String, geometry: Dictionary) -> Array:
 	var failures: Array = []
-	var instance := (load("res://scenes/game_bootstrap.tscn") as PackedScene).instantiate()
+	var instance := (load("res://scenes/%s_bootstrap.tscn" % product) as PackedScene).instantiate()
 	var app = instance.get_node("App")
 	var hud = instance.get_node("ReplayHud")
 	var settings_directory := DirAccess.create_temp("tet4d-p3-layouts")
@@ -125,6 +103,14 @@ func _check_p3_game(tree: SceneTree) -> Array:
 				var header: Rect2 = hud._cockpit_nav.get_global_rect()
 				var footer: Rect2 = hud._cockpit_footer.get_global_rect()
 				var legend: Rect2 = hud._live_cockpit.control_deck.get_global_rect()
+				var camera: Camera3D = app._camera_rig.get_node("Camera3D")
+				var observed := [board, header, footer, legend, hud.board_viewport_size(),
+					hud._next_piece_panel.get_global_rect(), hud._hold_piece_panel.get_global_rect(),
+					camera.projection, camera.size, camera.global_transform]
+				if product == "game":
+					geometry[name] = observed
+				elif observed != geometry[name]:
+					failures.append("%s cockpit or camera differs between Game and Designer: %s vs %s" % [name, observed, geometry[name]])
 				var viewport: Rect2 = hud.get_viewport_rect().grow(1.0)
 				if not (viewport.encloses(board) and viewport.encloses(header) and viewport.encloses(footer) and viewport.encloses(legend)):
 					failures.append("%s must keep the board, navigation, controls and status inside the window" % name)
@@ -276,67 +262,6 @@ func _check_menu(tree: SceneTree, hud, size: Vector2i) -> Array:
 		failures.append("%s fit scale %s outside [floor, 1]" % [label, scale])
 	if hud._main_menu_scroll.get_v_scroll_bar().visible:
 		failures.append("%s must fit without a scrollbar" % label)
-	return failures
-
-
-func _check_rail(hud, app, mode: String, size: Vector2i) -> Array:
-	var failures: Array = []
-	var label := "%s %s rail" % [size, mode]
-	var cockpit = hud._live_cockpit
-	if str(cockpit.deck_placement()) != "side":
-		failures.append("%s must stay a side rail" % label)
-		return failures
-	if cockpit.deck_scroll.get_v_scroll_bar().visible:
-		failures.append("%s must show every helper without a scrollbar" % label)
-	if not app._camera_rig.fitted_height_limited():
-		failures.append("%s must not narrow the height-limited board" % label)
-	for node in cockpit.piece_state.find_children("*", "Label", true, false):
-		var text_label := node as Label
-		if not text_label.is_visible_in_tree() or text_label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING:
-			continue
-		var width := text_label.get_theme_font("font").get_string_size(text_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_label.get_theme_font_size("font_size")).x
-		if width > text_label.size.x + 1.0:
-			failures.append("%s must show '%s' whole" % [label, text_label.text])
-	if mode == "live_3d":
-		var move := cockpit.piece_controls.find_child("LegendMoveBody", true, false) as Container
-		var tops := {}
-		if move != null:
-			for child in move.get_children():
-				if child is Control and (child as Control).visible:
-					tops[int((child as Control).position.y)] = true
-		if move == null or tops.size() != 1:
-			failures.append("%s must keep the MOVE compass beside its drop keys" % label)
-	return failures
-
-
-func _check_4d_split(hud, size: Vector2i) -> Array:
-	var failures: Array = []
-	var label := "%s live_4d" % size
-	var cockpit = hud._live_cockpit
-	if str(cockpit.deck_placement()) != "split":
-		failures.append("%s must keep the split (legend deck, side column)" % label)
-		return failures
-	if cockpit.deck_scroll.get_v_scroll_bar().visible:
-		failures.append("%s must show the whole legend deck without a scrollbar" % label)
-	if cockpit.side_scroll.get_v_scroll_bar().visible:
-		failures.append("%s must fit NEXT/HOLD and VIEW in the side column without a scrollbar" % label)
-	return failures
-
-
-func _check_4d_small(hud) -> Array:
-	var failures: Array = []
-	var label := "%s live_4d" % SMALL_4D
-	var cockpit = hud._live_cockpit
-	var snapshot: Dictionary = cockpit.deterministic_snapshot()
-	var rows: Array = snapshot.get("deck_row_assignment", [])
-	if str(cockpit.deck_placement()) != "below" or rows.is_empty() or str((rows[0] as Array)[0]) != "PieceState":
-		failures.append("%s deck must sit below the board and lead with NEXT/HOLD, got %s %s" % [label, cockpit.deck_placement(), rows])
-	var visible: Rect2 = cockpit.deck_scroll.get_global_rect()
-	var next_title := cockpit.piece_state.find_child("NextPieceTitle", true, false) as Control
-	if next_title == null or not visible.grow(1.0).encloses(next_title.get_global_rect()):
-		failures.append("%s must keep NEXT on screen in the deck" % label)
-	if not hud.get_viewport_rect().grow(1.0).encloses(cockpit.control_deck.get_global_rect()):
-		failures.append("%s deck must stay inside the window" % label)
 	return failures
 
 

@@ -222,3 +222,29 @@ def test_invalid_policy_rule_shape_reports_schema_issue(
         in issue.message
         for issue in issues
     )
+
+
+def test_godot_numeric_consumers_reject_inline_limits(tmp_path, monkeypatch):
+    entries = runtime_rules._load_rules()["magic_numbers"]["entrypoints"]
+    mutations = {
+        "camera_rig.gd": "_target_pitch = clampf(angle, -2.0, 2.0)",
+        "preferred_view_store.gd": "return absf(data.pitch) <= 2.0",
+        "camera_preset.gd": 'ISO: {"id": ISO, "label": "Iso", "yaw": 0.5585053606381855, "pitch": 0.0},',
+        "test_live_board_visual_grammar.gd": (
+            'if ReplayVisuals.presentation_parameter_minimum("settled_cells.opacity") != 0.4:'
+        ),
+        "test_in_game_locked_opacity.gd": (
+            "if ReplayVisuals.presentation_parameter_default(SETTING_ID) != 0.8:"
+        ),
+    }
+    source = runtime_rules.ROOT
+    monkeypatch.setattr(runtime_rules, "ROOT", tmp_path)
+    for name, mutation in mutations.items():
+        entry = next(row for row in entries if Path(row["path"]).name == name)
+        path = Path(entry["path"])
+        content = (source / path).read_text(encoding="utf-8")
+        _write(tmp_path / path, content + "\n" + mutation + "\n")
+        issues, _ = runtime_rules._check_numeric_entrypoints(
+            [entry], section="magic_numbers.entrypoints"
+        )
+        assert any("forbidden numeric regex" in issue.message for issue in issues), name

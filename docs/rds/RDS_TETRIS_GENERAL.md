@@ -147,7 +147,7 @@ C++ ownership are established.
 ### 2.6 Locked-cell presentation
 
 1. `settled_cells.opacity` is a persistent Godot presentation preference with
-   default `0.75` and range `0.35..1.00`; it only restyles locked-cell fills.
+   default `0.75` and range `0.20..1.00`; it only restyles locked-cell fills.
 2. Locked cells retain a persistent opaque outline, while active cells and
    ghost styling remain unaffected.
 3. The setting is excluded from gameplay setup, native queries, snapshots,
@@ -552,7 +552,7 @@ The Stage 5 experiment is recorded in `docs/plans/unity_trace_replay_spike.md`. 
 10. Audio controls (master volume, SFX volume, mute) must be available in settings.
 11. Fullscreen/windowed toggle must be supported without layout corruption.
 12. Piece rotations must use a soft visual animation instead of a single-frame snap.
-13. 2D/3D/4D locked-cell fill opacity must be user-adjustable from settings with default `0.75` and allowed range `0.35..1.00`; the persistent outline remains fully legible.
+13. 2D/3D/4D locked-cell fill opacity must be user-adjustable from settings with default `0.75` and allowed range `0.20..1.00`; the persistent outline remains fully legible.
 14. Locked-cell transparency must affect locked board cells only (challenge layers + landed pieces); active-piece cells remain opaque.
 15. Piece generation must support both fixed-seed deterministic runs and true-random runs with user-configurable setup controls.
 16. Terminal game-over presentation must use a dedicated post-terminal phase model `playing -> endgame_shatter -> endgame_relic_field`; the animation must render from a frozen endgame snapshot instead of mutating live gameplay entities.

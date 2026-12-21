@@ -17,6 +17,10 @@ planning redirection notes.
 
 | Topic | Owning document |
 | --- | --- |
+| Open work and decisions | docs/BACKLOG.md |
+| Post-0.10.0 delivery snapshot and supporting evidence | [Manifest](post_010_delivery_manifest.json) and [inventory](audits/designer_session_closeout.md) |
+| Game and Designer acceptance tasks | [Acceptance ledger](game_designer_acceptance.md) |
+| Cockpit C proposal and shared numeric mandate | [Review brief](gameplay_focused_cockpit_c.md) and [harness handoff](harness_numeric_ownership_handoff.md) |
 | Planning-layer taxonomy, file roles, retirement rules | `README.md` |
 | Planning-document ownership and precedence | `plan_authority_map.md` |
 | Professional Godot product priorities, programme sequencing, and phase gates | `professional_godot_game_programme.md` |

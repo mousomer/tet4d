@@ -3,6 +3,9 @@ extends RefCounted
 class_name EndgameSnapshotExtractor
 
 
+const Snapshot = preload("res://scripts/traces/snapshot_helpers.gd")
+
+
 static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictionary) -> void:
 	for cell in document.initial.get("full_locked_cells", []):
 		var position: Array = cell if cell is Array else []
@@ -13,7 +16,7 @@ static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictio
 			color_id = int(cell.get("color_id", 0))
 			metadata = cell.duplicate(true)
 			metadata["position"] = position
-		TraceSnapshotExtractor.append_cell(
+		Snapshot.append_cell(
 			snapshot["locked_cells"],
 			"Locked",
 			color_id,
@@ -38,17 +41,17 @@ static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictio
 		snapshot["particles"].append(particle)
 
 	for event_dict in frame.get("events", []):
-		var event_position := TraceSnapshotExtractor.particle_position(
+		var event_position := _particle_position(
 			snapshot["particles"],
 			int(event_dict.get("particle_id", -1))
 		)
-		TraceSnapshotExtractor.append_marker(
+		Snapshot.append_marker(
 			snapshot["event_markers"],
 			str(event_dict.get("kind", "event")),
-			TraceSnapshotExtractor._summary_of(event_dict),
+			Snapshot.summary_of(event_dict),
 			event_position
 		)
-		snapshot["event_lines"].append(TraceSnapshotExtractor._summary_of(event_dict))
+		snapshot["event_lines"].append(Snapshot.summary_of(event_dict))
 
 	var energy: Variant = frame.get("energy", {})
 	if energy is Dictionary:
@@ -56,7 +59,7 @@ static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictio
 			if energy.has(key):
 				snapshot["energy_lines"].append("%s: %s" % [key, energy.get(key)])
 
-	snapshot["metadata_lines"] = TraceSnapshotExtractor.kv_lines(
+	snapshot["metadata_lines"] = Snapshot.kv_lines(
 		[
 			["mode", "Endgame Replay"],
 			["case_id", document.case_id],
@@ -71,3 +74,10 @@ static func extract(document: TraceDocument, frame: Dictionary, snapshot: Dictio
 		snapshot["diagnostics_lines"].append("elapsed_ms: %s" % frame.get("elapsed_ms"))
 	for line in snapshot["energy_lines"]:
 		snapshot["diagnostics_lines"].append(line)
+
+
+static func _particle_position(particles: Array, particle_id: int) -> Array:
+	for particle in particles:
+		if int(particle.get("particle_id", -1)) == particle_id:
+			return particle.get("position", [])
+	return []
