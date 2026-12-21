@@ -2627,11 +2627,13 @@ func _ensure_input_map() -> void:
 		if InputMap.has_action(obsolete_action):
 			InputMap.erase_action(obsolete_action)
 	# Legacy action names used by Help and menu navigation in both products.
-	_ensure_key_action("replay_toggle_help", KEY_H)
-	_ensure_key_action("replay_quit", KEY_Q)
-	_ensure_key_action("replay_quit", KEY_ESCAPE)
-	_ensure_key_action("quit", KEY_ESCAPE)
-	_ensure_key_action("mode_toggle_replay_live", KEY_TAB)
+	# The contract owns their keys; Godot owns its built-in actions.
+	for shell_action: String in LiveInputContractScript.SHELL_ACTION_SPECS:
+		var shell_spec: Dictionary = LiveInputContractScript.SHELL_ACTION_SPECS[shell_action]
+		if bool(shell_spec.get("builtin", false)):
+			continue
+		for keycode in shell_spec.get("keys", []):
+			_ensure_key_action(shell_action, int(keycode) as Key)
 	var live_action_specs := LiveInputContractScript.action_specs()
 	_physical_fallback_bound = PhysicalKeyFallbackScript.bound_keycodes(live_action_specs)
 	for action_name in live_action_specs:
