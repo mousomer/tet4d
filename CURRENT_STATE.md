@@ -6,7 +6,7 @@ Compared with pre-K1 `26e7a03`, all 118 retained action definitions, 72 Play
 gameplay and basis bindings, and 1,296 Explorer first-match cases agree.
 The independent six-context test caught four Shift/Ctrl rejection rows in
 E3/E4. They now describe one press. The original cockpit snapshot is unchanged.
-Keep this follow-up local pending owner direction.
+The follow-up is published in #283. K1 closes when #283 merges.
 
 ## Earlier handoff
 
