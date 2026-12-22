@@ -11,13 +11,19 @@ const StyleApplierScript = preload("res://scripts/ui/style/shell_control_style_a
 class InjectedAuthority:
 	extends RefCounted
 	var piece_groups: Array = []
-	var view_groups: Array = []
+	var view_key := ""
 
 	func piece_control_groups(_mode: String, _basis: Dictionary = {}, _frame: Dictionary = {}) -> Array:
 		return piece_groups.duplicate(true)
 
-	func view_control_groups(_mode: String, _basis: Dictionary = {}, _frame: Dictionary = {}) -> Array:
-		return view_groups.duplicate(true)
+	func view_actions(context: String, dimension: int) -> Array:
+		return LiveInputContractScript.view_actions(context, dimension)
+
+	func display_key(action: String) -> String:
+		return view_key if action == LiveInputContractScript.view_actions("live", 4)[0].actions[0] else LiveInputContractScript.display_key(action)
+
+	func pointer_items(context: String, dimension: int) -> Array:
+		return LiveInputContractScript.pointer_items(context, dimension)
 
 
 func run() -> Array:
@@ -59,7 +65,6 @@ func _check_styled_rebuild_stays_in_host() -> Array:
 func _check_semantic_rows_and_density() -> Array:
 	var failures: Array = []
 	var piece_ids: Array = []
-	var view_ids: Array = []
 	for density in ["detailed", "standard", "compact"]:
 		var piece = LivePieceControlStripScript.new()
 		piece.configure("live_4d", {}, {}, density)
@@ -74,25 +79,26 @@ func _check_semantic_rows_and_density() -> Array:
 				failures.append("PIECE must include semantic row %s at %s density" % [required, density])
 		if not _keycap_buttons(piece).is_empty():
 			failures.append("PIECE keycaps must remain passive labels at %s density" % density)
-		var view = LiveViewControlStripScript.new()
-		view.configure({}, {}, density)
-		var view_snapshot: Dictionary = view.deterministic_snapshot()
-		var next_view_ids: Array = view_snapshot.get("row_ids", [])
-		if view_ids.is_empty():
-			view_ids = next_view_ids
-		elif next_view_ids != view_ids:
-			failures.append("VIEW density %s must preserve identical semantic row ids" % density)
-		for required in ["view_exact:XZ", "view_exact:XW", "view_exact:ZW", "view_orient:Pitch", "view_orient:Yaw", "view_framing:Zoom", "view_framing:Fit", "view_framing:Reset", "view_pointer:Orient", "view_pointer:Translate"]:
-			if required not in next_view_ids:
-				failures.append("VIEW must include semantic row %s at %s density" % [required, density])
-		if not _keycap_buttons(view).is_empty():
-			failures.append("VIEW keycaps must remain passive labels at %s density" % density)
-		for strip in [piece, view]:
-			for label in strip.find_children("*", "Label", true, false):
-				if label.get_theme_font_size("font_size") < 22:
-					failures.append("%s helper %s must retain readable 22px text at %s density" % [strip.name, label.name, density])
+		for label in piece.find_children("*", "Label", true, false):
+			if label.get_theme_font_size("font_size") < 22:
+				failures.append("%s helper %s must retain readable 22px text at %s density" % [piece.name, label.name, density])
 		piece.free()
-		view.free()
+	# VIEW is a panel of controls, not a legend: one button per bound command.
+	var view = LiveViewControlStripScript.new()
+	view.configure("live_4d")
+	var view_snapshot: Dictionary = view.deterministic_snapshot()
+	for required in ["view_exact:XZ", "view_exact:XW", "view_exact:ZW", "view_orient:Pitch", "view_orient:Yaw", "view_framing:Zoom", "view_framing:Fit", "view_framing:Reset"]:
+		if required not in view_snapshot.get("row_ids", []):
+			failures.append("VIEW must include semantic row %s" % required)
+	if view_snapshot.get("pointer", []) != ["Orient", "Translate", "Zoom"]:
+		failures.append("VIEW must name the Live 4D pointer gestures, got %s" % str(view_snapshot.get("pointer", [])))
+	var commands: Array = view_snapshot.get("rows", []).map(func(row: Dictionary): return row.command)
+	var shown: Array = _keycap_buttons(view).map(func(button: Node): return str(button.get_meta("view_command", "")))
+	commands.sort()
+	shown.sort()
+	if shown != commands:
+		failures.append("VIEW must show one control per bound command and nothing else")
+	view.free()
 	return failures
 
 
@@ -100,13 +106,12 @@ func _check_binding_authority_injection() -> Array:
 	var failures: Array = []
 	var fixture := InjectedAuthority.new()
 	fixture.piece_groups = LiveInputContractScript.piece_control_groups("live_4d")
-	fixture.view_groups = LiveInputContractScript.view_control_groups("live_4d")
 	fixture.piece_groups[0]["items"][0][0] = "Injected Move"
-	fixture.view_groups[0]["items"][0][0] = "Injected View"
+	fixture.view_key = "Injected View"
 	var piece = LivePieceControlStripScript.new()
 	piece.configure("live_4d", {}, {}, "standard", fixture)
 	var view = LiveViewControlStripScript.new()
-	view.configure({}, {}, "standard", "live_4d", fixture)
+	view.configure("live_4d", false, fixture)
 	var piece_rows: Array = piece.deterministic_snapshot().get("rows", [])
 	var view_rows: Array = view.deterministic_snapshot().get("rows", [])
 	if piece_rows.is_empty() or piece_rows[0].get("binding") != "Injected Move":
@@ -115,9 +120,8 @@ func _check_binding_authority_injection() -> Array:
 		failures.append("VIEW rendered binding must change with the injected authority fixture")
 	if piece.deterministic_snapshot().get("source") != "injected_fixture" or view.deterministic_snapshot().get("source") != "injected_fixture":
 		failures.append("semantic strips must disclose injected test authority")
-	for strip in [piece, view]:
-		if not _keycap_buttons(strip).is_empty():
-			failures.append("an injected binding must not turn passive keycaps into gameplay buttons")
+	if not _keycap_buttons(piece).is_empty():
+		failures.append("an injected binding must not turn passive keycaps into gameplay buttons")
 	piece.free()
 	view.free()
 	return failures
@@ -171,8 +175,12 @@ func _check_production_deck() -> Array:
 				failures.append("%s density must contain PIECE, VIEW, and PIECE STATE in the Live-4D deck" % density)
 			if board.intersects(deck) or piece.intersects(view) or view.intersects(state):
 				failures.append("%s density semantic modules must not overlap board or neighbouring deck modules" % density)
-		for strip in [hud._piece_control_strip, hud._live_view_control_strip]:
-			var compact_legend: bool = strip == hud._piece_control_strip and strip.deterministic_snapshot().get("layout") == "compact"
+		# VIEW holds cockpit controls, sized like the navigation bar and footer.
+		for label in hud._live_view_control_strip.find_children("*", "Label", true, false):
+			if label.get_theme_font_size("font_size") < Tokens.FONT_CHROME_SUPPORTING:
+				failures.append("production VIEW text must stay at least %dpx at %s density" % [Tokens.FONT_CHROME_SUPPORTING, density])
+		for strip in [hud._piece_control_strip]:
+			var compact_legend: bool = strip.deterministic_snapshot().get("layout") == "compact"
 			var minimum := Tokens.FONT_CHROME_SUPPORTING if compact_legend else 22
 			for label in strip.find_children("*", "Label", true, false):
 				if label.get_theme_font_size("font_size") < minimum:
@@ -193,8 +201,8 @@ func _check_production_deck() -> Array:
 			failures.append("%s density must preserve the production semantic row inventory" % density)
 	if str(app._live_bridge.live_state_hash(4)) != state_hash:
 		failures.append("semantic guidance construction and density changes must not mutate Live-4D state")
-	if not _keycap_buttons(hud._piece_control_strip).is_empty() or not _keycap_buttons(hud._live_view_control_strip).is_empty():
-		failures.append("production PIECE and VIEW keycaps must remain passive")
+	if not _keycap_buttons(hud._piece_control_strip).is_empty():
+		failures.append("production PIECE keycaps must remain passive")
 	root.queue_free()
 	await tree.process_frame
 	tree.root.size = original_size
@@ -205,8 +213,8 @@ func _contains(outer: Rect2, inner: Rect2) -> bool:
 	return inner.size.x > 0.0 and inner.size.y > 0.0 and outer.encloses(inner)
 
 
-# Keycaps stay passive labels. The View panel's show/hide header is the one
-# button allowed, and only when it declares itself a disclosure.
+# PIECE keycaps stay passive labels. In VIEW, every button but the show/hide
+# header (a declared disclosure) is a view control.
 func _keycap_buttons(strip: Node) -> Array:
 	return strip.find_children("*", "BaseButton", true, false).filter(func(button: Node) -> bool:
 		return str(button.get_meta("semantic_role", "")) != "view_disclosure")

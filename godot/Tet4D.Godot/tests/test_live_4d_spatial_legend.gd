@@ -65,10 +65,9 @@ func run() -> Array:
 		if compass.get(pair[0]) != LiveInputContractScript.display_key(pair[1]):
 			failures.append("Live 4D compass must key %s from the input contract, got %s" % [pair[0], compass.get(pair[0])])
 	var view: Dictionary = hud._live_view_control_strip.deterministic_snapshot()
-	if view.get("layout") != "wide" or view.get("plane_glyphs", []) != [["x", "z"], ["x", "w"], ["z", "w"]]:
-		failures.append("Live 4D view turns must use the same plane glyphs as rotations, got %s %s" % [view.get("layout"), str(view.get("plane_glyphs", []))])
-	if view.get("row_ids", []).any(func(row_id): return str(row_id).begins_with("view_pointer") or str(row_id).begins_with("view_framing")):
-		failures.append("Live 4D side column must keep only view turns and look, got %s" % str(view.get("row_ids", [])))
+	var view_turns: Array = view.get("row_ids", []).filter(func(row_id): return str(row_id).begins_with("view_exact:"))
+	if view_turns != ["view_exact:XZ", "view_exact:XW", "view_exact:ZW"]:
+		failures.append("Live 4D VIEW must offer exactly the XZ, XW and ZW view turns, got %s" % str(view_turns))
 
 	failures.append_array(await LegendDirectionProbeScript.check_compass_matches_moves(app, hud, tree, 4, "Live-4D"))
 	# After a view turn the keys keep their on-screen effect; the legend must

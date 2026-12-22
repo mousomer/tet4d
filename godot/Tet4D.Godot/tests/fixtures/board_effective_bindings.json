@@ -939,6 +939,30 @@
 	],
 	"P3": [
 		[
+			"+",
+			"zoom_in",
+			"edge",
+			""
+		],
+		[
+			"+",
+			"zoom_in",
+			"edge",
+			""
+		],
+		[
+			"-",
+			"zoom_out",
+			"edge",
+			""
+		],
+		[
+			"-",
+			"zoom_out",
+			"edge",
+			""
+		],
+		[
 			"0",
 			"view_reset",
 			"edge",
@@ -959,6 +983,12 @@
 		[
 			"9",
 			"view_fit",
+			"edge",
+			""
+		],
+		[
+			"=",
+			"zoom_in",
 			"edge",
 			""
 		],
@@ -1053,9 +1083,33 @@
 			""
 		],
 		[
+			"I",
+			"look_pitch_up",
+			"edge",
+			""
+		],
+		[
+			"K",
+			"look_pitch_down",
+			"edge",
+			""
+		],
+		[
+			"L",
+			"look_yaw_right",
+			"edge",
+			""
+		],
+		[
 			"Left",
 			"move_x_neg",
 			"repeat",
+			""
+		],
+		[
+			"O",
+			"look_yaw_left",
+			"edge",
 			""
 		],
 		[

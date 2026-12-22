@@ -1,5 +1,9 @@
 # Tet4D Open Work
 
+- [x] Integrate #277, #278 and #279 under K1. Share 58 VIEW commands across
+  six contexts, including 3D Play Look and Zoom, with clickable controls,
+  stable default disclosure and single history recording.
+
 ## Post-0.10.0 delivery · 15 December 2026
 
 Follow the [manifest](plans/post_010_delivery_manifest.json) and

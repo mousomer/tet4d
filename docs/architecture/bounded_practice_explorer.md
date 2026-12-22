@@ -109,7 +109,9 @@ existing model consumers; removing their UI does not redefine adjacency.
 View is the primary interactive panel; Piece is the secondary page for object
 selection and manipulation. VIEW is one shared helper/control component inside
 the View page: its keycaps are clickable and print the current bindings for
-all six exact planes, look, zoom, framing and slice inspection. Its semantic
+Fit, Reset and Zoom in every dimension, Look in 3D and 4D, and all six
+exact planes and slice inspection in 4D. K1 selects the available actions.
+Each key or click records one history action and refreshes the practice snapshot. Its semantic
 action descriptors also drive keyboard dispatch, so the printed help and
 buttons cannot choose different commands. The lower object helper remains
 visible with Explorer translations, object rotations, Z/X and Retry; there is

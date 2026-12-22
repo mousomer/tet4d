@@ -69,14 +69,14 @@ func run() -> Array:
 		_check(active_nodes.size() > 1 and active_nodes[0].get_meta("board_batch_key") == active_nodes[1].get_meta("board_batch_key"), "%dD Explorer does not draw a separate origin dot on its first object cell" % dimension)
 		_check(hud._piece_control_strip.is_visible_in_tree() and hud._live_view_control_strip.is_visible_in_tree(), "%dD object helper and unified VIEW helper remain accessible" % dimension)
 		_check(hud._live_view_control_strip.get_parent() == hud._explorer_cockpit.panel.view_controls_host and not hud._live_4d_view_module.visible, "%dD VIEW helper is mounted once with the clickable controls, without a lower duplicate" % dimension)
-		_check(hud._live_view_control_strip.get_combined_minimum_size().y >= hud._live_view_control_strip._groups_box.get_combined_minimum_size().y, "%dD full view helper reports its complete content height to cockpit fitting" % dimension)
+		_check(hud._live_view_control_strip.get_combined_minimum_size().y >= hud._live_view_control_strip._body.get_combined_minimum_size().y, "%dD full view helper reports its complete content height to cockpit fitting" % dimension)
 		var piece_help: Dictionary = hud._piece_control_strip.deterministic_snapshot()
 		_check(not piece_help.roles.has("drop") and not piece_help.roles.has("hold"), "%dD practice helper omits unsupported drop and hold" % dimension)
 		_check(piece_help.plane_glyphs.size() == (3 if dimension == 3 else 6) and piece_help.compass_keys.size() >= 4, "%dD full helper includes all rotation glyphs and movement keys" % dimension)
 		var help_text := JSON.stringify(piece_help)
 		_check(help_text.contains("Z/X") and help_text.contains("Retry object"), "%dD full practice help includes MacBook-accessible Y keys and Retry" % dimension)
 		var view_help: Dictionary = hud._live_view_control_strip.deterministic_snapshot()
-		_check(view_help.roles.has("view_pointer") and view_help.roles.has("view_framing"), "%dD full view helper includes gestures and framing" % dimension)
+		_check(view_help.roles.has("view_framing") and (dimension == 2 or not view_help.pointer.is_empty()), "%dD full view helper includes framing, and gestures where a camera turns" % dimension)
 		if dimension == 4:
 			_check(view_help.roles.has("view_exact") and view_help.roles.has("view_orient"), "4D full helper includes basis and slice orientation")
 		for button in hud._explorer_cockpit.panel.find_children("*", "Button", true, false):
@@ -122,7 +122,7 @@ func run() -> Array:
 		_check(not hud._piece_control_strip.deterministic_snapshot().roles.has("drop"), "%dD camera/basis updates retain practice helper roles" % dimension)
 		hud._apply_hud_density("compact" if hud._hud_density != "compact" else "standard")
 		_check(hud._live_view_control_strip.deterministic_snapshot().roles.has("view_framing"), "%dD density refresh retains the full view helper" % dimension)
-		_check(hud._live_view_control_strip.get_combined_minimum_size().y >= hud._live_view_control_strip._groups_box.get_combined_minimum_size().y, "%dD density refresh retains complete helper fitting height" % dimension)
+		_check(hud._live_view_control_strip.get_combined_minimum_size().y >= hud._live_view_control_strip._body.get_combined_minimum_size().y, "%dD density refresh retains complete helper fitting height" % dimension)
 		var oracle = Practice.new(bridge)
 		_check(oracle.begin(app._current_snapshot), "query oracle initializes")
 		oracle.cells = model.cells.duplicate(true)
@@ -541,8 +541,8 @@ func _check_y_view_controls(tree: SceneTree, app, hud) -> void:
 	for plane in expected:
 		app._practice_action("view_reset")
 		var buttons: Array = panel.find_children("*", "Button", true, false)
-		var plus = buttons.filter(func(button): return button.get_meta("practice_action", "") == "basis_%s_pos" % plane)[0]
-		var minus = buttons.filter(func(button): return button.get_meta("practice_action", "") == "basis_%s_neg" % plane)[0]
+		var plus = buttons.filter(func(button): return button.get_meta("view_command", "") == "basis_%s_pos" % plane)[0]
+		var minus = buttons.filter(func(button): return button.get_meta("view_command", "") == "basis_%s_neg" % plane)[0]
 		_check(plus.is_visible_in_tree() and minus.is_visible_in_tree(), "%s view controls are visible on the primary View page" % plane.to_upper())
 		plus.pressed.emit()
 		await tree.process_frame
@@ -576,7 +576,7 @@ func _check_unified_view_controls(tree: SceneTree, app, hud, dimension: int) -> 
 				var command: String = metadata[prefix + "command"]
 				var action: String = metadata[prefix + "action"]
 				var buttons: Array = panel.find_children("*", "Button", true, false)
-				var button = buttons.filter(func(candidate): return candidate.get_meta("practice_action", "") == command)[0]
+				var button = buttons.filter(func(candidate): return candidate.get_meta("view_command", "") == command)[0]
 				_check(button.get_meta("binding_action") == action and button.text == str(metadata[prefix + "binding"]).replace("Shift+", "⇧").replace("Alt+", "⌥"), "%s keycap displays its authoritative keyboard binding" % command)
 				button.pressed.emit()
 				var clicked: Array = app._live_4d_basis.slots()
