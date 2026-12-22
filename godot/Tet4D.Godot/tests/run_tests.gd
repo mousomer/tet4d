@@ -81,6 +81,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_live_4d_slice_tiling.gd",
 	"res://tests/test_live_board_visual_grammar.gd",
 	"res://tests/test_live_input_contract.gd",
+	"res://tests/test_board_binding_contract.gd",
 	"res://tests/test_semantic_control_helpers.gd",
 	"res://tests/test_live_cockpit.gd",
 	"res://tests/test_p4_slice_inspection.gd",

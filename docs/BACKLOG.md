@@ -6,6 +6,7 @@ Follow the [manifest](plans/post_010_delivery_manifest.json) and
 [delivery inventory](plans/audits/designer_session_closeout.md).
 Update both when dependencies or evidence change.
 
+- [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
 - [ ] P0 Integrate #269, then #270. Verify child bases and remaining diffs.
 - [x] P0 Diagnose #271 failed gates (unassigned macOS runner, not code) and
