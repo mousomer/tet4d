@@ -5,6 +5,10 @@ extends RefCounted
 #   Play 2D/3D/4D always selectable; it keeps its font sizes and scales as a
 #   whole to fit the window rather than reflowing into columns.
 # - Both products share the Game A/B layouts and camera constraints.
+# - Stable cockpit, owner-approved 2026-12-20 (VIEW design D, variant A): in
+#   the default layout, opening or closing VIEW never moves or rescales NEXT,
+#   HOLD, the stats strip, the View header or the board, and the side column
+#   never scrolls sideways.
 # A change to any of these is a product decision, not a layout fix.
 
 const DirectionProbe = preload("res://tests/support/legend_direction_probe.gd")
@@ -130,6 +134,8 @@ func _check_p3_game(tree: SceneTree, product: String, geometry: Dictionary) -> A
 						failures.append("%s must keep controls beside the board" % name)
 				elif legend.position.y < board.end.y - 1.0:
 					failures.append("%s must keep controls below the board" % name)
+				if not header_stats and size in SIZES:
+					failures.append_array(await _check_view_toggle_is_stable(tree, hud, name))
 				if size == SIZES[0]:
 					# Outline floors at the reference window, excluding camera-fit padding.
 					var minimums := {"live_2d": 0.65, "live_3d": 0.61, "live_4d": 0.42} if header_stats else {"live_2d": 0.70, "live_3d": 0.66, "live_4d": 0.44}
@@ -233,6 +239,27 @@ func _check_p3_game(tree: SceneTree, product: String, geometry: Dictionary) -> A
 		failures.append("the selected layout must survive reloading Display settings")
 	instance.queue_free()
 	await tree.process_frame
+	return failures
+
+
+func _check_view_toggle_is_stable(tree: SceneTree, hud, name: String) -> Array:
+	var failures: Array = []
+	var strip = hud._live_view_control_strip
+	var watched := func() -> Array:
+		return [hud._next_piece_panel.get_global_rect(), hud._hold_piece_panel.get_global_rect(),
+			hud._cockpit_stats.get_global_rect(), strip._toggle.get_global_rect(), hud._game_area.get_global_rect()]
+	var before: Array = watched.call()
+	var was_open: bool = strip.is_expanded()
+	for open in [not was_open, was_open]:
+		strip._toggle.button_pressed = open
+		await _frames(tree, 3)
+		await _settle_cockpit(tree, hud._live_cockpit)
+		await _frames(tree, 3)
+		var now: Array = watched.call()
+		if now != before:
+			failures.append("%s must keep NEXT, HOLD, stats, View header and board still when VIEW %s: %s, was %s" % [name, "opens" if open else "closes", now, before])
+		if hud._live_cockpit.side_scroll.get_h_scroll_bar().visible:
+			failures.append("%s must not scroll its side column sideways" % name)
 	return failures
 
 

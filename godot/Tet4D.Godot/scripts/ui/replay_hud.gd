@@ -79,6 +79,8 @@ signal main_menu_requested()
 signal basis_turn_requested(plane: String, direction: int)
 signal presentation_profile_changed(profile)
 signal practice_requested(action: String)
+# A VIEW panel control was pressed: run the VIEW command its key runs.
+signal view_requested(command: String)
 
 const SCREEN_MAIN_MENU := "main_menu"
 const SCREEN_VIEWER := "viewer"
@@ -172,7 +174,7 @@ var _cockpit_play: Button
 var _cockpit_explore: Button
 var _cockpit_dimensions: Array[Button] = []
 var _cockpit_stats: PanelContainer
-var _cockpit_stat_row: BoxContainer
+var _cockpit_stat_row: HBoxContainer
 var _cockpit_layout := "concept_a"
 var _cockpit_stat_labels: Array[Label] = []
 var _cockpit_clears_title: Label
@@ -295,7 +297,7 @@ var _hold_piece_panel: PanelContainer
 var _inline_preview_details := false
 var _piece_preview_row: GridContainer
 var _piece_control_strip: PanelContainer
-var _live_view_control_strip: PanelContainer
+var _live_view_control_strip: Container
 var _live_cockpit
 # Menus scale with their opening size on both axes; live/replay preserves the
 # taller reference canvas required by the gameplay rails and Designer chrome.
@@ -429,8 +431,6 @@ func set_board_content_aspect(aspect: float) -> void:
 func set_legend_screen_directions(directions: Dictionary) -> void:
 	if _piece_control_strip != null:
 		_piece_control_strip.set_screen_directions(directions)
-	if _live_view_control_strip != null:
-		_live_view_control_strip.set_screen_directions(directions)
 
 
 func flash_legend_plane(plane: String, view: bool) -> void:
@@ -780,18 +780,7 @@ func _configure_live_cockpit_mode(mode: String) -> void:
 		_basis_panel.visible = mode == GameSetupSpecScript.MODE_4D
 	_refresh_piece_control_strip()
 	if _live_view_control_strip != null:
-		var view_strip_rebuilt: bool = _live_view_control_strip.configure(
-			_live_4d_basis_snapshot if mode == GameSetupSpecScript.MODE_4D else {},
-			_control_frame_snapshot,
-			_hud_density,
-			mode,
-			LiveInputContractScript,
-			LiveViewControlStripScript.LAYOUT_WIDE if mode == GameSetupSpecScript.MODE_4D and not _explorer_cockpit.active else LiveViewControlStripScript.LAYOUT_GRID,
-			_explorer_cockpit.active
-		)
-		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
-		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
-		if view_strip_rebuilt:
+		if _live_view_control_strip.configure(mode, _explorer_cockpit.active):
 			_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
 		_refresh_view_disclosure()
 	_update_camera_guidance(mode)
@@ -825,7 +814,7 @@ func set_practice_state(dimension: int, feedback: String = "", pieces: Array = [
 	if active:
 		_live_4d_view_module.visible = false
 		_refresh_piece_control_strip()
-		_live_view_control_strip.configure(_live_4d_basis_snapshot, _control_frame_snapshot, _hud_density, _active_live_mode, LiveInputContractScript, LiveViewControlStripScript.LAYOUT_GRID, true)
+		_live_view_control_strip.configure(_active_live_mode, true)
 		_explorer_cockpit.place_view_helper(_live_view_control_strip, _live_4d_view_module)
 		_style_applier.apply_to_tree(_piece_control_strip, _style_manager)
 		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
@@ -991,8 +980,10 @@ func _move_view_action_menu(parent: Control) -> void:
 		_camera_view_action_menu.reparent(parent, false)
 
 
-func _show_view_legend(_side_rail: bool) -> bool:
-	return _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+# Every mode shows VIEW, except 2D in the side rail, whose accepted legend
+# scale has no room for it; its framing keys are listed in Help.
+func _show_view_legend(side_rail: bool) -> bool:
+	return not _active_live_mode.is_empty() and not (side_rail and _active_live_mode == GameSetupSpecScript.MODE_2D)
 
 
 func _build_product_menu(_layout: VBoxContainer) -> Array[Control]:
@@ -2238,19 +2229,6 @@ func _apply_ui_scale(scale_id: String) -> void:
 func _apply_hud_density(density: String) -> void:
 	_hud_density = density if density in ShellPresentationPreferencesScript.HUD_DENSITIES else "standard"
 	_refresh_piece_control_strip()
-	if _live_view_control_strip != null and not _active_live_mode.is_empty():
-		_live_view_control_strip.configure(
-			_live_4d_basis_snapshot if _active_live_mode == GameSetupSpecScript.MODE_4D else {},
-			_control_frame_snapshot,
-			_hud_density,
-			_active_live_mode,
-			LiveInputContractScript,
-			LiveViewControlStripScript.LAYOUT_WIDE if _active_live_mode == GameSetupSpecScript.MODE_4D and not _explorer_cockpit.active else LiveViewControlStripScript.LAYOUT_GRID,
-			_explorer_cockpit.active
-		)
-		_live_view_control_strip.set_detached_layout(_explorer_cockpit.active)
-		_live_view_control_strip.set_fit_to_content(_explorer_cockpit.active)
-		_style_applier.apply_to_tree(_live_view_control_strip, _style_manager)
 	_set_live_inspector_density(_bottom_panel != null and not _bottom_panel.visible)
 	_update_live_view_action_labels()
 	_apply_responsive_layout()
@@ -2880,7 +2858,7 @@ func _build_layout() -> void:
 	_piece_control_strip.visible = false
 	_right_column.add_child(_piece_control_strip)
 	_live_view_control_strip = LiveViewControlStripScript.new()
-	_live_view_control_strip.requested.connect(func(action: String) -> void: practice_requested.emit(action))
+	_live_view_control_strip.requested.connect(func(command: String) -> void: view_requested.emit(command))
 	_live_view_control_strip.expanded_changed.connect(func(expanded: bool) -> void:
 		_view_expanded[_view_disclosure_context()] = expanded)
 	_right_column.add_child(_live_view_control_strip)
@@ -3189,8 +3167,11 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 	_cockpit_stats = PanelContainer.new()
 	_cockpit_stats.name = "CockpitStats"
 	_cockpit_stats.theme_type_variation = "ViewportFrame"
-	var stats := BoxContainer.new()
-	stats.vertical = true
+	# Compact cockpit text, as in the header layout, keeps the stats one row.
+	_cockpit_stats.set_meta("shell_chrome", true)
+	# One row in every layout and window, so the stats never push the VIEW
+	# header down (variant A of the stable cockpit).
+	var stats := HBoxContainer.new()
 	_cockpit_stat_row = stats
 	stats.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_2)
 	_cockpit_stats.add_child(stats)
@@ -3351,8 +3332,8 @@ func _apply_cockpit_layout(layout: String) -> void:
 		_cockpit_stats.reparent(target, false)
 		if header_stats:
 			target.move_child(_cockpit_stats, _cockpit_nav.get_index() + 1)
-	_cockpit_stat_row.vertical = not header_stats and not _compact_cockpit_legend
 	_cockpit_mode_title.visible = header_stats
+	_refresh_view_disclosure()
 	if not _active_live_mode.is_empty():
 		_refresh_piece_control_strip()
 		_set_live_4d_deck_active(true)
@@ -3371,13 +3352,15 @@ func _update_cockpit_navigation() -> void:
 		_cockpit_dimensions[index].set_pressed_no_signal(_active_live_mode == "live_%dd" % (index + 2))
 
 
-# The game shows the View toggle in the view panel's header wherever camera
-# controls exist: 3D and 4D, in Play and Explore. The Designer keeps its
-# always-open authoring deck.
+# The game shows the View toggle in the view panel's header in every mode,
+# Play and Explore.
 func _refresh_view_disclosure() -> void:
 	if _live_view_control_strip == null:
 		return
-	var collapsible := _active_live_mode in [GameSetupSpecScript.MODE_3D, GameSetupSpecScript.MODE_4D]
+	var collapsible := not _active_live_mode.is_empty()
+	# The side rail fits its modules as they open and close (owner decision
+	# 2026-12-01); the default layout keeps its column still.
+	_live_view_control_strip.keep_open_size = not _uses_side_rail()
 	_live_view_control_strip.set_collapsible(collapsible)
 	_live_view_control_strip.set_expanded(bool(_view_expanded[_view_disclosure_context()]) if collapsible else true)
 
@@ -4125,7 +4108,6 @@ func _apply_game_cockpit_constraints(apparent: Vector2) -> void:
 		if stat.vertical == compact_details:
 			stat.vertical = not compact_details
 			stat.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_2 if compact_details else 0)
-	_cockpit_stat_row.vertical = _cockpit_layout == "concept_a" and not compact_a
 	_piece_preview_row.columns = 2 if compact_a or (_uses_side_rail() and _active_live_mode != "live_2d") else 1
 	_refresh_preview_details(_uses_side_rail() and not _active_live_mode.is_empty())
 

@@ -100,7 +100,7 @@ func run() -> Array:
 				var role := str(node.get_meta("semantic_role", node.get_meta("cockpit_role", "")))
 				var identity := _identity(node, panel)
 				nodes.append([identity, node.get_class(), role])
-				if node is Button and node.has_meta("practice_action"):
+				if node is Button and (node.has_meta("practice_action") or node.has_meta("view_command")):
 					app.observed.clear()
 					node.pressed.emit()
 					buttons[identity] = {"text": node.text, "commands": app.observed.duplicate(), "action": node.get_meta("binding_action", ""), "disabled": node.disabled}
@@ -110,7 +110,7 @@ func run() -> Array:
 						if not node.is_item_disabled(index): node.item_selected.emit(index)
 						buttons[identity + "/item_%d" % index] = {"text": node.get_item_text(index), "commands": app.observed.duplicate(), "disabled": node.is_item_disabled(index)}
 			tabs[str(panel._tabs.get_child(tab).name)] = {"nodes": nodes, "buttons": buttons}
-		actual[str(dimension)] = {"keys": keys, "tabs": tabs, "piece_helper": _helper_rows(hud._piece_control_strip._groups, dimension), "view_helper": _helper_rows(hud._live_view_control_strip._groups, dimension, true), "action_bindings": _legacy_binding_signature()}
+		actual[str(dimension)] = {"keys": keys, "tabs": tabs, "piece_helper": _helper_rows(hud._piece_control_strip._groups, dimension), "view_helper": _helper_rows(Contract.practice_view_control_groups("live_%dd" % dimension), dimension, true), "action_bindings": _legacy_binding_signature()}
 		actual[str(dimension)] = _legacy_id_projection(actual[str(dimension)], dimension)
 		app.observing = false
 	scene.queue_free()

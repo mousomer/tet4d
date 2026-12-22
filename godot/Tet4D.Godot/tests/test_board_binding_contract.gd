@@ -116,8 +116,9 @@ func _expected_keys(context: String) -> Dictionary:
 				"slice_neg": ["["], "slice_pos": ["]"]})
 	else:
 		keys.help = ["H"]
-	if explore or four:
+	if explore or not flat:
 		keys.merge({"zoom_in": ["+", "="], "zoom_out": ["-"]})
+		# Live 3D gained look and zoom in #277; pre-K1 only 4D and Explorer had them.
 		if not flat:
 			keys.merge({"look_yaw_left": ["O"], "look_yaw_right": ["L"], "look_pitch_up": ["I"], "look_pitch_down": ["K"]})
 	var expected := {}

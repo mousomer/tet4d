@@ -1,12 +1,18 @@
 # CURRENT_STATE (Restart Handoff)
 
-## PR #283 local binding checks · 22 December 2026
+## Shared VIEW controls · 22 December 2026
+
+K1 merged in #283. The combined #277/#278/#279 change uses its context
+rules for the clickable VIEW panel, keyboard routes and Help. The agreement
+test exercises the 58 context-specific commands by key and click, including
+history counts. Look changes the 3D camera or 4D slice orientation.
+
+## PR #283 binding checks · 22 December 2026
 
 Compared with pre-K1 `26e7a03`, all 118 retained action definitions, 72 Play
 gameplay and basis bindings, and 1,296 Explorer first-match cases agree.
 The independent six-context test caught four Shift/Ctrl rejection rows in
 E3/E4. They now describe one press. The original cockpit snapshot is unchanged.
-The follow-up is published in #283. K1 closes when #283 merges.
 
 ## Earlier handoff
 
