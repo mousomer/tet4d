@@ -99,7 +99,11 @@ func run() -> Array:
 		failures.append("Explorer must reuse cockpit navigation and replace the Play stats")
 	if not game_hud._cockpit_status.text.begins_with("Active: Explore 4D"):
 		failures.append("Explorer must report the active view in the shared status footer")
-	_assert_view_toggle(game_hud, 4, "Explore", game_hud._explorer_cockpit.panel.view_controls_host, failures)
+	var explore_view = game_hud._live_view_control_strip
+	if not game_hud._explorer_cockpit.panel.view_controls_host.is_ancestor_of(explore_view) or explore_view._toggle.visible or not explore_view._body.is_visible_in_tree():
+		failures.append("4D Explore must keep its view controls open under the View tab, without a second View header")
+	if not game_hud._explorer_cockpit.panel._tabs.get_theme_stylebox("panel") is StyleBoxEmpty:
+		failures.append("Explorer pages must not show an empty backing strip below their content")
 	if not game_hud._live_view_control_strip.is_expanded():
 		failures.append("Explore must open its View controls by default, separately from Play")
 	game_root.queue_free()
@@ -197,8 +201,8 @@ func _assert_p3_cockpit(hud, dimension: int, failures: Array) -> void:
 	_assert_view_toggle(hud, dimension, "Play", hud._live_4d_view_module, failures)
 
 
-# The View toggle heads the panel whose view controls it shows, in every mode,
-# Play and Explore.
+# In Play the View toggle heads the panel whose view controls it shows. In
+# Explore the View tab already does that.
 func _assert_view_toggle(hud, dimension: int, context: String, host: Control, failures: Array) -> void:
 	var strip = hud._live_view_control_strip
 	var toggle: Button = strip._toggle

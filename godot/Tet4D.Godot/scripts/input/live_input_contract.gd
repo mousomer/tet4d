@@ -9,9 +9,9 @@ const CAMERA_ZOOM_BUTTONS := [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
 # This is the public shell-control authority. Runtime input routing and every
 # user-facing helper resolve bindings from these stable semantic IDs.
 const CAMERA_CONTROL_SPECS := {
-	"camera_orbit": {"button": CAMERA_ORBIT_BUTTON, "display": "Left Drag", "helper": "Rotate camera", "context": "live_camera", "public": true},
-	"camera_pan": {"button": CAMERA_PAN_BUTTON, "display": "Right Drag", "helper": "Translate camera", "context": "live_camera", "public": true},
-	"camera_zoom": {"buttons": CAMERA_ZOOM_BUTTONS, "display": "Wheel", "helper": "Zoom", "context": "live_camera", "public": true},
+	"camera_orbit": {"button": CAMERA_ORBIT_BUTTON, "display": "Left Drag", "helper": "Rotate camera", "gesture": "Drag orbit", "context": "live_camera", "public": true},
+	"camera_pan": {"button": CAMERA_PAN_BUTTON, "display": "Right Drag", "helper": "Translate camera", "gesture": "Right-drag pan", "context": "live_camera", "public": true},
+	"camera_zoom": {"buttons": CAMERA_ZOOM_BUTTONS, "display": "Wheel", "helper": "Zoom", "gesture": "Wheel zoom", "context": "live_camera", "public": true},
 }
 
 const ACTION_SPECS := {
@@ -359,17 +359,12 @@ static func _explorer_view_groups(dimension: int) -> Array:
 				items.append(_view_item(row))
 		if not items.is_empty():
 			groups.append({"cockpit_role": role, "items": items})
-	var pointer := pointer_items("explore", dimension)
-	if not pointer.is_empty():
-		groups.append({"cockpit_role": "view_pointer", "items": pointer})
+	groups.append({"cockpit_role": "view_pointer", "items": pointer_items("explore", dimension)})
 	return groups
 
 
-# The mouse gestures that move the view, where it has a camera to move: none
-# in 2D, whose pointer gestures are listed in Help.
+# The mouse gestures that move the view: orbit, pan and zoom in every mode.
 static func pointer_items(context: String, dimension: int) -> Array:
-	if dimension <= 2:
-		return []
 	return live_4d_pointer_helper_items() if context == "live" and dimension == 4 else camera_helper_items()
 
 
@@ -460,17 +455,32 @@ static func chord_conflicts(context: String) -> Array:
 	return conflicts
 
 
-# Glyph metadata for a key chord on a platform: macOS shows modifier symbols,
-# other platforms spell them out. Consumers adopt it in the presentation PR.
+# A key chord as compact buttons show it on a platform: macOS shows modifier
+# symbols, other platforms spell them out.
 static func chord_glyph(event: InputEventKey, platform: String) -> String:
+	return chord_modifiers(event, platform) + _key_label(event.keycode if event.keycode != KEY_NONE else event.physical_keycode)
+
+
+static func chord_modifiers(event: InputEventKey, platform: String) -> String:
 	var mac := platform == "macOS"
 	var parts: Array[String] = []
 	if event.ctrl_pressed: parts.append("⌃" if mac else "Ctrl+")
 	if event.alt_pressed: parts.append("⌥" if mac else "Alt+")
 	if event.shift_pressed: parts.append("⇧" if mac else "Shift+")
 	if event.meta_pressed: parts.append("⌘" if mac else "Meta+")
-	parts.append(_key_label(event.keycode if event.keycode != KEY_NONE else event.physical_keycode))
 	return "".join(parts)
+
+
+# The platform whose modifier labels compact keys use; tests pin it so their
+# fixtures read the same on every machine.
+static var glyph_platform := OS.get_name()
+
+
+# An action's display key for a compact button. Help and tooltips keep the
+# spelled-out display_key().
+static func compact_key(action_name: String) -> String:
+	var event := _display_event(action_name)
+	return chord_glyph(event, glyph_platform) if event is InputEventKey else display_key(action_name)
 
 
 static func action_specs() -> Dictionary:
@@ -517,6 +527,11 @@ static func camera_helper_items() -> Array:
 		var spec: Dictionary = CAMERA_CONTROL_SPECS[control_id]
 		items.append([str(spec["display"]), str(spec["helper"]), {"operation": {"camera_orbit": "Orient", "camera_pan": "Translate", "camera_zoom": "Zoom"}[control_id]}])
 	return items
+
+
+# The same gestures in short form, for a panel footer.
+static func pointer_line(separator: String = " · ") -> String:
+	return separator.join(CAMERA_CONTROL_SPECS.values().map(func(spec): return str(spec.gesture)))
 
 
 static func live_4d_pointer_helper_items() -> Array:
@@ -598,8 +613,6 @@ static func full_help_groups(mode: String, basis: Dictionary, frame: Dictionary)
 				if dimension != 4:
 					rows.append(["H", "Toggle help hints when enabled."])
 				rows.append(["Main menu", "2 / 3 / 4 play · E explore · C setup · S settings · H help · A about · D advanced · Esc quit"])
-	if explore and dimension == 2:
-		groups.append({"group": "Pointer", "items": camera_helper_items()})
 	if not explore:
 		for index in groups.size():
 			if groups[index].group == "Session":
@@ -921,12 +934,27 @@ static func _pair(first_action: String, second_action: String, separator: String
 
 
 static func _display_key(action_name: String) -> String:
+	var event := _display_event(action_name)
+	return _binding_label(event) if event != null else "Unbound"
+
+
+static func _display_event(action_name: String) -> InputEvent:
 	var spec: Dictionary = ACTION_SPECS.get(action_name, {})
 	var events := binding_events(action_name)
 	for event in events:
 		if event is InputEventKey and event.keycode == int(spec.get("display_key", KEY_NONE)) and not event.get_modifiers_mask():
-			return _binding_label(event)
-	return _binding_label(events[0]) if not events.is_empty() else "Unbound"
+			return event
+	return events[0] if not events.is_empty() else null
+
+
+# An action's key labels, the display key first, for taught text.
+static func key_labels(action_name: String) -> Array:
+	var labels: Array = [_display_key(action_name)]
+	for event in binding_events(action_name):
+		var label := _binding_label(event)
+		if not labels.has(label):
+			labels.append(label)
+	return labels
 
 
 # The action's current bindings among `keycodes`, in binding order.

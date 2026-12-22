@@ -167,7 +167,7 @@ func _click_each(app, hud, context: String, dimension: int) -> void:
 		var button: Button = matches[0]
 		_check(button.is_visible_in_tree() and button.get_meta("binding_action") == spec.action, "%s %s must be visible and bound to %s" % [label, spec.command, spec.action])
 		if not spec.command in strip.UNLABELLED_KEYS:
-			var key := Contract.display_key(spec.action).replace("Shift+", "⇧").replace("Alt+", "⌥")
+			var key := Contract.compact_key(spec.action)
 			_check(button.text.contains(key), "%s %s must show its key %s, got %s" % [label, spec.command, key, button.text])
 		app.view_commands.clear()
 		app._history.names.clear()

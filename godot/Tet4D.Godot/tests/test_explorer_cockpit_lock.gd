@@ -40,6 +40,9 @@ func run() -> Array:
 			InputMap.action_add_event(action, event)
 	# Both products use the Game View disclosure. Keep the Designer host
 	# here to guard Explorer bindings with editor panels available.
+	# Compact keys follow the platform; the baseline records the Mac labels.
+	var platform := Contract.glyph_platform
+	Contract.glyph_platform = "macOS"
 	var scene = load("res://scenes/designer_bootstrap.tscn").instantiate()
 	var app = scene.get_node("App")
 	# Replacing the script resets exported properties to their defaults.
@@ -113,6 +116,7 @@ func run() -> Array:
 		actual[str(dimension)] = {"keys": keys, "tabs": tabs, "piece_helper": _helper_rows(hud._piece_control_strip._groups, dimension), "view_helper": _helper_rows(Contract.practice_view_control_groups("live_%dd" % dimension), dimension, true), "action_bindings": _legacy_binding_signature()}
 		actual[str(dimension)] = _legacy_id_projection(actual[str(dimension)], dimension)
 		app.observing = false
+	Contract.glyph_platform = platform
 	scene.queue_free()
 	await tree.process_frame
 	tree.root.size = previous_size
