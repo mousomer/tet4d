@@ -83,3 +83,8 @@ context-*.instructions.md
 # authority or test fixtures.
 design/bootstrap/
 design/canvas/
+
+# Local credentials at any depth. Only sanitized examples belong in Git.
+.env
+.env.*
+!.env.example

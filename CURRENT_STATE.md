@@ -1,5 +1,15 @@
 # CURRENT_STATE (Restart Handoff)
 
+## PR #283 local binding checks · 22 December 2026
+
+Compared with pre-K1 `26e7a03`, all 118 retained action definitions, 72 Play
+gameplay and basis bindings, and 1,296 Explorer first-match cases agree.
+The independent six-context test caught four Shift/Ctrl rejection rows in
+E3/E4. They now describe one press. The original cockpit snapshot is unchanged.
+The follow-up is published in #283. K1 closes when #283 merges.
+
+## Earlier handoff
+
 15 December 2026 — #268 merged. Resume #269 → #270 → #271. #271 now
 carries the numeric-ownership and Faint commits; confirm its fresh CI run. #272 is independent. See
 [delivery manifest](docs/plans/post_010_delivery_manifest.json) and
@@ -14,6 +24,9 @@ The Stage 56H unified baseline is committed at `0cb30958`.
 This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
+## Game history checkpoint
+Design history remediation awaits re-review. Schema 6 conformance migration is local only. Hosted sign-in and Keychain restore verified. Hosted synthetic signup rejected. Exact synthetic orphan removed. Both ownership constraints validated. Check storage before test batches. See docs/architecture/game_history_sync.md.
+
 ## Active Focus
 Gameplay-focused Concept C is with Claude for review. A/B remain unchanged.
 See docs/plans/gameplay_focused_cockpit_c.md and the delivery inventory in
@@ -126,12 +139,12 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 6.10` (`low`)
+- `tech_debt.score = 5.99` (`low`)
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.19`
-2. `code_balance = 1.91`
+1. `delivery_size_pressure = 3.20`
+2. `code_balance = 1.79`
 <!-- END GENERATED:current_state_metric_snapshot -->
 
 <!-- BEGIN GENERATED:current_state_drift_watch -->

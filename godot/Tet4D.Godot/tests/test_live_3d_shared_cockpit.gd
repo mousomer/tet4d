@@ -10,6 +10,12 @@ const LegendDirectionProbeScript = preload("res://tests/support/legend_direction
 const MIN_BOARD_HEIGHT_SHARE := 0.55
 
 
+class HistoryRecorder:
+	var names: Array = []
+	func action(name: String, _ok := true, _terminal := false, _automatic := false) -> void:
+		names.append(name)
+
+
 func run() -> Array:
 	var failures: Array = []
 	var tree := Engine.get_main_loop() as SceneTree
@@ -146,12 +152,20 @@ func _check_keyboard_camera(app, hud, tree: SceneTree, hash_before: String) -> A
 		["live_4d_camera_zoom_in", "_zoom_multiplier", -1.0],
 		["live_4d_camera_zoom_out", "_zoom_multiplier", 1.0],
 	]
+	# Each key also reaches game history once, under the name Live 4D records.
+	var history = app._history
+	var recorder := HistoryRecorder.new()
+	app._history = recorder
 	for record in cases:
 		var before: float = rig.get(record[1])
 		_action(app, record[0])
 		var change: float = float(rig.get(record[1])) - before
 		if change * float(record[2]) <= 0.0:
 			failures.append("Live-3D %s must move the camera's %s (sign %+d), changed by %f" % [record[0], record[1], int(record[2]), change])
+	app._history = history
+	var expected_history: Array = cases.map(func(record): return "camera_" + str(record[0]).trim_prefix("live_4d_camera_"))
+	if recorder.names != expected_history:
+		failures.append("Live-3D keyboard camera must record %s in history, got %s" % [expected_history, recorder.names])
 	await tree.process_frame
 	if str(app._live_bridge.live_state_hash(3)) != hash_before:
 		failures.append("Live-3D keyboard camera must not mutate deterministic gameplay state")

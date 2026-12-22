@@ -221,7 +221,7 @@ topologies; complete the Godot Editor/Sandbox/Play topology laboratory; connect
 game and constructed states to the existing explosion simulator and later
 physics; then add advanced game features, consumer platforms and possible
 commercial distribution. The canonical platform priority remains
-Windows, Linux, Android tablets, with public macOS and iPadOS deferred.
+Windows, macOS, Linux, Android tablets, with iPadOS deferred.
 
 Each implementation slice must use the repository's routing, authority,
 verification, backlog and PR process. Human study results and genuine

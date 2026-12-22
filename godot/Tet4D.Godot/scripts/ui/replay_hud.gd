@@ -64,6 +64,9 @@ signal reset_view_requested()
 signal settings_visit_changed()
 signal preferred_view_requested(record: Dictionary)
 signal control_frames_changed()
+var profile_dialog
+var _profile_card: Button
+
 signal quit_requested()
 signal viewer_requested()
 signal live_2d_requested()
@@ -450,6 +453,14 @@ static func _control_groups_text(groups: Array) -> String:
 		for item in group.get("items", []):
 			parts.append("%s %s" % [str(item[0]), str(item[1])])
 	return " · ".join(parts)
+
+
+func bind_profiles(store, recorder, account, queue) -> void:
+	if is_instance_valid(profile_dialog): profile_dialog.free()
+	profile_dialog = preload("res://scripts/history/profile_dialog.gd").new(store,recorder,account,queue)
+	add_child(profile_dialog)
+	_profile_card.visible = true
+	_profile_card.pressed.connect(profile_dialog.open)
 
 
 func _ready() -> void:
@@ -1153,6 +1164,9 @@ func handle_main_menu_shortcut(event: InputEvent) -> bool:
 	if not key_event.is_pressed() or key_event.echo or key_event.alt_pressed or key_event.ctrl_pressed or key_event.meta_pressed:
 		return false
 	match key_event.keycode:
+		KEY_P:
+			if profile_dialog == null: return false
+			profile_dialog.open()
 		KEY_E:
 			practice_requested.emit("dimension_4")
 		KEY_2:
@@ -3448,6 +3462,10 @@ func _build_main_menu_screen(screen: Control) -> void:
 	)
 	layout.add_child(about_button)
 	layout.add_child(_menu_group_header("SYSTEM"))
+	var profiles := _make_command_card("Player profiles", "Guest, local history and optional sync", "P")
+	_profile_card = profiles
+	profiles.visible = false
+	layout.add_child(profiles)
 	var settings_button := _make_command_card("Settings", "Display, replay, diagnostics, and shell options", "S")
 	settings_button.pressed.connect(func() -> void:
 		show_screen(SCREEN_SETTINGS)
@@ -3464,7 +3482,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 	layout.add_child(quit_button)
 	_main_menu_focus_order = [live_button, live_2d_button, live_3d_button, live_4d_button, change_setup_button]
 	_main_menu_focus_order.append_array(product_buttons)
-	_main_menu_focus_order.append_array([explorer_button, controls_button, about_button, settings_button, advanced_button, quit_button])
+	_main_menu_focus_order.append_array([explorer_button, controls_button, about_button, profiles, settings_button, advanced_button, quit_button])
 	# Keep the primary list readable without needing a tiny whole-menu scale.
 	# Every command retains its full description in the existing tooltip.
 	for command in _main_menu_focus_order:

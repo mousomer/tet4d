@@ -6,6 +6,7 @@ Follow the [manifest](plans/post_010_delivery_manifest.json) and
 [delivery inventory](plans/audits/designer_session_closeout.md).
 Update both when dependencies or evidence change.
 
+- [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
 - [ ] P0 Integrate #269, then #270. Verify child bases and remaining diffs.
 - [x] P0 Diagnose #271 failed gates (unassigned macOS runner, not code) and
@@ -308,7 +309,7 @@ documentation/priority decision, not approval to deploy a study or backend.
   then a controlled learning study; report negative or inconclusive results.
 - [ ] P6+ / deferred: research Windows/Linux distribution if recruitment needs
   it, then full challenges, first-class topology **games**, additional advanced lab capabilities,
-  Android tablets, physics integration, commercialization, macOS public
+  Android tablets, physics integration, commercialization, public
   distribution and iPadOS, in programme order.
 
 - [ ] Deferred learning display: prototype one authoritative 3D game as labelled
@@ -757,10 +758,10 @@ named status exception.
   practice Explorer, followed by professional UI/comprehension review,
   experimental measurement contract and participant-data design. An initial
   research build is distinct from consumer release readiness.
-- Future release priority, once release work is justified: Windows, Linux, then
-  Android tablets, in strategic order with overlap allowed; this starts no
-  packaging, porting, monetization, or storefront work.
-- Deferred: macOS public distribution, then iPadOS, until distribution nears.
+- Future release priority, once release work is justified: Windows, macOS,
+  Linux, then Android tablets, in strategic order with overlap allowed; this
+  starts no packaging, porting, monetization, or storefront work.
+- Deferred: iPadOS, until distribution nears.
 
 `v0.9.0` was published on 2026-09-04 from `3d06bb96` with all seven registered
 consumers, after the Windows Designer package identity repair. Release control
@@ -831,9 +832,9 @@ identifiers; they do not become supported Designer platforms or game packages.
   Laboratory iPadOS acceptance, hosted CI evidence, and release scope. Packaging
   code, its unit tests, and the manual release job remain so it can resume;
   resuming restores the hosted CI job, routing tests, and gate wiring.
-- macOS public distribution waits until commercialization nears: Developer ID
-  enrollment, signing, notarization, stapling, Apple release automation, and
-  App Store/provisioning. macOS stays a development, playtest, and CI platform.
+- macOS public distribution is second in release order but starts only with
+  release work: Developer ID enrollment, signing, notarization, stapling, Apple
+  release automation. macOS stays a development, playtest, and CI platform.
 
 ### Product and presentation
 
@@ -994,3 +995,48 @@ receives the same board-axis action; enforce defined/injective/atomic results.
 - Game Settings follow-up — verify in-play Reset View, controls persistence, Visibility and Motion. Playtest [Fit Board and temporary inspection](plans/game_camera_actions.md) on dense boards. Check preferred view save, replace, recall and clear across dimensions and viewport sizes. Playtest indicator clicks and drags in both cockpit layouts. Keep Help in sync with all player controls and check Mac key labels on each input change.
 
 - [Gameplay-focused Concept C](plans/gameplay_focused_cockpit_c.md) is with Claude for review. Keep A/B available. Compare slider and presets inside always-accessible VIEW before choosing a widget. Track the remaining [session handoff](plans/audits/designer_session_closeout.md).
+
+## Optional game history sync
+
+Verify schema 6 aggregate retries, account isolation, offline deletion and
+explicit upload consent with synthetic profiles in local and packaged builds.
+Keep production collection disabled. See docs/architecture/game_history_sync.md.
+
+The synthetic development migration and local export are implemented.
+Keep detailed camera and tutorial coverage, hosted sign-in acceptance,
+and real-user consent review separate from the development smoke checks.
+
+## Development account lifecycle
+
+Verify packaged sign-up, confirmation, password recovery, account linking,
+macOS Keychain restoration, logout and sync against synthetic identities.
+Exercise self-deletion only on disposable local Supabase. Keep production
+deployment and real-user enrollment disabled.
+
+Hosted password login, owner isolation, restart and offline synchronization
+passed in the development package. Ordinary signup, confirmation, recovery
+and self-deletion passed locally. Hosted Auth rejected reserved synthetic
+email domains. A deliverable, controlled test mailbox remains necessary
+for the hosted mail path.
+
+- Game history ownership constraints validated. Check the storage monitor before synthetic batches and weekly during testing. See docs/architecture/game_history_sync.md.
+
+### Production readiness for game history
+
+Keep production collection disabled until these items are reviewed.
+
+- Verify hosted registration, confirmation and password recovery with a
+  controlled, deliverable test mailbox. Keep administrative provisioning
+  separate from ordinary signup acceptance.
+- Approve player consent, data retention and deletion procedures before
+  enrolling real users. Reassess limits against representative gameplay
+  under an approved collection plan.
+- Assign storage alert ownership and evaluate automated warning and
+  intervention notifications. Continue the documented manual checks.
+- Bound malformed request traffic before database validation. The current
+  submission counter limits successful transactions only.
+- Investigate macOS Keychain writes stalling with a substituted HOME.
+  Use the normal Keychain environment with isolated test data in the interim.
+
+- History review acceptance requires cockpit transition, wire conformance,
+  UI lifecycle, credential policy and disposable backend regression checks.
