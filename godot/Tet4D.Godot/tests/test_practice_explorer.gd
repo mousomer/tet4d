@@ -650,6 +650,8 @@ func _check_2d_access(tree: SceneTree, app, hud) -> void:
 	_check(app._practice != null and app._practice.dimension() == 2 and app._mode == "live_2d", "2D button opens real flat practice")
 	_check(panel._topologies.is_visible_in_tree(), "Entering 2D from View reveals the topology selector")
 	var fresh = preload("res://scripts/ui/practice_explorer_panel.gd").new()
+	# ExplorerCockpit mounts the panel before configuring its TabContainer.
+	tree.root.add_child(fresh)
 	fresh.configure(2)
 	_check(fresh._tabs.current_tab == fresh._tabs.get_node("Space").get_index(), "A new 2D panel opens Space")
 	fresh.configure(3)
