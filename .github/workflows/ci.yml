@@ -32,20 +32,28 @@ jobs:
   plan:
     name: CI plan / baseline
     runs-on: ubuntu-24.04
+    # Reading earlier runs is what lets an already-tested tree skip its lanes.
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      lane_documentation_governance: ${{ steps.select.outputs.lane_documentation_governance }}
-      lane_python: ${{ steps.select.outputs.lane_python }}
-      lane_godot: ${{ steps.select.outputs.lane_godot }}
-      lane_native: ${{ steps.select.outputs.lane_native }}
-      lane_deterministic_parity: ${{ steps.select.outputs.lane_deterministic_parity }}
-      lane_integration: ${{ steps.select.outputs.lane_integration }}
-      lane_packaging: ${{ steps.select.outputs.lane_packaging }}
-      lane_platform_macos: ${{ steps.select.outputs.lane_platform_macos }}
-      lane_release_acceptance: ${{ steps.select.outputs.lane_release_acceptance }}
-      selected_lanes: ${{ steps.select.outputs.selected_lanes }}
-      platform_requirements: ${{ steps.select.outputs.platform_requirements }}
-      manual_requirements: ${{ steps.select.outputs.manual_requirements }}
-      requires_full_repository_gate: ${{ steps.select.outputs.requires_full_repository_gate }}
+      lane_documentation_governance: ${{ steps.reuse.outputs.lane_documentation_governance }}
+      lane_python: ${{ steps.reuse.outputs.lane_python }}
+      lane_godot: ${{ steps.reuse.outputs.lane_godot }}
+      lane_native: ${{ steps.reuse.outputs.lane_native }}
+      lane_deterministic_parity: ${{ steps.reuse.outputs.lane_deterministic_parity }}
+      lane_integration: ${{ steps.reuse.outputs.lane_integration }}
+      lane_packaging: ${{ steps.reuse.outputs.lane_packaging }}
+      lane_platform_macos: ${{ steps.reuse.outputs.lane_platform_macos }}
+      lane_release_acceptance: ${{ steps.reuse.outputs.lane_release_acceptance }}
+      selected_lanes: ${{ steps.reuse.outputs.selected_lanes }}
+      platform_requirements: ${{ steps.reuse.outputs.platform_requirements }}
+      manual_requirements: ${{ steps.reuse.outputs.manual_requirements }}
+      requires_full_repository_gate: ${{ steps.reuse.outputs.requires_full_repository_gate }}
+      reused_lanes: ${{ steps.reuse.outputs.reused_lanes }}
+      record_evidence: ${{ steps.reuse.outputs.record_evidence }}
+      evidence_name: ${{ steps.reuse.outputs.evidence_name }}
+      tree: ${{ steps.reuse.outputs.tree }}
 
     steps:
       - uses: actions/checkout@v5
@@ -100,13 +108,26 @@ jobs:
           cat state/ci/verification_resolution.json
 
       - name: Select CI lanes
-        id: select
         run: |
           python tools/governance/select_codex_ci_lanes.py \
             state/ci/verification_resolution.json \
-            --github-output "$GITHUB_OUTPUT" \
             > state/ci/lane_selection.json
           cat state/ci/lane_selection.json
+
+      - name: Reuse results for an already-tested tree
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Without this, tee would hide a failure and leave every lane unselected.
+          set -o pipefail
+          python tools/governance/reuse_ci_evidence.py \
+            state/ci/lane_selection.json \
+            --tree "$(git rev-parse 'HEAD^{tree}')" \
+            --repository "$GITHUB_REPOSITORY" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --github-output "$GITHUB_OUTPUT" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Run always-on repository contracts
         run: |
@@ -119,6 +140,7 @@ jobs:
           python -m pytest -q \
             tests/unit/governance/test_classify_codex_ci_paths.py \
             tests/unit/governance/test_select_codex_ci_lanes.py \
+            tests/unit/governance/test_reuse_ci_evidence.py \
             tests/unit/governance/test_platform_ci_routing.py
 
   documentation-governance:
@@ -664,6 +686,59 @@ jobs:
             exit 1
           fi
 
+  # Pull requests can restore caches saved on the default branch but not each
+  # other's. When reuse skips the Godot lane there, keep that shared cache alive.
+  seed-native-cache:
+    name: Keep the shared native build cache
+    needs: plan
+    if: github.event_name == 'push' && contains(fromJSON(needs.plan.outputs.reused_lanes || '[]'), 'godot')
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v6
+        id: setup-python
+        with:
+          python-version: "3.14"
+
+      - name: Bind the governed interpreter
+        run: |
+          echo "GOVERNANCE_PYTHON=${{ steps.setup-python.outputs.python-path }}" >> "$GITHUB_ENV"
+          echo "TET4D_PYTHON=${{ steps.setup-python.outputs.python-path }}" >> "$GITHUB_ENV"
+          echo "SCONS_CACHE=$RUNNER_TEMP/godot-cpp-cache" >> "$GITHUB_ENV"
+
+      - name: Identify native dependency cache
+        id: native-cache
+        run: |
+          compiler="$(c++ --version | sha256sum | cut -d ' ' -f 1)"
+          binding="$(git -C native/third_party/godot-cpp rev-parse HEAD)"
+          echo "key=godot-cpp-v1-${{ runner.os }}-${{ runner.arch }}-$compiler-$binding-${{ hashFiles('native/tet4d_core/SConstruct', 'scripts/build_godot_tet4d_core.sh', 'pyproject.toml') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Look up the shared cache
+        id: lookup
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ env.SCONS_CACHE }}
+          key: ${{ steps.native-cache.outputs.key }}
+          lookup-only: true
+
+      - name: Build native dependencies
+        if: steps.lookup.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[dev]
+          ./scripts/build_godot_tet4d_core.sh
+
+      - name: Save the shared cache
+        if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ env.SCONS_CACHE }}
+          key: ${{ steps.native-cache.outputs.key }}
+
   required-gate:
     name: CI required gate
     needs:
@@ -731,3 +806,23 @@ jobs:
           check_lane "$SELECT_INTEGRATION" "$RESULT_INTEGRATION" "integration"
           check_lane "$SELECT_RELEASE" "$RESULT_RELEASE" "release acceptance"
           echo "All selected CI lanes passed."
+
+      - name: Describe the evidence for this tree
+        if: needs.plan.outputs.record_evidence == 'true'
+        env:
+          TREE: ${{ needs.plan.outputs.tree }}
+          LANES: ${{ needs.plan.outputs.selected_lanes }}
+        run: |
+          jq -n --arg tree "$TREE" --argjson lanes "$LANES" \
+            '{schema_version: 1, tree: $tree, lanes: $lanes}' > evidence.json
+
+      - name: Record the evidence for this tree
+        if: needs.plan.outputs.record_evidence == 'true'
+        # Recording only speeds up later runs, so it must never fail this one.
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.plan.outputs.evidence_name }}
+          path: evidence.json
+          retention-days: 1
+          overwrite: true

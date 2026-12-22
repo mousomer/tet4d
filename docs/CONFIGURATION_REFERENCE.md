@@ -1906,10 +1906,11 @@ Parameters:
 - `schema_version`: `1` (`int`)
 
 ### `config/project/codex_ci_lanes.json`
-Top-level keys: `abstract_requirements`, `always_run_lanes`, `full_repository_gate_lanes`, `lane_order`, `manual_requirements`, `path_classification`, `platform_evidence`, `requirement_to_lanes`, `resolution_schema_version`, `schema_version`
+Top-level keys: `abstract_requirements`, `always_run_lanes`, `evidence_reuse`, `full_repository_gate_lanes`, `lane_order`, `manual_requirements`, `path_classification`, `platform_evidence`, `requirement_to_lanes`, `resolution_schema_version`, `schema_version`
 Parameters:
 - `abstract_requirements.platform[]`: array[`string`]; examples: `"platform_macos"`, `"platform_windows"`, `"platform_linux"`
 - `always_run_lanes[]`: array[`string`]; examples: `"baseline"`
+- `evidence_reuse.max_age_hours`: `24` (`int`)
 - `full_repository_gate_lanes[]`: array[`string`]; examples: `"baseline"`, `"documentation_governance"`, `"python"`
 - `lane_order[]`: array[`string`]; examples: `"baseline"`, `"documentation_governance"`, `"python"`
 - `manual_requirements[]`: array[`string`]; examples: `"human_visual"`, `"platform_windows"`, `"platform_linux"`
