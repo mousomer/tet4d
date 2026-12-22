@@ -4,6 +4,7 @@
 #pragma once
 #include <limits>
 namespace tet4d::core::generated {
+inline constexpr int MULTI_LAYER_BONUSES[] = {0, 0, 80, 240, 600, 900};
 inline constexpr int BOARD_CLEAR_BONUS = 1500;
 static_assert(BOARD_CLEAR_BONUS >= 0 && BOARD_CLEAR_BONUS <= std::numeric_limits<int>::max());
 } // namespace tet4d::core::generated

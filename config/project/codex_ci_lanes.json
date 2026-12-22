@@ -285,6 +285,7 @@
           "src/**/*.py",
           "tests/*.py",
           "tests/**/*.py",
+          "test/configuration/*.py",
           "tools/**/*.py"
         ],
         "requirements": [
@@ -346,7 +347,8 @@
       {
         "id": "godot",
         "patterns": [
-          "godot/**"
+          "godot/**",
+          "test/configuration/replay_emission.json"
         ],
         "requirements": ["godot"]
       },
@@ -378,7 +380,8 @@
       {
         "id": "native",
         "patterns": [
-          "native/**"
+          "native/**",
+          "test/configuration/*.hpp"
         ],
         "requirements": [
           "native"

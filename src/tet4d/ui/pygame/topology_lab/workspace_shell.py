@@ -23,7 +23,9 @@ from tet4d.ui.pygame.ui_utils import (
 )
 
 from .camera_controls import scene_camera_availability
-from .common import TopologyLabHitTarget
+from .common import (
+    TopologyLabHitTarget,
+)
 from .controls_panel_values import (
     _explorer_active_glue_ids,
     _explorer_boundaries,
@@ -110,28 +112,6 @@ from .state_ownership import (
     current_sandbox_focus_coord as _current_sandbox_focus_coord,
 )
 from .transform_editor import draw_transform_editor
-
-
-def _binding_groups_for_dimension(
-    dimension: int,
-) -> dict[str, dict[str, tuple[int, ...]]]:
-    return {
-        str(group_name): {
-            str(action): tuple(int(key) for key in keys)
-            for action, keys in dict(binding_map).items()
-        }
-        for group_name, binding_map in runtime_binding_groups_for_dimension_runtime(
-            int(dimension)
-        ).items()
-    }
-
-
-def _explorer_bindings_for_dimension(dimension: int):
-    return _binding_groups_for_dimension(dimension).get("explorer", {})
-
-
-def _gameplay_bindings_for_dimension(dimension: int):
-    return _binding_groups_for_dimension(dimension).get("game", {})
 
 
 def _action_buttons_for_state(state) -> tuple[tuple[str, str], ...]:
@@ -449,8 +429,9 @@ def _workspace_helper_context(state) -> str:
 def _workspace_helper_sections(
     state,
 ) -> tuple[tuple[str, tuple[tuple[str, str], ...]], ...]:
-    gameplay = _gameplay_bindings_for_dimension(state.dimension)
-    explorer = _explorer_bindings_for_dimension(state.dimension)
+    groups = runtime_binding_groups_for_dimension_runtime(state.dimension)
+    gameplay = groups.get("game", {})
+    explorer = groups.get("explorer", {})
     movement_rows = [
         (
             "X",

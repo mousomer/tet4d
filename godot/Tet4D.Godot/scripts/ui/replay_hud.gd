@@ -520,6 +520,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_window_mode_poll_accumulator += delta
+	# Poll window mode at most five times per second while the HUD is active.
 	if _window_mode_poll_accumulator < 0.2:
 		return
 	_window_mode_poll_accumulator = 0.0
@@ -620,7 +621,7 @@ func set_snapshot(snapshot: Dictionary, diagnostics_visible: bool) -> void:
 					int(_live_4d_basis_snapshot.get("layer_count", 1)),
 					str(_live_4d_basis_snapshot.get("visible_dimensions", [])),
 				]
-			_update_live_status_strip(mode_label, state_label, reason, trace_type)
+			_update_live_status_strip(mode_label, state_label, reason)
 			_update_live_gameplay_summary(snapshot, mode_label, paused)
 			if _new_random_game_button != null:
 				_new_random_game_button.visible = not _waiting_to_start
@@ -667,7 +668,7 @@ func set_live_2d_mode(
 	if _summary_title != null:
 		_summary_title.text = "Live Session"
 	var state_text := _live_state_label(game_over, paused)
-	_update_live_status_strip("Live Plain 2D", state_text, game_over_reason, "live_2d")
+	_update_live_status_strip("Live Plain 2D", state_text, game_over_reason)
 	if _viewport_title != null:
 		_viewport_title.text = "Live Plain 2D"
 	if _viewport_hint != null:
@@ -716,7 +717,7 @@ func set_live_3d_mode(
 	if _summary_title != null:
 		_summary_title.text = "Live Session"
 	var state_text := _live_state_label(game_over, paused)
-	_update_live_status_strip("Live Plain 3D", state_text, game_over_reason, "live_3d")
+	_update_live_status_strip("Live Plain 3D", state_text, game_over_reason)
 	if _viewport_title != null:
 		_viewport_title.text = "Live Plain 3D"
 	if _viewport_hint != null:
@@ -765,7 +766,7 @@ func set_live_4d_mode(
 	if _summary_title != null:
 		_summary_title.text = "Live Session"
 	var state_text := _live_state_label(game_over, paused)
-	_update_live_status_strip("Live Plain 4D", state_text, game_over_reason, "live_4d")
+	_update_live_status_strip("Live Plain 4D", state_text, game_over_reason)
 	if _viewport_title != null:
 		_viewport_title.text = "Live Plain 4D"
 	if _viewport_hint != null:
@@ -1716,7 +1717,7 @@ func set_waiting_to_start(waiting: bool) -> void:
 	_style_applier.apply_to_tree(_restart_game_button, _style_manager)
 
 
-func _update_live_status_strip(mode_label: String, state_label: String, reason: String, mode: String) -> void:
+func _update_live_status_strip(mode_label: String, state_label: String, reason: String) -> void:
 	if _bundle_status_label != null:
 		_bundle_status_label.text = "TET4D"
 	if _summary_label != null:
@@ -1750,7 +1751,7 @@ func _live_state_label(game_over: bool, paused: bool) -> String:
 
 
 func _apply_live_state_badge(state_label: String, reason: String) -> void:
-	_update_game_over_banner(state_label, reason)
+	_update_game_over_banner(state_label)
 	if _top_state_badge_label == null:
 		return
 	_top_state_badge_label.text = _status_badge_text(state_label, reason)
@@ -1764,7 +1765,7 @@ func _apply_live_state_badge(state_label: String, reason: String) -> void:
 	_style_applier.apply_to_tree(_top_state_badge_label, _style_manager)
 
 
-func _update_game_over_banner(state_label: String, reason: String) -> void:
+func _update_game_over_banner(state_label: String) -> void:
 	if _game_over_banner == null:
 		return
 	if state_label != "Game Over" or _active_live_mode.is_empty():

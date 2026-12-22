@@ -2,6 +2,7 @@ extends RefCounted
 
 # Coordinate conversions only. Preferences, OS queries, UI application, camera
 # semantics and native commands stay with their existing owners.
+const MIN_SCALE_DIVISOR := 0.01
 const DESIGN_MINIMUM := Vector2(640, 480)
 const MENU_REFERENCE := Vector2(1280, 720)
 const LIVE_REFERENCE := Vector2(1280, 800)
@@ -12,13 +13,13 @@ static var _text_scaling: Dictionary = {}
 
 
 static func available_size(canvas_size: Vector2, ui_scale: float) -> Vector2:
-	return canvas_size / maxf(ui_scale, 0.01)
+	return canvas_size / maxf(ui_scale, MIN_SCALE_DIVISOR)
 
 
 static func local_insets(canvas_insets: Dictionary, ui_scale: float) -> Dictionary:
 	var result: Dictionary = {}
 	for side in ["left", "top", "right", "bottom"]:
-		result[side] = float(canvas_insets.get(side, 0)) / maxf(ui_scale, 0.01)
+		result[side] = float(canvas_insets.get(side, 0)) / maxf(ui_scale, MIN_SCALE_DIVISOR)
 	return result
 
 
@@ -53,15 +54,15 @@ static func window_scale(points: Vector2, reference: Vector2, minimum: float, ma
 
 
 static func design_resolution(pixels: Vector2, display_scale: float, menu: bool, menu_minimum: float) -> Vector2i:
-	var points := pixels / maxf(display_scale, 0.01)
+	var points := pixels / maxf(display_scale, MIN_SCALE_DIVISOR)
 	var factor := screen_scale(points, menu, menu_minimum)
 	var logical := points / factor
 	return Vector2i(int(ceilf(maxf(logical.x, DESIGN_MINIMUM.x))), int(ceilf(maxf(logical.y, DESIGN_MINIMUM.y))))
 
 
 static func apparent_size(pixels: Vector2, display_scale: float, ui_scale: float, menu: bool, menu_minimum: float) -> Vector2:
-	var points := pixels / maxf(display_scale, 0.01)
-	return points / screen_scale(points, menu, menu_minimum) / maxf(ui_scale, 0.01)
+	var points := pixels / maxf(display_scale, MIN_SCALE_DIVISOR)
+	return points / screen_scale(points, menu, menu_minimum) / maxf(ui_scale, MIN_SCALE_DIVISOR)
 
 
 # The canvas magnification for one screen kind. Gameplay keeps its linear

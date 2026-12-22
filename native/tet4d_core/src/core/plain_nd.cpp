@@ -120,25 +120,6 @@ std::vector<CoordND> rotate_blocks_nd(const std::vector<CoordND>& blocks, int ax
     return rotated;
 }
 
-int score_for_clear(int cleared_count) {
-    if (cleared_count <= 0) {
-        return 0;
-    }
-    if (cleared_count == 1) {
-        return 40;
-    }
-    if (cleared_count == 2) {
-        return 100;
-    }
-    if (cleared_count == 3) {
-        return 300;
-    }
-    if (cleared_count == 4) {
-        return 1200;
-    }
-    return 1200 + (cleared_count - 4) * 400;
-}
-
 } // namespace
 
 int CoordND::dimension() const {
@@ -436,7 +417,7 @@ int GameStateND::lock_current_piece() {
     const int cleared = board.clear_planes(gravity_axis, &transition_geometry);
     lines += cleared;
     score = award_clear_cleanup(
-        score, static_cast<std::int64_t>(lock_piece_points) + score_for_clear(cleared),
+        score, static_cast<std::int64_t>(lock_piece_points) + base_clear_points(cleared),
         board_clear_bonus, cleared, board.cells().empty(), transition_geometry);
     return cleared;
 }

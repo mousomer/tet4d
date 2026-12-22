@@ -180,35 +180,6 @@ class TopologyPlaygroundState:
 TopologyLabState = TopologyPlaygroundState
 
 
-def _identity_probe_frame(dimension: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
-    return tuple(range(dimension)), tuple(1 for _ in range(dimension))
-
-
-def _normalize_probe_frame_value(
-    dimension: int,
-    permutation: tuple[int, ...] | None,
-    signs: tuple[int, ...] | None,
-) -> tuple[tuple[int, ...], tuple[int, ...]]:
-    default_permutation, default_signs = _identity_probe_frame(dimension)
-    normalized_permutation = (
-        default_permutation
-        if permutation is None
-        else tuple(int(value) for value in permutation)
-    )
-    normalized_signs = (
-        default_signs if signs is None else tuple(int(value) for value in signs)
-    )
-    if len(normalized_permutation) != dimension:
-        normalized_permutation = default_permutation
-    if len(normalized_signs) != dimension:
-        normalized_signs = default_signs
-    if tuple(sorted(normalized_permutation)) != tuple(range(dimension)):
-        normalized_permutation = default_permutation
-    if any(value not in (-1, 1) for value in normalized_signs):
-        normalized_signs = default_signs
-    return normalized_permutation, normalized_signs
-
-
 def _boundary_index(boundary: BoundaryRef | None) -> int | None:
     if boundary is None:
         return None

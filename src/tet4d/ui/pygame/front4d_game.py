@@ -16,7 +16,6 @@ from tet4d.ai.playbot.types import (
 from tet4d.engine.gameplay.api import runtime_assist_combined_score_multiplier
 from tet4d.engine.gameplay.game_nd import GameConfigND, GameStateND
 from tet4d.engine.gameplay.rotation_anim import PieceRotationAnimatorND
-from tet4d.engine.gameplay.topology import default_edge_rules_for_mode
 from tet4d.engine.runtime.menu_settings_state import (
     DEFAULT_OVERLAY_TRANSPARENCY,
     OVERLAY_TRANSPARENCY_STEP,
@@ -62,6 +61,9 @@ from tet4d.ui.pygame.endgame_animation import (
     SnapshotCell,
     create_snapshot,
 )
+from tet4d.ui.pygame.endgame_animation import (
+    endgame_topology_edge_rules as _endgame_topology_edge_rules_4d,
+)
 from tet4d.ui.pygame.input.camera_mouse import (
     MouseOrbitState,
     apply_mouse_orbit_event,
@@ -77,6 +79,7 @@ from tet4d.ui.pygame.launch.launcher_play import (
 from tet4d.ui.pygame.locked_cell_explosion.defaults_store import (
     mode_explosion_defaults,
 )
+from tet4d.ui.pygame.projection3d import ZOOM_4D_FACTOR, ZOOM_4D_MAX, ZOOM_4D_MIN
 from tet4d.ui.pygame.runtime_ui.app_runtime import (
     DisplaySettings,
     capture_windowed_display_settings_from_event,
@@ -231,17 +234,6 @@ _TUTORIAL_MIN_VISIBLE_LAYER = project_constant_int(
     min_value=0,
     max_value=10,
 )
-
-
-def _endgame_topology_edge_rules_4d(cfg: GameConfigND):
-    if cfg.explorer_topology_profile is not None:
-        return cfg.topology_edge_rules
-    return default_edge_rules_for_mode(
-        len(cfg.dims),
-        cfg.gravity_axis,
-        mode=cfg.topology_mode,
-        wrap_gravity_axis=True,
-    )
 
 
 def _tutorial_board_dims_4d() -> tuple[int, int, int, int]:
@@ -668,9 +660,9 @@ class LoopContext4D(PanelDragMixin):
                 return
             current_zoom = float(self.view.zoom_scale)
             next_zoom = (
-                min(2.6, current_zoom * (1.08**wheel))
+                min(ZOOM_4D_MAX, current_zoom * (ZOOM_4D_FACTOR**wheel))
                 if wheel > 0
-                else max(0.45, current_zoom / (1.08 ** abs(wheel)))
+                else max(ZOOM_4D_MIN, current_zoom / (ZOOM_4D_FACTOR ** abs(wheel)))
             )
             if next_zoom == current_zoom:
                 return

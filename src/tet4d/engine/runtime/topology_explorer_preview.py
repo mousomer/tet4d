@@ -56,17 +56,16 @@ def recommended_explorer_probe_coord(
     return tuple(max(0, size // 2) for size in normalized_dims)
 
 
-def _identity_probe_frame(dimension: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
+def identity_probe_frame(dimension: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
     return tuple(range(dimension)), tuple(1 for _ in range(dimension))
 
 
-def _normalize_probe_frame(
+def normalize_probe_frame(
     dimension: int,
-    *,
     permutation: tuple[int, ...] | None,
     signs: tuple[int, ...] | None,
 ) -> tuple[tuple[int, ...], tuple[int, ...]]:
-    default_permutation, default_signs = _identity_probe_frame(dimension)
+    default_permutation, default_signs = identity_probe_frame(dimension)
     normalized_permutation = (
         default_permutation
         if permutation is None
@@ -149,7 +148,7 @@ def explorer_probe_options(
     frame_signs: tuple[int, ...] | None = None,
 ) -> list[dict[str, object]]:
     resolver = build_explorer_transport_resolver(profile, dims)
-    normalized_permutation, normalized_signs = _normalize_probe_frame(
+    normalized_permutation, normalized_signs = normalize_probe_frame(
         profile.dimension,
         permutation=frame_permutation,
         signs=frame_signs,
@@ -184,7 +183,7 @@ def advance_explorer_probe(
     frame_permutation: tuple[int, ...] | None = None,
     frame_signs: tuple[int, ...] | None = None,
 ) -> tuple[tuple[int, ...], dict[str, object]]:
-    normalized_permutation, normalized_signs = _normalize_probe_frame(
+    normalized_permutation, normalized_signs = normalize_probe_frame(
         profile.dimension,
         permutation=frame_permutation,
         signs=frame_signs,
@@ -488,6 +487,8 @@ __all__ = [
     "compile_explorer_topology_preview",
     "explorer_probe_options",
     "export_explorer_topology_preview",
+    "identity_probe_frame",
+    "normalize_probe_frame",
     "preview_dims_for_dimension",
     "recommended_explorer_probe_coord",
 ]

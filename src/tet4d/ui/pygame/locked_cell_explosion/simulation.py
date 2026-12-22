@@ -204,6 +204,7 @@ def _initial_particle(
         _vec_add(_vec_mul(outward, 0.7), _vec_mul(random_vec, 0.9)),
         default=outward,
     )
+    # Sample 2.6–4.8 board units per second before applying at least 5% launch scale.
     speed = randomizer.uniform(2.6, 4.8) * max(0.05, float(launch_speed_scale))
     angular = _pad_rotation(tuple(randomizer.uniform(-220.0, 220.0) for _ in range(3)))
     mass = (
@@ -956,7 +957,6 @@ def _build_diagnostics_summary(
     state: ExplosionSimulationState,
     *,
     before_energy: float,
-    before_weighted_sum: float,
     particle_stage_data: dict[int, dict[str, object]],
     before_collision_energy: float,
     after_collision_energy: float,
@@ -1062,7 +1062,6 @@ def _particle_diagnostics_for_step(
         state=state,
         particle=particle,
         before_speed_sq=before_speed_sq,
-        previous_speed_sq=previous_speed_sq,
         speed_sq=speed_sq,
         heading_delta=heading_delta,
         last_contact_type=last_contact_type,
@@ -1100,7 +1099,6 @@ def _append_particle_motion_events(
     state: ExplosionSimulationState,
     particle: ExplosionParticle,
     before_speed_sq: float,
-    previous_speed_sq: float,
     speed_sq: float,
     heading_delta: float,
     last_contact_type: str,
@@ -1253,9 +1251,6 @@ def step_simulation(
         return ()
     state.diagnostics_step_index += 1
     before_energy = float(state.total_kinetic_energy)
-    before_weighted_sum = float(
-        velocity_norm_sq_sum_for_particles(state.particles, weighted_by_mass=True)
-    )
     particle_stage_data: dict[int, dict[str, object]] = {}
     events: list[ExplosionAudioEvent] = []
     model_events: list[EndgameModelEvent] = []
@@ -1350,7 +1345,6 @@ def step_simulation(
     state.diagnostics_summary = _build_diagnostics_summary(
         state,
         before_energy=before_energy,
-        before_weighted_sum=before_weighted_sum,
         particle_stage_data=particle_stage_data,
         before_collision_energy=before_collision_energy,
         after_collision_energy=after_collision_energy,

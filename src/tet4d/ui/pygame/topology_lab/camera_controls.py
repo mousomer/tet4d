@@ -13,6 +13,14 @@ from tet4d.ui.pygame.input.camera_mouse import (
     mouse_wheel_delta,
 )
 from tet4d.ui.pygame.input.key_dispatch import dispatch_bound_action
+from tet4d.ui.pygame.projection3d import (
+    ZOOM_3D_MAX,
+    ZOOM_3D_MIN,
+    ZOOM_3D_STEP,
+    ZOOM_4D_FACTOR,
+    ZOOM_4D_MAX,
+    ZOOM_4D_MIN,
+)
 
 SceneCamera = Camera3D | LayerView3D | None
 
@@ -58,19 +66,10 @@ def ensure_mouse_orbit_state(orbit: object | None) -> MouseOrbitState:
     return MouseOrbitState()
 
 
-def _camera_bindings_for_dimension(dimension: int) -> dict[str, tuple[int, ...]]:
-    groups = runtime_binding_groups_for_dimension_runtime(int(dimension))
-    binding_map = groups.get("camera", {})
-    return {
-        str(action): tuple(int(key) for key in keys)
-        for action, keys in dict(binding_map).items()
-    }
-
-
 def _handle_camera_key_3d(key: int, camera: Camera3D) -> bool:
     action = dispatch_bound_action(
         key,
-        _camera_bindings_for_dimension(3),
+        runtime_binding_groups_for_dimension_runtime(3).get("camera", {}),
         {
             "yaw_fine_neg": lambda: camera.start_yaw_turn(-15.0),
             "yaw_neg": lambda: camera.start_yaw_turn(-90.0),
@@ -78,8 +77,12 @@ def _handle_camera_key_3d(key: int, camera: Camera3D) -> bool:
             "yaw_fine_pos": lambda: camera.start_yaw_turn(15.0),
             "pitch_pos": lambda: camera.start_pitch_turn(90.0),
             "pitch_neg": lambda: camera.start_pitch_turn(-90.0),
-            "zoom_in": lambda: setattr(camera, "zoom", min(140.0, camera.zoom + 3.0)),
-            "zoom_out": lambda: setattr(camera, "zoom", max(18.0, camera.zoom - 3.0)),
+            "zoom_in": lambda: setattr(
+                camera, "zoom", min(ZOOM_3D_MAX, camera.zoom + ZOOM_3D_STEP)
+            ),
+            "zoom_out": lambda: setattr(
+                camera, "zoom", max(ZOOM_3D_MIN, camera.zoom - ZOOM_3D_STEP)
+            ),
             "reset": camera.reset,
             "cycle_projection": camera.cycle_projection,
             "overlay_alpha_dec": lambda: None,
@@ -125,11 +128,15 @@ def handle_scene_camera_mouse_event(
     wheel = mouse_wheel_delta(event)
     if wheel:
         if dim == 3 and isinstance(camera, Camera3D):
-            camera.zoom = max(18.0, min(140.0, camera.zoom + wheel * 3.0))
+            camera.zoom = max(
+                ZOOM_3D_MIN, min(ZOOM_3D_MAX, camera.zoom + wheel * ZOOM_3D_STEP)
+            )
             return True
         if dim == 4 and isinstance(camera, LayerView3D):
-            factor = 1.08 if wheel > 0 else (1.0 / 1.08)
-            camera.zoom_scale = max(0.45, min(2.6, camera.zoom_scale * factor))
+            factor = ZOOM_4D_FACTOR if wheel > 0 else (1.0 / ZOOM_4D_FACTOR)
+            camera.zoom_scale = max(
+                ZOOM_4D_MIN, min(ZOOM_4D_MAX, camera.zoom_scale * factor)
+            )
             return True
     orbit_event = _normalize_orbit_event(event)
     if dim == 3 and isinstance(camera, Camera3D):

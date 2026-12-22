@@ -17,7 +17,14 @@ OUTPUT = (
 def render() -> str:
     # Digest git's LF content: a CRLF checkout (Windows autocrlf) must match too.
     data = SOURCE.read_bytes().replace(b"\r\n", b"\n")
-    value = json.loads(data)["clear_scoring"]["board_clear_bonus"]
+    scoring = json.loads(data)["clear_scoring"]
+    value = scoring["board_clear_bonus"]
+    bonuses = scoring["multi_layer_bonus"]
+    layers = [bonuses[key] for key in ("2", "3", "4", "5_plus")]
+    if any(type(v) is not int or v < 0 or v.bit_length() > 31 for v in layers):
+        raise ValueError(
+            "multi-layer bonuses must fit nonnegative signed 32-bit scores"
+        )
     if (
         isinstance(value, bool)
         or not isinstance(value, int)
@@ -33,6 +40,7 @@ def render() -> str:
         "// Source: config/gameplay/tuning.json SHA256\n"
         f"// {digest}\n"
         "#pragma once\n#include <limits>\nnamespace tet4d::core::generated {\n"
+        f"inline constexpr int MULTI_LAYER_BONUSES[] = {{0, 0, {', '.join(map(str, layers))}}};\n"
         f"inline constexpr int BOARD_CLEAR_BONUS = {value};\n"
         "static_assert(BOARD_CLEAR_BONUS >= 0 && BOARD_CLEAR_BONUS <= std::numeric_limits<int>::max());\n"
         "} // namespace tet4d::core::generated\n"

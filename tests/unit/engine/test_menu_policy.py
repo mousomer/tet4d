@@ -6,6 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import tet4d_cases as cases
+
 from tet4d.engine.runtime import menu_config, menu_runtime_graph
 from tet4d.engine.ui_logic import menu_graph_linter
 from tet4d.ui.pygame.launch import settings_hub_actions, settings_hub_model
@@ -740,14 +742,7 @@ class TestMenuPolicy(unittest.TestCase):
     def test_ui_copy_sections_are_config_driven(self) -> None:
         ui_copy = menu_config.ui_copy_payload()
         self.assertTrue(isinstance(ui_copy, dict))
-        required_sections = (
-            "launcher",
-            "settings_hub",
-            "keybindings_menu",
-            "bot_options",
-            "setup_menu",
-        )
-        for section in required_sections:
+        for section in cases.UI_COPY_SECTIONS:
             payload = menu_config.ui_copy_section(section)
             self.assertIn(section, ui_copy)
             self.assertTrue(isinstance(payload, dict))

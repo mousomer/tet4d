@@ -4,10 +4,11 @@ import json
 import shutil
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import pygame
+import tet4d_cases as cases
 
 from tet4d.engine.runtime import menu_config, menu_settings_state
 from tet4d.engine.runtime.project_config import state_dir_path
@@ -47,6 +48,19 @@ class _TempMenuSettingsRoot:
 
 
 class TestExplosionDefaultsSettingsCoverage(unittest.TestCase):
+    def test_static_cycle_order_matches_settings_labels(self) -> None:
+        for field, expected in cases.EXPLOSION_CYCLES.items():
+            for mode in cases.MODES:
+                with self.subTest(field=field, mode=mode):
+                    self.assertEqual(
+                        settings_hub_actions._explosion_cycle_options_for_field(
+                            Mock(spec=settings_hub_model._UnifiedSettingsState),
+                            mode,
+                            field=field,
+                        ),
+                        expected,
+                    )
+
     @staticmethod
     def _defaults_payload() -> dict[str, object]:
         path = Path(__file__).resolve().parents[3] / "config" / "menu" / "defaults.json"

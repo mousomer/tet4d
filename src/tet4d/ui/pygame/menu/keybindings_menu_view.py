@@ -19,6 +19,7 @@ from tet4d.ui.pygame.ui_utils import (
     ensure_scroll_offset_visible,
     fit_text,
     format_menu_title,
+    menu_flash_strength,
     standard_menu_panel_rect,
 )
 
@@ -114,7 +115,7 @@ def _draw_binding_row(
         _draw_row_selection(
             surface,
             rect=draw_rect.inflate(0, 4),
-            flash_strength=max(0.0, min(1.0, flash_frames / 12.0)),
+            flash_strength=menu_flash_strength(flash_frames),
         )
 
     label = binding_title(row, scope)

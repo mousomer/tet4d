@@ -39,4 +39,18 @@ func run() -> Array:
 	var edge := ReplayVisuals.board_edge_material(luminous, 0.3, 0.8)
 	if edge.render_priority != ConfigScript.integer("luminous.board.edges.render_priority"):
 		failures.append("board edge render priority should come from config")
+	var directory := OS.get_environment("TET4D_TEST_CONFIG_DIR")
+	if directory.is_empty():
+		directory = ProjectSettings.globalize_path("res://").path_join("../../test/configuration").simplify_path()
+	var cases: Variant = JSON.parse_string(FileAccess.get_file_as_string(directory.path_join("replay_emission.json")))
+	if not cases is Dictionary or cases.size() != 4:
+		failures.append("Expected four replay emission test cases")
+		return failures
+	for role in cases:
+		var expected: Variant = cases[role]
+		if not expected is Dictionary or not expected.get("normal") is float or not expected.get("diagnostic") is float:
+			failures.append("Invalid replay emission expectation for %s" % role)
+			continue
+		if not is_equal_approx(ConfigScript.replay_emission(role, false), expected.normal) or not is_equal_approx(ConfigScript.replay_emission(role, true), expected.diagnostic):
+			failures.append("Replay role emission drifted for %s" % role)
 	return failures

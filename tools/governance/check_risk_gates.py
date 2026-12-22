@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import re
 import subprocess
 import sys
@@ -36,18 +35,6 @@ class GateIssue:
 class GateWarning:
     kind: str
     message: str
-
-
-def _load_json(path: Path, rel: str) -> dict[str, Any]:
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise SystemExit(f"missing required file: {rel}") from exc
-    except json.JSONDecodeError as exc:
-        raise SystemExit(f"invalid JSON in {rel}: {exc}") from exc
-    if not isinstance(payload, dict):
-        raise SystemExit(f"{rel} must be a JSON object")
-    return payload
 
 
 def _is_ci_enforced(token: str) -> bool:

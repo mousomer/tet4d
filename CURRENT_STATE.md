@@ -39,6 +39,9 @@ stage archive, a task-contract ledger, or a future programme.
 ## Game history checkpoint
 Design history remediation awaits re-review. Schema 6 conformance migration is local only. Hosted sign-in and Keychain restore verified. Hosted synthetic signup rejected. Exact synthetic orphan removed. Both ownership constraints validated. Check storage before test batches. See docs/architecture/game_history_sync.md.
 
+
+## Cleanup checkpoint
+Base 9d7a552b. Regression constants live in test/configuration. Check Python, native and Godot consumers independently.
 ## Active Focus
 Gameplay-focused Concept C is with Claude for review. A/B remain unchanged.
 See docs/plans/gameplay_focused_cockpit_c.md and the delivery inventory in
@@ -147,7 +150,7 @@ From `python scripts/arch_metrics.py`:
 
 - `deep_imports.engine_to_ui_non_api.count = 0`
 - `deep_imports.engine_to_ai_non_api.count = 0`
-- `deep_imports.ui_to_engine_non_api.count = 290` (allowed under current rule)
+- `deep_imports.ui_to_engine_non_api.count = 297` (allowed under current rule)
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
@@ -166,13 +169,13 @@ Generated from `tools/governance/check_drift_protection.py` and `config/project/
 
 Top 8 live Python hotspots by real LOC:
 
-1. `tests/unit/engine/test_topology_lab_menu.py`: `3804` real LOC
+1. `tests/unit/engine/test_topology_lab_menu.py`: `3806` real LOC
 2. `tests/unit/render/test_locked_cell_explosion.py`: `3783` real LOC
-3. `src/tet4d/ui/pygame/locked_cell_explosion/surface.py`: `3153` real LOC
-4. `tools/governance/validate_project_contracts.py`: `2754` real LOC
+3. `src/tet4d/ui/pygame/locked_cell_explosion/surface.py`: `3085` real LOC
+4. `tools/governance/validate_project_contracts.py`: `2752` real LOC
 5. `tools/workspace_governance/operation_supervisor.py`: `2222` real LOC
-6. `src/tet4d/ui/pygame/front4d_render.py`: `2133` real LOC
-7. `tools/workspace_governance/validators/core.py`: `2122` real LOC
+6. `tools/workspace_governance/validators/core.py`: `2122` real LOC
+7. `src/tet4d/ui/pygame/front4d_render.py`: `2095` real LOC
 8. `scripts/arch_metrics.py`: `1899` real LOC
 
 Thin-wrapper budgets:

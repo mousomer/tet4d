@@ -5,6 +5,10 @@ import random
 from dataclasses import dataclass
 from typing import Any
 
+from tet4d.ui.pygame.locked_cell_explosion.model import (
+    cell_selection_score,
+    stable_seed_mix,
+)
 from tet4d.ui.pygame.render.board_boundary import board_boundary_coordinate
 
 VecN = tuple[float, ...]
@@ -162,17 +166,6 @@ def _value(tuning: Any, name: str, default: float) -> float:
     return float(value)
 
 
-def _mix(acc: int, value: int) -> int:
-    return (((int(acc) ^ int(value)) * 16_777_619) & 0xFFFFFFFF) or 1
-
-
-def _score(coord: tuple[int, ...], color_id: int, layer: int, seed: int) -> int:
-    value = _mix(1_469_598_103, seed)
-    for axis_value in coord:
-        value = _mix(value, axis_value + 431)
-    return _mix(_mix(value, color_id + 977), layer + 1597)
-
-
 def _norm(vector: VecN, fallback: VecN) -> VecN:
     length = math.sqrt(sum(component * component for component in vector))
     return (
@@ -261,7 +254,7 @@ def _select_cells(
     ranked = [
         (
             cell,
-            float(_score(cell[0], cell[2], cell[3], seed))
+            float(cell_selection_score(cell[0], cell[2], cell[3], seed))
             - (_boundary_bias(cell[0], board_dims) * 120_000_000.0),
         )
         for cell in sorted(cells, key=lambda item: (item[0], item[2], item[3]))
@@ -294,9 +287,11 @@ def _impact_for_cell(
 ) -> EndgameBoundaryImpact:
     coord, start, color_id, layer = cell
     center = tuple((float(size) - 1.0) * 0.5 for size in board_dims)
-    fallback_axis = abs(_score(coord, color_id, layer, seed)) % len(board_dims)
+    fallback_axis = abs(cell_selection_score(coord, color_id, layer, seed)) % len(
+        board_dims
+    )
     fallback_side = -1 if coord[fallback_axis] <= center[fallback_axis] else 1
-    rng = random.Random(_score(coord, color_id, layer, seed ^ 0x45D9F3B))
+    rng = random.Random(cell_selection_score(coord, color_id, layer, seed ^ 0x45D9F3B))
     jitter = tuple(rng.uniform(-0.18, 0.18) for _ in board_dims)
     fallback = tuple(
         float(fallback_side if axis == fallback_axis else 0.0)
@@ -389,8 +384,10 @@ def build_escape_events(
             tuple(int(v) for v in impact.source_coord)
         ]
         rng = random.Random(
-            _mix(
-                _score(coord, impact.color_id, impact.axis, int(rng_seed)),
+            stable_seed_mix(
+                cell_selection_score(
+                    coord, impact.color_id, impact.axis, int(rng_seed)
+                ),
                 index ^ 0x51ED,
             )
         )
@@ -471,8 +468,10 @@ def build_board_shards(
     for event in event_sequence:
         for shard_index in range(max(1, min(3, cap - len(shards)))):
             rng = random.Random(
-                _mix(
-                    _score(event.source_coord, event.color_id, shard_index, rng_seed),
+                stable_seed_mix(
+                    cell_selection_score(
+                        event.source_coord, event.color_id, shard_index, rng_seed
+                    ),
                     event.event_index,
                 )
             )
