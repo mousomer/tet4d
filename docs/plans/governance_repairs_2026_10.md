@@ -8,7 +8,7 @@ Objective: improve instruction correctness and engineering outcomes through the 
 
 Acceptance: moderate Godot work receives Godot guidance; Python-only work retains Python; Godot/shared-contract work preserves all provider/consumer routes; named Godot ownership cannot be hidden by Python-only wording. Explicit runtime/path contracts override task-size labels; multiple real surfaces require the union. Authority and direct source reads remain necessary for ambiguous work.
 
-External repairs preserve current dirty files through fresh preimages: reconcile Raizor's environment documentation/runner without modifying environments; close Gifted historical fences outside managed instructions; add minimal Depth/Bird entry points referencing existing specifications. Do not modify original audit artifacts, raw data or historical results.
+External repairs preserve current dirty files through fresh preimages: reconcile the external product's environment documentation/runner without modifying environments; close Gifted historical fences outside managed instructions; add minimal Depth/Bird entry points referencing existing specifications. Do not modify original audit artifacts, raw data or historical results.
 
 Delegation stays optional. Existing prompts/transcripts/handoffs record supplied constraints, contracts, source identity, validation and access limits; supplied or inherited context is evidence of availability, never understanding or compliance.
 

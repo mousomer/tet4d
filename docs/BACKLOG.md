@@ -555,7 +555,7 @@ Unrecoverable Git metadata, unavailable product contracts, protected scan gaps,
 and IQA's model-download hold remain open. RMBG verification follows the reviewed
 temporary-input repair; current results belong to the private collector.
 The owner limited this follow-up to the harness and existing offline checks.
-Raizor source/synthetic lanes preserve model, GPU, corpus, dependency-pin and
+External product source/synthetic lanes preserve model, GPU, corpus, dependency-pin and
 human acceptance boundaries; new product contracts remain separate work.
 
 **Status (2026-10-04): all-repository implementation reactivated by the owner.**
