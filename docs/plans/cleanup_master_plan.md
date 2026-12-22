@@ -90,7 +90,7 @@ The original scan at `9d7a552b` classified 813 production matches for retention 
 | Calculations, inline data and helpers | 344 | Which encode invariants, and which duplicate a maintained rule? |
 | Compatibility parameters and fallback data | 27 | Which callers or legacy inputs still require them? |
 
-Use the [authority map](../architecture/authority_map.md), [utility index](../architecture/utility_index.md) and [Godot style authority](../architecture/godot_visual_style_authority.md). Keep existing subsystem ownership. Record the revision and working diff, baseline results and each candidate's original location, current symbol, callers, decision, rationale and verification evidence. Track new findings separately.
+Use the authority map (`docs/architecture/authority_map.md`), utility index (`docs/architecture/utility_index.md`) and Godot style authority (`docs/architecture/godot_visual_style_authority.md`). Keep existing subsystem ownership. Record the revision and working diff, baseline results and each candidate's original location, current symbol, callers, decision, rationale and verification evidence. Track new findings separately.
 
 ### Implementation sequence
 
@@ -105,7 +105,7 @@ Use the [authority map](../architecture/authority_map.md), [utility index](../ar
 
 Before each stage, define the affected contract and capture its baseline. Add focused regression cases where coverage is missing. Keep independent expected constants in `test/configuration/`. Make each change independently reversible. Run affected tests and before-and-after comparisons after each stage. Stop on unexplained differences, correct them and rerun before proceeding. Record a checkpoint in the backlog and update affected design documentation.
 
-Follow [repository verification](../governance/VERIFICATION.md). Run `./scripts/verify.sh` on the final working tree and the applicable native and Godot gates for affected subsystems. Preserve validation, CI routing and governance thresholds. Close only when all confirmed issues are resolved or explicitly tracked as open, all required checks pass and any unverified visual coverage is stated. Line-count reduction alone is insufficient.
+Follow repository verification (`docs/governance/VERIFICATION.md`). Run `./scripts/verify.sh` on the final working tree and the applicable native and Godot gates for affected subsystems. Preserve validation, CI routing and governance thresholds. Close only when all confirmed issues are resolved or explicitly tracked as open, all required checks pass and any unverified visual coverage is stated. Line-count reduction alone is insufficient.
 
 ## Completion rule
 
