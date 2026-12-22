@@ -24,6 +24,7 @@ Update both when dependencies or evidence change.
 - [ ] P0 Review sidecars and retire eligible branches and worktrees under
   the [cleanup plan](plans/cleanup_master_plan.md).
 - [x] P1 Incorporate independent audio evidence #272 in #288; device follow-up remains under AV9 acceptance.
+- [x] Reviewed #276 against AT-0001. Generator budgets stay in the piece module.
 - [ ] P1 Record [Game and Designer acceptance](plans/game_designer_acceptance.md)
   including Mac controls, camera, settings, presets, audio and baseline sheets.
 - [ ] P1 Obtain Claude's [Concept C review](plans/gameplay_focused_cockpit_c.md).
@@ -169,11 +170,9 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 - P3 Settings: cover saved-theme reselection through the real dropdown after
   Apply Live changes the presentation.
 
-- P4 experimental build, pending owner playtest: test whether exact slice
-  identification during live 4D Play works in the tesseract and 3D
-  projection views, including occluded and overlapping cells. Keep W
-  slices as the default and evaluate each candidate independently against
-  the pass and stop rules in `docs/plans/graphical_language_adoption.md`.
+- [x] Reconcile P4 with K1. Retain W slices, board-first sizing and the
+  shared VIEW controls. Open Space when entering 2D Explorer from View.
+- [ ] Playtest Space visibility and compact VIEW controls on physical devices.
 
 - P3 review: recover board height, lock standard-window legend visibility,
   highlight Start and retain full-size Ready and seeded midgame evidence for

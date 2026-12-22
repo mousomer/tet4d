@@ -41,7 +41,10 @@ Design history remediation awaits re-review. Schema 6 conformance migration is l
 
 
 ## Cleanup checkpoint
-Base 9d7a552b. Regression constants live in test/configuration. Check Python, native and Godot consumers independently.
+Integrated the retained cleanup from 0d0011ab in b3cd6445. Regression
+constants live in test/configuration. AT-0001 and camera tuning remain
+authoritative. P4 restores direct 2D topology access and retains K1 VIEW.
+
 ## Active Focus
 Gameplay-focused Concept C is with Claude for review. A/B remain unchanged.
 See docs/plans/gameplay_focused_cockpit_c.md and the delivery inventory in

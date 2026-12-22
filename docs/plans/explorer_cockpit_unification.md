@@ -46,6 +46,13 @@ board coordinates. Absolute-frame preferences still select canonical movement.
 Reuse the existing descriptor, dispatcher, repeat path and mapper; no new
 projection, movement or animation implementation is introduced.
 
+## 2D topology entry (2026-12-22)
+
+On entry to 2D, a new panel or a panel on View opens Space so the player
+can choose topology immediately. Preserve Piece or Space when already
+selected. A same-dimension refresh must never take over tab selection.
+Keep 3D and 4D selection stable.
+
 ## Goal
 
 One Explorer cockpit for 2D, 3D and 4D: one structure, one key vocabulary,

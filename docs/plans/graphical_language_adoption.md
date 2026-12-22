@@ -327,6 +327,17 @@ continue to own the cockpit layout.
 
 #### P4.2 — Playtest and decide per view
 
+Reconciliation with the November branch (31161fb3): retain the newer
+board-first compact sizing and Concept B rail rules above. K1 VIEW provides
+the yaw and pitch actions. Keep the stable panel header instead of restoring
+a second footer toggle. A click must rotate the local view without advancing
+the game or changing the native state.
+
+The owner rejected both the tesseract and 3D projection prototypes on
+30 November 2026 (playtest commit `5be08512`). Keep W slices as the Play
+baseline. Any replacement needs fresh design review and a new playtest.
+The following protocol applies to future candidates.
+
 - Supply one test build with all three views and repeatable starts for a
   sparse board, a dense stack, and a signed non-W basis with asymmetric
   extents. Include deliberate active/ghost/locked overlaps, an occupied
