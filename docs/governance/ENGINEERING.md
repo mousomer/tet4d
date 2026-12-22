@@ -55,8 +55,8 @@ directly only through a normative contract, named owners, conformance evidence,
 compatibility rules, an establishment record, and an authority-map update.
 
 Verification for behaviour changes and bug fixes is owned by
-`VERIFICATION.md`. Use `CONFIG_AND_GENERATED_DATA.md` for constants and
-generated outputs, and `NATIVE_AND_PLATFORM.md` for Godot/native boundaries.
+`VERIFICATION.md`. Follow `CONFIG_AND_GENERATED_DATA.md` for data/code and schema
+independence, constants and generated outputs; `NATIVE_AND_PLATFORM.md` for Godot/native boundaries.
 
 ## Delegated context
 

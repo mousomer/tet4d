@@ -53,6 +53,12 @@ and planner timing pending a product decision.
 
 ## Post-0.10.0 technical debt
 
+- [ ] Unify static piece configuration (mathematical data, native catalog and
+  Godot setup capability consumers): remove duplicated editable definitions and
+  avoid Python-specific schema coupling without changing gameplay. Schedule after P0
+  and before new piece families; use the [programme](plans/professional_godot_game_programme.md#configuration-independence-and-static-piece-catalog-debt)
+  and [binding governance](governance/CONFIG_AND_GENERATED_DATA.md#constants).
+  Retire obsolete adapters only after their actual compatibility obligations end.
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
   Game owns shared cockpit placement. Designer adds a panel host, explicit
   Arrange mode and Play Preview. Review panel ergonomics on target devices
