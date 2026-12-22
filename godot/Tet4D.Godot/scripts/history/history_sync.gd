@@ -83,7 +83,8 @@ func files() -> PackedStringArray:
 	var folder: String = store.root.path_join(store.active)
 	var result := PackedStringArray()
 	if store.active == "" or not DirAccess.dir_exists_absolute(folder): return result
-	for file in DirAccess.get_files_at(folder):
+	# A user:// path given to DirAccess can list the project root instead; globalize it.
+	for file in DirAccess.get_files_at(ProjectSettings.globalize_path(folder)):
 		if file.ends_with(".json") and Store.valid_record(file.get_basename()):
 			result.append(file)
 	return result

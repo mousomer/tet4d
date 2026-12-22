@@ -144,7 +144,8 @@ func remove_owner(subject: String) -> bool:
 
 func _remove_history(id: String) -> bool:
 	var path := root.path_join(id)
-	for file in DirAccess.get_files_at(path) if DirAccess.dir_exists_absolute(path) else []:
+	# A user:// path given to DirAccess can list the project root instead; globalize it.
+	for file in DirAccess.get_files_at(ProjectSettings.globalize_path(path)) if DirAccess.dir_exists_absolute(path) else []:
 		var stem: String = file.get_basename()
 		if not file.ends_with(".json") or not valid_record(stem):
 			continue

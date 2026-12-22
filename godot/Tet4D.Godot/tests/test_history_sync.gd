@@ -96,6 +96,6 @@ func run() -> Array:
 	if not sync.index.is_empty(): failures.append("explicit forget")
 	auth.free()
 	sync.free()
-	for file in DirAccess.get_files_at(root): DirAccess.remove_absolute(root.path_join(file))
+	for file in DirAccess.get_files_at(ProjectSettings.globalize_path(root)): DirAccess.remove_absolute(root.path_join(file))
 	DirAccess.remove_absolute(root)
 	return failures

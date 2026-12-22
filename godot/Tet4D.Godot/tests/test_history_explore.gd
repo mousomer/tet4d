@@ -47,7 +47,7 @@ func run() -> Array:
 			var folder: String = path.path_join(model.active)
 			hud._cockpit_explore.pressed.emit()
 			if app._practice == null: return ["cockpit transition"]
-			var files := DirAccess.get_files_at(folder)
+			var files := DirAccess.get_files_at(ProjectSettings.globalize_path(folder))
 			if files.size() != 1: return ["missing or duplicate record"]
 			var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(files[0])))
 			print("CASE ",spec[0]," locks ",count," end ",data.get("end","daily")," rows ",files.size())
@@ -68,13 +68,13 @@ func run() -> Array:
 			app._live_command("live_2d","hard_drop")
 		if not app._history.doc.is_empty(): return ["expected native top-out"]
 		var folder: String = path.path_join(model.active)
-		var files := DirAccess.get_files_at(folder)
+		var files := DirAccess.get_files_at(ProjectSettings.globalize_path(folder))
 		if files.size() != 1: return ["top-out persistence"]
 		var file := folder.path_join(files[0])
 		var before := FileAccess.get_file_as_string(file)
 		if explore: hud._cockpit_explore.pressed.emit()
 		else: app._reset_live("live_2d")
-		if DirAccess.get_files_at(folder).size()!=1 or FileAccess.get_file_as_string(file)!=before:
+		if DirAccess.get_files_at(ProjectSettings.globalize_path(folder)).size()!=1 or FileAccess.get_file_as_string(file)!=before:
 			failures.append("duplicate top-out")
 		model.edit({"record":false})
 		model.remove_current()
@@ -92,7 +92,7 @@ func run() -> Array:
 	app._live_bridge = failing
 	hud._cockpit_explore.pressed.emit()
 	app._live_bridge = bridge
-	var fallback_files := DirAccess.get_files_at(path.path_join(model.active))
+	var fallback_files := DirAccess.get_files_at(ProjectSettings.globalize_path(path.path_join(model.active)))
 	if app._practice != null or app._history.doc.get("kind","") != "play" or fallback_files.size() != 1:
 		failures.append("explorer failure left live play unrecorded")
 	model.edit({"record":false})
