@@ -5,6 +5,9 @@ const Probe = preload("res://tests/fixtures/explorer_input_probe.gd")
 const BASELINE := "res://tests/fixtures/explorer_cockpit_baseline.json"
 const WRITE_ENV := "TET4D_WRITE_EXPLORER_BASELINE"
 var completed := false
+# Map frozen labels to today's actions without registering historical aliases.
+const CURRENT_Y_ACTIONS := {"explorer_move_up": "explorer_move_y_neg", "explorer_move_down": "explorer_move_y_pos"}
+
 var _legacy_action_names: Dictionary = {}
 
 func run() -> Array:
@@ -202,7 +205,7 @@ func _helper_rows(groups: Array, dimension: int, view: bool = false) -> Array:
 					if role == "translate": eligible = eligible and "_move_" in str(action)
 					elif role == "rotate": eligible = eligible and "_rotate_" in str(action)
 					elif role == "session": eligible = action == ("explorer_replace_piece" if str(item[1]) == "Replace piece" else owner + "reset")
-					if eligible and Contract._display_key(action).replace(" ", "") in keys: actions.append(action)
+					if eligible and Contract._display_key(CURRENT_Y_ACTIONS.get(action, action)).replace(" ", "") in keys: actions.append(action)
 			actions.sort()
 			rows.append({"role": role, "item": item.duplicate(true), "action_ids": actions})
 	return rows
@@ -210,7 +213,14 @@ func _helper_rows(groups: Array, dimension: int, view: bool = false) -> Array:
 
 func _legacy_binding_signature() -> String:
 	var rows: Array = JSON.parse_string(Contract.binding_signature())
-	return JSON.stringify(rows.filter(func(row): return _legacy_action_names.has(str(row[0]))))
+	var legacy: Array = []
+	for row in rows:
+		var action := str(row[0])
+		if CURRENT_Y_ACTIONS.values().has(action):
+			action = CURRENT_Y_ACTIONS.find_key(action)
+		if _legacy_action_names.has(action):
+			legacy.append([action, row[1]])
+	return JSON.stringify(legacy)
 
 
 # Explicit namespace migration only. Keys, commands, node identities, binding

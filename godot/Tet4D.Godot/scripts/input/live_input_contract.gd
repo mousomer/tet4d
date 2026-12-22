@@ -54,8 +54,6 @@ const ACTION_SPECS := {
 	"explorer_rotate_zw_neg": {"id": "rotate_zw_neg", "board_contexts": ["E4"], "keys": [KEY_N], "display_key": KEY_N, "context": "explorer"},
 	"explorer_rotate_zw_pos": {"id": "rotate_zw_pos", "board_contexts": ["E4"], "keys": [KEY_M], "display_key": KEY_M, "context": "explorer"},
 	"explorer_fit_view": {"id": "view_fit", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_9], "display_key": KEY_9, "context": "explorer"},
-	"explorer_move_up": {"id": "move_y_neg", "board_contexts": [], "keys": [KEY_Z], "display_key": KEY_Z, "context": "explorer"},
-	"explorer_move_down": {"id": "move_y_pos", "board_contexts": [], "keys": [KEY_X], "display_key": KEY_X, "context": "explorer"},
 	"explorer_replace_piece": {"id": "replace", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_SPACE], "display_key": KEY_SPACE, "context": "explorer"},
 	"explorer_view_xy_neg": {"id": "basis_xy_neg", "board_contexts": ["E4"], "keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer"},
 	"explorer_view_xy_pos": {"id": "basis_xy_pos", "board_contexts": ["E4"], "keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer"},
@@ -221,6 +219,8 @@ const BOARD_OPERATIONS := {
 # Per-context exceptions to an operation's repeat policy. Explorer 3D/4D Y is
 # discrete; 2D Y shares the planar repeat with its compass pair.
 const BOARD_REPEAT_EXCEPTIONS := {
+	# Explorer rejects the Play drop command once per press.
+	"explorer_reject_soft_drop": {"E3": "edge", "E4": "edge"},
 	"explorer_move_y_neg": {"E3": "edge", "E4": "edge"},
 	"explorer_move_y_pos": {"E3": "edge", "E4": "edge"},
 }

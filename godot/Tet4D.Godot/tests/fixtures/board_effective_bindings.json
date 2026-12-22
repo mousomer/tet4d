@@ -233,7 +233,7 @@
 		[
 			"Ctrl",
 			"soft_drop",
-			"hold",
+			"edge",
 			""
 		],
 		[
@@ -329,7 +329,7 @@
 		[
 			"Shift",
 			"soft_drop",
-			"hold",
+			"edge",
 			""
 		],
 		[
@@ -529,7 +529,7 @@
 		[
 			"Ctrl",
 			"soft_drop",
-			"hold",
+			"edge",
 			""
 		],
 		[
@@ -655,7 +655,7 @@
 		[
 			"Shift",
 			"soft_drop",
-			"hold",
+			"edge",
 			""
 		],
 		[

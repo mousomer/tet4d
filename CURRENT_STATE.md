@@ -1,5 +1,15 @@
 # CURRENT_STATE (Restart Handoff)
 
+## PR #283 local binding checks · 22 December 2026
+
+Compared with pre-K1 `26e7a03`, all 118 retained action definitions, 72 Play
+gameplay and basis bindings, and 1,296 Explorer first-match cases agree.
+The independent six-context test caught four Shift/Ctrl rejection rows in
+E3/E4. They now describe one press. The original cockpit snapshot is unchanged.
+Keep this follow-up local pending owner direction.
+
+## Earlier handoff
+
 15 December 2026 — #268 merged. Resume #269 → #270 → #271. #271 now
 carries the numeric-ownership and Faint commits; confirm its fresh CI run. #272 is independent. See
 [delivery manifest](docs/plans/post_010_delivery_manifest.json) and
