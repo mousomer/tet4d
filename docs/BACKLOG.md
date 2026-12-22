@@ -42,6 +42,9 @@ and planner timing pending a product decision.
 
 ## AV9 acceptance and review
 
+- [ ] Recheck [abrupt WAV teardown](design/audio_lifecycle_evidence.md) on an
+  audio-enabled device and after Godot upgrades. Headless warning reproduced
+  without Tet4D. Settled playback references did not accumulate over 90 drops.
 - Owner sound/appearance acceptance remains open.
 - Other-device acceptance remains open; same-device automated evidence does not
   establish acceptance on other hardware.
@@ -50,6 +53,12 @@ and planner timing pending a product decision.
 
 ## Post-0.10.0 technical debt
 
+- [ ] Unify static piece configuration (mathematical data, native catalog and
+  Godot setup capability consumers): remove duplicated editable definitions and
+  avoid Python-specific schema coupling without changing gameplay. Schedule after P0
+  and before new piece families; use the [programme](plans/professional_godot_game_programme.md#configuration-independence-and-static-piece-catalog-debt)
+  and [binding governance](governance/CONFIG_AND_GENERATED_DATA.md#constants).
+  Retire obsolete adapters only after their actual compatibility obligations end.
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
   Game owns shared cockpit placement. Designer adds a panel host, explicit
   Arrange mode and Play Preview. Review panel ergonomics on target devices
@@ -560,7 +569,7 @@ Unrecoverable Git metadata, unavailable product contracts, protected scan gaps,
 and IQA's model-download hold remain open. RMBG verification follows the reviewed
 temporary-input repair; current results belong to the private collector.
 The owner limited this follow-up to the harness and existing offline checks.
-Raizor source/synthetic lanes preserve model, GPU, corpus, dependency-pin and
+External product source/synthetic lanes preserve model, GPU, corpus, dependency-pin and
 human acceptance boundaries; new product contracts remain separate work.
 
 **Status (2026-10-04): all-repository implementation reactivated by the owner.**
