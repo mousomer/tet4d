@@ -59,7 +59,7 @@ add keys rather than changing existing ones.
 | Soft drop / hard drop | Shift / Space |
 | Hold | C |
 | Pause / restart | P / Backspace |
-| Camera (3D, 4D) | Left drag rotates, right drag pans, the wheel zooms. In 4D, I / K / O / L turn and + / - zoom |
+| Camera (3D, 4D) | Left drag rotates, right drag pans, the wheel zooms. I / K / O / L turn the view, + / - zoom, 9 fits the board and 0 resets |
 | Next mode | Tab |
 | Full screen | F11 |
 
@@ -83,8 +83,9 @@ argument Godot opens the Designer at `res://scenes/designer_bootstrap.tscn`.
 Building release packages is covered in `docs/RELEASE_INSTALLERS.md`, starting
 from `packaging/godot/build_macos.sh` for the macOS game.
 
+### Starting from scratch
 
-These steps take a machine with nothing installed to the running game on the
+The steps below take a machine with nothing installed to the running game on the
 `design` branch. Every platform needs the same pieces: git and a C++
 compiler, Python 3.11 or newer, the exact pinned Godot 4.7.2, a Python
 environment with the pinned SCons, the native `tet4d_core` library built for
@@ -400,11 +401,7 @@ The learning material lives on the [`learning` branch](https://github.com/mousom
 - **Security checks:** `tools/governance/scan_secrets.py` with
   `config/project/policy/manifests/secret_scan.json`, and
   `tools/governance/check_pygame_ce.py` for the Python runtime.
-- **Branches:** `master` is the product, `design` integrates visual design, and
-  `learning` holds educational material and is never merged into `master`.
-  Run `./scripts/install_git_hooks.sh` once per clone. Every branch needs a
-  reason note before it is created; see
-  [change governance](docs/governance/CHANGE_GOVERNANCE.md#branch-reason-notes).
+- **Branches:** see [Repository branches](#repository-branches).
 - **Python environment:** the interpreter declaration, execution modes and
   bootstrap order are in
   [docs/architecture/workspace_governance_v0_1.md](docs/architecture/workspace_governance_v0_1.md).
@@ -419,6 +416,21 @@ The learning material lives on the [`learning` branch](https://github.com/mousom
   [docs/CHANGELOG.md](docs/CHANGELOG.md). **All docs:**
   [docs/README.md](docs/README.md).
 - **Reusable governance pack:** [docs/WORKSPACE_GOVERNANCE_PACK.md](docs/WORKSPACE_GOVERNANCE_PACK.md).
+
+## Repository branches
+
+Three branches are permanent. This table is the durable copy of their reason
+notes; restore them as local Git descriptions after cloning.
+
+| Branch | Reason for a separate branch | Base/target and lifetime |
+| --- | --- | --- |
+| `master` | Accepted product and release baseline, separate from design experiments and independently released learning material. | Default product integration target; retained while the product is maintained. |
+| `design` | Integrate and playtest visual design changes before product acceptance, keeping experimental cockpit and board presentation work separate from `master`. | Visual-design integration target; reviewed product deliveries may target `master`; retained while this integration lane is needed. |
+| `learning` | Independently versioned tutorials and offline educational releases with their own gate, separate from game implementation. | Learning-only integration target; never merged into `master`; retained while educational material is maintained. |
+
+Every other branch is temporary and needs its own reason note before it is
+created. Run `./scripts/install_git_hooks.sh` once per clone to enforce this;
+see [change governance](docs/governance/CHANGE_GOVERNANCE.md#branch-reason-notes).
 
 ## License and contributing
 
