@@ -4,6 +4,7 @@ from bisect import bisect_right
 from collections.abc import Iterable
 from itertools import product
 
+from tet4d.ai.playbot.types import evaluate_board_features
 from tet4d.engine.core.model import BoardND
 from tet4d.engine.core.piece_transform import block_axis_bounds
 from tet4d.engine.gameplay.api import piece_pose_legal_gameplay
@@ -178,16 +179,9 @@ def evaluate_nd_board(
     aggregate_height, holes, roughness, max_height = height_features(
         cells, dims, gravity_axis
     )
-    score = (
-        cleared * 12000
-        - aggregate_height * 3.8
-        - holes * 28.0
-        - roughness * 1.7
-        - max_height * 8.5
+    return evaluate_board_features(
+        "nd", cleared, aggregate_height, holes, roughness, max_height, game_over
     )
-    if game_over:
-        score -= 1e9
-    return score
 
 
 def simulate_lock_board(

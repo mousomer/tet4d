@@ -18,40 +18,35 @@ from .scene_state_canonical import (
 )
 from .scene_state_probe import set_highlighted_glue_id
 
+# Earlier targets win overlaps. Unknown kinds tie with projection panels.
+_TARGET_PRIORITY = {
+    "workspace_mode": 0,
+    "action": 1,
+    "row_step": 2,
+    "projection_cell": 3,
+    "glue_pick": 4,
+    "boundary_pick": 5,
+    "projection_panel": 6,
+    "row_select": 7,
+}
+
 
 def pick_target(
     targets: list[TopologyLabHitTarget] | None,
     pos: tuple[int, int],
 ) -> TopologyLabHitTarget | None:
-    priority = {
-        "workspace_mode": 0,
-        "action": 1,
-        "row_step": 2,
-        "projection_cell": 3,
-        "glue_pick": 4,
-        "boundary_pick": 5,
-        "projection_panel": 6,
-        "row_select": 7,
-    }
-    matches = [target for target in (targets or []) if target.rect.collidepoint(pos)]
-    if not matches:
-        return None
-    ordered = sorted(
-        matches,
+    return min(
+        (target for target in targets or () if target.rect.collidepoint(pos)),
+        default=None,
         key=lambda target: (
-            priority.get(target.kind, 6),
+            _TARGET_PRIORITY.get(target.kind, _TARGET_PRIORITY["projection_panel"]),
             target.rect.width * target.rect.height,
             abs(target.rect.centerx - pos[0]) + abs(target.rect.centery - pos[1]),
         ),
     )
-    return ordered[0]
 
 
 _BOUNDARY_LABELS = tuple(f"{axis}{side}" for axis in "xyzw" for side in ("-", "+"))
-
-
-def _select_boundary_only(state: TopologyLabState, boundary_index: int) -> None:
-    set_selected_boundary_index(state, boundary_index)
 
 
 def _set_draft_target(
@@ -114,7 +109,7 @@ def _select_existing_glue(
 
 
 def _handle_edit_pick(state: TopologyLabState, boundary_index: int) -> str | None:
-    _select_boundary_only(state, boundary_index)
+    set_selected_boundary_index(state, boundary_index)
     if state.pending_source_index is not None:
         return _finish_create_pick(state, boundary_index)
     profile = current_explorer_profile(state)
@@ -157,7 +152,7 @@ def apply_boundary_pick(state: TopologyLabState, boundary_index: int) -> str | N
     if tool_is_edit(state.active_tool):
         return _handle_edit_pick(state, boundary_index)
     if tool_is_probe(state.active_tool):
-        _select_boundary_only(state, boundary_index)
+        set_selected_boundary_index(state, boundary_index)
         return f"Boundary {_BOUNDARY_LABELS[boundary_index]} selected"
     return None
 

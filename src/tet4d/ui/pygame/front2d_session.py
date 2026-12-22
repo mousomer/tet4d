@@ -15,6 +15,7 @@ from tet4d.engine.gameplay.game2d import GameConfig, GameState
 from tet4d.engine.gameplay.rotation_anim import PieceRotationAnimator2D
 from tet4d.engine.runtime.menu_settings_state import (
     DEFAULT_OVERLAY_TRANSPARENCY,
+    OVERLAY_TRANSPARENCY_STEP,
     clamp_overlay_transparency,
 )
 from tet4d.engine.runtime.settings_schema import (
@@ -198,7 +199,7 @@ class LoopContext2D:
 
     def adjust_overlay_transparency(self, direction: int) -> None:
         self.overlay_transparency = clamp_overlay_transparency(
-            self.overlay_transparency + (0.05 * direction),
+            self.overlay_transparency + (OVERLAY_TRANSPARENCY_STEP * direction),
             default=float(DEFAULT_OVERLAY_TRANSPARENCY),
         )
 

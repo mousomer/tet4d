@@ -1,6 +1,36 @@
 {
   "schema_version": 1,
   "description": "Tuning values for the owner graphical language (docs/design/graphical_language/README.md). Code reads every number from here through GraphicalLanguageConfig; none is hard-coded.",
+  "replay_visuals": {
+    "diagnostic_boost": 0.06,
+    "muted_boost_factor": 0.25,
+    "locked_darkening": 0.42,
+    "locked_role_blend": 0.28,
+    "emission": {
+      "active_cell": 0.18,
+      "locked_cell": 0.04,
+      "particle": 0.28,
+      "particle_escaped": 0.28,
+      "particle_core": 0.42,
+      "particle_core_escaped": 0.42,
+      "probe_before": 0.24,
+      "probe_after": 0.24,
+      "event_marker": 0.24,
+      "board_outline": 0.09,
+      "w_slice_outline": 0.09,
+      "board_frame_active": 0.18,
+      "live_cell_active_border": 0.18,
+      "live_cell_locked_border": 0.02,
+      "live_3d_active": 0.06,
+      "live_3d_outline": 0.02,
+      "live_3d_active_outline": 0.2,
+      "live_3d_locked_outline": 0.01,
+      "live_3d_face_highlight": 0.04,
+      "live_3d_origin_marker": 0.28,
+      "live_board_grid": 0.12,
+      "default": 0.08
+    }
+  },
   "cockpit": {
     "brightness": {"helper": 0.88, "preview": 0.76, "chrome": 0.68},
     "inline_arrow": {

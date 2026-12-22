@@ -5,6 +5,8 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
+from tet4d.engine.gameplay.game_nd import GameConfigND
+from tet4d.engine.gameplay.topology import default_edge_rules_for_mode
 from tet4d.engine.runtime.endgame_presets import (
     ENDGAME_BOUNDARY_RESPONSE_ESCAPE,
     ENDGAME_PARTICLE_COLLISIONS_OFF,
@@ -30,11 +32,15 @@ from tet4d.ui.pygame.locked_cell_explosion.defaults_store import (
 )
 from tet4d.ui.pygame.locked_cell_explosion.model import (
     canonical_endgame_cell_order,
+    cell_selection_score,
     split_endgame_cells,
+    stable_seed_mix,
 )
 from tet4d.ui.pygame.locked_cell_explosion.model import (
     endgame_live_cell_count as model_endgame_live_cell_count,
 )
+
+from .ui_utils import rotate_point
 
 Vec3 = tuple[float, float, float]
 VecN = tuple[float, ...]
@@ -49,6 +55,17 @@ TERMINAL_PHASE_GAME_OVER_COMPLETE = "game_over_complete"
 TERMINAL_PHASE_GAME_OVER_ANIMATING = TERMINAL_PHASE_ENDGAME_SHATTER
 
 _TAU = math.tau
+
+
+def endgame_topology_edge_rules(cfg: GameConfigND):
+    if cfg.explorer_topology_profile is not None:
+        return cfg.topology_edge_rules
+    return default_edge_rules_for_mode(
+        len(cfg.dims),
+        cfg.gravity_axis,
+        mode=cfg.topology_mode,
+        wrap_gravity_axis=True,
+    )
 
 
 def _clamp_float(value: object, *, default: float, minimum: float) -> float:
@@ -743,11 +760,6 @@ def endgame_sfx_events_between(
     return tuple(events)
 
 
-def _stable_seed_mix(accumulator: int, value: int) -> int:
-    mixed = ((accumulator ^ int(value)) * 16_777_619) & 0xFFFFFFFF
-    return mixed or 1
-
-
 def derive_endgame_seed(
     *,
     base_seed: int,
@@ -755,14 +767,14 @@ def derive_endgame_seed(
     locked_cells: tuple[SnapshotCell, ...],
     salt: int,
 ) -> int:
-    accumulator = _stable_seed_mix(2_166_136_261 ^ int(salt), int(base_seed))
+    accumulator = stable_seed_mix(2_166_136_261 ^ int(salt), int(base_seed))
     for dim in board_dims:
-        accumulator = _stable_seed_mix(accumulator, int(dim))
+        accumulator = stable_seed_mix(accumulator, int(dim))
     for cell in locked_cells:
         for axis in cell.source_coord:
-            accumulator = _stable_seed_mix(accumulator, int(axis) + 257)
-        accumulator = _stable_seed_mix(accumulator, int(cell.color_id) + 911)
-        accumulator = _stable_seed_mix(
+            accumulator = stable_seed_mix(accumulator, int(axis) + 257)
+        accumulator = stable_seed_mix(accumulator, int(cell.color_id) + 911)
+        accumulator = stable_seed_mix(
             accumulator,
             int(-1 if cell.layer_index is None else cell.layer_index) + 1237,
         )
@@ -804,29 +816,15 @@ def _canonical_endgame_locked_cells(
     return canonical_endgame_cell_order(tuple(locked_cells))
 
 
-def _cell_selection_score(
-    cell: SnapshotCell,
-    *,
-    seed: int,
-) -> int:
-    accumulator = _stable_seed_mix(1_469_598_103, int(seed))
-    for axis in cell.source_coord:
-        accumulator = _stable_seed_mix(accumulator, int(axis) + 431)
-    accumulator = _stable_seed_mix(accumulator, int(cell.color_id) + 977)
-    accumulator = _stable_seed_mix(
-        accumulator,
-        int(-1 if cell.layer_index is None else cell.layer_index) + 1597,
-    )
-    return accumulator
-
-
 def _cell_artifact_score(
     cell: SnapshotCell,
     *,
     seed: int,
 ) -> int:
-    return _stable_seed_mix(
-        _cell_selection_score(cell, seed=seed ^ 0x5F3759DF),
+    return stable_seed_mix(
+        cell_selection_score(
+            cell.source_coord, cell.color_id, cell.layer_index, seed ^ 0x5F3759DF
+        ),
         int(cell.color_id) + 2_021,
     )
 
@@ -985,7 +983,7 @@ def build_endgame_grid_break_marks(
     marks: list[EndgameGridBreakMark] = []
     for index, artifact in enumerate(ranked_artifacts):
         randomizer = random.Random(
-            _stable_seed_mix(
+            stable_seed_mix(
                 _cell_artifact_score(
                     SnapshotCell(
                         source_coord=artifact.source_coord,
@@ -1735,25 +1733,6 @@ def rupture_flash_alpha(
     progress = (float(elapsed_ms) - start_ms) / duration_ms
     peak = max(0.0, min(1.0, float(tuning.rupture_flash_alpha)))
     return peak * (1.0 - _smoothstep01(progress))
-
-
-def rotate_point(point: Vec3, rotation_deg: Vec3) -> Vec3:
-    x, y, z = point
-    rx, ry, rz = (
-        math.radians(rotation_deg[0]),
-        math.radians(rotation_deg[1]),
-        math.radians(rotation_deg[2]),
-    )
-
-    cos_x, sin_x = math.cos(rx), math.sin(rx)
-    y, z = ((y * cos_x) - (z * sin_x), (y * sin_x) + (z * cos_x))
-
-    cos_y, sin_y = math.cos(ry), math.sin(ry)
-    x, z = ((x * cos_y) + (z * sin_y), (-x * sin_y) + (z * cos_y))
-
-    cos_z, sin_z = math.cos(rz), math.sin(rz)
-    x, y = ((x * cos_z) - (y * sin_z), (x * sin_z) + (y * cos_z))
-    return (x, y, z)
 
 
 def transform_shell_geometry(

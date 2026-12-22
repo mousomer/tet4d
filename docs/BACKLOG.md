@@ -1,5 +1,19 @@
 # Tet4D Open Work
 
+## Reference cleanup follow-up
+
+[Remaining production cleanup](plans/cleanup_master_plan.md#remaining-production-cleanup) is planned. Reconcile the 813 historical matches against current symbols before stage 1.
+
+Keep regression inputs and expected constants in `test/configuration/`. Retain native compile-time checks and independent test expectations.
+
+Keep Playbot policy positions compatible and menu row identities independent of user-supplied copy. Preserve separate piece budgets and trail controls.
+
+Topology Lab uses runtime binding snapshots directly. HUD weights are validated on load and endgame ranking uses the canonical cell key.
+Shared selectors, probe frame validation, bot evaluation and native clear tiers
+now have common implementations. Menu copy and replay emission use existing configuration owners. Retain the public compatibility arguments.
+Review remaining layout and palette literals with the visual owners before
+changing defaults. Keep the separately maintained governance pack upstream.
+
 ## Bot planning budget
 
 Decide whether the editor (2–220 ms in steps of two) should offer every

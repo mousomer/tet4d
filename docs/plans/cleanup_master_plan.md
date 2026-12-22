@@ -4,7 +4,7 @@ Role: ledger
 Status: active
 Source of truth: this file for broad structural cleanup sequencing
 Supersedes: none
-Last updated: 2026-04-20
+Last updated: 2026-12-19
 
 ## Purpose
 
@@ -74,6 +74,38 @@ These are not active redesign programs, but they still need drift monitoring:
 - packaging/release authority discipline
 - readability drift in operational code
 - doc/manifest duplication returning after future batches
+
+## Remaining production cleanup
+
+**Status — planned.** Review the retained findings in the Python runtime, Godot scripts and native core. Preserve gameplay, scoring, replay, input, rendering, saved settings and public contracts. Exclude test cleanup, tooling, generated outputs and the upstream governance distribution.
+
+### Starting inventory
+
+The original scan at `9d7a552b` classified 813 production matches for retention or further review. Subsequent edits changed some locations. Reconcile these counts with the current working tree before changing code. A match can be intentional, already resolved or part of a larger issue.
+
+| Original group | Matches | Decision needed |
+| --- | ---: | --- |
+| Layout and geometry | 317 | Which measurements express the same layout rule? |
+| Visual tuning | 125 | Which effects have the same owner, units and response curve? |
+| Calculations, inline data and helpers | 344 | Which encode invariants, and which duplicate a maintained rule? |
+| Compatibility parameters and fallback data | 27 | Which callers or legacy inputs still require them? |
+
+Use the [authority map](../architecture/authority_map.md), [utility index](../architecture/utility_index.md) and [Godot style authority](../architecture/godot_visual_style_authority.md). Keep existing subsystem ownership. Record the revision and working diff, baseline results and each candidate's original location, current symbol, callers, decision, rationale and verification evidence. Track new findings separately.
+
+### Implementation sequence
+
+1. **Remove stale forwarding and dead work.** Trace direct, keyword, callback, reflective and external uses. Start with `panel_utils.py` (`subtitle`, `game_over`), `grid_mode_render.py` (`full_grid_cache_key`), `planner_nd_core.py` (`ndim`), `placement_features` (`board_pre`), `build_transport_policy` (`dimension`) and `controls_panel_values.py` (`state`). Check Godot keycap density, playback visibility, material color ID and outline mode. Preserve the cache key used to build primitives. Remove unused subtitle forwarding without introducing new banner text. Verify banner output, cache hits, planner choices, scoring, transport and Godot call signatures.
+2. **Consolidate duplicate behavior.** Compare 3D and 4D tutorial hotkeys and synchronization, setup draw callbacks, session recording, duration formatting and shell event timing. Keep closures that capture state or adapt a required signature. Remove private pass-throughs only when call order and side effects match. Check tutorial restart, skip and cooldown, frame redraws, single session recording and event boundaries.
+3. **Classify numeric literals.** Distinguish units, geometric identities and protocol limits from adjustable defaults. Document unclear units or bounds and reuse the owning policy for repeated values. Review projection tolerances, animation timing, particles and audio curves. Compare values below, at and above thresholds, including rounding and clamping. Check deterministic output with fixed seeds.
+4. **Review embedded data and fallbacks.** Trace menu options, input maps, geometry tables and runtime defaults to their owners. Remove duplicate catalogs only when order, identity and missing-value behavior agree. Retain independent recovery defaults where required. Verify valid, partial, missing and malformed inputs, including exact validation failures and saved-settings compatibility.
+5. **Consolidate rendering and layout rules.** Compare both viewport fits in `front4d_render.py` (14 and 24 pixel insets), the 3D and 4D outline alpha calculation (230 multiplier), and spacing in the leaderboard, bot options, launcher settings and keybinding menus. Check coordinate systems and rounding before sharing a calculation. Compare projected bounds, alpha values, screenshots and hit targets at narrow, standard and wide sizes. Retain distinct visual choices where equivalence is unproven.
+6. **Rescan and reconcile.** Repeat the original checks on the final tree. Reconcile every baseline row as fixed, already resolved, intentional, false positive or deferred with owner and reason. Report new matches separately. Inspect the refactoring for new wrappers, duplicate validation or extra configuration layers. Publish the remaining actionable list and evidence with the final diffstat.
+
+### Stage gates
+
+Before each stage, define the affected contract and capture its baseline. Add focused regression cases where coverage is missing. Keep independent expected constants in `test/configuration/`. Make each change independently reversible. Run affected tests and before-and-after comparisons after each stage. Stop on unexplained differences, correct them and rerun before proceeding. Record a checkpoint in the backlog and update affected design documentation.
+
+Follow [repository verification](../governance/VERIFICATION.md). Run `./scripts/verify.sh` on the final working tree and the applicable native and Godot gates for affected subsystems. Preserve validation, CI routing and governance thresholds. Close only when all confirmed issues are resolved or explicitly tracked as open, all required checks pass and any unverified visual coverage is stated. Line-count reduction alone is insufficient.
 
 ## Completion rule
 

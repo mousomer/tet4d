@@ -4,6 +4,13 @@ class_name CameraRig
 
 signal presented_orientation_changed
 
+# Keep ordinary orbit input below the pole, in radians.
+const ORBIT_PITCH_LIMIT := 1.2
+const MIN_ZOOM_DIVISOR := 0.001
+const AXIS_SHAFT_OFFSET := 0.35
+const AXIS_ARROW_OFFSET := 0.75
+const AXIS_LABEL_OFFSET := 1.02
+const FALLBACK_VIEWPORT_ASPECT := 16.0 / 9.0
 const PYTHON_DISPLAY_YAW_RAD := 0.5585053606381855  # 32 degrees.
 const PYTHON_DISPLAY_PITCH_RAD := -0.4537856055185257  # -26 degrees.
 const LIVE_3D_DISPLAY_YAW_RAD := 0.5585053606381855  # 32 degrees.
@@ -266,7 +273,7 @@ func clear_presentation_state() -> void:
 func orbit(delta: Vector2) -> void:
 	var orbit_delta := camera_orbit_delta(delta, orbit_sensitivity, _sensitivity_factor, _invert_y)
 	_target_yaw += orbit_delta.x
-	_target_pitch = clampf(_target_pitch + orbit_delta.y, -1.2, 1.2)
+	_target_pitch = clampf(_target_pitch + orbit_delta.y, -ORBIT_PITCH_LIMIT, ORBIT_PITCH_LIMIT)
 	_mark_manual_view("manual")
 
 
@@ -317,7 +324,7 @@ func nudge_yaw(delta_radians: float) -> void:
 
 func nudge_pitch(delta_radians: float) -> void:
 	var vertical_direction := -1.0 if _invert_y else 1.0
-	_target_pitch = clampf(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction, -1.2, 1.2)
+	_target_pitch = clampf(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction, -ORBIT_PITCH_LIMIT, ORBIT_PITCH_LIMIT)
 	_current_pitch = _target_pitch
 	_mark_manual_view("manual")
 	_update_camera()
@@ -464,14 +471,14 @@ func zoom(step: float) -> void:
 	var multiplier: float = pow(zoom_sensitivity, step)
 	if _camera != null and _camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
 		var orthographic_multiplier: float = clampf(
-			_camera.size * multiplier / maxf(_base_orthographic_size, 0.001),
-			MIN_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, 0.001),
-			MAX_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, 0.001)
+			_camera.size * multiplier / maxf(_base_orthographic_size, MIN_ZOOM_DIVISOR),
+			MIN_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, MIN_ZOOM_DIVISOR),
+			MAX_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, MIN_ZOOM_DIVISOR)
 		)
 		_zoom_multiplier = orthographic_multiplier
 		_camera.size = clampf(_base_orthographic_size * _zoom_multiplier, MIN_ORTHOGRAPHIC_SIZE, MAX_ORTHOGRAPHIC_SIZE)
 	else:
-		_zoom_multiplier = clampf(_zoom_multiplier * multiplier, min_distance / maxf(_base_distance, 0.001), max_distance / maxf(_base_distance, 0.001))
+		_zoom_multiplier = clampf(_zoom_multiplier * multiplier, min_distance / maxf(_base_distance, MIN_ZOOM_DIVISOR), max_distance / maxf(_base_distance, MIN_ZOOM_DIVISOR))
 		_target_distance = clampf(_base_distance * _zoom_multiplier, min_distance, max_distance)
 	_mark_manual_view("manual")
 
@@ -690,7 +697,7 @@ func _add_gizmo_axis(slot: String, label_text: String, direction: Vector3, color
 	shaft_mesh.height = 0.58
 	shaft.mesh = shaft_mesh
 	shaft.material_override = material
-	shaft.position = direction * 0.35
+	shaft.position = direction * AXIS_SHAFT_OFFSET
 	shaft.quaternion = _axis_quaternion(direction)
 	_orientation_gizmo.add_child(shaft)
 
@@ -702,7 +709,7 @@ func _add_gizmo_axis(slot: String, label_text: String, direction: Vector3, color
 	arrow_mesh.height = 0.22
 	arrow.mesh = arrow_mesh
 	arrow.material_override = material
-	arrow.position = direction * 0.75
+	arrow.position = direction * AXIS_ARROW_OFFSET
 	arrow.quaternion = _axis_quaternion(direction)
 	_orientation_gizmo.add_child(arrow)
 
@@ -715,7 +722,7 @@ func _add_gizmo_axis(slot: String, label_text: String, direction: Vector3, color
 	label.outline_modulate = Color("10151b")
 	label.outline_size = 8
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position = direction * 1.02
+	label.position = direction * AXIS_LABEL_OFFSET
 	_orientation_gizmo.add_child(label)
 
 
@@ -791,19 +798,19 @@ func _update_gizmo_axis(slot: String, label_text: String, direction: Vector3) ->
 		return
 	var color := ReplayVisuals.axis_color(label_text)
 	if shaft != null:
-		shaft.position = direction * 0.35
+		shaft.position = direction * AXIS_SHAFT_OFFSET
 		shaft.quaternion = _axis_quaternion(direction)
 		shaft.material_override = _gizmo_material(color)
 		shaft.set_meta("signed_axis", label_text)
 	if arrow != null:
-		arrow.position = direction * 0.75
+		arrow.position = direction * AXIS_ARROW_OFFSET
 		arrow.quaternion = _axis_quaternion(direction)
 		arrow.material_override = _gizmo_material(color)
 		arrow.set_meta("signed_axis", label_text)
 	if label != null:
 		label.text = label_text
 		label.modulate = color
-		label.position = direction * 1.02
+		label.position = direction * AXIS_LABEL_OFFSET
 		label.set_meta("signed_axis", label_text)
 	_orientation_axis_snapshot[slot.to_lower()] = {
 		"signed_axis": label_text,
@@ -947,8 +954,8 @@ static func _fit_camera_basis(yaw: float, pitch: float, roll: float) -> Basis:
 func _viewport_aspect() -> float:
 	var viewport := _camera.get_viewport()
 	if viewport == null:
-		return 16.0 / 9.0
+		return FALLBACK_VIEWPORT_ASPECT
 	var rect := viewport.get_visible_rect()
 	if rect.size.y <= 0.0:
-		return 16.0 / 9.0
+		return FALLBACK_VIEWPORT_ASPECT
 	return maxf(rect.size.x / rect.size.y, 0.1)

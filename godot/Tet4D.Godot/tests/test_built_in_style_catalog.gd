@@ -30,7 +30,7 @@ func run() -> Array:
 	failures.append_array(_test_catalog_structure(registry))
 	failures.append_array(_test_catalog_read_only(registry))
 	failures.append_array(_test_catalog_rejection(registry))
-	failures.append_array(_test_animated_background_component(registry))
+	failures.append_array(_test_animated_background_component())
 	failures.append_array(await _test_designer_integration(registry))
 	failures.append_array(await _test_live_integration(registry))
 	_cleanup_all()
@@ -274,7 +274,7 @@ func _test_catalog_rejection(registry) -> Array:
 	return failures
 
 
-func _test_animated_background_component(registry) -> Array:
+func _test_animated_background_component() -> Array:
 	var failures: Array = []
 	var shader_source := FileAccess.get_file_as_string("res://assets/shaders/animated_background.gdshader")
 	var shader_code := _without_comments(shader_source)

@@ -25,6 +25,7 @@ from tet4d.ui.pygame.runtime_ui.app_runtime import (
 )
 from tet4d.ui.pygame.runtime_ui.audio import AudioSettings, play_sfx
 from tet4d.ui.pygame.ui_utils import (
+    MENU_FLASH_FRAMES,
     SliderRowLayout,
     compute_slider_row_layout,
     compute_vertical_scroll_metrics,
@@ -39,6 +40,7 @@ from tet4d.ui.pygame.ui_utils import (
     draw_wrapped_label_value_lines,
     ensure_scroll_offset_visible,
     format_menu_title,
+    menu_flash_strength,
     standard_menu_panel_rect,
     wrap_text_lines,
     wrapped_label_value_layout,
@@ -192,8 +194,10 @@ def _slider_fraction_for_row(
     if row_key == "audio_sfx":
         return float(state.audio_settings.sfx_volume)
     if row_key == "display_overlay_transparency":
+        # The slider reaches full travel at 90% transparency.
         return float(state.overlay_transparency) / 0.9
     if row_key == "lines_per_level":
+        # The display spans 1–30 lines. Larger valid settings keep the slider full.
         return min(1.0, max(0.0, (int(state.lines_per_level) - 1) / 29.0))
 
     return _explosion_slider_fraction(state, row_key)
@@ -757,7 +761,7 @@ def _draw_unified_settings_menu(
             item=item,
             layout=row["layout"],
             selected=(idx in selectable and selectable[state.selected] == idx),
-            flash_strength=max(0.0, min(1.0, state.flash_frames / 12.0)),
+            flash_strength=menu_flash_strength(state.flash_frames),
             state=state,
         )
     screen.set_clip(previous_clip)
@@ -808,7 +812,7 @@ def _handle_special_action(
         _mark_unified_dirty(state)
         state.pending_reset_confirm = False
         state.flash_row_key = action_id
-        state.flash_frames = 12
+        state.flash_frames = MENU_FLASH_FRAMES
         _set_unified_status(state, "Applied display mode")
         play_sfx("menu_confirm")
         return screen
@@ -915,7 +919,6 @@ def _handle_unified_exit_navigation_key(
     screen: pygame.Surface,
     state: _UnifiedSettingsState,
     *,
-    key: int,
     nav_key: int,
 ) -> pygame.Surface | None:
     if nav_key == pygame.K_BACKSPACE:
@@ -950,7 +953,6 @@ def _handle_unified_navigation_key(
     exit_screen = _handle_unified_exit_navigation_key(
         screen,
         state,
-        key=key,
         nav_key=nav_key,
     )
     if exit_screen is not None:

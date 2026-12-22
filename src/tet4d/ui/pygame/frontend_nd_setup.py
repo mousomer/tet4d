@@ -57,6 +57,9 @@ from tet4d.ui.pygame.ui_utils import (
     draw_wrapped_label_value_lines,
     fit_text,
     format_menu_title,
+    menu_flash_color,
+    menu_flash_strength,
+    menu_row_height,
     menu_slider_row_min_total_width,
     standard_menu_panel_rect,
     wrapped_label_value_layout,
@@ -189,28 +192,6 @@ def _menu_value_text(field: FieldSpec, value: object) -> str:
     return str(value)
 
 
-def _setup_row_height(
-    font: pygame.font.Font,
-    *,
-    field: FieldSpec,
-    value_text: str,
-    total_width: int,
-) -> int:
-    if field.uses_slider():
-        return compute_slider_row_layout(
-            font,
-            label=field.label,
-            value=value_text,
-            total_width=total_width,
-        ).row_height
-    return wrapped_label_value_layout(
-        font,
-        label=field.label,
-        value=value_text,
-        total_width=total_width,
-    )[2]
-
-
 def _draw_setup_menu_row(
     screen: pygame.Surface,
     *,
@@ -275,7 +256,7 @@ def _draw_setup_menu_row(
             flash_surf = pygame.Surface(highlight_rect.size, pygame.SRCALPHA)
             pygame.draw.rect(
                 flash_surf,
-                (112, 236, 255, min(120, 42 + (flash_frames * 6))),
+                menu_flash_color(flash_frames),
                 flash_surf.get_rect(),
                 border_radius=10,
             )
@@ -312,7 +293,7 @@ def _draw_setup_menu_row(
                     ),
                 ),
             ),
-            flash_strength=max(0.0, min(1.0, flash_frames / 12.0)) if selected else 0.0,
+            flash_strength=menu_flash_strength(flash_frames) if selected else 0.0,
         )
     return row_height
 
@@ -357,7 +338,7 @@ def draw_menu(
     panel_top = title_y + title_surf.get_height() + 18
     panel_max_h = max(140, height - panel_top - (bottom_lines * hint_line_h) - 10)
     slider_row_heights = [
-        _setup_row_height(
+        menu_row_height(
             fonts.menu_font,
             field=setup_field,
             value_text=_menu_value_text(

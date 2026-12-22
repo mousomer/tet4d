@@ -18,7 +18,6 @@ from tet4d.ui.pygame.endgame_animation import (
     EndgameAnimationState,
     board_shell_residue_alpha,
     rotate_point,
-    rupture_flash_alpha,
     transform_grid_break_mark,
     transform_shell_artifact,
     transform_shell_geometry,
@@ -28,6 +27,11 @@ from tet4d.ui.pygame.render.active_piece_projection_guides import (
     build_boundary_projection_segments_2d,
     draw_boundary_projection_segments_2d,
     projection_guide_enabled,
+)
+from tet4d.ui.pygame.render.endgame_effects import (
+    draw_grid_break,
+    draw_rupture_flash,
+    draw_shell_fragment,
 )
 from tet4d.ui.pygame.render.font_profiles import (
     GfxFonts,
@@ -46,6 +50,9 @@ from tet4d.ui.pygame.ui_utils import (
     draw_wrapped_label_value_lines,
     fit_text,
     format_menu_title,
+    menu_flash_color,
+    menu_flash_strength,
+    menu_row_height,
     menu_slider_row_min_total_width,
     standard_menu_panel_rect,
     wrapped_label_value_layout,
@@ -235,28 +242,6 @@ def _draw_menu_header(
     return hint_y
 
 
-def _menu_row_height(
-    font: pygame.font.Font,
-    *,
-    field: FieldSpec,
-    value_text: str,
-    total_width: int,
-) -> int:
-    if field.uses_slider():
-        return compute_slider_row_layout(
-            font,
-            label=field.label,
-            value=value_text,
-            total_width=total_width,
-        ).row_height
-    return wrapped_label_value_layout(
-        font,
-        label=field.label,
-        value=value_text,
-        total_width=total_width,
-    )[2]
-
-
 def _draw_menu_setting_row(
     screen: pygame.Surface,
     *,
@@ -322,7 +307,7 @@ def _draw_menu_setting_row(
             flash_surf = pygame.Surface(highlight_rect.size, pygame.SRCALPHA)
             pygame.draw.rect(
                 flash_surf,
-                (112, 236, 255, min(120, 42 + (flash_frames * 6))),
+                menu_flash_color(flash_frames),
                 flash_surf.get_rect(),
                 border_radius=10,
             )
@@ -361,9 +346,7 @@ def _draw_menu_setting_row(
                     ),
                 ),
             ),
-            flash_strength=max(0.0, min(1.0, flash_frames / 12.0))
-            if is_selected
-            else 0.0,
+            flash_strength=menu_flash_strength(flash_frames) if is_selected else 0.0,
         )
     return row_height
 
@@ -396,7 +379,7 @@ def _draw_menu_settings_panel(
             for field in menu_fields
         ]
         row_heights = [
-            _menu_row_height(
+            menu_row_height(
                 fonts.menu_font,
                 field=field,
                 value_text=(
@@ -1327,23 +1310,13 @@ def _draw_endgame_grid_break_marks_2d(
             ((tail[0], tail[1], 0.0), (head[0], head[1], 0.0)),
         )
         color = color_for_cell(int(mark.color_id))
-        base_width = max(
-            1,
-            round(float(endgame_animation.tuning.grid_break_line_width)),
-        )
-        pygame.draw.line(
+        draw_grid_break(
             overlay,
-            (0, 0, 0, max(0, min(210, round(210 * alpha)))),
             line_points[0],
             line_points[1],
-            base_width,
-        )
-        pygame.draw.line(
-            overlay,
-            (*color, max(0, min(255, round(250 * alpha)))),
-            line_points[0],
-            line_points[1],
-            1,
+            color,
+            alpha,
+            endgame_animation.tuning.grid_break_line_width,
         )
 
 
@@ -1379,25 +1352,6 @@ def _draw_endgame_board_shell_residue_2d(
         pygame.draw.line(overlay, color, screen_points[0], screen_points[1], 1)
 
 
-def _draw_endgame_rupture_flash_2d(
-    overlay: pygame.Surface,
-    *,
-    board_rect: pygame.Rect,
-    endgame_animation: EndgameAnimationState,
-) -> None:
-    flash_alpha = rupture_flash_alpha(
-        elapsed_ms=float(endgame_animation.elapsed_ms),
-        tuning=endgame_animation.tuning,
-    )
-    if flash_alpha <= 0.0:
-        return
-    pygame.draw.rect(
-        overlay,
-        (190, 225, 255, max(0, min(255, round(255 * flash_alpha)))),
-        board_rect,
-    )
-
-
 def _draw_endgame_shell_fragments_2d(
     overlay: pygame.Surface,
     *,
@@ -1424,12 +1378,8 @@ def _draw_endgame_shell_fragments_2d(
                 (transformed[1][0], transformed[1][1], 0.0),
             ),
         )
-        pygame.draw.line(
-            overlay,
-            (*GRID_COLOR, max(0, min(255, round(245 * alpha)))),
-            screen_points[0],
-            screen_points[1],
-            line_width,
+        draw_shell_fragment(
+            overlay, screen_points[0], screen_points[1], GRID_COLOR, alpha, line_width
         )
 
 
@@ -1443,11 +1393,7 @@ def _draw_endgame_board_2d(
     pygame.draw.rect(surface, (20, 20, 50), board_rect)
     overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
 
-    _draw_endgame_rupture_flash_2d(
-        overlay,
-        board_rect=board_rect,
-        endgame_animation=endgame_animation,
-    )
+    draw_rupture_flash(overlay, board_rect, endgame_animation, radius=0)
     _draw_endgame_board_shell_residue_2d(
         overlay,
         board_offset=board_offset,

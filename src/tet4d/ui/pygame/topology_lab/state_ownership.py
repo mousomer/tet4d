@@ -18,25 +18,13 @@ from .scene_state_canonical import (
     current_selected_boundary_index,
     current_selected_glue_id,
 )
-from .scene_state_probe import current_highlighted_glue_id
+from .scene_state_probe import _normalize_probe_coord_value, current_highlighted_glue_id
 
 _UNSET = object()
 
 
 def _identity_frame(dimension: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
     return tuple(range(dimension)), tuple(1 for _ in range(dimension))
-
-
-def _normalize_coord(
-    dimension: int,
-    coord: tuple[int, ...] | None,
-) -> tuple[int, ...] | None:
-    if coord is None:
-        return None
-    normalized = tuple(int(value) for value in coord)
-    if len(normalized) != dimension:
-        return None
-    return normalized
 
 
 def _coord_in_bounds(
@@ -51,12 +39,12 @@ def _sandbox_visible_cells(state: TopologyLabState) -> tuple[tuple[int, ...], ..
     sandbox = state.sandbox
     if sandbox is None or sandbox.origin is None or sandbox.local_blocks is None:
         return ()
-    origin = _normalize_coord(state.dimension, sandbox.origin)
+    origin = _normalize_probe_coord_value(state.dimension, sandbox.origin)
     if origin is None or not _coord_in_bounds(origin, dims):
         return ()
     cells: list[tuple[int, ...]] = []
     for block in sandbox.local_blocks:
-        normalized_block = _normalize_coord(state.dimension, block)
+        normalized_block = _normalize_probe_coord_value(state.dimension, block)
         if normalized_block is None:
             continue
         cell = tuple(
@@ -74,7 +62,7 @@ def _normalize_path(
 ) -> list[tuple[int, ...]]:
     normalized: list[tuple[int, ...]] = []
     for entry in path or ():
-        coord = _normalize_coord(dimension, entry)
+        coord = _normalize_probe_coord_value(dimension, entry)
         if coord is not None and _coord_in_bounds(coord, dims):
             normalized.append(coord)
     return normalized
@@ -111,7 +99,7 @@ def _default_focus_coord(state: TopologyLabState) -> tuple[int, ...]:
     if sandbox_cells:
         return sandbox_cells[0]
     if state.sandbox is not None and state.sandbox.origin is not None:
-        origin = _normalize_coord(state.dimension, state.sandbox.origin)
+        origin = _normalize_probe_coord_value(state.dimension, state.sandbox.origin)
         if origin is not None and _coord_in_bounds(origin, dims):
             return origin
     return tuple(max(0, size // 2) for size in dims)
@@ -230,7 +218,7 @@ def ownership_snapshot(state: TopologyLabState) -> TopologyLabOwnershipSnapshot:
 def current_sandbox_focus_coord(state: TopologyLabState) -> tuple[int, ...]:
     dims = playground_dims_for_state(state)
     sandbox_cells = _sandbox_visible_cells(state)
-    current = _normalize_coord(
+    current = _normalize_probe_coord_value(
         state.dimension,
         getattr(state, "sandbox_focus_coord", None),
     )
@@ -284,7 +272,7 @@ def replace_sandbox_focus_state(
     frame_signs: tuple[int, ...] | object = _UNSET,
 ) -> None:
     dims = playground_dims_for_state(state)
-    normalized_coord = _normalize_coord(state.dimension, coord)
+    normalized_coord = _normalize_probe_coord_value(state.dimension, coord)
     if normalized_coord is not None and not _coord_in_bounds(normalized_coord, dims):
         normalized_coord = _default_focus_coord(state)
     current_permutation, current_signs = current_sandbox_focus_frame(state)
@@ -316,7 +304,7 @@ def select_sandbox_projection_coord(
     coord: tuple[int, ...],
 ) -> tuple[int, ...] | None:
     dims = playground_dims_for_state(state)
-    normalized = _normalize_coord(state.dimension, coord)
+    normalized = _normalize_probe_coord_value(state.dimension, coord)
     if normalized is None or not _coord_in_bounds(normalized, dims):
         return None
     identity_permutation, identity_signs = _identity_frame(state.dimension)

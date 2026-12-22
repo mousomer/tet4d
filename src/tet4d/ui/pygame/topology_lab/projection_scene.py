@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import combinations
@@ -25,6 +26,8 @@ from .common import (
     boundary_fill_color,
 )
 from .scene2d import (
+    PROBE_TRAIL_POINTS,
+    _trail_sample_style,
     draw_probe_center_glyph,
     draw_probe_neighbor_glyphs,
     draw_probe_path_glyphs,
@@ -229,16 +232,13 @@ def _draw_probe_path(
     board_rect: pygame.Rect,
     cell_size: int,
     axes: tuple[int, int],
-    dimension: int,
-    selected_coord: tuple[int, ...],
     probe_path: Iterable[Sequence[int]] | None,
-    slab_radius: int,
 ) -> None:
-    points: list[tuple[int, int]] = []
+    points: deque[tuple[int, int]] = deque(maxlen=PROBE_TRAIL_POINTS)
     for coord in probe_path or ():
         rect = _cell_rect(board_rect, cell_size, _pair_coord(coord, axes))
         points.append(rect.center)
-    draw_probe_path_glyphs(surface, centers=points[-10:], cell_size=cell_size)
+    draw_probe_path_glyphs(surface, centers=list(points), cell_size=cell_size)
 
 
 def _draw_neighbor_markers(
@@ -267,10 +267,8 @@ def _draw_sandbox_cells(
     cell_size: int,
     axes: tuple[int, int],
     dimension: int,
-    selected_coord: tuple[int, ...],
     sandbox_cells: tuple[tuple[int, ...], ...] | None,
     sandbox_valid: bool | None,
-    slab_radius: int,
 ) -> None:
     if not sandbox_cells:
         return
@@ -331,16 +329,6 @@ def _draw_explosion_particles(
         pygame.draw.rect(surface, glow, rect.inflate(4, 4), border_radius=4)
         pygame.draw.rect(surface, color, rect, border_radius=3)
         pygame.draw.rect(surface, (248, 250, 255), rect, 1, border_radius=3)
-
-
-def _trail_sample_style(
-    *,
-    sample_elapsed_ms: float,
-    current_elapsed_ms: float,
-) -> tuple[float, float]:
-    age_ratio = max(0.0, min(1.0, (current_elapsed_ms - sample_elapsed_ms) / 620.0))
-    strength = 1.0 - age_ratio
-    return 0.12 + (0.76 * strength), 0.22 + (0.88 * strength)
 
 
 def _draw_explosion_traces(
@@ -809,10 +797,7 @@ def _draw_projection_panel(
         board_rect=board_rect,
         cell_size=cell_size,
         axes=panel.axes,
-        dimension=dimension,
-        selected_coord=selected_coord,
         probe_path=probe_path,
-        slab_radius=slab_radius,
     )
     _draw_neighbor_markers(
         surface,
@@ -827,10 +812,8 @@ def _draw_projection_panel(
         cell_size=cell_size,
         axes=panel.axes,
         dimension=dimension,
-        selected_coord=selected_coord,
         sandbox_cells=sandbox_cells,
         sandbox_valid=sandbox_valid,
-        slab_radius=slab_radius,
     )
     if explosion_trace_enabled:
         _draw_explosion_traces(

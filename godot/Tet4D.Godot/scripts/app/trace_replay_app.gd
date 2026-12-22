@@ -4,6 +4,8 @@ class_name TraceReplayApp
 
 signal live_feedback_events(events: Array)
 
+# Ignore transient undersized board areas while the HUD is laying out.
+const MIN_BOARD_VIEWPORT := Vector2(240.0, 120.0)
 const LiveFeedbackRouterScript = preload("res://scripts/presentation/feedback/live_feedback_router.gd")
 var _live_feedback_router = LiveFeedbackRouterScript.new()
 const CompletionGeometry = preload("res://scripts/presentation/feedback/live_completion_geometry.gd")
@@ -1157,7 +1159,7 @@ func _refresh_render() -> void:
 # a 2D/3D aspect change that makes width the limiting axis leaves the camera
 # solving for the previous aspect, which clips the board.
 func _on_game_viewport_geometry_changed(viewport_size: Vector2) -> void:
-	if viewport_size.x < 240.0 or viewport_size.y < 120.0:
+	if viewport_size.x < MIN_BOARD_VIEWPORT.x or viewport_size.y < MIN_BOARD_VIEWPORT.y:
 		return
 	_route_layout_viewport_size(viewport_size)
 	if _mode not in [MODE_LIVE_2D, MODE_LIVE_3D, MODE_LIVE_4D] or _current_snapshot.is_empty():
@@ -1170,7 +1172,7 @@ func _on_game_viewport_geometry_changed(viewport_size: Vector2) -> void:
 
 
 func _route_layout_viewport_size(viewport_size: Vector2) -> bool:
-	if viewport_size.x < 240.0 or viewport_size.y < 120.0 or _renderer == null:
+	if viewport_size.x < MIN_BOARD_VIEWPORT.x or viewport_size.y < MIN_BOARD_VIEWPORT.y or _renderer == null:
 		return false
 	if viewport_size.is_equal_approx(_last_layout_viewport_size):
 		return false
@@ -1239,7 +1241,7 @@ func _fit_view() -> void:
 		_pending_fit_view = true
 		return
 	var viewport_size := _hud.board_viewport_size() if _hud != null else Vector2.ZERO
-	if viewport_size.x < 240.0 or viewport_size.y < 120.0:
+	if viewport_size.x < MIN_BOARD_VIEWPORT.x or viewport_size.y < MIN_BOARD_VIEWPORT.y:
 		_pending_fit_view = true
 		return
 	if _route_layout_viewport_size(viewport_size) and _mode == MODE_LIVE_4D:

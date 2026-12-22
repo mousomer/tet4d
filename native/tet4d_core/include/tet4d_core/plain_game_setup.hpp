@@ -11,6 +11,7 @@
 namespace tet4d::core {
 
 inline constexpr int PLAIN_SETUP_SCHEMA_VERSION = 2;
+inline constexpr int PLAIN_SETUP_DEFAULT_SEED = 1337;
 inline constexpr int PLAIN_SETUP_SEED_MIN = 0;
 inline constexpr int PLAIN_SETUP_SEED_MAX = 999999999;
 inline constexpr int PLAIN_SETUP_SPEED_MIN = 1;
@@ -25,8 +26,8 @@ struct PlainGameSetup {
     std::vector<int> board_shape;
     std::string piece_set_id;
     std::string random_mode = RANDOM_MODE_FIXED_SEED;
-    std::optional<int> configured_seed = 1337;
-    int effective_seed = 1337;
+    std::optional<int> configured_seed = PLAIN_SETUP_DEFAULT_SEED;
+    int effective_seed = PLAIN_SETUP_DEFAULT_SEED;
     int initial_speed_level = 1;
     bool shuffle_bag = true;
 };

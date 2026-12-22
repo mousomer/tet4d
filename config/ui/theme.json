@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "endgame": {"rupture_flash": [190, 225, 255]},
   "button": {
     "bg":     [38, 44, 70],
     "active": [86, 98, 146],

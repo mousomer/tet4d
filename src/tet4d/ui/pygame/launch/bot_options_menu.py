@@ -366,7 +366,7 @@ def _handle_bot_menu_confirm(loop: _BotMenuState) -> None:
         loop.running = False
 
 
-def _handle_bot_menu_exit_key(loop: _BotMenuState, *, key: int, nav_key: int) -> bool:
+def _handle_bot_menu_exit_key(loop: _BotMenuState, *, nav_key: int) -> bool:
     if nav_key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
         loop.running = False
         return True
@@ -381,7 +381,7 @@ def _handle_bot_menu_key(loop: _BotMenuState, key: int) -> None:
     if not reset_trigger:
         loop.pending_reset_confirm = False
 
-    if _handle_bot_menu_exit_key(loop, key=key, nav_key=nav_key):
+    if _handle_bot_menu_exit_key(loop, nav_key=nav_key):
         return
     if nav_key == pygame.K_UP:
         loop.selected = (loop.selected - 1) % len(_BOT_MENU_ROWS)

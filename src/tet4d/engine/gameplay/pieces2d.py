@@ -4,7 +4,11 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from tet4d.engine.gameplay.pieces_shared import scaled_span
+from tet4d.engine.gameplay.pieces_shared import (
+    ATTEMPTS_PER_CELL_2D,
+    ATTEMPTS_PER_SHAPE_2D,
+    scaled_span,
+)
 
 from ..core.piece_transform import (
     normalize_blocks_2d,
@@ -86,7 +90,7 @@ def _random_connected_blocks_2d(
         raise ValueError("cell_count must be >= 1")
     cells = {(0, 0)}
     attempts = 0
-    max_attempts = cell_count * 80
+    max_attempts = cell_count * ATTEMPTS_PER_CELL_2D
     while len(cells) < cell_count and attempts < max_attempts:
         base = rng.choice(tuple(cells))
         candidate = rng.choice(_neighbors_2d(base))
@@ -114,7 +118,7 @@ def get_random_pieces_2d(
     seen: set[tuple[RelCoord2D, ...]] = set()
     pieces: list[PieceShape2D] = []
     attempts = 0
-    max_attempts = bag_size * 120
+    max_attempts = bag_size * ATTEMPTS_PER_SHAPE_2D
     while len(pieces) < bag_size and attempts < max_attempts:
         blocks = _random_connected_blocks_2d(cell_count, rng)
         attempts += 1

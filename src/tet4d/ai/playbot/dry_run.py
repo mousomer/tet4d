@@ -17,7 +17,10 @@ from tet4d.engine.gameplay.challenge_mode import (
 from tet4d.engine.gameplay.game2d import GameConfig, GameState
 from tet4d.engine.gameplay.game_nd import GameConfigND, GameStateND
 from tet4d.engine.gameplay.pieces_nd import PIECE_SET_4D_DEBUG
-from tet4d.engine.runtime.runtime_config import playbot_dry_run_defaults
+from tet4d.engine.runtime.runtime_config import (
+    playbot_dry_run_defaults,
+    playbot_dry_run_fallback_budget,
+)
 
 DEFAULT_DRY_RUN_PIECES, DEFAULT_DRY_RUN_SEED = playbot_dry_run_defaults()
 
@@ -224,7 +227,7 @@ def run_dry_run_nd(
         max_pieces=max_pieces,
         seed=seed,
         planner_profile=BotPlannerProfile.DEEP,
-        budget=max(128, budget * 2),
+        budget=playbot_dry_run_fallback_budget(budget),
         algorithm=BotPlannerAlgorithm.GREEDY_LAYER,
     )
     if fallback.passed:

@@ -23,7 +23,7 @@ func run() -> Array:
 	_textures(config)
 	_policy(config)
 	_persistence()
-	await _app(config)
+	await _app()
 	print("AV2 audio assertions: ", _checks)
 	return _failures
 
@@ -182,7 +182,7 @@ func _persistence() -> void:
 	_check(styled.value("audio.mute") and styled.value("audio.master_volume") == 0.35, "style import preserves preferences")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
-func _app(config: Dictionary) -> void:
+func _app() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var root = load("res://scenes/game_bootstrap.tscn").instantiate()
 	tree.root.add_child(root)

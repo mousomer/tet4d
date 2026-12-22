@@ -206,10 +206,6 @@ def _render_numbered_rows(rows: Iterable[tuple[str, str]]) -> str:
     )
 
 
-def _render_bullet_rows(rows: Iterable[str]) -> str:
-    return "\n".join(f"- `{row}`" for row in rows)
-
-
 def _string_tuple(value: object, *, default: tuple[str, ...]) -> tuple[str, ...]:
     if not isinstance(value, list):
         return default

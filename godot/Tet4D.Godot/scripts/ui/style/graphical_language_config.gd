@@ -12,6 +12,32 @@ const FACE_KEYS := ["base", "top", "front", "right", "left", "back", "bottom"]
 # A gradient needs a start and an end stop.
 const MIN_GRADIENT_STOPS := 2
 const REQUIRED_NUMBERS := [
+	"replay_visuals.diagnostic_boost",
+	"replay_visuals.muted_boost_factor",
+	"replay_visuals.locked_darkening",
+	"replay_visuals.locked_role_blend",
+	"replay_visuals.emission.active_cell",
+	"replay_visuals.emission.locked_cell",
+	"replay_visuals.emission.particle",
+	"replay_visuals.emission.particle_escaped",
+	"replay_visuals.emission.particle_core",
+	"replay_visuals.emission.particle_core_escaped",
+	"replay_visuals.emission.probe_before",
+	"replay_visuals.emission.probe_after",
+	"replay_visuals.emission.event_marker",
+	"replay_visuals.emission.board_outline",
+	"replay_visuals.emission.w_slice_outline",
+	"replay_visuals.emission.board_frame_active",
+	"replay_visuals.emission.live_cell_active_border",
+	"replay_visuals.emission.live_cell_locked_border",
+	"replay_visuals.emission.live_3d_active",
+	"replay_visuals.emission.live_3d_outline",
+	"replay_visuals.emission.live_3d_active_outline",
+	"replay_visuals.emission.live_3d_locked_outline",
+	"replay_visuals.emission.live_3d_face_highlight",
+	"replay_visuals.emission.live_3d_origin_marker",
+	"replay_visuals.emission.live_board_grid",
+	"replay_visuals.emission.default",
 	"cockpit.brightness.helper",
 	"cockpit.brightness.preview",
 	"cockpit.brightness.chrome",
@@ -96,6 +122,15 @@ const REQUIRED_NUMBER_LISTS := [
 ]
 
 static var _data = null
+
+
+static func replay_emission(role: String, diagnostic: bool) -> float:
+	var replay: Dictionary = _config().get("replay_visuals", {})
+	var levels: Dictionary = replay.get("emission", {})
+	var boost := float(replay.get("diagnostic_boost", NAN)) if diagnostic else 0.0
+	if role == "live_3d_locked" or role == "live_board_fill":
+		return boost * float(replay.get("muted_boost_factor", NAN))
+	return float(levels.get(role, levels.get("default", NAN))) + boost
 
 
 static func number(path: String) -> float:

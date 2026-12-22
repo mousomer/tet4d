@@ -15,7 +15,12 @@ from ..core.piece_transform import (
 )
 from ..runtime.project_config import project_root_path
 from .pieces2d import get_standard_tetrominoes
-from .pieces_shared import scaled_span
+from .pieces_shared import (
+    ATTEMPTS_MINIMUM_ND,
+    ATTEMPTS_PER_CELL_ND,
+    ATTEMPTS_PER_SHAPE_ND,
+    scaled_span,
+)
 
 RelCoordND = Coord
 _PIECE_CONFIG_PATH = project_root_path() / "config" / "gameplay" / "piece_sets_nd.json"
@@ -233,7 +238,7 @@ def _random_connected_blocks_nd(
 
     cells: set[RelCoordND] = {tuple(0 for _ in range(ndim))}
     attempts = 0
-    max_attempts = max(50, cell_count * 120)
+    max_attempts = max(ATTEMPTS_MINIMUM_ND, cell_count * ATTEMPTS_PER_CELL_ND)
     while len(cells) < cell_count and attempts < max_attempts:
         base = rng.choice(tuple(cells))
         candidate = rng.choice(_axis_neighbors_nd(base))
@@ -264,7 +269,7 @@ def _random_piece_bag_nd(
     seen: set[tuple[RelCoordND, ...]] = set()
     shapes: list[PieceShapeND] = []
     attempts = 0
-    max_attempts = bag_size * 160
+    max_attempts = bag_size * ATTEMPTS_PER_SHAPE_ND
     while len(shapes) < bag_size and attempts < max_attempts:
         blocks = _random_connected_blocks_nd(ndim, cell_count, rng)
         attempts += 1
