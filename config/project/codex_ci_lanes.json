@@ -203,6 +203,17 @@
         ]
       },
       {
+        "id": "documentation_json_records",
+        "patterns": [
+          "docs/*.json",
+          "docs/**/*.json"
+        ],
+        "requirements": [
+          "documentation",
+          "python"
+        ]
+      },
+      {
         "id": "agent_skills",
         "patterns": [
           "tools/agent-skills/**",

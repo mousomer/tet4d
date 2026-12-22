@@ -396,6 +396,46 @@ def test_agent_skill_kits_and_board_stay_documentation_only() -> None:
     assert result.requires_full_repository_gate is False
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/plan_file_set_manifest.json",
+        "docs/plans/post_010_delivery_manifest.json",
+        "docs/experiments/governance_repair_acceptance_2026_10.json",
+        "docs/design/evidence/av0/manifest.json",
+    ],
+)
+def test_docs_json_records_select_only_documentation_and_python_lanes(
+    path: str,
+) -> None:
+    from tools.governance.select_codex_ci_lanes import load_lane_config, select_lanes
+
+    # Unit tests read some of these records, so Markdown's lane is not enough.
+    resolution = classify_paths([path, "docs/BACKLOG.md"], config=_repository_config())
+    selected = select_lanes(
+        resolution.to_dict(),
+        config=load_lane_config(json.loads(DEFAULT_LANE_CONFIG_PATH.read_text())),
+    )
+
+    assert resolution.unmatched_paths == ()
+    assert resolution.requires_full_repository_gate is False
+    assert set(selected.selected_lanes) == {
+        "baseline",
+        "documentation_governance",
+        "python",
+    }
+
+
+@pytest.mark.parametrize(
+    "path", ["docs/plans/unrouted_binary.dat", "unrouted_record.json"]
+)
+def test_docs_json_rule_does_not_widen_to_other_paths(path: str) -> None:
+    result = classify_paths([path], config=_repository_config())
+
+    assert result.unmatched_paths == (path,)
+    assert result.requires_full_repository_gate is True
+
+
 def test_repository_unknown_path_still_forces_the_full_gate() -> None:
     result = classify_paths(["assets/unrouted_binary.dat"], config=_repository_config())
 
