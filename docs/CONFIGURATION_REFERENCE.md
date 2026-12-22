@@ -1935,9 +1935,9 @@ Parameters:
 - `path_classification.cross_layer_requirements[]`: array[`string`]; examples: `"python"`, `"godot"`, `"native"`
 - `path_classification.cross_layer_verification_requirement`: `"integration"` (`string`)
 - `path_classification.rules[]`: array[`object`]
-- `path_classification.rules[].id`: varies (`string`); examples: `"ci_and_shared_infrastructure"`, `"codex_ci_selection_infrastructure"`, `"governance_documents"`
-- `path_classification.rules[].patterns[]`: array[`string`]; examples: `".github/workflows/**"`, `"scripts/**"`, `"pyproject.toml"`
-- `path_classification.rules[].requirements[]`: array[`string`]; examples: `"governance_structure"`, `"python"`, `"documentation"`
+- `path_classification.rules[].id`: varies (`string`); examples: `"ci_and_shared_infrastructure"`, `"codex_ci_selection_infrastructure"`, `"python_lane_scripts"`
+- `path_classification.rules[].patterns[]`: array[`string`]; examples: `".github/workflows/**"`, `"scripts/bootstrap_env.sh"`, `"scripts/build_godot_tet4d_core.sh"`
+- `path_classification.rules[].requirements[]`: array[`string`]; examples: `"governance_structure"`, `"python"`, `"godot"`
 - `path_classification.rules[].requires_full_repository_gate`: varies (`bool`); examples: `true`
 - `path_classification.schema_version`: `1` (`int`)
 - `path_classification.unknown_path_policy`: `"full_repository_gate"` (`string`)

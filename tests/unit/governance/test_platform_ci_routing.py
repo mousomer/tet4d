@@ -366,6 +366,79 @@ def test_every_godot_packaging_path_selects_explicit_platform_evidence() -> None
         assert selected, f"{path} selects no explicit platform evidence"
 
 
+# --- Script routing: a script selects every lane whose job runs it --------
+
+LANE_JOBS = {
+    "documentation-governance": "documentation_governance",
+    "checks": "python",
+    "native": "native",
+    "deterministic-parity": "deterministic_parity",
+    "godot-4-7": "godot",
+    "packaging": "packaging",
+    "platform-macos": "platform_macos",
+    "integration": "integration",
+    "release-acceptance": "release_acceptance",
+}
+
+
+def test_scripts_select_every_lane_whose_job_runs_them() -> None:
+    jobs = _workflow_jobs(CI_WORKFLOW_PATH)
+    checked = 0
+
+    for job, lane in LANE_JOBS.items():
+        assert f"needs.plan.outputs.lane_{lane} == 'true'" in jobs[job]
+        for path in set(re.findall(r"(?<![\w/])scripts/[\w.-]+", jobs[job])):
+            _classification, selection = _resolve((path,))
+            assert lane in selection.selected_lanes, f"{path} skips {job}"
+            checked += 1
+    assert checked
+
+
+def test_every_tracked_script_has_an_explicit_rule() -> None:
+    classification, _selection = _resolve(_tracked("scripts"))
+
+    assert classification.unmatched_paths == ()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "scripts/verify.sh",
+        "scripts/ci_check.sh",
+        "scripts/build_godot_tet4d_core.sh",
+        "scripts/resolve_python_env.sh",
+        "scripts/a_new_unrouted_script.sh",
+    ],
+)
+def test_shared_and_new_scripts_force_the_full_gate(path: str) -> None:
+    classification, _selection = _resolve((path,))
+
+    assert classification.requires_full_repository_gate is True
+
+
+@pytest.mark.parametrize(
+    ("path", "lanes"),
+    [
+        (
+            "scripts/godot_dependencies.py",
+            {"documentation_governance", "python"},
+        ),
+        (
+            "scripts/verify_godot_4_7.sh",
+            {"documentation_governance", "godot"},
+        ),
+        (
+            "scripts/test_godot_tet4d_core.sh",
+            {"python", "godot", "native", "deterministic_parity", "integration"},
+        ),
+    ],
+)
+def test_lane_scripts_select_only_their_lanes(path: str, lanes: set[str]) -> None:
+    _classification, selection = _resolve((path,))
+
+    assert set(selection.selected_lanes) == {"baseline"} | lanes
+
+
 def test_master_learning_guard_rejects_only_learning_changes(tmp_path: Path) -> None:
     jobs = _workflow_jobs(CI_WORKFLOW_PATH)
     guard = jobs["learning-master-guard"]
