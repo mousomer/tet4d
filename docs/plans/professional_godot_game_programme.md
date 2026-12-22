@@ -1618,8 +1618,8 @@ distribution and possible monetization. Do not start these merely because the
 research order has changed.
 
 Distribution priority, when justified by research deployment or commercial
-need, remains **Windows -> Linux -> Android tablets**. Public macOS packaging
-is deferred, and iPadOS remains a later option. This is a priority sequence,
+need, is **Windows -> macOS -> Linux -> Android tablets**. iPadOS is
+deferred and remains a later option. This is a priority sequence,
 not a new claim of package support or a change to
 `product_platform_contract`.
 
@@ -1710,7 +1710,7 @@ The new priority order is:
 | P10 | Broader product/platform features | Android tablets, gamepad, audio beyond approved design P5, and advanced gameplay only when justified |
 | P11 | Unified physics/simulation | Versioned state conversion, explosion simulation foundation |
 | P12 | Commercial professional product | Campaign, distribution, possible monetization |
-| P13 | Later platforms | Public macOS and iPadOS, deferred |
+| P13 | Later platforms | iPadOS, deferred |
 
 P1T is the newly approved product direction for Explorer topology; it may be
 staged alongside P2-P4 where dependencies permit but does not imply completed

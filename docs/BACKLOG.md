@@ -309,7 +309,7 @@ documentation/priority decision, not approval to deploy a study or backend.
   then a controlled learning study; report negative or inconclusive results.
 - [ ] P6+ / deferred: research Windows/Linux distribution if recruitment needs
   it, then full challenges, first-class topology **games**, additional advanced lab capabilities,
-  Android tablets, physics integration, commercialization, macOS public
+  Android tablets, physics integration, commercialization, public
   distribution and iPadOS, in programme order.
 
 - [ ] Deferred learning display: prototype one authoritative 3D game as labelled
@@ -758,10 +758,10 @@ named status exception.
   practice Explorer, followed by professional UI/comprehension review,
   experimental measurement contract and participant-data design. An initial
   research build is distinct from consumer release readiness.
-- Future release priority, once release work is justified: Windows, Linux, then
-  Android tablets, in strategic order with overlap allowed; this starts no
-  packaging, porting, monetization, or storefront work.
-- Deferred: macOS public distribution, then iPadOS, until distribution nears.
+- Future release priority, once release work is justified: Windows, macOS,
+  Linux, then Android tablets, in strategic order with overlap allowed; this
+  starts no packaging, porting, monetization, or storefront work.
+- Deferred: iPadOS, until distribution nears.
 
 `v0.9.0` was published on 2026-09-04 from `3d06bb96` with all seven registered
 consumers, after the Windows Designer package identity repair. Release control
@@ -832,9 +832,9 @@ identifiers; they do not become supported Designer platforms or game packages.
   Laboratory iPadOS acceptance, hosted CI evidence, and release scope. Packaging
   code, its unit tests, and the manual release job remain so it can resume;
   resuming restores the hosted CI job, routing tests, and gate wiring.
-- macOS public distribution waits until commercialization nears: Developer ID
-  enrollment, signing, notarization, stapling, Apple release automation, and
-  App Store/provisioning. macOS stays a development, playtest, and CI platform.
+- macOS public distribution is second in release order but starts only with
+  release work: Developer ID enrollment, signing, notarization, stapling, Apple
+  release automation. macOS stays a development, playtest, and CI platform.
 
 ### Product and presentation
 
