@@ -4,11 +4,19 @@ Role: spec
 Status: active
 Source of truth: this file for E4 logical assessment records, write and reconstruction rules (synthetic implementation only; physical schema in `docs/architecture/participant_data_platform.md`)
 Supersedes: none
-Last updated: 2026-11-20
+Last updated: 2026-12-23
 Derived from: [approved E3 record boundaries](assessment_measurement_contract.md) and
 [participant-platform implementation plan](participant_data_platform_implementation.md)
 
 ## Scope and ownership
+
+The [research proposal](tet4d_research_proposal.md) groups baseline and immediate posttest
+in one participant session. They remain distinct coordinate visits with
+allocation after baseline closure. Retention uses a third visit. Its proposed
+visual task is outside v1. Do not overload coordinates, add choice records
+to exposure or alter phase uniqueness. Require E3 approval and separate
+versioned storage and reconstruction evidence first. Proposed study timelines
+do not modify the audit or retention rules below.
 
 This contract specifies the first storage slice, from study assignment to
 reconstructible assessment outcomes. E3 owns stimulus meaning, expected

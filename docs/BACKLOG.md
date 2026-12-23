@@ -302,7 +302,10 @@ documentation/priority decision, not approval to deploy a study or backend.
   comparison/control, retention, reproducible items and scoring before
   designing participant events. Build the smallest assessment task slice.
   Review the [draft measurement contract](plans/assessment_measurement_contract.md)
-  and synthetic scoring fixtures before deriving the P4 storage contract.
+  and synthetic scoring fixtures alongside the existing P4 storage contract.
+  Use the [research proposal](plans/tet4d_research_proposal.md) for calibration
+  and power planning. Decide before registration whether to validate visual
+  transfer separately. Keep the coordinate study independent of that extension.
   E3 defaults and record boundaries approved. Calibration thresholds remain
   provisional. Review the [E4 logical assessment storage contract](plans/e4_assessment_storage_contract.md)
   and synthetic conformance for the local assessment slice. The approved
