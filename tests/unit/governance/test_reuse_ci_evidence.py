@@ -4,6 +4,7 @@ import io
 import json
 import re
 import subprocess
+import textwrap
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zipfile import ZipFile
@@ -347,9 +348,45 @@ def test_seeded_native_cache_uses_the_godot_lane_key() -> None:
     assert key_step(_job("seed-native-cache")) == key_step(_job("godot-4-7"))
 
 
-def test_required_gate_rejects_missing_selection_and_cancelled_platform() -> None:
+@pytest.mark.parametrize(
+    ("selected", "result", "expected"),
+    [
+        ("true", "success", 0),
+        ("true", "cancelled", 1),
+        ("true", "skipped", 1),
+        ("", "skipped", 1),
+        ("false", "skipped", 0),
+    ],
+)
+def test_required_gate_rejects_missing_selection_and_cancelled_platform(
+    selected: str, result: str, expected: int
+) -> None:
     gate = _job("required-gate")
-    assert '"$selected_value" != "true" && "$selected_value" != "false"' in gate
-    assert '"$result_value" != "success"' in gate
-    assert 'check_lane "$SELECT_PLATFORM_MACOS" "$RESULT_PLATFORM_MACOS"' in gate
+    step = gate.split("- name: Confirm every selected lane passed", 1)[1]
+    script = textwrap.dedent(
+        step.split("run: |\n", 1)[1].split("\n      - name:", 1)[0]
+    )
+    env = {
+        "RESULT_PLAN": "success",
+        "IS_MASTER_PR": "false",
+        "RESULT_LEARNING_GUARD": "skipped",
+    }
+    for lane in (
+        "DOCS",
+        "PYTHON",
+        "NATIVE",
+        "PARITY",
+        "GODOT",
+        "PACKAGING",
+        "PLATFORM_MACOS",
+        "INTEGRATION",
+        "RELEASE",
+    ):
+        env[f"SELECT_{lane}"] = "false"
+        env[f"RESULT_{lane}"] = "skipped"
+    env.update(SELECT_PLATFORM_MACOS=selected, RESULT_PLATFORM_MACOS=result)
+    process = subprocess.run(
+        ["bash", "-e", "-c", script], env=env, capture_output=True, check=False
+    )
+    assert process.returncode == expected, process.stderr
     assert "run_id: $run_id, run_attempt: $run_attempt" in gate
