@@ -4,7 +4,7 @@ Role: spec
 Status: active
 Source of truth: this file for the E3 coordinate-prediction instrument, its scoring and its record boundaries (draft for research review; not study endpoints or approval to collect data)
 Supersedes: none
-Last updated: 2026-11-19
+Last updated: 2026-12-23
 Parent authority: [Spatial Intuition Research Plan, E3](spatial_intuition_research_plan.md#e3--assessment-instrument-and-study-protocol)
 
 ## First instrument slice
@@ -19,6 +19,17 @@ The draft covers one task family. Adjacency, unfamiliar projection
 recognition and view-basis transformation remain in the parent E3 scope.
 Results from this slice describe coordinate prediction under the specified
 conditions. Broader transfer across task families requires separate evidence.
+
+## Relationship to the [research proposal](tet4d_research_proposal.md)
+
+H1 uses this instrument. H3 applies it to unseen retention form C. The
+proposal assumes twelve C slots for planning only. H2 would use unfamiliar
+objects and a changed slicing axis. Before including H2, approve its own
+item equivalence rules, distractor validation, option scoring, missingness,
+coverage, display registry and E4 representation. The proposed nine-of-twelve
+choice threshold has no authority from the coordinate coverage rule.
+Freeze inclusion and the testing sequence before the main trial. No H2
+decision changes the point scorer, allocation or the approved pilot defaults.
 
 ## Stimulus and scoring
 
