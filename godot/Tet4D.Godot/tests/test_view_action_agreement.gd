@@ -4,7 +4,9 @@ extends RefCounted
 # every Play and Explore mode: each applicable operation is shown in VIEW and
 # in Help with its bound keys, nothing else is shown as a VIEW command, and a
 # press of each bound action, pushed through the viewport like a key press,
-# runs exactly that row's command without touching gameplay state.
+# runs exactly that row's command without touching gameplay state. The VIEW
+# panel offers exactly those commands, each as a control that a real mouse
+# click runs, and shows the key that runs it.
 
 const Contract = preload("res://scripts/input/live_input_contract.gd")
 const Probe = preload("res://tests/fixtures/view_command_probe.gd")
@@ -69,14 +71,17 @@ func _check_real_input() -> void:
 	app.product_id = product
 	tree.root.add_child(scene)
 	app.set_process(false)
+	var hud = scene.get_node("ReplayHud")
 	for frame in 10:
 		await tree.process_frame
+	hud._set_onboarding_visible(false)
 	for dimension in [2, 3, 4]:
 		app._start_configured_live_game(_setup(dimension))
 		for frame in 3:
 			await tree.process_frame
 		var hash_before := str(app._live_bridge.live_state_hash(dimension))
 		_press_each(app, "live", dimension)
+		await _click_each(app, hud, "live", dimension)
 		await tree.process_frame
 		_check(str(app._live_bridge.live_state_hash(dimension)) == hash_before, "live %dD VIEW commands must not change gameplay state" % dimension)
 	for dimension in [2, 3, 4]:
@@ -86,6 +91,7 @@ func _check_real_input() -> void:
 			await tree.process_frame
 		var cells_before: Array = app._practice.cells.duplicate(true)
 		_press_each(app, "explore", dimension)
+		await _click_each(app, hud, "explore", dimension)
 		_check(app._practice.cells == cells_before, "explore %dD VIEW commands must not move the piece" % dimension)
 	scene.queue_free()
 	await tree.process_frame
@@ -100,6 +106,47 @@ func _press_each(app, context: String, dimension: int) -> void:
 			event.pressed = pressed
 			app.get_viewport().push_input(event)
 		_check(app.view_commands == [spec.command], "%s %dD %s must run %s once, ran %s" % [context, dimension, spec.action, spec.command, app.view_commands])
+
+
+func _click_each(app, hud, context: String, dimension: int) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var strip = hud._live_view_control_strip
+	var label := "%s %dD panel" % [context, dimension]
+	if not strip.is_expanded():
+		_click(app, strip._toggle)
+		for frame in 3:
+			await tree.process_frame
+	_check(strip.is_expanded(), "%s must open when its View header is clicked" % label)
+	var expected: Array = Contract.view_input_actions(context, dimension)
+	var buttons: Array = strip.controls()
+	var shown: Array = buttons.map(func(button): return str(button.get_meta("view_command")))
+	var commands: Array = expected.map(func(spec): return spec.command)
+	shown.sort()
+	commands.sort()
+	_check(shown == commands, "%s must offer exactly %s, got %s" % [label, commands, shown])
+	for spec in expected:
+		var matches: Array = buttons.filter(func(button): return button.get_meta("view_command") == spec.command)
+		if matches.size() != 1:
+			continue
+		var button: Button = matches[0]
+		_check(button.is_visible_in_tree() and button.get_meta("binding_action") == spec.action, "%s %s must be visible and bound to %s" % [label, spec.command, spec.action])
+		if not spec.command in strip.UNLABELLED_KEYS:
+			var key := Contract.display_key(spec.action).replace("Shift+", "⇧").replace("Alt+", "⌥")
+			_check(button.text.contains(key), "%s %s must show its key %s, got %s" % [label, spec.command, key, button.text])
+		app.view_commands.clear()
+		_click(app, button)
+		_check(app.view_commands == [spec.command], "%s clicking %s must run it once, ran %s" % [label, spec.command, app.view_commands])
+
+
+# A real left click at the control's centre, through the viewport.
+func _click(app, control: Control) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = control.get_global_rect().get_center()
+		event.global_position = event.position
+		app.get_viewport().push_input(event, true)
 
 
 func _setup(dimension: int) -> Dictionary:
