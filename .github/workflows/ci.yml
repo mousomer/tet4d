@@ -428,7 +428,33 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/history-cli" supabase@3.7.0
           cli="$RUNNER_TEMP/history-cli/node_modules/.bin/supabase"
-          "$cli" start -x studio,postgres-meta,logflare,vector,supavisor,imgproxy >/dev/null 2>&1
+          # Supabase prints credentials even on a local run. Emit only fixed
+          # failure categories and Docker health, never raw output or artifacts.
+          log=$(mktemp "$RUNNER_TEMP/history-start.XXXXXX")
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2 3; do
+            if "$cli" start -x studio,postgres-meta,logflare,vector,supavisor,imgproxy >"$log" 2>&1; then
+              break
+            fi
+            retry=false
+            if grep -Eqi 'migration failed|SQLSTATE|invalid config|unknown flag|failed to parse' "$log"; then
+              reason="configuration or migration"
+            elif grep -Eqi 'timeout|timed out|connection (reset|refused)|unexpected EOF|temporary failure|unhealthy|health check|too many requests|bad gateway|service unavailable|gateway timeout|TLS handshake|HTTP (429|50[234])' "$log"; then
+              reason="network or service readiness"
+              retry=true
+            elif grep -Eqi 'no space left' "$log"; then
+              reason="runner disk full"
+            else
+              reason="unclassified CLI failure"
+            fi
+            echo "History startup attempt $attempt failed ($reason)"
+            docker ps -a --filter name=supabase_ --format '{{.Names}} {{.Status}}' || true
+            if [[ "$retry" != true || "$attempt" == 3 ]]; then
+              echo "::error::Disposable history stack failed ($reason)"
+              exit 1
+            fi
+            sleep "$((attempt * 15))"
+          done
           echo "TET4D_SUPABASE_CLI=$cli" >> "$GITHUB_ENV"
           echo "TET4D_DISPOSABLE_DB=supabase_db_tet4d" >> "$GITHUB_ENV"
 
