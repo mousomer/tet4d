@@ -83,6 +83,7 @@
 				"zoom_in"
 			],
 			"Alt+Q": [],
+			"Alt+QuoteLeft": [],
 			"Alt+R": [
 				"rotate_xy_neg"
 			],
@@ -161,6 +162,7 @@
 				"zoom_in"
 			],
 			"Q": [],
+			"QuoteLeft": [],
 			"R": [
 				"rotate_xy_neg"
 			],
@@ -235,6 +237,7 @@
 				"zoom_in"
 			],
 			"Shift+Q": [],
+			"Shift+QuoteLeft": [],
 			"Shift+R": [
 				"rotate_xy_neg"
 			],
@@ -354,38 +357,6 @@
 		"tabs": {
 			"Piece": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
 					"./TabContainer_0/Piece/VBoxContainer_0/Button_0": {
 						"action": "",
 						"commands": [
@@ -515,31 +486,6 @@
 						""
 					],
 					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
-						""
-					],
-					[
 						"./TabContainer_0",
 						"TabContainer",
 						""
@@ -648,38 +594,6 @@
 			},
 			"Space": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
 					"./TabContainer_0/Space/VBoxContainer_0/ExplorerBoardSize/Button_0": {
 						"action": "",
 						"commands": [
@@ -773,31 +687,6 @@
 					[
 						"./Label_0",
 						"Label",
-						""
-					],
-					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
 						""
 					],
 					[
@@ -909,100 +798,43 @@
 			},
 			"View": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_0": {
-						"action": "live_4d_camera_zoom_out",
-						"commands": [
-							"zoom_out"
-						],
-						"disabled": false,
-						"text": "-"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_1": {
-						"action": "live_4d_camera_zoom_in",
-						"commands": [
-							"zoom_in"
-						],
-						"disabled": false,
-						"text": "="
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_fit": {
 						"action": "replay_fit_view",
 						"commands": [
 							"view_fit"
 						],
 						"disabled": false,
-						"text": "9"
+						"text": "Fit 9"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_reset": {
 						"action": "reset",
 						"commands": [
 							"view_reset"
 						],
 						"disabled": false,
-						"text": "0"
+						"text": "Reset 0"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in": {
+						"action": "live_4d_camera_zoom_in",
+						"commands": [
+							"zoom_in"
+						],
+						"disabled": false,
+						"text": "+"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_out": {
+						"action": "live_4d_camera_zoom_out",
+						"commands": [
+							"zoom_out"
+						],
+						"disabled": false,
+						"text": "−"
 					}
 				},
 				"nodes": [
 					[
 						"./Label_0",
 						"Label",
-						""
-					],
-					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
 						""
 					],
 					[
@@ -1032,92 +864,72 @@
 					],
 					[
 						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip",
-						"PanelContainer",
+						"Container",
 						"interactive_view_guidance"
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll",
-						"ScrollContainer",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame",
+						"PanelContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0",
 						"MarginContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0",
 						"VBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlTitle",
-						"Label",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows",
+						"VBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_reset",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_fit",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows",
 						"GridContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/ControlSectionTitle",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__zoom",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_out",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewPointerHint",
 						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Button_0",
-						"Button",
 						""
 					],
 					[
@@ -1183,6 +995,39 @@
 					}
 				],
 				"role": "view_framing"
+			},
+			{
+				"action_ids": [],
+				"item": [
+					"Left Drag",
+					"Rotate camera",
+					{
+						"operation": "Orient"
+					}
+				],
+				"role": "view_pointer"
+			},
+			{
+				"action_ids": [],
+				"item": [
+					"Right Drag",
+					"Translate camera",
+					{
+						"operation": "Translate"
+					}
+				],
+				"role": "view_pointer"
+			},
+			{
+				"action_ids": [],
+				"item": [
+					"Wheel",
+					"Zoom",
+					{
+						"operation": "Zoom"
+					}
+				],
+				"role": "view_pointer"
 			}
 		]
 	},
@@ -1288,6 +1133,7 @@
 				"zoom_in"
 			],
 			"Alt+Q": [],
+			"Alt+QuoteLeft": [],
 			"Alt+R": [
 				"rotate_xy_neg"
 			],
@@ -1388,6 +1234,7 @@
 				"zoom_in"
 			],
 			"Q": [],
+			"QuoteLeft": [],
 			"R": [
 				"rotate_xy_neg"
 			],
@@ -1482,6 +1329,7 @@
 				"zoom_in"
 			],
 			"Shift+Q": [],
+			"Shift+QuoteLeft": [],
 			"Shift+R": [
 				"rotate_xy_neg"
 			],
@@ -1644,38 +1492,6 @@
 		"tabs": {
 			"Piece": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
 					"./TabContainer_0/Piece/VBoxContainer_0/Button_0": {
 						"action": "",
 						"commands": [
@@ -1853,31 +1669,6 @@
 						""
 					],
 					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
-						""
-					],
-					[
 						"./TabContainer_0",
 						"TabContainer",
 						""
@@ -2021,38 +1812,6 @@
 			},
 			"Space": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
 					"./TabContainer_0/Space/VBoxContainer_0/ExplorerBoardSize/Button_0": {
 						"action": "",
 						"commands": [
@@ -2148,31 +1907,6 @@
 					[
 						"./Label_0",
 						"Label",
-						""
-					],
-					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
 						""
 					],
 					[
@@ -2314,132 +2048,75 @@
 			},
 			"View": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_0": {
-						"action": "live_4d_camera_zoom_out",
-						"commands": [
-							"zoom_out"
-						],
-						"disabled": false,
-						"text": "-"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_1": {
-						"action": "live_4d_camera_zoom_in",
-						"commands": [
-							"zoom_in"
-						],
-						"disabled": false,
-						"text": "="
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_fit": {
 						"action": "replay_fit_view",
 						"commands": [
 							"view_fit"
 						],
 						"disabled": false,
-						"text": "9"
+						"text": "Fit 9"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_reset": {
 						"action": "reset",
 						"commands": [
 							"view_reset"
 						],
 						"disabled": false,
-						"text": "0"
+						"text": "Reset 0"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_left": {
 						"action": "live_4d_camera_yaw_left",
 						"commands": [
 							"look_yaw_left"
 						],
 						"disabled": false,
-						"text": "O ←"
+						"text": "← O"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_1": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_right": {
 						"action": "live_4d_camera_yaw_right",
 						"commands": [
 							"look_yaw_right"
 						],
 						"disabled": false,
-						"text": "L →"
+						"text": "→ L"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_0": {
-						"action": "live_4d_camera_pitch_up",
-						"commands": [
-							"look_pitch_up"
-						],
-						"disabled": false,
-						"text": "I ↑"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_1": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_down": {
 						"action": "live_4d_camera_pitch_down",
 						"commands": [
 							"look_pitch_down"
 						],
 						"disabled": false,
-						"text": "K ↓"
+						"text": "↓ K"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_up": {
+						"action": "live_4d_camera_pitch_up",
+						"commands": [
+							"look_pitch_up"
+						],
+						"disabled": false,
+						"text": "↑ I"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in": {
+						"action": "live_4d_camera_zoom_in",
+						"commands": [
+							"zoom_in"
+						],
+						"disabled": false,
+						"text": "+"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_out": {
+						"action": "live_4d_camera_zoom_out",
+						"commands": [
+							"zoom_out"
+						],
+						"disabled": false,
+						"text": "−"
 					}
 				},
 				"nodes": [
 					[
 						"./Label_0",
 						"Label",
-						""
-					],
-					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
 						""
 					],
 					[
@@ -2469,213 +2146,113 @@
 					],
 					[
 						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip",
-						"PanelContainer",
+						"Container",
 						"interactive_view_guidance"
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll",
-						"ScrollContainer",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame",
+						"PanelContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0",
 						"MarginContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0",
 						"VBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlToggle",
-						"Button",
-						"view_disclosure"
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows",
+						"VBoxContainer",
+						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_reset",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_fit",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows",
 						"GridContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/ControlSectionTitle",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__zoom",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_out",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__orbit",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_left",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_right",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/ControlSectionTitle",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__tilt",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_up",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_down",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewPointerHint",
 						"Label",
 						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlSectionTitle",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer/ControlRowOperation",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer/PointerGesture",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer/PointerGesture/PointerGestureKeycap",
-						"Label",
-						"pointer_gesture"
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1/ControlRowOperation",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1/PointerGesture",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1/PointerGesture/PointerGestureKeycap",
-						"Label",
-						"pointer_gesture"
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2/ControlRowOperation",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2/PointerGesture",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2/PointerGesture/PointerGestureKeycap",
-						"Label",
-						"pointer_gesture"
 					],
 					[
 						"./ScrollContainer_0",
@@ -2958,6 +2535,7 @@
 			"Alt+Q": [
 				"move_w_neg"
 			],
+			"Alt+QuoteLeft": [],
 			"Alt+R": [
 				"rotate_xy_neg"
 			],
@@ -3078,6 +2656,7 @@
 			"Q": [
 				"move_w_neg"
 			],
+			"QuoteLeft": [],
 			"R": [
 				"rotate_xy_neg"
 			],
@@ -3188,6 +2767,7 @@
 			"Shift+Q": [
 				"move_w_neg"
 			],
+			"Shift+QuoteLeft": [],
 			"Shift+R": [
 				"rotate_xy_neg"
 			],
@@ -3424,38 +3004,6 @@
 		"tabs": {
 			"Piece": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
 					"./TabContainer_0/Piece/VBoxContainer_0/Button_0": {
 						"action": "",
 						"commands": [
@@ -3697,31 +3245,6 @@
 						""
 					],
 					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
-						""
-					],
-					[
 						"./TabContainer_0",
 						"TabContainer",
 						""
@@ -3905,38 +3428,6 @@
 			},
 			"Space": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
 					"./TabContainer_0/Space/VBoxContainer_0/ExplorerBoardSize/Button_0": {
 						"action": "",
 						"commands": [
@@ -4048,31 +3539,6 @@
 					[
 						"./Label_0",
 						"Label",
-						""
-					],
-					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
 						""
 					],
 					[
@@ -4234,244 +3700,187 @@
 			},
 			"View": {
 				"buttons": {
-					"./HBoxContainer_0/Button_0": {
-						"action": "",
-						"commands": [
-							"dimension_2"
-						],
-						"disabled": false,
-						"text": "2D"
-					},
-					"./HBoxContainer_0/Button_1": {
-						"action": "",
-						"commands": [
-							"dimension_3"
-						],
-						"disabled": false,
-						"text": "3D"
-					},
-					"./HBoxContainer_0/Button_2": {
-						"action": "",
-						"commands": [
-							"dimension_4"
-						],
-						"disabled": false,
-						"text": "4D"
-					},
-					"./HBoxContainer_0/Button_3": {
-						"action": "",
-						"commands": [
-							"play"
-						],
-						"disabled": false,
-						"text": "Play"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_0/Button_0": {
-						"action": "explorer_view_xy_neg",
-						"commands": [
-							"basis_xy_neg"
-						],
-						"disabled": false,
-						"text": "⌥1"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_0/Button_1": {
-						"action": "explorer_view_xy_pos",
-						"commands": [
-							"basis_xy_pos"
-						],
-						"disabled": false,
-						"text": "⌥2"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_1/Button_0": {
-						"action": "view_zx_neg",
-						"commands": [
-							"basis_xz_neg"
-						],
-						"disabled": false,
-						"text": "1"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_1/Button_1": {
-						"action": "view_zx_pos",
-						"commands": [
-							"basis_xz_pos"
-						],
-						"disabled": false,
-						"text": "2"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_2/Button_0": {
-						"action": "explorer_view_yz_neg",
-						"commands": [
-							"basis_yz_neg"
-						],
-						"disabled": false,
-						"text": "⌥3"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_2/Button_1": {
-						"action": "explorer_view_yz_pos",
-						"commands": [
-							"basis_yz_pos"
-						],
-						"disabled": false,
-						"text": "⌥4"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_3/Button_0": {
-						"action": "view_xw_neg",
-						"commands": [
-							"basis_xw_neg"
-						],
-						"disabled": false,
-						"text": "3"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_3/Button_1": {
-						"action": "view_xw_pos",
-						"commands": [
-							"basis_xw_pos"
-						],
-						"disabled": false,
-						"text": "4"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_4/Button_0": {
-						"action": "explorer_view_yw_neg",
-						"commands": [
-							"basis_yw_neg"
-						],
-						"disabled": false,
-						"text": "⌥5"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_4/Button_1": {
-						"action": "explorer_view_yw_pos",
-						"commands": [
-							"basis_yw_pos"
-						],
-						"disabled": false,
-						"text": "⌥6"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_5/Button_0": {
-						"action": "view_zw_neg",
-						"commands": [
-							"basis_zw_neg"
-						],
-						"disabled": false,
-						"text": "5"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_5/Button_1": {
-						"action": "view_zw_pos",
-						"commands": [
-							"basis_zw_pos"
-						],
-						"disabled": false,
-						"text": "6"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_0": {
-						"action": "live_4d_camera_zoom_out",
-						"commands": [
-							"zoom_out"
-						],
-						"disabled": false,
-						"text": "-"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_1": {
-						"action": "live_4d_camera_zoom_in",
-						"commands": [
-							"zoom_in"
-						],
-						"disabled": false,
-						"text": "="
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_fit": {
 						"action": "replay_fit_view",
 						"commands": [
 							"view_fit"
 						],
 						"disabled": false,
-						"text": "9"
+						"text": "Fit 9"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_reset": {
 						"action": "reset",
 						"commands": [
 							"view_reset"
 						],
 						"disabled": false,
-						"text": "0"
+						"text": "Reset 0"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_left": {
 						"action": "live_4d_camera_yaw_left",
 						"commands": [
 							"look_yaw_left"
 						],
 						"disabled": false,
-						"text": "O ←"
+						"text": "← O"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_1": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_right": {
 						"action": "live_4d_camera_yaw_right",
 						"commands": [
 							"look_yaw_right"
 						],
 						"disabled": false,
-						"text": "L →"
+						"text": "→ L"
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_0": {
-						"action": "live_4d_camera_pitch_up",
-						"commands": [
-							"look_pitch_up"
-						],
-						"disabled": false,
-						"text": "I ↑"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_1": {
-						"action": "live_4d_camera_pitch_down",
-						"commands": [
-							"look_pitch_down"
-						],
-						"disabled": false,
-						"text": "K ↓"
-					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice/HBoxContainer_0/Button_0": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__slice/ViewCommand__slice_neg": {
 						"action": "explorer_slice_neg",
 						"commands": [
 							"slice_neg"
 						],
 						"disabled": false,
-						"text": "["
+						"text": "‹ ["
 					},
-					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice/HBoxContainer_0/Button_1": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__slice/ViewCommand__slice_pos": {
 						"action": "explorer_slice_pos",
 						"commands": [
 							"slice_pos"
 						],
 						"disabled": false,
-						"text": "]"
+						"text": "› ]"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_down": {
+						"action": "live_4d_camera_pitch_down",
+						"commands": [
+							"look_pitch_down"
+						],
+						"disabled": false,
+						"text": "↓ K"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_up": {
+						"action": "live_4d_camera_pitch_up",
+						"commands": [
+							"look_pitch_up"
+						],
+						"disabled": false,
+						"text": "↑ I"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xw/ViewCommand__basis_xw_neg": {
+						"action": "view_xw_neg",
+						"commands": [
+							"basis_xw_neg"
+						],
+						"disabled": false,
+						"text": "− 3"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xw/ViewCommand__basis_xw_pos": {
+						"action": "view_xw_pos",
+						"commands": [
+							"basis_xw_pos"
+						],
+						"disabled": false,
+						"text": "+ 4"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_neg": {
+						"action": "explorer_view_xy_neg",
+						"commands": [
+							"basis_xy_neg"
+						],
+						"disabled": false,
+						"text": "− ⌥1"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_pos": {
+						"action": "explorer_view_xy_pos",
+						"commands": [
+							"basis_xy_pos"
+						],
+						"disabled": false,
+						"text": "+ ⌥2"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_neg": {
+						"action": "view_zx_neg",
+						"commands": [
+							"basis_xz_neg"
+						],
+						"disabled": false,
+						"text": "− 1"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_pos": {
+						"action": "view_zx_pos",
+						"commands": [
+							"basis_xz_pos"
+						],
+						"disabled": false,
+						"text": "+ 2"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yw/ViewCommand__basis_yw_neg": {
+						"action": "explorer_view_yw_neg",
+						"commands": [
+							"basis_yw_neg"
+						],
+						"disabled": false,
+						"text": "− ⌥5"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yw/ViewCommand__basis_yw_pos": {
+						"action": "explorer_view_yw_pos",
+						"commands": [
+							"basis_yw_pos"
+						],
+						"disabled": false,
+						"text": "+ ⌥6"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_neg": {
+						"action": "explorer_view_yz_neg",
+						"commands": [
+							"basis_yz_neg"
+						],
+						"disabled": false,
+						"text": "− ⌥3"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_pos": {
+						"action": "explorer_view_yz_pos",
+						"commands": [
+							"basis_yz_pos"
+						],
+						"disabled": false,
+						"text": "+ ⌥4"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in": {
+						"action": "live_4d_camera_zoom_in",
+						"commands": [
+							"zoom_in"
+						],
+						"disabled": false,
+						"text": "+"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_out": {
+						"action": "live_4d_camera_zoom_out",
+						"commands": [
+							"zoom_out"
+						],
+						"disabled": false,
+						"text": "−"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zw/ViewCommand__basis_zw_neg": {
+						"action": "view_zw_neg",
+						"commands": [
+							"basis_zw_neg"
+						],
+						"disabled": false,
+						"text": "− 5"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zw/ViewCommand__basis_zw_pos": {
+						"action": "view_zw_pos",
+						"commands": [
+							"basis_zw_pos"
+						],
+						"disabled": false,
+						"text": "+ 6"
 					}
 				},
 				"nodes": [
 					[
 						"./Label_0",
 						"Label",
-						""
-					],
-					[
-						"./HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_2",
-						"Button",
-						""
-					],
-					[
-						"./HBoxContainer_0/Button_3",
-						"Button",
 						""
 					],
 					[
@@ -4501,373 +3910,258 @@
 					],
 					[
 						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip",
-						"PanelContainer",
+						"Container",
 						"interactive_view_guidance"
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll",
-						"ScrollContainer",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame",
+						"PanelContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0",
 						"MarginContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0",
 						"VBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlToggle",
-						"Button",
-						"view_disclosure"
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows",
+						"VBoxContainer",
+						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_reset",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_fit",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows",
 						"GridContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/ControlSectionTitle",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__zoom",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_0/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_out",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__orbit",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_1/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_left",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_right",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__tilt",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_1/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_1/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_2",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_2/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_up",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_down",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__slice",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_2/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_2/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_3",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__slice",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_3/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__slice/ViewCommand__slice_neg",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__slice/ViewCommand__slice_pos",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewDivider__0",
+						"HSeparator",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewDivider__1",
+						"HSeparator",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__xz",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_3/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_3/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_4",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_4/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_neg",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_pos",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__xw",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_4/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_4/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_5",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xw",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_5/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_5/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xw/ViewCommand__basis_xw_neg",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_exact/HBoxContainer_5/Button_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xw/ViewCommand__basis_xw_pos",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/ControlSectionTitle",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__zw",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zw",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zw/ViewCommand__basis_zw_neg",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_0/Button_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zw/ViewCommand__basis_zw_pos",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__xy",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_neg",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_orient/HBoxContainer_1/Button_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_pos",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/ControlSectionTitle",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__yz",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz",
 						"HBoxContainer",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_neg",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_0/Button_1",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_pos",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Label_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__yw",
 						"Label",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_1/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yw",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yw/ViewCommand__basis_yw_neg",
 						"Button",
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_framing/HBoxContainer_2/Button_0",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yw/ViewCommand__basis_yw_pos",
 						"Button",
 						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice/ControlSectionTitle",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice/HBoxContainer_0",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice/HBoxContainer_0/Label_0",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice/HBoxContainer_0/Button_0",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_slice/HBoxContainer_0/Button_1",
-						"Button",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer",
-						"VBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlSectionTitle",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer/ControlRowOperation",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer/PointerGesture",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/ControlRow__view_pointer/PointerGesture/PointerGestureKeycap",
-						"Label",
-						"pointer_gesture"
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1/ControlRowOperation",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1/PointerGesture",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_1/PointerGesture/PointerGestureKeycap",
-						"Label",
-						"pointer_gesture"
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2/ControlRowOperation",
-						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2/PointerGesture",
-						"HBoxContainer",
-						""
-					],
-					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewHelpScroll/MarginContainer_0/VBoxContainer_0/ViewControlGroups/ControlSection__view_pointer/HBoxContainer_2/PointerGesture/PointerGestureKeycap",
-						"Label",
-						"pointer_gesture"
 					],
 					[
 						"./ScrollContainer_0",

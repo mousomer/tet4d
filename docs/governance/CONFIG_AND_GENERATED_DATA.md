@@ -29,13 +29,15 @@ the decoded policy is unchanged. `CHANGE_GOVERNANCE.md` owns the binding
 canonical line and byte growth ceilings.
 
 Python config remains authoritative for inherited Python behaviour unless the
-subsystem authority map records a narrower transfer. Godot presentation-only
-settings may live in Godot theme/config resources. Inherited gameplay or
-topology constants must not be independently redefined in Godot or native code.
-New deterministic constants belong to their normative core or data owner.
+subsystem authority map records a narrower transfer; this does not mandate a
+Python frontend or its schema. Inherited gameplay/topology constants must not
+be redefined independently. Godot presentation settings may live in Godot
+theme/config resources; new constants belong to their normative data/core owner.
 
 ## Constants
 
+Separate declarative data from code; require code-independent data and schemas
+where feasible, enforcing the configuration/data boundary in `docs/ARCHITECTURE_CONTRACT.md`.
 Do not hardcode non-trivial values that control behaviour, thresholds, timing,
 layout, scoring, diagnostics, cache limits, or validation budgets when they can
 come from canonical config. Use this order:

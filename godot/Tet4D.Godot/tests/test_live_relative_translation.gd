@@ -109,13 +109,15 @@ func _check_frame(app, hud, expected: String, label: String) -> void:
 	_check(app._translation_frame == expected, "%s effective %s" % [label, expected])
 
 
+# Full viewport dispatch, as a real key press: VIEW keys are claimed before GUI
+# dispatch and never reach _unhandled_input.
 func _action(app, name: String) -> void:
 	var event := InputEventAction.new()
 	event.action = name
 	event.pressed = true
-	app._unhandled_input(event)
+	app.get_viewport().push_input(event)
 	event.pressed = false
-	app._unhandled_input(event)
+	app.get_viewport().push_input(event)
 
 
 func _drag(app, button_index: int, delta: Vector2) -> void:

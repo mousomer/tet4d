@@ -40,7 +40,7 @@ func apply_panel(panel: Control, style_manager, elevated: bool = false) -> void:
 		border_role = ShellStyleRolesScript.GRID_MINOR
 	elif _is_elevated_panel(panel):
 		border_role = ShellStyleRolesScript.GRID_MAJOR
-	var padding := ShellDesignTokensScript.CONTROL_PADDING if panel.name in ["LivePieceControlStrip", "LiveViewControlStrip"] else ShellDesignTokensScript.COMPACT_PADDING
+	var padding := ShellDesignTokensScript.CONTROL_PADDING if panel.name in ["LivePieceControlStrip", "ViewControlFrame"] else ShellDesignTokensScript.COMPACT_PADDING
 	if _is_shell_chrome(panel):
 		padding = ShellDesignTokensScript.CHROME_CONTROL_PADDING
 	# The game cockpit gives the board frame's padding to the board itself.

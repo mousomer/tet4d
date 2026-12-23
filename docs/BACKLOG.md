@@ -1,11 +1,17 @@
 # Tet4D Open Work
 
+- [x] Integrate #277, #278 and #279 under K1. Share 58 VIEW commands across
+  six contexts, including 3D Play Look and Zoom, with clickable controls,
+  stable default disclosure and single history recording.
+
 ## Post-0.10.0 delivery · 15 December 2026
 
 Follow the [manifest](plans/post_010_delivery_manifest.json) and
 [delivery inventory](plans/audits/designer_session_closeout.md).
 Update both when dependencies or evidence change.
 
+- [x] Controls K2: Explore VIEW layout, 2D gestures, platform key labels and guide texts from the K1 table. K3 changes the keys; K4 adds the 2D camera keys.
+- [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
 - [ ] P0 Integrate #269, then #270. Verify child bases and remaining diffs.
 - [x] P0 Diagnose #271 failed gates (unassigned macOS runner, not code) and
@@ -37,6 +43,9 @@ and planner timing pending a product decision.
 
 ## AV9 acceptance and review
 
+- [ ] Recheck [abrupt WAV teardown](design/audio_lifecycle_evidence.md) on an
+  audio-enabled device and after Godot upgrades. Headless warning reproduced
+  without Tet4D. Settled playback references did not accumulate over 90 drops.
 - Owner sound/appearance acceptance remains open.
 - Other-device acceptance remains open; same-device automated evidence does not
   establish acceptance on other hardware.
@@ -45,6 +54,12 @@ and planner timing pending a product decision.
 
 ## Post-0.10.0 technical debt
 
+- [ ] Unify static piece configuration (mathematical data, native catalog and
+  Godot setup capability consumers): remove duplicated editable definitions and
+  avoid Python-specific schema coupling without changing gameplay. Schedule after P0
+  and before new piece families; use the [programme](plans/professional_godot_game_programme.md#configuration-independence-and-static-piece-catalog-debt)
+  and [binding governance](governance/CONFIG_AND_GENERATED_DATA.md#constants).
+  Retire obsolete adapters only after their actual compatibility obligations end.
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
   Game owns shared cockpit placement. Designer adds a panel host, explicit
   Arrange mode and Play Preview. Review panel ergonomics on target devices

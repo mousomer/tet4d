@@ -405,8 +405,17 @@ disabled control emits no activation.
    scrolls.
    Live 2D and 3D place the deck in a side rail beside their tall boards:
    NEXT/HOLD above a key-first legend grouped MOVE / ROTATE / GAME that includes
-   Hold, Pause and Restart keys, with no VIEW module (3D lists Reset View with
-   GAME). The rail's share-based width (`SIDE_RAIL_*`) is a floor; it grows to
+   Hold, Pause and Restart keys. A separate clickable VIEW panel offers Fit and
+   Reset in all dimensions, Zoom and Look in 3D and 4D and XZ/XW/ZW turns
+   in 4D. Live 3D I/K and O/L turn the outer camera and +/− zoom. Live 4D
+   Look turns the local slice orientation. In the default layout VIEW reserves
+   its open height so disclosure preserves the header, previews and stats.
+   Explore shows the same panel under its View tab, without that disclosure.
+   The concept B rail continues to fit open modules dynamically.
+   K1 owns the bindings and available operations in each board context.
+   VIEW pairs and orders them for Help, key dispatch and buttons. A key or
+   click executes the same operation once and records one history action.
+   Held inspection and pointer gestures retain their own lifecycle. The rail's share-based width (`SIDE_RAIL_*`) is a floor; it grows to
    what its content needs, whole NEXT/HOLD names and, in 3D, the MOVE compass
    beside its drop keys, but only into width the right-anchored board leaves
    unused. Live 4D keeps the legend in the deck and moves NEXT/HOLD and a VIEW

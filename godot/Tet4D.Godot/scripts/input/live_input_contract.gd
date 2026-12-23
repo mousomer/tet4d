@@ -9,147 +9,237 @@ const CAMERA_ZOOM_BUTTONS := [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
 # This is the public shell-control authority. Runtime input routing and every
 # user-facing helper resolve bindings from these stable semantic IDs.
 const CAMERA_CONTROL_SPECS := {
-	"camera_orbit": {"button": CAMERA_ORBIT_BUTTON, "display": "Left Drag", "helper": "Rotate camera", "context": "live_camera", "public": true},
-	"camera_pan": {"button": CAMERA_PAN_BUTTON, "display": "Right Drag", "helper": "Translate camera", "context": "live_camera", "public": true},
-	"camera_zoom": {"buttons": CAMERA_ZOOM_BUTTONS, "display": "Wheel", "helper": "Zoom", "context": "live_camera", "public": true},
+	"camera_orbit": {"button": CAMERA_ORBIT_BUTTON, "display": "Left Drag", "helper": "Rotate camera", "gesture": "Drag orbit", "context": "live_camera", "public": true},
+	"camera_pan": {"button": CAMERA_PAN_BUTTON, "display": "Right Drag", "helper": "Translate camera", "gesture": "Right-drag pan", "context": "live_camera", "public": true},
+	"camera_zoom": {"buttons": CAMERA_ZOOM_BUTTONS, "display": "Wheel", "helper": "Zoom", "gesture": "Wheel zoom", "context": "live_camera", "public": true},
 }
 
 const ACTION_SPECS := {
-	"explorer_reject_hold": {"keys": [KEY_C], "display_key": KEY_C, "context": "explorer"},
-	"explorer_reject_soft_drop": {"keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT, "context": "explorer"},
-	"explorer_move_x_neg": {"keys": [KEY_LEFT, KEY_A], "display_key": KEY_A, "context": "explorer"},
-	"explorer_move_x_pos": {"keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D, "context": "explorer"},
-	"explorer_move_z_neg": {"keys": [KEY_UP, KEY_W], "display_key": KEY_W, "context": "explorer"},
-	"explorer_move_z_pos": {"keys": [KEY_DOWN, KEY_S], "display_key": KEY_S, "context": "explorer"},
-	"explorer_2d_move_y_neg": {"keys": [KEY_UP, KEY_W], "display_key": KEY_W, "context": "explorer"},
-	"explorer_2d_move_y_pos": {"keys": [KEY_DOWN, KEY_S], "display_key": KEY_S, "context": "explorer"},
-	"explorer_move_w_neg": {"keys": [KEY_Q], "display_key": KEY_Q, "context": "explorer"},
-	"explorer_move_w_pos": {"keys": [KEY_E], "display_key": KEY_E, "context": "explorer"},
-	"explorer_move_y_neg": {"keys": [KEY_Z], "display_key": KEY_Z, "context": "explorer"},
-	"explorer_move_y_pos": {"keys": [KEY_X], "display_key": KEY_X, "context": "explorer"},
-	"explorer_retry": {"keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE, "context": "explorer"},
-	"explorer_reset_view": {"keys": [KEY_0], "display_key": KEY_0, "context": "explorer"},
-	"explorer_camera_pitch_up": {"keys": [KEY_I], "display_key": KEY_I, "context": "explorer"},
-	"explorer_camera_pitch_down": {"keys": [KEY_K], "display_key": KEY_K, "context": "explorer"},
-	"explorer_camera_yaw_left": {"keys": [KEY_O], "display_key": KEY_O, "context": "explorer"},
-	"explorer_camera_yaw_right": {"keys": [KEY_L], "display_key": KEY_L, "context": "explorer"},
-	"explorer_camera_zoom_in": {"keys": [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], "display_key": KEY_EQUAL, "context": "explorer"},
-	"explorer_camera_zoom_out": {"keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS, "context": "explorer"},
-	"explorer_view_xz_neg": {"keys": [KEY_1], "display_key": KEY_1, "context": "explorer"},
-	"explorer_view_xz_pos": {"keys": [KEY_2], "display_key": KEY_2, "context": "explorer"},
-	"explorer_view_xw_neg": {"keys": [KEY_3], "display_key": KEY_3, "context": "explorer"},
-	"explorer_view_xw_pos": {"keys": [KEY_4], "display_key": KEY_4, "context": "explorer"},
-	"explorer_view_zw_neg": {"keys": [KEY_5], "display_key": KEY_5, "context": "explorer"},
-	"explorer_view_zw_pos": {"keys": [KEY_6], "display_key": KEY_6, "context": "explorer"},
-	"explorer_rotate_xy_neg": {"keys": [KEY_R], "display_key": KEY_R, "context": "explorer"},
-	"explorer_rotate_xy_pos": {"keys": [KEY_T], "display_key": KEY_T, "context": "explorer"},
-	"explorer_rotate_xz_neg": {"keys": [KEY_F], "display_key": KEY_F, "context": "explorer"},
-	"explorer_rotate_xz_pos": {"keys": [KEY_G], "display_key": KEY_G, "context": "explorer"},
-	"explorer_rotate_yz_neg": {"keys": [KEY_V], "display_key": KEY_V, "context": "explorer"},
-	"explorer_rotate_yz_pos": {"keys": [KEY_B], "display_key": KEY_B, "context": "explorer"},
-	"explorer_rotate_xw_neg": {"keys": [KEY_Y], "display_key": KEY_Y, "context": "explorer"},
-	"explorer_rotate_xw_pos": {"keys": [KEY_U], "display_key": KEY_U, "context": "explorer"},
-	"explorer_rotate_yw_neg": {"keys": [KEY_H], "display_key": KEY_H, "context": "explorer"},
-	"explorer_rotate_yw_pos": {"keys": [KEY_J], "display_key": KEY_J, "context": "explorer"},
-	"explorer_rotate_zw_neg": {"keys": [KEY_N], "display_key": KEY_N, "context": "explorer"},
-	"explorer_rotate_zw_pos": {"keys": [KEY_M], "display_key": KEY_M, "context": "explorer"},
-	"explorer_fit_view": {"keys": [KEY_9], "display_key": KEY_9, "context": "explorer"},
-	"explorer_move_up": {"keys": [KEY_Z], "display_key": KEY_Z, "context": "explorer"},
-	"explorer_move_down": {"keys": [KEY_X], "display_key": KEY_X, "context": "explorer"},
-	"explorer_replace_piece": {"keys": [KEY_SPACE], "display_key": KEY_SPACE, "context": "explorer"},
-	"explorer_view_xy_neg": {"keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer"},
-	"explorer_view_xy_pos": {"keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer"},
-	"explorer_view_yz_neg": {"keys": [KEY_3], "alt": true, "display_key": KEY_3, "context": "explorer"},
-	"explorer_view_yz_pos": {"keys": [KEY_4], "alt": true, "display_key": KEY_4, "context": "explorer"},
-	"explorer_view_yw_neg": {"keys": [KEY_5], "alt": true, "display_key": KEY_5, "context": "explorer"},
-	"explorer_view_yw_pos": {"keys": [KEY_6], "alt": true, "display_key": KEY_6, "context": "explorer"},
-	"explorer_slice_neg": {"keys": [KEY_BRACKETLEFT], "display_key": KEY_BRACKETLEFT, "context": "explorer"},
-	"explorer_slice_pos": {"keys": [KEY_BRACKETRIGHT], "display_key": KEY_BRACKETRIGHT, "context": "explorer"},
-	"shell_toggle_fullscreen": {"keys": [KEY_F11], "alt_keys": [KEY_ENTER], "display_key": KEY_F11},
-	"live_move_left": {"keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
-	"live_move_right": {"keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
+	"explorer_reject_hold": {"id": "hold", "board_contexts": ["E3", "E4"], "keys": [KEY_C], "display_key": KEY_C, "context": "explorer"},
+	"explorer_reject_soft_drop": {"id": "soft_drop", "board_contexts": ["E3", "E4"], "keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT, "context": "explorer"},
+	"explorer_move_x_neg": {"id": "move_x_neg", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_LEFT, KEY_A], "display_key": KEY_A, "context": "explorer"},
+	"explorer_move_x_pos": {"id": "move_x_pos", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D, "context": "explorer"},
+	"explorer_move_z_neg": {"id": "move_z_neg", "board_contexts": ["E3", "E4"], "keys": [KEY_UP, KEY_W], "display_key": KEY_W, "context": "explorer"},
+	"explorer_move_z_pos": {"id": "move_z_pos", "board_contexts": ["E3", "E4"], "keys": [KEY_DOWN, KEY_S], "display_key": KEY_S, "context": "explorer"},
+	"explorer_2d_move_y_neg": {"id": "move_y_neg", "board_contexts": ["E2"], "keys": [KEY_UP, KEY_W], "display_key": KEY_W, "context": "explorer"},
+	"explorer_2d_move_y_pos": {"id": "move_y_pos", "board_contexts": ["E2"], "keys": [KEY_DOWN, KEY_S], "display_key": KEY_S, "context": "explorer"},
+	"explorer_move_w_neg": {"id": "move_w_neg", "board_contexts": ["E4"], "keys": [KEY_Q], "display_key": KEY_Q, "context": "explorer"},
+	"explorer_move_w_pos": {"id": "move_w_pos", "board_contexts": ["E4"], "keys": [KEY_E], "display_key": KEY_E, "context": "explorer"},
+	"explorer_move_y_neg": {"id": "move_y_neg", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_Z], "display_key": KEY_Z, "context": "explorer"},
+	"explorer_move_y_pos": {"id": "move_y_pos", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_X], "display_key": KEY_X, "context": "explorer"},
+	"explorer_retry": {"id": "retry", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE, "context": "explorer"},
+	"explorer_reset_view": {"id": "view_reset", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_0], "display_key": KEY_0, "context": "explorer"},
+	"explorer_camera_pitch_up": {"id": "look_pitch_up", "board_contexts": ["E3", "E4"], "keys": [KEY_I], "display_key": KEY_I, "context": "explorer"},
+	"explorer_camera_pitch_down": {"id": "look_pitch_down", "board_contexts": ["E3", "E4"], "keys": [KEY_K], "display_key": KEY_K, "context": "explorer"},
+	"explorer_camera_yaw_left": {"id": "look_yaw_left", "board_contexts": ["E3", "E4"], "keys": [KEY_O], "display_key": KEY_O, "context": "explorer"},
+	"explorer_camera_yaw_right": {"id": "look_yaw_right", "board_contexts": ["E3", "E4"], "keys": [KEY_L], "display_key": KEY_L, "context": "explorer"},
+	"explorer_camera_zoom_in": {"id": "zoom_in", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], "display_key": KEY_EQUAL, "context": "explorer"},
+	"explorer_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS, "context": "explorer"},
+	"explorer_view_xz_neg": {"id": "basis_xz_neg", "board_contexts": ["E4"], "keys": [KEY_1], "display_key": KEY_1, "context": "explorer", "exact": true},
+	"explorer_view_xz_pos": {"id": "basis_xz_pos", "board_contexts": ["E4"], "keys": [KEY_2], "display_key": KEY_2, "context": "explorer", "exact": true},
+	"explorer_view_xw_neg": {"id": "basis_xw_neg", "board_contexts": ["E4"], "keys": [KEY_3], "display_key": KEY_3, "context": "explorer", "exact": true},
+	"explorer_view_xw_pos": {"id": "basis_xw_pos", "board_contexts": ["E4"], "keys": [KEY_4], "display_key": KEY_4, "context": "explorer", "exact": true},
+	"explorer_view_zw_neg": {"id": "basis_zw_neg", "board_contexts": ["E4"], "keys": [KEY_5], "display_key": KEY_5, "context": "explorer", "exact": true},
+	"explorer_view_zw_pos": {"id": "basis_zw_pos", "board_contexts": ["E4"], "keys": [KEY_6], "display_key": KEY_6, "context": "explorer", "exact": true},
+	"explorer_rotate_xy_neg": {"id": "rotate_xy_neg", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_R], "display_key": KEY_R, "context": "explorer"},
+	"explorer_rotate_xy_pos": {"id": "rotate_xy_pos", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_T], "display_key": KEY_T, "context": "explorer"},
+	"explorer_rotate_xz_neg": {"id": "rotate_xz_neg", "board_contexts": ["E3", "E4"], "keys": [KEY_F], "display_key": KEY_F, "context": "explorer"},
+	"explorer_rotate_xz_pos": {"id": "rotate_xz_pos", "board_contexts": ["E3", "E4"], "keys": [KEY_G], "display_key": KEY_G, "context": "explorer"},
+	"explorer_rotate_yz_neg": {"id": "rotate_yz_neg", "board_contexts": ["E3", "E4"], "keys": [KEY_V], "display_key": KEY_V, "context": "explorer"},
+	"explorer_rotate_yz_pos": {"id": "rotate_yz_pos", "board_contexts": ["E3", "E4"], "keys": [KEY_B], "display_key": KEY_B, "context": "explorer"},
+	"explorer_rotate_xw_neg": {"id": "rotate_xw_neg", "board_contexts": ["E4"], "keys": [KEY_Y], "display_key": KEY_Y, "context": "explorer"},
+	"explorer_rotate_xw_pos": {"id": "rotate_xw_pos", "board_contexts": ["E4"], "keys": [KEY_U], "display_key": KEY_U, "context": "explorer"},
+	"explorer_rotate_yw_neg": {"id": "rotate_yw_neg", "board_contexts": ["E4"], "keys": [KEY_H], "display_key": KEY_H, "context": "explorer"},
+	"explorer_rotate_yw_pos": {"id": "rotate_yw_pos", "board_contexts": ["E4"], "keys": [KEY_J], "display_key": KEY_J, "context": "explorer"},
+	"explorer_rotate_zw_neg": {"id": "rotate_zw_neg", "board_contexts": ["E4"], "keys": [KEY_N], "display_key": KEY_N, "context": "explorer"},
+	"explorer_rotate_zw_pos": {"id": "rotate_zw_pos", "board_contexts": ["E4"], "keys": [KEY_M], "display_key": KEY_M, "context": "explorer"},
+	"explorer_fit_view": {"id": "view_fit", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_9], "display_key": KEY_9, "context": "explorer"},
+	"explorer_replace_piece": {"id": "replace", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_SPACE], "display_key": KEY_SPACE, "context": "explorer"},
+	"explorer_view_xy_neg": {"id": "basis_xy_neg", "board_contexts": ["E4"], "keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer", "exact": true},
+	"explorer_view_xy_pos": {"id": "basis_xy_pos", "board_contexts": ["E4"], "keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer", "exact": true},
+	"explorer_view_yz_neg": {"id": "basis_yz_neg", "board_contexts": ["E4"], "keys": [KEY_3], "alt": true, "display_key": KEY_3, "context": "explorer", "exact": true},
+	"explorer_view_yz_pos": {"id": "basis_yz_pos", "board_contexts": ["E4"], "keys": [KEY_4], "alt": true, "display_key": KEY_4, "context": "explorer", "exact": true},
+	"explorer_view_yw_neg": {"id": "basis_yw_neg", "board_contexts": ["E4"], "keys": [KEY_5], "alt": true, "display_key": KEY_5, "context": "explorer", "exact": true},
+	"explorer_view_yw_pos": {"id": "basis_yw_pos", "board_contexts": ["E4"], "keys": [KEY_6], "alt": true, "display_key": KEY_6, "context": "explorer", "exact": true},
+	"explorer_slice_neg": {"id": "slice_neg", "board_contexts": ["E4"], "keys": [KEY_BRACKETLEFT], "display_key": KEY_BRACKETLEFT, "context": "explorer"},
+	"explorer_slice_pos": {"id": "slice_pos", "board_contexts": ["E4"], "keys": [KEY_BRACKETRIGHT], "display_key": KEY_BRACKETRIGHT, "context": "explorer"},
+	"shell_toggle_fullscreen": {"id": "fullscreen", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_F11], "alt_keys": [KEY_ENTER], "display_key": KEY_F11},
+	"live_move_left": {"id": "move_x_neg", "board_contexts": ["P2"], "keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
+	"live_move_right": {"id": "move_x_pos", "board_contexts": ["P2"], "keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
 	# One key, one meaning across dimensions (owner, Stage 56H): 2D rotates its
 	# only plane with the 3D/4D XY keys (R counter-clockwise, T clockwise),
 	# soft-drops with Shift (Ctrl kept, undisplayed) and restarts with Backspace.
 	# 2D has no Z axis, so the owner kept W/Up clockwise and S/Down
 	# counter-clockwise there as well (round 2). Z/X move along Y in the
 	# Explorer and stay silent in 2D.
-	"live_rotate_cw": {"keys": [KEY_T, KEY_W, KEY_UP], "display_key": KEY_T},
-	"live_rotate_ccw": {"keys": [KEY_R, KEY_S, KEY_DOWN], "display_key": KEY_R},
-	"live_soft_drop": {"keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT},
-	"live_hard_drop": {"keys": [KEY_SPACE], "display_key": KEY_SPACE},
-	"live_hold": {"keys": [KEY_C], "display_key": KEY_C},
-	"live_pause": {"keys": [KEY_P], "display_key": KEY_P},
-	"live_reset": {"keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
-	"live_2d_move_left": {"keys": [KEY_LEFT], "display_key": KEY_LEFT},
-	"live_2d_move_right": {"keys": [KEY_RIGHT], "display_key": KEY_RIGHT},
-	"live_2d_rotate_cw": {"keys": [KEY_T], "display_key": KEY_T},
-	"live_2d_rotate_ccw": {"keys": [KEY_R], "display_key": KEY_R},
-	"live_2d_soft_drop": {"keys": [KEY_SHIFT], "display_key": KEY_SHIFT},
-	"live_2d_hard_drop": {"keys": [KEY_SPACE], "display_key": KEY_SPACE},
-	"live_2d_pause": {"keys": [KEY_P], "display_key": KEY_P},
-	"live_3d_move_x_neg": {"keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
-	"live_3d_move_x_pos": {"keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
-	"live_3d_move_z_neg": {"keys": [KEY_UP, KEY_W], "display_key": KEY_W},
-	"live_3d_move_z_pos": {"keys": [KEY_DOWN, KEY_S], "display_key": KEY_S},
-	"live_3d_soft_drop": {"keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT},
-	"live_3d_hard_drop": {"keys": [KEY_SPACE], "display_key": KEY_SPACE},
-	"live_3d_rotate_xy_neg": {"keys": [KEY_R], "display_key": KEY_R},
-	"live_3d_rotate_xy_pos": {"keys": [KEY_T], "display_key": KEY_T},
-	"live_3d_rotate_xz_neg": {"keys": [KEY_F], "display_key": KEY_F},
-	"live_3d_rotate_xz_pos": {"keys": [KEY_G], "display_key": KEY_G},
-	"live_3d_rotate_yz_neg": {"keys": [KEY_V], "display_key": KEY_V},
-	"live_3d_rotate_yz_pos": {"keys": [KEY_B], "display_key": KEY_B},
-	"live_3d_pause": {"keys": [KEY_P], "display_key": KEY_P},
-	"live_3d_reset": {"keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
-	"live_4d_move_x_neg": {"keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
-	"live_4d_move_x_pos": {"keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
-	"live_4d_move_z_neg": {"keys": [KEY_UP, KEY_W], "display_key": KEY_W},
-	"live_4d_move_z_pos": {"keys": [KEY_DOWN, KEY_S], "display_key": KEY_S},
-	"live_4d_move_w_neg": {"keys": [KEY_Q], "display_key": KEY_Q},
-	"live_4d_move_w_pos": {"keys": [KEY_E], "display_key": KEY_E},
-	"live_4d_soft_drop": {"keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT},
-	"live_4d_hard_drop": {"keys": [KEY_SPACE], "display_key": KEY_SPACE},
-	"live_4d_rotate_xy_neg": {"keys": [KEY_R], "display_key": KEY_R},
-	"live_4d_rotate_xy_pos": {"keys": [KEY_T], "display_key": KEY_T},
-	"live_4d_rotate_xz_neg": {"keys": [KEY_F], "display_key": KEY_F},
-	"live_4d_rotate_xz_pos": {"keys": [KEY_G], "display_key": KEY_G},
-	"live_4d_rotate_yz_neg": {"keys": [KEY_V], "display_key": KEY_V},
-	"live_4d_rotate_yz_pos": {"keys": [KEY_B], "display_key": KEY_B},
-	"live_4d_rotate_xw_neg": {"keys": [KEY_Y], "display_key": KEY_Y},
-	"live_4d_rotate_xw_pos": {"keys": [KEY_U], "display_key": KEY_U},
-	"live_4d_rotate_yw_neg": {"keys": [KEY_H], "display_key": KEY_H},
-	"live_4d_rotate_yw_pos": {"keys": [KEY_J], "display_key": KEY_J},
-	"live_4d_rotate_zw_neg": {"keys": [KEY_N], "display_key": KEY_N},
-	"live_4d_rotate_zw_pos": {"keys": [KEY_M], "display_key": KEY_M},
-	"live_4d_pause": {"keys": [KEY_P], "display_key": KEY_P},
-	"live_4d_reset": {"keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
-	"live_4d_camera_pitch_up": {"keys": [KEY_I], "display_key": KEY_I},
-	"live_4d_camera_pitch_down": {"keys": [KEY_K], "display_key": KEY_K},
-	"live_4d_camera_yaw_left": {"keys": [KEY_O], "display_key": KEY_O},
-	"live_4d_camera_yaw_right": {"keys": [KEY_L], "display_key": KEY_L},
-	"live_4d_camera_zoom_in": {"keys": [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], "display_key": KEY_EQUAL},
-	"live_4d_camera_zoom_out": {"keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS},
+	"live_rotate_cw": {"id": "rotate_xy_pos", "board_contexts": ["P2"], "keys": [KEY_T, KEY_W, KEY_UP], "display_key": KEY_T},
+	"live_rotate_ccw": {"id": "rotate_xy_neg", "board_contexts": ["P2"], "keys": [KEY_R, KEY_S, KEY_DOWN], "display_key": KEY_R},
+	"live_soft_drop": {"id": "soft_drop", "board_contexts": ["P2"], "keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT},
+	"live_hard_drop": {"id": "hard_drop", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_SPACE], "display_key": KEY_SPACE},
+	"live_hold": {"id": "hold", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_C], "display_key": KEY_C},
+	"live_pause": {"id": "pause", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_P], "display_key": KEY_P},
+	"live_reset": {"id": "restart", "board_contexts": ["P2"], "keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
+	"live_2d_move_left": {"id": "move_x_neg", "board_contexts": ["P2"], "keys": [KEY_LEFT], "display_key": KEY_LEFT},
+	"live_2d_move_right": {"id": "move_x_pos", "board_contexts": ["P2"], "keys": [KEY_RIGHT], "display_key": KEY_RIGHT},
+	"live_2d_rotate_cw": {"id": "rotate_xy_pos", "board_contexts": ["P2"], "keys": [KEY_T], "display_key": KEY_T},
+	"live_2d_rotate_ccw": {"id": "rotate_xy_neg", "board_contexts": ["P2"], "keys": [KEY_R], "display_key": KEY_R},
+	"live_2d_soft_drop": {"id": "soft_drop", "board_contexts": ["P2"], "keys": [KEY_SHIFT], "display_key": KEY_SHIFT},
+	"live_2d_hard_drop": {"id": "hard_drop", "board_contexts": ["P2"], "keys": [KEY_SPACE], "display_key": KEY_SPACE},
+	"live_2d_pause": {"id": "pause", "board_contexts": ["P2"], "keys": [KEY_P], "display_key": KEY_P},
+	"live_3d_move_x_neg": {"id": "move_x_neg", "board_contexts": ["P3"], "keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
+	"live_3d_move_x_pos": {"id": "move_x_pos", "board_contexts": ["P3"], "keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
+	"live_3d_move_z_neg": {"id": "move_z_neg", "board_contexts": ["P3"], "keys": [KEY_UP, KEY_W], "display_key": KEY_W},
+	"live_3d_move_z_pos": {"id": "move_z_pos", "board_contexts": ["P3"], "keys": [KEY_DOWN, KEY_S], "display_key": KEY_S},
+	"live_3d_soft_drop": {"id": "soft_drop", "board_contexts": ["P3"], "keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT},
+	"live_3d_hard_drop": {"id": "hard_drop", "board_contexts": ["P3"], "keys": [KEY_SPACE], "display_key": KEY_SPACE},
+	"live_3d_rotate_xy_neg": {"id": "rotate_xy_neg", "board_contexts": ["P3"], "keys": [KEY_R], "display_key": KEY_R},
+	"live_3d_rotate_xy_pos": {"id": "rotate_xy_pos", "board_contexts": ["P3"], "keys": [KEY_T], "display_key": KEY_T},
+	"live_3d_rotate_xz_neg": {"id": "rotate_xz_neg", "board_contexts": ["P3"], "keys": [KEY_F], "display_key": KEY_F},
+	"live_3d_rotate_xz_pos": {"id": "rotate_xz_pos", "board_contexts": ["P3"], "keys": [KEY_G], "display_key": KEY_G},
+	"live_3d_rotate_yz_neg": {"id": "rotate_yz_neg", "board_contexts": ["P3"], "keys": [KEY_V], "display_key": KEY_V},
+	"live_3d_rotate_yz_pos": {"id": "rotate_yz_pos", "board_contexts": ["P3"], "keys": [KEY_B], "display_key": KEY_B},
+	"live_3d_pause": {"id": "pause", "board_contexts": ["P3"], "keys": [KEY_P], "display_key": KEY_P},
+	"live_3d_reset": {"id": "restart", "board_contexts": ["P3"], "keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
+	"live_4d_move_x_neg": {"id": "move_x_neg", "board_contexts": ["P4"], "keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
+	"live_4d_move_x_pos": {"id": "move_x_pos", "board_contexts": ["P4"], "keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
+	"live_4d_move_z_neg": {"id": "move_z_neg", "board_contexts": ["P4"], "keys": [KEY_UP, KEY_W], "display_key": KEY_W},
+	"live_4d_move_z_pos": {"id": "move_z_pos", "board_contexts": ["P4"], "keys": [KEY_DOWN, KEY_S], "display_key": KEY_S},
+	"live_4d_move_w_neg": {"id": "move_w_neg", "board_contexts": ["P4"], "keys": [KEY_Q], "display_key": KEY_Q},
+	"live_4d_move_w_pos": {"id": "move_w_pos", "board_contexts": ["P4"], "keys": [KEY_E], "display_key": KEY_E},
+	"live_4d_soft_drop": {"id": "soft_drop", "board_contexts": ["P4"], "keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT},
+	"live_4d_hard_drop": {"id": "hard_drop", "board_contexts": ["P4"], "keys": [KEY_SPACE], "display_key": KEY_SPACE},
+	"live_4d_rotate_xy_neg": {"id": "rotate_xy_neg", "board_contexts": ["P4"], "keys": [KEY_R], "display_key": KEY_R},
+	"live_4d_rotate_xy_pos": {"id": "rotate_xy_pos", "board_contexts": ["P4"], "keys": [KEY_T], "display_key": KEY_T},
+	"live_4d_rotate_xz_neg": {"id": "rotate_xz_neg", "board_contexts": ["P4"], "keys": [KEY_F], "display_key": KEY_F},
+	"live_4d_rotate_xz_pos": {"id": "rotate_xz_pos", "board_contexts": ["P4"], "keys": [KEY_G], "display_key": KEY_G},
+	"live_4d_rotate_yz_neg": {"id": "rotate_yz_neg", "board_contexts": ["P4"], "keys": [KEY_V], "display_key": KEY_V},
+	"live_4d_rotate_yz_pos": {"id": "rotate_yz_pos", "board_contexts": ["P4"], "keys": [KEY_B], "display_key": KEY_B},
+	"live_4d_rotate_xw_neg": {"id": "rotate_xw_neg", "board_contexts": ["P4"], "keys": [KEY_Y], "display_key": KEY_Y},
+	"live_4d_rotate_xw_pos": {"id": "rotate_xw_pos", "board_contexts": ["P4"], "keys": [KEY_U], "display_key": KEY_U},
+	"live_4d_rotate_yw_neg": {"id": "rotate_yw_neg", "board_contexts": ["P4"], "keys": [KEY_H], "display_key": KEY_H},
+	"live_4d_rotate_yw_pos": {"id": "rotate_yw_pos", "board_contexts": ["P4"], "keys": [KEY_J], "display_key": KEY_J},
+	"live_4d_rotate_zw_neg": {"id": "rotate_zw_neg", "board_contexts": ["P4"], "keys": [KEY_N], "display_key": KEY_N},
+	"live_4d_rotate_zw_pos": {"id": "rotate_zw_pos", "board_contexts": ["P4"], "keys": [KEY_M], "display_key": KEY_M},
+	"live_4d_pause": {"id": "pause", "board_contexts": ["P4"], "keys": [KEY_P], "display_key": KEY_P},
+	"live_4d_reset": {"id": "restart", "board_contexts": ["P4"], "keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
+	"live_4d_camera_pitch_up": {"id": "look_pitch_up", "board_contexts": ["P3", "P4"], "keys": [KEY_I], "display_key": KEY_I},
+	"live_4d_camera_pitch_down": {"id": "look_pitch_down", "board_contexts": ["P3", "P4"], "keys": [KEY_K], "display_key": KEY_K},
+	"live_4d_camera_yaw_left": {"id": "look_yaw_left", "board_contexts": ["P3", "P4"], "keys": [KEY_O], "display_key": KEY_O},
+	"live_4d_camera_yaw_right": {"id": "look_yaw_right", "board_contexts": ["P3", "P4"], "keys": [KEY_L], "display_key": KEY_L},
+	"live_4d_camera_zoom_in": {"id": "zoom_in", "board_contexts": ["P3", "P4"], "keys": [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], "display_key": KEY_EQUAL},
+	"live_4d_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["P3", "P4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS},
 	# Existing repository-wide view action IDs are reused for exact Stage 54C
 	# basis turns. Piece rotations retain their separate live_4d_rotate_* IDs.
-	"view_zx_neg": {"keys": [KEY_1], "display_key": KEY_1},
-	"view_zx_pos": {"keys": [KEY_2], "display_key": KEY_2},
-	"view_xw_neg": {"keys": [KEY_3], "display_key": KEY_3},
-	"view_xw_pos": {"keys": [KEY_4], "display_key": KEY_4},
-	"view_zw_neg": {"keys": [KEY_5], "display_key": KEY_5},
-	"view_zw_pos": {"keys": [KEY_6], "display_key": KEY_6},
-	"reset": {"keys": [KEY_0], "display_key": KEY_0},
+	"view_zx_neg": {"id": "basis_xz_neg", "board_contexts": ["P4"], "keys": [KEY_1], "display_key": KEY_1},
+	"view_zx_pos": {"id": "basis_xz_pos", "board_contexts": ["P4"], "keys": [KEY_2], "display_key": KEY_2},
+	"view_xw_neg": {"id": "basis_xw_neg", "board_contexts": ["P4"], "keys": [KEY_3], "display_key": KEY_3},
+	"view_xw_pos": {"id": "basis_xw_pos", "board_contexts": ["P4"], "keys": [KEY_4], "display_key": KEY_4},
+	"view_zw_neg": {"id": "basis_zw_neg", "board_contexts": ["P4"], "keys": [KEY_5], "display_key": KEY_5},
+	"view_zw_pos": {"id": "basis_zw_pos", "board_contexts": ["P4"], "keys": [KEY_6], "display_key": KEY_6},
+	"reset": {"id": "view_reset", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_0], "display_key": KEY_0},
 	# Presentation only, in every live mode: nudge locked-cell opacity by the
 	# registry step. Free of every piece, camera and Explorer binding.
-	"live_locked_opacity_down": {"keys": [KEY_7], "display_key": KEY_7},
-	"live_fit_board": {"keys": [KEY_9], "display_key": KEY_9},
-	"live_inspect": {"keys": [KEY_QUOTELEFT], "display_key": KEY_QUOTELEFT},
-	"live_locked_opacity_up": {"keys": [KEY_8], "display_key": KEY_8},
+	"live_locked_opacity_down": {"id": "opacity_down", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_7], "display_key": KEY_7},
+	"live_fit_board": {"id": "view_fit", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_9], "display_key": KEY_9, "exact": true},
+	"live_inspect": {"id": "inspect", "board_contexts": ["P3", "P4"], "keys": [KEY_QUOTELEFT], "display_key": KEY_QUOTELEFT},
+	"live_locked_opacity_up": {"id": "opacity_up", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_8], "display_key": KEY_8},
 }
 
-# One semantic inventory owns every normal-game rotation pair. Consumers use
-# this metadata for input routing and public labels instead of duplicating a
-# camera-only list beside the piece-control list.
+# Board contexts: P = Play (including guided Play), E = Explore (including
+# practice), by dimension. Every board binding names the contexts in which it
+# dispatches; the effective table of a context is derived from that alone.
+const BOARD_CONTEXTS := ["P2", "E2", "P3", "E3", "P4", "E4"]
+
+# Canonical board operations. Legacy InputMap action names above are kept as
+# compatibility adapters: each carries the canonical "id" it performs and the
+# "board_contexts" in which it dispatches. Repeat policy: "repeat" re-fires
+# while held after the shared initial delay, "hold" acts for as long as the key
+# is down, "edge" fires once per press. Direction is the operation's sign.
+const BOARD_OPERATIONS := {
+	"move_x_neg": {"kind": "move", "label": "Move X−", "direction": -1, "repeat": "repeat"},
+	"move_x_pos": {"kind": "move", "label": "Move X+", "direction": 1, "repeat": "repeat"},
+	"move_y_neg": {"kind": "move", "label": "Move Y−", "direction": -1, "repeat": "repeat"},
+	"move_y_pos": {"kind": "move", "label": "Move Y+", "direction": 1, "repeat": "repeat"},
+	"move_z_neg": {"kind": "move", "label": "Move Z−", "direction": -1, "repeat": "repeat"},
+	"move_z_pos": {"kind": "move", "label": "Move Z+", "direction": 1, "repeat": "repeat"},
+	"move_w_neg": {"kind": "move", "label": "Move W−", "direction": -1, "repeat": "repeat"},
+	"move_w_pos": {"kind": "move", "label": "Move W+", "direction": 1, "repeat": "repeat"},
+	"rotate_xy_neg": {"kind": "rotate", "label": "Rotate XY −90°", "direction": -1, "repeat": "edge"},
+	"rotate_xy_pos": {"kind": "rotate", "label": "Rotate XY +90°", "direction": 1, "repeat": "edge"},
+	"rotate_xz_neg": {"kind": "rotate", "label": "Rotate XZ −90°", "direction": -1, "repeat": "edge"},
+	"rotate_xz_pos": {"kind": "rotate", "label": "Rotate XZ +90°", "direction": 1, "repeat": "edge"},
+	"rotate_yz_neg": {"kind": "rotate", "label": "Rotate YZ −90°", "direction": -1, "repeat": "edge"},
+	"rotate_yz_pos": {"kind": "rotate", "label": "Rotate YZ +90°", "direction": 1, "repeat": "edge"},
+	"rotate_xw_neg": {"kind": "rotate", "label": "Rotate XW −90°", "direction": -1, "repeat": "edge"},
+	"rotate_xw_pos": {"kind": "rotate", "label": "Rotate XW +90°", "direction": 1, "repeat": "edge"},
+	"rotate_yw_neg": {"kind": "rotate", "label": "Rotate YW −90°", "direction": -1, "repeat": "edge"},
+	"rotate_yw_pos": {"kind": "rotate", "label": "Rotate YW +90°", "direction": 1, "repeat": "edge"},
+	"rotate_zw_neg": {"kind": "rotate", "label": "Rotate ZW −90°", "direction": -1, "repeat": "edge"},
+	"rotate_zw_pos": {"kind": "rotate", "label": "Rotate ZW +90°", "direction": 1, "repeat": "edge"},
+	"soft_drop": {"kind": "drop", "label": "Soft drop", "direction": 0, "repeat": "hold"},
+	"hard_drop": {"kind": "drop", "label": "Hard drop", "direction": 0, "repeat": "edge"},
+	"hold": {"kind": "piece", "label": "Hold", "direction": 0, "repeat": "edge"},
+	"start": {"kind": "session", "label": "Start", "direction": 0, "repeat": "edge"},
+	"pause": {"kind": "session", "label": "Pause", "direction": 0, "repeat": "edge"},
+	"restart": {"kind": "session", "label": "Restart", "direction": 0, "repeat": "edge"},
+	"replace": {"kind": "session", "label": "Replace piece", "direction": 0, "repeat": "edge"},
+	"retry": {"kind": "session", "label": "Retry object", "direction": 0, "repeat": "edge"},
+	"view_fit": {"kind": "view", "label": "Fit", "direction": 0, "repeat": "edge"},
+	"view_reset": {"kind": "view", "label": "Reset view", "direction": 0, "repeat": "edge"},
+	"zoom_in": {"kind": "view", "label": "Zoom in", "direction": 1, "repeat": "edge"},
+	"zoom_out": {"kind": "view", "label": "Zoom out", "direction": -1, "repeat": "edge"},
+	"look_pitch_up": {"kind": "view", "label": "Pitch up", "direction": 1, "repeat": "edge"},
+	"look_pitch_down": {"kind": "view", "label": "Pitch down", "direction": -1, "repeat": "edge"},
+	"look_yaw_left": {"kind": "view", "label": "Yaw left", "direction": -1, "repeat": "edge"},
+	"look_yaw_right": {"kind": "view", "label": "Yaw right", "direction": 1, "repeat": "edge"},
+	"basis_xy_neg": {"kind": "basis", "label": "XY basis −", "direction": -1, "repeat": "edge"},
+	"basis_xy_pos": {"kind": "basis", "label": "XY basis +", "direction": 1, "repeat": "edge"},
+	"basis_xz_neg": {"kind": "basis", "label": "XZ basis −", "direction": -1, "repeat": "edge"},
+	"basis_xz_pos": {"kind": "basis", "label": "XZ basis +", "direction": 1, "repeat": "edge"},
+	"basis_yz_neg": {"kind": "basis", "label": "YZ basis −", "direction": -1, "repeat": "edge"},
+	"basis_yz_pos": {"kind": "basis", "label": "YZ basis +", "direction": 1, "repeat": "edge"},
+	"basis_xw_neg": {"kind": "basis", "label": "XW basis −", "direction": -1, "repeat": "edge"},
+	"basis_xw_pos": {"kind": "basis", "label": "XW basis +", "direction": 1, "repeat": "edge"},
+	"basis_yw_neg": {"kind": "basis", "label": "YW basis −", "direction": -1, "repeat": "edge"},
+	"basis_yw_pos": {"kind": "basis", "label": "YW basis +", "direction": 1, "repeat": "edge"},
+	"basis_zw_neg": {"kind": "basis", "label": "ZW basis −", "direction": -1, "repeat": "edge"},
+	"basis_zw_pos": {"kind": "basis", "label": "ZW basis +", "direction": 1, "repeat": "edge"},
+	"slice_neg": {"kind": "view", "label": "Previous slice", "direction": -1, "repeat": "edge"},
+	"slice_pos": {"kind": "view", "label": "Next slice", "direction": 1, "repeat": "edge"},
+	"inspect": {"kind": "view", "label": "Inspect", "direction": 0, "repeat": "hold"},
+	"opacity_down": {"kind": "presentation", "label": "Locked cells more see-through", "direction": -1, "repeat": "edge"},
+	"opacity_up": {"kind": "presentation", "label": "Locked cells less see-through", "direction": 1, "repeat": "edge"},
+	"help": {"kind": "shell", "label": "Help hints", "direction": 0, "repeat": "edge"},
+	"next_dimension": {"kind": "shell", "label": "Next dimension", "direction": 0, "repeat": "edge"},
+	"main_menu": {"kind": "shell", "label": "Main menu", "direction": 0, "repeat": "edge"},
+	"fullscreen": {"kind": "shell", "label": "Fullscreen", "direction": 0, "repeat": "edge"},
+	"replay_quit": {"kind": "shell", "label": "Quit replay", "direction": 0, "repeat": "edge"},
+}
+
+# Per-context exceptions to an operation's repeat policy. Explorer 3D/4D Y is
+# discrete; 2D Y shares the planar repeat with its compass pair.
+const BOARD_REPEAT_EXCEPTIONS := {
+	# Explorer rejects the Play drop command once per press.
+	"explorer_reject_soft_drop": {"E3": "edge", "E4": "edge"},
+	"explorer_move_y_neg": {"E3": "edge", "E4": "edge"},
+	"explorer_move_y_pos": {"E3": "edge", "E4": "edge"},
+}
+
+# Shell actions registered by the app beside the board actions. They are also
+# used by the replay viewer and menus, so their InputMap names are stable.
+# "builtin" actions belong to Godot's InputMap and are never registered here.
+# Both Enter and Space reach ui_accept, which starts a waiting Play session
+# before the hard-drop route sees Space.
+const SHELL_ACTION_SPECS := {
+	"replay_toggle_help": {"id": "help", "board_contexts": ["P2", "E2", "P3", "E3"], "keys": [KEY_H], "display_key": KEY_H},
+	"replay_quit": {"id": "replay_quit", "board_contexts": [], "keys": [KEY_Q, KEY_ESCAPE], "display_key": KEY_Q},
+	"quit": {"id": "main_menu", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_ESCAPE], "display_key": KEY_ESCAPE},
+	"mode_toggle_replay_live": {"id": "next_dimension", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_TAB], "display_key": KEY_TAB},
+	"ui_accept": {"id": "start", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_ENTER, KEY_SPACE], "display_key": KEY_ENTER, "builtin": true, "when": "waiting"},
+}
+
+# One semantic inventory owns every piece rotation pair. Consumers use this
+# metadata for input routing and public labels.
 const ROTATION_CONTROL_SPECS := [
 	{"owner": "piece", "plane": "XY", "negative_action": "live_4d_rotate_xy_neg", "positive_action": "live_4d_rotate_xy_pos"},
 	{"owner": "piece", "plane": "XZ", "negative_action": "live_4d_rotate_xz_neg", "positive_action": "live_4d_rotate_xz_pos"},
@@ -157,17 +247,101 @@ const ROTATION_CONTROL_SPECS := [
 	{"owner": "piece", "plane": "XW", "negative_action": "live_4d_rotate_xw_neg", "positive_action": "live_4d_rotate_xw_pos"},
 	{"owner": "piece", "plane": "YW", "negative_action": "live_4d_rotate_yw_neg", "positive_action": "live_4d_rotate_yw_pos"},
 	{"owner": "piece", "plane": "ZW", "negative_action": "live_4d_rotate_zw_neg", "positive_action": "live_4d_rotate_zw_pos"},
-	{"owner": "camera", "plane": "XZ", "negative_action": "view_zx_neg", "positive_action": "view_zx_pos", "re_slices": false},
-	{"owner": "camera", "plane": "XW", "negative_action": "view_xw_neg", "positive_action": "view_xw_pos", "re_slices": true},
-	{"owner": "camera", "plane": "ZW", "negative_action": "view_zw_neg", "positive_action": "view_zw_pos", "re_slices": true},
 ]
 
-
-const EXPLORER_CAMERA_ROTATION_SPECS := [
-	{"plane": "XY", "negative_action": "explorer_view_xy_neg", "positive_action": "explorer_view_xy_pos"},
-	{"plane": "YZ", "negative_action": "explorer_view_yz_neg", "positive_action": "explorer_view_yz_pos"},
-	{"plane": "YW", "negative_action": "explorer_view_yw_neg", "positive_action": "explorer_view_yw_pos"},
+# Presentation order and command grouping only. K1 selects each context's
+# InputMap adapters, availability and keys. Inspection is a held gesture.
+const VIEW_ACTIONS := [
+	{"operation": "XY", "role": "view_exact", "commands": ["basis_xy_neg", "basis_xy_pos"]},
+	{"operation": "XZ", "role": "view_exact", "commands": ["basis_xz_neg", "basis_xz_pos"], "re_slices": false},
+	{"operation": "YZ", "role": "view_exact", "commands": ["basis_yz_neg", "basis_yz_pos"]},
+	{"operation": "XW", "role": "view_exact", "commands": ["basis_xw_neg", "basis_xw_pos"], "re_slices": true},
+	{"operation": "YW", "role": "view_exact", "commands": ["basis_yw_neg", "basis_yw_pos"]},
+	{"operation": "ZW", "role": "view_exact", "commands": ["basis_zw_neg", "basis_zw_pos"], "re_slices": true},
+	{"operation": "Yaw", "role": "view_orient", "commands": ["look_yaw_left", "look_yaw_right"]},
+	{"operation": "Pitch", "role": "view_orient", "commands": ["look_pitch_up", "look_pitch_down"]},
+	{"operation": "Zoom", "role": "view_framing", "commands": ["zoom_out", "zoom_in"]},
+	{"operation": "Fit", "role": "view_framing", "commands": ["view_fit"]},
+	{"operation": "Reset", "role": "view_framing", "commands": ["view_reset"]},
+	{"operation": "Slice", "role": "view_slice", "commands": ["slice_neg", "slice_pos"]},
 ]
+const VIEW_CONTEXTS := ["live", "explore"]
+const VIEW_ROLE_ORDER := ["view_exact", "view_orient", "view_framing", "view_slice"]
+
+
+# Only static IDs are cached. Display keys still follow InputMap rebinding.
+static var _view_rows_by_board := {}
+
+
+static func view_actions(context: String, dimension: int) -> Array:
+	assert(context in VIEW_CONTEXTS)
+	var board := board_context("live_%dd" % dimension, context == "explore")
+	if _view_rows_by_board.has(board):
+		return _view_rows_by_board[board].duplicate(true)
+	var adapters := {}
+	for action in board_actions(board):
+		adapters[action_operation(action)] = action
+	var result: Array = []
+	for row in VIEW_ACTIONS:
+		var actions: Array = []
+		for command in row.commands:
+			if adapters.has(command):
+				actions.append(adapters[command])
+		if actions.size() == row.commands.size():
+			var resolved: Dictionary = row.duplicate(true)
+			resolved["actions"] = actions
+			result.append(resolved)
+	_view_rows_by_board[board] = result
+	return result.duplicate(true)
+
+
+# One dispatch record per bound action: what a key dispatcher matches and the
+# command it runs.
+static func view_input_actions(context: String, dimension: int) -> Array:
+	var result: Array = []
+	for row in view_actions(context, dimension):
+		for index in row.actions.size():
+			var action := str(row.actions[index])
+			result.append({"action": action, "command": str(row.commands[index]), "kind": "view", "role": str(row.role), "exact": exact_binding(action)})
+	return result
+
+
+# Modifier-exact bindings: a plain key whose Alt chord is a different action,
+# or a key that must not fire while a modifier is held.
+static func exact_binding(action_name: String) -> bool:
+	return bool(ACTION_SPECS.get(action_name, {}).get("exact", false))
+
+
+static func _view_row(operation: String, dimension: int) -> Dictionary:
+	for row in view_actions("live", dimension):
+		if row.operation == operation:
+			return row
+	assert(false, "unknown VIEW operation %s" % operation)
+	return {}
+
+
+# A VIEW row as a Help/VIEW item: [binding text, label, metadata]. The metadata
+# names the row's commands and actions, so a VIEW button, a Help row and the
+# key dispatchers name the same operation. Label and binding text are the
+# caller's presentation; they default to the operation and the bound keys.
+static func _view_item(row: Dictionary, label: String = "", binding: String = "", separator: String = "/") -> Array:
+	var operation: String = row.operation
+	var actions: Array = row.actions
+	var commands: Array = row.commands
+	var metadata := {"operation": operation}
+	if actions.size() == 2:
+		metadata.merge({
+			"negative_action": actions[0], "positive_action": actions[1],
+			"negative_command": commands[0], "positive_command": commands[1],
+			"negative_binding": _display_key(actions[0]), "positive_binding": _display_key(actions[1]),
+		})
+		if binding.is_empty():
+			binding = _pair(actions[0], actions[1], separator)
+	else:
+		metadata.merge({"command": commands[0], "action": actions[0]})
+		if binding.is_empty():
+			binding = _display_key(actions[0])
+	return [binding, operation if label.is_empty() else label, metadata]
 
 
 # Shared by Explorer's interactive VIEW helper and its keyboard dispatcher.
@@ -175,44 +349,138 @@ static func practice_view_control_groups(mode: String) -> Array:
 	return explorer_profile(int(mode.trim_prefix("live_").trim_suffix("d"))).view_groups
 
 
-static func _explorer_view_groups(mode: String) -> Array:
+static func _explorer_view_groups(dimension: int) -> Array:
 	var groups: Array = []
-	if mode == "live_4d":
-		var rotations: Array = []
-		var camera_specs := EXPLORER_CAMERA_ROTATION_SPECS + [
-			{"plane": "XZ", "negative_action": "explorer_view_xz_neg", "positive_action": "explorer_view_xz_pos"},
-			{"plane": "XW", "negative_action": "explorer_view_xw_neg", "positive_action": "explorer_view_xw_pos"},
-			{"plane": "ZW", "negative_action": "explorer_view_zw_neg", "positive_action": "explorer_view_zw_pos"},
-		]
-		for plane in ["XY", "XZ", "YZ", "XW", "YW", "ZW"]:
-			for spec in camera_specs:
-				if spec.plane == plane:
-					rotations.append(_practice_view_pair(plane, spec.negative_action, spec.positive_action, "basis_%s_neg" % plane.to_lower(), "basis_%s_pos" % plane.to_lower()))
-		groups.append({"cockpit_role": "view_exact", "items": rotations})
-	var framing := {"cockpit_role": "view_framing", "items": [
-		_practice_view_pair("Zoom", "explorer_camera_zoom_out", "explorer_camera_zoom_in", "zoom_out", "zoom_in"),
-		[_display_key("explorer_fit_view"), "Fit", {"operation": "Fit", "command": "view_fit", "action": "explorer_fit_view"}],
-		[_display_key("explorer_reset_view"), "Reset", {"operation": "Reset", "command": "view_reset", "action": "explorer_reset_view"}],
-	]}
-	if mode == "live_2d":
-		return [framing]
-	groups.append({"cockpit_role": "view_orient", "items": [
-		_practice_view_pair("Yaw", "explorer_camera_yaw_left", "explorer_camera_yaw_right", "look_yaw_left", "look_yaw_right"),
-		_practice_view_pair("Pitch", "explorer_camera_pitch_up", "explorer_camera_pitch_down", "look_pitch_up", "look_pitch_down"),
-	]})
-	groups.append(framing)
-	if mode == "live_4d":
-		groups.append({"cockpit_role": "view_slice", "items": [_practice_view_pair("Slice", "explorer_slice_neg", "explorer_slice_pos", "slice_neg", "slice_pos")]})
-	groups.append({"cockpit_role": "view_pointer", "items": camera_helper_items()})
+	var rows := view_actions("explore", dimension)
+	for role in VIEW_ROLE_ORDER:
+		var items: Array = []
+		for row in rows:
+			if row.role == role:
+				items.append(_view_item(row))
+		if not items.is_empty():
+			groups.append({"cockpit_role": role, "items": items})
+	groups.append({"cockpit_role": "view_pointer", "items": pointer_items("explore", dimension)})
 	return groups
 
 
-static func _practice_view_pair(label: String, negative_action: String, positive_action: String, negative_command: String, positive_command: String) -> Array:
-	return [_pair(negative_action, positive_action), label, {
-		"operation": label, "negative_action": negative_action, "positive_action": positive_action,
-		"negative_command": negative_command, "positive_command": positive_command,
-		"negative_binding": _display_key(negative_action), "positive_binding": _display_key(positive_action),
-	}]
+# The mouse gestures that move the view: orbit, pan and zoom in every mode.
+static func pointer_items(context: String, dimension: int) -> Array:
+	return live_4d_pointer_helper_items() if context == "live" and dimension == 4 else camera_helper_items()
+
+
+# Board context of a live mode: "P3" for Play 3D, "E4" for Explore 4D.
+static func board_context(mode: String, explore: bool) -> String:
+	return ("E" if explore else "P") + mode.trim_prefix("live_").trim_suffix("d")
+
+
+static func _board_spec(action_name: String) -> Dictionary:
+	if ACTION_SPECS.has(action_name):
+		return ACTION_SPECS[action_name]
+	return SHELL_ACTION_SPECS.get(action_name, {})
+
+
+# Canonical operation performed by a legacy action name, or "" if unknown.
+static func action_operation(action_name: String) -> String:
+	return str(_board_spec(action_name).get("id", ""))
+
+
+static func is_board_action_available(action_name: String, context: String) -> bool:
+	return context in _board_spec(action_name).get("board_contexts", [])
+
+
+# Legacy action names that dispatch in a board context, in registry order.
+static func board_actions(context: String) -> Array:
+	var result: Array = []
+	for table in [ACTION_SPECS, SHELL_ACTION_SPECS]:
+		for action_name in table:
+			if context in table[action_name].get("board_contexts", []):
+				result.append(str(action_name))
+	return result
+
+
+static func repeat_policy(action_name: String, context: String) -> String:
+	var exceptions: Dictionary = BOARD_REPEAT_EXCEPTIONS.get(action_name, {})
+	if exceptions.has(context):
+		return str(exceptions[context])
+	return str(BOARD_OPERATIONS.get(action_operation(action_name), {}).get("repeat", "edge"))
+
+
+# Declared default events, independent of runtime rebinding, so the effective
+# table of a context is deterministic.
+static func default_binding_events(action_name: String) -> Array:
+	var spec := _board_spec(action_name)
+	var events: Array = []
+	for keycode in spec.get("keys", []):
+		var event := InputEventKey.new()
+		event.keycode = int(keycode)
+		event.shift_pressed = bool(spec.get("shift", false))
+		event.alt_pressed = bool(spec.get("alt", false))
+		events.append(event)
+	for keycode in spec.get("alt_keys", []):
+		var event := InputEventKey.new()
+		event.keycode = int(keycode)
+		event.alt_pressed = true
+		events.append(event)
+	return events
+
+
+# One row per declared chord: chord label, legacy action, canonical operation,
+# repeat policy and any state qualifier ("when"). Sorted by chord, then action.
+static func effective_bindings(context: String) -> Array:
+	var rows: Array = []
+	for action_name in board_actions(context):
+		var spec := _board_spec(action_name)
+		for event in default_binding_events(action_name):
+			rows.append({"chord": _binding_label(event), "action": action_name, "id": action_operation(action_name), "repeat": repeat_policy(action_name, context), "when": str(spec.get("when", ""))})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return [a.chord, a.action] < [b.chord, b.action])
+	return rows
+
+
+# Chords that two different operations claim unconditionally in one context.
+# Legacy aliases of one operation share a chord without conflict, and a
+# state-qualified binding (ui_accept while waiting) is resolved before them.
+static func chord_conflicts(context: String) -> Array:
+	var owners := {}
+	for row in effective_bindings(context):
+		if not str(row.when).is_empty():
+			continue
+		var ids: Array = owners.get(row.chord, [])
+		if not row.id in ids:
+			ids.append(row.id)
+		owners[row.chord] = ids
+	var conflicts: Array = []
+	for chord in owners:
+		if owners[chord].size() > 1:
+			conflicts.append([chord, owners[chord]])
+	return conflicts
+
+
+# A key chord as compact buttons show it on a platform: macOS shows modifier
+# symbols, other platforms spell them out.
+static func chord_glyph(event: InputEventKey, platform: String) -> String:
+	return chord_modifiers(event, platform) + _key_label(event.keycode if event.keycode != KEY_NONE else event.physical_keycode)
+
+
+static func chord_modifiers(event: InputEventKey, platform: String) -> String:
+	var mac := platform == "macOS"
+	var parts: Array[String] = []
+	if event.ctrl_pressed: parts.append("⌃" if mac else "Ctrl+")
+	if event.alt_pressed: parts.append("⌥" if mac else "Alt+")
+	if event.shift_pressed: parts.append("⇧" if mac else "Shift+")
+	if event.meta_pressed: parts.append("⌘" if mac else "Meta+")
+	return "".join(parts)
+
+
+# The platform whose modifier labels compact keys use; tests pin it so their
+# fixtures read the same on every machine.
+static var glyph_platform := OS.get_name()
+
+
+# An action's display key for a compact button. Help and tooltips keep the
+# spelled-out display_key().
+static func compact_key(action_name: String) -> String:
+	var event := _display_event(action_name)
+	return chord_glyph(event, glyph_platform) if event is InputEventKey else display_key(action_name)
 
 
 static func action_specs() -> Dictionary:
@@ -232,8 +500,13 @@ static func rotation_control_specs(owner: String = "") -> Array:
 	return result
 
 
+# Play's exact 4D view turns, in the shape the HUD's basis buttons consume.
 static func exact_camera_rotation_specs() -> Array:
-	return rotation_control_specs("camera")
+	var result: Array = []
+	for row in view_actions("live", 4):
+		if row.role == "view_exact":
+			result.append({"owner": "camera", "plane": row.operation, "negative_action": row.actions[0], "positive_action": row.actions[1], "re_slices": row.re_slices})
+	return result
 
 
 static func camera_control_for_button(button: MouseButton) -> String:
@@ -254,6 +527,11 @@ static func camera_helper_items() -> Array:
 		var spec: Dictionary = CAMERA_CONTROL_SPECS[control_id]
 		items.append([str(spec["display"]), str(spec["helper"]), {"operation": {"camera_orbit": "Orient", "camera_pan": "Translate", "camera_zoom": "Zoom"}[control_id]}])
 	return items
+
+
+# The same gestures in short form, for a panel footer.
+static func pointer_line(separator: String = " · ") -> String:
+	return separator.join(CAMERA_CONTROL_SPECS.values().map(func(spec): return str(spec.gesture)))
 
 
 static func live_4d_pointer_helper_items() -> Array:
@@ -335,8 +613,6 @@ static func full_help_groups(mode: String, basis: Dictionary, frame: Dictionary)
 				if dimension != 4:
 					rows.append(["H", "Toggle help hints when enabled."])
 				rows.append(["Main menu", "2 / 3 / 4 play · E explore · C setup · S settings · H help · A about · D advanced · Esc quit"])
-	if explore and dimension == 2:
-		groups.append({"group": "Pointer", "items": camera_helper_items()})
 	if not explore:
 		for index in groups.size():
 			if groups[index].group == "Session":
@@ -380,7 +656,7 @@ static func explorer_profile(dimension: int, basis_snapshot: Dictionary = {}, co
 	var axes: Array = []
 	for label in "xyzw".substr(0, dimension):
 		var prefix := "explorer_2d_move_y_" if dimension == 2 and label == "y" else "explorer_move_%s_" % label
-		var axis := {"label": label, "negative_command": "move_%s_neg" % label, "positive_command": "move_%s_pos" % label, "negative_action": prefix + "neg", "positive_action": prefix + "pos", "alias_actions": [], "relative": label != "y", "repeat": dimension == 2 or label != "y"}
+		var axis := {"label": label, "negative_command": "move_%s_neg" % label, "positive_command": "move_%s_pos" % label, "negative_action": prefix + "neg", "positive_action": prefix + "pos", "alias_actions": [], "relative": label != "y", "repeat": repeat_policy(prefix + "neg", "E%d" % dimension) == "repeat"}
 		if dimension == 2 and label == "y":
 			axis.alias_actions = ["explorer_move_y_neg", "explorer_move_y_pos"]
 		axes.append(axis)
@@ -403,8 +679,9 @@ static func explorer_profile(dimension: int, basis_snapshot: Dictionary = {}, co
 	var topologies: Array = []
 	for record in [["Bounded", "bounded"], ["Cylinder · wrap X", "cylinder_x"], ["Cylinder · wrap Y", "cylinder_y"], ["Torus", "torus"], ["Möbius strip", "mobius"], ["Klein bottle", "klein"], ["Projective · experimental", "projective"], ["Sphere", "sphere_adjacent_positive"]]:
 		topologies.append({"label": record[0], "id": record[1], "disabled": dimension != 2 and record[1] != "bounded"})
-	var view_groups := _explorer_view_groups(mode)
-	return {"input_actions": _explorer_input_actions(axes, planes, session, view_groups), "axes": axes, "rotation_planes": planes, "session": session, "piece_actions": actions, "topologies": topologies, "view_groups": view_groups, "piece_groups": _explorer_piece_groups(mode, axes, planes, session, basis_snapshot, control_frame), "capabilities": {"camera_orbit": dimension > 2, "basis_turns": dimension == 4, "slice": dimension == 4, "relative_frame": true, "topology_selector": dimension == 2}}
+	var view_groups := _explorer_view_groups(dimension)
+	var context := board_context(mode, true)
+	return {"input_actions": _explorer_input_actions(dimension, axes, planes, session), "axes": axes, "rotation_planes": planes, "session": session, "piece_actions": actions, "topologies": topologies, "view_groups": view_groups, "piece_groups": _explorer_piece_groups(mode, axes, planes, session, basis_snapshot, control_frame), "capabilities": {"camera_orbit": is_board_action_available("explorer_camera_yaw_left", context), "basis_turns": is_board_action_available("explorer_view_xz_neg", context), "slice": is_board_action_available("explorer_slice_neg", context), "relative_frame": true, "topology_selector": dimension == 2}}
 
 
 # Help's Explore card: the practice piece keys, then every VIEW helper group,
@@ -460,14 +737,10 @@ static func _explorer_piece_groups(mode: String, axes: Array, planes: Array, ses
 	return groups
 
 
-static func _explorer_input_actions(axes: Array, planes: Array, session: Dictionary, view_groups: Array) -> Array:
+static func _explorer_input_actions(dimension: int, axes: Array, planes: Array, session: Dictionary) -> Array:
 	var actions: Array = [{"action": session.replace.action, "command": session.replace.command, "kind": "session"}]
-	for group in view_groups:
-		for item in group.items:
-			var metadata: Dictionary = item[2] if item.size() > 2 else {}
-			for prefix in ["negative_", "positive_", ""]:
-				var action := str(metadata.get(prefix + "action", ""))
-				if not action.is_empty(): actions.append({"action": action, "command": metadata[prefix + "command"], "kind": "view", "exact": group.cockpit_role == "view_exact"})
+	actions.append_array(view_input_actions("explore", dimension))
+	var context := "E%d" % dimension
 	for collection in [axes, planes]:
 		for record in collection:
 			for prefix in ["negative_", "positive_"]:
@@ -478,10 +751,10 @@ static func _explorer_input_actions(axes: Array, planes: Array, session: Diction
 			for index in aliases.size():
 				var prefix := "negative_" if index == 0 else "positive_"
 				actions.append({"action": aliases[index], "command": record[prefix + "command"], "kind": "move", "relative": record.relative, "repeat": record.get("repeat", false), "repeat_action": record[prefix + "action"]})
-	if axes.size() > 2:
-		# Preserve existing explicit rejection feedback for Play-only keys.
-		actions.append({"action": "explorer_reject_hold", "command": "hold", "kind": "rejected"})
-		actions.append({"action": "explorer_reject_soft_drop", "command": "soft_drop", "kind": "rejected"})
+	# Preserve existing explicit rejection feedback for Play-only keys.
+	for action_name in ["explorer_reject_hold", "explorer_reject_soft_drop"]:
+		if is_board_action_available(action_name, context):
+			actions.append({"action": action_name, "command": action_operation(action_name), "kind": "rejected"})
 	actions.append({"action": session.retry.action, "command": session.retry.command, "kind": "session"})
 	return actions
 
@@ -538,7 +811,7 @@ static func _live_2d_groups(control_frame: Dictionary = {}) -> Array:
 		# 2D double-click is a full Reset View (owner, round 2): the flat board
 		# has nothing a framing-only Fit would keep, so one gesture restores it.
 		# Fit stays on the Fit View button.
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Fit button / %s" % _display_key("live_fit_board"), "Fit View (framing only)", {"operation": "Fit"}], ["Double-click / %s" % _display_key("reset"), "Reset View (restore flat canonical view)", {"operation": "Reset"}]]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [_live_fit_item(2, "Fit button"), _view_item(_view_row("Reset", 2), "Reset View (restore flat canonical view)", "Double-click / %s" % _display_key(_view_row("Reset", 2).actions[0]))]},
 		# Help lists the 2D mouse camera; with no cockpit role it stays out of
 		# the locked 2D View strip, which holds only Fit and Reset.
 		{"group": "Pointer", "items": camera_helper_items()},
@@ -567,7 +840,8 @@ static func _live_3d_groups(control_frame: Dictionary = {}) -> Array:
 		{"group": "Piece rotation", "cockpit_role": "rotate", "note": rotation_note, "items": [[_pair("live_3d_rotate_xy_neg", "live_3d_rotate_xy_pos"), "Rotate XY"], [_pair("live_3d_rotate_xz_neg", "live_3d_rotate_xz_pos"), "Rotate XZ"], [_pair("live_3d_rotate_yz_neg", "live_3d_rotate_yz_pos"), "Rotate YZ"]]},
 		{"group": "Drop", "cockpit_role": "drop", "items": [[_display_key("live_3d_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_3d_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (restore canonical view)", {"operation": "Reset"}]]},
+		{"group": "Look", "cockpit_role": "view_orient", "items": [_view_item(_view_row("Pitch", 3), "Pitch up / down", "", " / "), _view_item(_view_row("Yaw", 3), "Yaw left / right", "", " / ")]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [_live_zoom_item(3), _live_fit_item(3, "Double-click"), _view_item(_view_row("Reset", 3), "Reset View (restore canonical view)")]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_3d_pause"), "Pause"], [_display_key("live_3d_reset"), "Restart Game"]]},
 		_display_help_group(),
@@ -603,15 +877,35 @@ static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dict
 		{"group": "Exact camera rotation", "cockpit_role": "view_exact", "note": "Exact presentation basis; Y stays down", "items": _exact_camera_rotation_hint_items()},
 		# Help-only (no cockpit role): the three Y-plane view turns tilt gravity,
 		# so Play keeps them in the Explorer (owner, 56H round 2).
-		{"group": "Explore-only view turns", "items": [["%s … %s" % [_display_key("explorer_view_xy_neg"), _display_key("explorer_view_yw_pos")], "XY, YZ and YW view turns, in Explore 4D where nothing falls"]]},
-		{"group": "Slice orientation", "cockpit_role": "view_orient", "items": [[_pair("live_4d_camera_pitch_up", "live_4d_camera_pitch_down", " / "), "Pitch up / down", {"operation": "Pitch"}], [_pair("live_4d_camera_yaw_left", "live_4d_camera_yaw_right", " / "), "Yaw left / right", {"operation": "Yaw"}]]},
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [["%s / %s" % [_all_keys("live_4d_camera_zoom_out", " / "), _all_keys("live_4d_camera_zoom_in", " / ")], "Zoom out / in", {"operation": "Zoom"}], ["Double-click / %s" % _display_key("live_fit_board"), "Fit View (framing only)", {"operation": "Fit"}], [_display_key("reset"), "Reset View (basis, slice orientation, framing)", {"operation": "Reset"}]]},
+		{"group": "Explore-only view turns", "items": [_explore_only_turns_item()]},
+		{"group": "Slice orientation", "cockpit_role": "view_orient", "items": [_view_item(_view_row("Pitch", 4), "Pitch up / down", "", " / "), _view_item(_view_row("Yaw", 4), "Yaw left / right", "", " / ")]},
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [_live_zoom_item(4), _live_fit_item(4, "Double-click"), _view_item(_view_row("Reset", 4), "Reset View (basis, slice orientation, framing)")]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": live_4d_pointer_helper_items()},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_4d_pause"), "Pause"], [_display_key("live_4d_reset"), "Restart Game"]]},
 		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Play 2D"], ["Esc", "Main Menu"]]},
 	]
+
+
+# The Y-plane view turns exist only in Explore 4D: the VIEW rows bound there
+# and not in Play. Help shows their key range.
+static func _explore_only_turns_item() -> Array:
+	var play := view_actions("live", 4).map(func(row): return row.operation)
+	var rows := view_actions("explore", 4).filter(func(row): return row.role == "view_exact" and row.operation not in play)
+	var planes: Array = rows.map(func(row): return str(row.operation))
+	return ["%s … %s" % [_display_key(rows[0].actions[0]), _display_key(rows[-1].actions[1])], "%s and %s view turns, in Explore 4D where nothing falls" % [", ".join(planes.slice(0, -1)), planes[-1]]]
+
+
+# Play's Fit row names the pointer gesture before its key.
+static func _live_fit_item(dimension: int, gesture: String) -> Array:
+	return _view_item(_view_row("Fit", dimension), "Fit View (framing only)", "%s / %s" % [gesture, _display_key(_view_row("Fit", dimension).actions[0])])
+
+
+# Play's Zoom row lists every bound key, not only the display key.
+static func _live_zoom_item(dimension: int) -> Array:
+	var actions: Array = _view_row("Zoom", dimension).actions
+	return _view_item(_view_row("Zoom", dimension), "Zoom out / in", "%s / %s" % [_all_keys(actions[0], " / "), _all_keys(actions[1], " / ")])
 
 
 static func _rotation_hint_items(owner: String) -> Array:
@@ -631,11 +925,7 @@ static func _exact_camera_rotation_hint_items() -> Array:
 	var items: Array = []
 	for spec in exact_camera_rotation_specs():
 		var suffix := " (re-slice)" if bool(spec.get("re_slices", false)) else ""
-		items.append([
-			_pair(str(spec["negative_action"]), str(spec["positive_action"]), " / "),
-			"%s - / +%s" % [str(spec["plane"]), suffix],
-			{"operation": str(spec["plane"])},
-		])
+		items.append(_view_item(_view_row(str(spec["plane"]), 4), "%s - / +%s" % [str(spec["plane"]), suffix], "", " / "))
 	return items
 
 
@@ -644,12 +934,27 @@ static func _pair(first_action: String, second_action: String, separator: String
 
 
 static func _display_key(action_name: String) -> String:
+	var event := _display_event(action_name)
+	return _binding_label(event) if event != null else "Unbound"
+
+
+static func _display_event(action_name: String) -> InputEvent:
 	var spec: Dictionary = ACTION_SPECS.get(action_name, {})
 	var events := binding_events(action_name)
 	for event in events:
 		if event is InputEventKey and event.keycode == int(spec.get("display_key", KEY_NONE)) and not event.get_modifiers_mask():
-			return _binding_label(event)
-	return _binding_label(events[0]) if not events.is_empty() else "Unbound"
+			return event
+	return events[0] if not events.is_empty() else null
+
+
+# An action's key labels, the display key first, for taught text.
+static func key_labels(action_name: String) -> Array:
+	var labels: Array = [_display_key(action_name)]
+	for event in binding_events(action_name):
+		var label := _binding_label(event)
+		if not labels.has(label):
+			labels.append(label)
+	return labels
 
 
 # The action's current bindings among `keycodes`, in binding order.

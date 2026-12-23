@@ -20,6 +20,7 @@
     {"id": "cockpit-c", "priority": "P1", "state": "review_pending", "plan": "docs/plans/gameplay_focused_cockpit_c.md"},
     {"id": "audio-av9", "priority": "P1", "state": "acceptance_pending", "plan": "docs/plans/game_designer_acceptance.md"},
     {"id": "numeric-ownership", "priority": "P1", "state": "shared_adoption_unverified", "plan": "docs/plans/harness_numeric_ownership_handoff.md"},
+    {"id": "static-piece-catalog", "priority": "P2", "state": "planned", "plan": "docs/plans/professional_godot_game_programme.md"},
     {"id": "residual-debt", "priority": "P2", "state": "open", "plan": "docs/plans/audits/designer_session_closeout.md"}
   ]
 }

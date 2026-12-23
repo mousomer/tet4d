@@ -227,6 +227,10 @@ describes the older "calm instrument" look.
   choice it scales to fit (about 95%) rather than scroll. Every other locked
   layout keeps the full scale. A finished helper fit now searches lower if
   its wrapped labels reflow to a taller height after the search.
+- Owner decision, 2026-12-22: Explore's VIEW panel has at most two buttons per
+  row and keeps every rotation on screen, so in 4D all six planes have their own
+  row. This replaces the 2026-12-01 View toggle in Explore, whose tab already
+  names the panel. Play keeps its toggle.
 - Owner playtest, 2026-12-02: in small windows the Concept B 4D rail and the
   board flickered (already on `graphical-design`). The unscaled legend was
   wider than the rail's minimum and pushed it wider, so each scale change also
