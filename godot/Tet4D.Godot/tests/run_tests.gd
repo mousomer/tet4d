@@ -64,6 +64,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_explorer_input_dispatch.gd",
 	"res://tests/test_explorer_surfaces.gd",
 	"res://tests/test_explorer_cockpit_lock.gd",
+	"res://tests/test_explorer_page_height.gd",
 	"res://tests/test_slice_basis_4d.gd",
 	"res://tests/test_slice_local_orientation.gd",
 	"res://tests/test_control_frame_mapping.gd",

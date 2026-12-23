@@ -11,6 +11,7 @@ Follow the [manifest](plans/post_010_delivery_manifest.json) and
 Update both when dependencies or evidence change.
 
 - [x] Controls K2: Explore VIEW layout, 2D gestures, platform key labels and guide texts from the K1 table. K3 changes the keys; K4 adds the 2D camera keys.
+- [x] Explore 3D/4D Piece and Space pages use the free helper-column height before they scroll; `test_explorer_page_height.gd` covers both reference windows.
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
 - [x] P0 Integrate #269, #270 and #271.
