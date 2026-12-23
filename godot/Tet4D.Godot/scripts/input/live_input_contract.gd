@@ -763,7 +763,9 @@ static func _explorer_piece_groups(mode: String, axes: Array, planes: Array, ses
 		var text: String = ("Visible X - / +" if label == "x" else ("Visible Z - / +" if label == "z" else "Slice W - / +")) if legacy and mode == "live_4d" else (({"x": "Left / Right", "z": "Forward / Back", "w": "Slice - / +"}[label] + " [%s]" % signed_axis) if relative and not legacy else label.to_upper() + "− / " + label.to_upper() + "+")
 		move_rows.append([_pair(axis.negative_action, axis.positive_action, " / " if mode == "live_4d" else "/"), text, {"cockpit_direction": direction, "signed_axis": signed_axis}])
 	var y: Dictionary = axes.filter(func(record): return record.label == "y")[0]
-	move_rows.append([_pair(y.negative_action, y.positive_action), "Y− / Y+", {"cockpit_direction": "vertical", "signed_axis": "+Y"}])
+	# An exact view turn can put another axis upright; Z/X then move along it.
+	var vertical_axis := str(control_frame.get("vertical_axis", "+Y")) if relative else "+Y"
+	move_rows.append([_pair(y.negative_action, y.positive_action), "Y− / Y+" if vertical_axis == "+Y" else "Up / Down [%s]" % vertical_axis, {"cockpit_direction": "vertical", "signed_axis": vertical_axis}])
 	var rotation_rows: Array = []
 	if flat:
 		# One row per direction, like Play 2D, so the one-handed keys fit.

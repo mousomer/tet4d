@@ -37,6 +37,7 @@ func run() -> Array:
 		_check_status(app, hud, name)
 	await _check_exact_turns(tree, app, hud)
 	_check_explore_inspection(app, hud)
+	_check_leaving_while_inspecting(app, hud)
 	_check_restart_while_inspecting(app, hud)
 	_check_look_history(app, hud)
 	_check_other_views_keep_their_limits(app, hud)
@@ -322,6 +323,32 @@ func _check_key_directions(app, dimension: int, label: String) -> void:
 	_check(used.size() == dimension, "%s: the movement keys must reach every axis, reached %s" % [label, used.keys()])
 	app._practice.retry()
 	app._refresh_practice_snapshot()
+	_check_vertical_label(app, dimension, label)
+
+
+# The MOVE row names the axis Z/X really move along.
+func _check_vertical_label(app, dimension: int, label: String) -> void:
+	var mapping = app._control_frame_mapping(dimension)
+	for frame in ["relative", "absolute"]:
+		var snapshot: Dictionary = mapping.effective_translation_snapshot(frame)
+		var command: String = mapping.translation_command("move_y_pos", frame)
+		var expected := ("+" if command.ends_with("_pos") else "-") + command.get_slice("_", 1).to_upper()
+		for group in Contract.explorer_profile(dimension, {}, snapshot).piece_groups:
+			for item in group.items:
+				if item.size() > 2 and item[2].get("cockpit_direction") == "vertical":
+					_check(item[2].signed_axis == expected and expected.right(1) in item[1], "%s: the %s Z/X row must name %s, got %s" % [label, frame, expected, item])
+
+
+# Another dimension is another board: it opens in its own view, inspection over.
+func _check_leaving_while_inspecting(app, hud) -> void:
+	_enter(app, hud, 3, true)
+	_send(app, KEY_QUOTELEFT)
+	app._execute_view_command("look_yaw_left")
+	hud.practice_requested.emit("dimension_2")
+	_check(app._practice.dimension() == 2 and app._inspection.is_empty(), "choosing another dimension must leave the inspected board")
+	var pose: Dictionary = app._camera_rig.capture_inspection_pose()
+	_send(app, KEY_QUOTELEFT, {"pressed": false})
+	_check(app._camera_rig.capture_inspection_pose() == pose, "Backtick released on the next board must change nothing")
 
 
 # Restarting ends inspection on the player's own view, whichever the seed policy.
@@ -370,6 +397,12 @@ func _check_look_history(app, hud) -> void:
 				var limit: float = probe.totals.orbit
 				app._process_held_view_keys(1.0)
 				_check(probe.totals.orbit == limit, "3D pitch must record no travel at its limit")
+			# One update after a stall longer than half a turn loses no travel.
+			if keys == KEY_O:
+				var stalled: float = probe.totals.orbit
+				app._process_held_view_keys(6.0)
+				var turned := rad_to_deg(CameraTuning.angle("hold.yaw_deg_per_s") * 6.0 * app._camera_rig._sensitivity_factor)
+				_check(absf(probe.totals.orbit - stalled - turned) < 0.01, "%dD a long stall must record its whole %.1f° turn, got %.1f°" % [dimension, turned, probe.totals.orbit - stalled])
 			_send(app, keys, {"pressed": false})
 			app._history = recorder
 

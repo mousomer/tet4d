@@ -948,7 +948,15 @@ func _nudge_view_look(yaw: bool, direction: float) -> void:
 	_turn_view_look(yaw, (CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD if yaw else CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD) * direction)
 
 
+# A long stall can make one held step pass a whole turn. Quarter turns at most
+# keep the travel read between wrapped angles exact.
 func _turn_view_look(yaw: bool, step: float) -> void:
+	var parts := maxi(ceili(absf(step) / (PI * 0.5)), 1)
+	for part in parts:
+		_turn_view_look_part(yaw, step / parts)
+
+
+func _turn_view_look_part(yaw: bool, step: float) -> void:
 	var dimension: int = _practice.dimension() if _practice != null else _live_dimension(_mode)
 	var before := _view_look_angle(yaw, dimension)
 	if dimension == 4:
@@ -1667,7 +1675,8 @@ func _practice_action(action: String) -> void:
 		return
 	elif not _inspection.is_empty() and action != "play":
 		# Inspecting only looks: releasing the key restores the view, so nothing
-		# else may have changed meanwhile.
+		# else may have changed meanwhile. Leaving this board, for Play or for
+		# another dimension, ends the inspection instead.
 		return
 	elif action.begins_with("piece_"):
 		_history.action("replace")
