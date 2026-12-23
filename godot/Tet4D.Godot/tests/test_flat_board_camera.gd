@@ -253,7 +253,7 @@ func _check_exact_turns(tree: SceneTree, app, hud) -> void:
 				for press in 4:
 					app._execute_view_command("basis_%s_%s" % [plane.to_lower(), direction])
 					_check_shown_axes(app, dimension, "Explore %dD %s %s turn %d" % [dimension, plane, direction, press + 1])
-					_check_movement_keys(app, dimension, "Explore %dD %s %s turn %d" % [dimension, plane, direction, press + 1])
+					_check_key_directions(app, dimension, "Explore %dD %s %s turn %d" % [dimension, plane, direction, press + 1])
 				_check(rig._camera.global_basis.is_equal_approx(flat) and rig.board_basis().is_identity(), "Explore %dD four %s %s turns must return" % [dimension, plane, direction])
 				_check(app._current_snapshot.active_cells == cells, "Explore %dD view turns must not move the object" % dimension)
 		app._execute_view_command("basis_xy_pos")
@@ -300,7 +300,7 @@ func _check_explore_inspection(app, hud) -> void:
 
 # Every movement key pair keeps a board axis of its own and moves the object
 # the way the screen shows: A/D sideways, Z/X up and down, W/S in depth.
-func _check_movement_keys(app, dimension: int, label: String) -> void:
+func _check_key_directions(app, dimension: int, label: String) -> void:
 	var view: Basis = app._camera_rig._camera.global_basis.inverse()
 	var world := [Vector3.RIGHT, Vector3.DOWN, Vector3.BACK]
 	var keys := {KEY_A: Vector3.LEFT, KEY_D: Vector3.RIGHT, KEY_Z: Vector3.UP, KEY_X: Vector3.DOWN}
