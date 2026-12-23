@@ -55,37 +55,25 @@ ownership.
 
 ## Branch reason notes
 
-Every branch, permanent or temporary, must have a unique reason note before
-creation, first edit, push or reuse. Record the exact branch name, intended
-base/target, task or accepted scope, why an existing branch cannot serve that
-purpose, and the completion/removal condition. Reuse an existing branch when
-its purpose already fits; different names or wording alone do not justify
-duplicate work. Explain any necessary isolation of otherwise overlapping work.
-Prefer one multi-stage working branch and one PR for a coherent delivery or
-explicitly authorized consolidation. Keep reviewable stage commits, stage scope,
-acceptance evidence and explicit deferrals; a stage boundary alone does not
-justify another branch or PR. Separate branches require a concrete isolation,
-independent release/rollback, or concurrent ownership need. Review existing and
-superseded branches before creation rather than accumulating overlapping PRs.
-Prefer squash merges into master after the complete delivery passes its gates;
-retain stage history and evidence in the PR and original refs until accepted.
-Use merge commits or rebase only for a documented need to retain ancestry or
-independent commit identity. Do not rewrite published work or bypass checks.
+Every branch (including temporary) needs a unique reason note before creation,
+first edit, reuse or push. Review notes for missing, stale or duplicate purposes.
+Prefer reusing one multi-stage branch and PR for a coherent delivery or expressly
+authorized consolidation; a stage boundary or new name alone never justifies a
+new branch. Separate only for documented isolation, independent release/rollback,
+or concurrent ownership; explain why an existing branch cannot serve the scope.
+Prefer squash merges into master after all delivery gates pass; retain reviewable
+stage commits, PR evidence and original refs until accepted. Document any need for
+merge/rebase to retain ancestry or commit identity; do not rewrite published work
+or bypass checks.
 
-Store the local note in `branch.<name>.description` with `git config`. Keep a
-durable copy in the README's branch table for permanent branches, or the PR
-description/linked task record for temporary ones. Git descriptions are local
-metadata and do not survive a clone or push: restore them from the durable
-record before work, and retain that record after branch deletion. Branch
-creation must not wait until a PR is opened to record its initial local note.
+Set `branch.<name>.description` with `git config` before creation, not PR opening.
+Keep the durable note in the README branch table (permanent) or PR/linked task
+record (temporary). Git descriptions do not travel with clones/pushes: restore
+them before work and retain the durable record after deletion.
 
-Review notes for missing, stale or duplicate purposes before creating or
-reusing a branch and before publishing its work. A branch reason is independent
-of handoff state and of the work taxonomy: select the execution mode and all
-matching routes for each task, and classify substantive segments as Planning,
-Coding or Manifest as the work changes. A branch name, prefix or purpose does
-not determine those classifications. This requirement does not add sanitation
-checks to Git cleanup.
+Branch reasons are independent of handoff and task taxonomy: select the mode and
+all matching routes per task; classify substantive work as Planning, Coding or
+Manifest as it changes, not by branch name/purpose. Git cleanup adds no sanitation.
 
 Install with `./scripts/install_git_hooks.sh`; shared hooks survive branch switches
 and linked worktrees. `reference-transaction` prepared rejects creation without a
