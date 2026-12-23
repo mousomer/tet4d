@@ -288,7 +288,8 @@ dimension and in the Explorer.
 10. Holding Backtick inspects in Play and Explore in every dimension; releasing
    it restores the exact view. Play goes on meanwhile, and a restart keeps the
    view from before the inspection. In Explore the object, its board and target
-   cannot be changed until the key is released.
+   cannot be changed until the key is released; choosing Play or another
+   dimension leaves the board and ends the inspection.
 11. Explore 2D turns XY on `Alt+1`/`2`. Explore 3D turns XZ on `1`/`2`, XY on
    `Alt+1`/`2` and YZ on `Alt+3`/`4`, the keys these planes have in Explore 4D.
    After a turn, A/D, Z/X and W/S follow the axes as shown, one axis each.
