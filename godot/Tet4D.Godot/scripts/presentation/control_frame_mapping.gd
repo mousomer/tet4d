@@ -17,12 +17,12 @@ var rotation_horizontal := {"axis": 0, "sign": 1}
 var rotation_depth := {"axis": 2, "sign": 1}
 
 
-static func for_2d(yaw_radians: float):
-	return new(null, yaw_radians, 2)
+static func for_2d(yaw_radians: float, basis = null):
+	return new(basis, yaw_radians, 2)
 
 
-static func for_3d(yaw_radians: float):
-	return new(null, yaw_radians, 3)
+static func for_3d(yaw_radians: float, basis = null):
+	return new(basis, yaw_radians, 3)
 
 
 static func for_4d(basis, yaw_radians: float):
@@ -34,7 +34,11 @@ func _init(basis = null, yaw_radians: float = 0.0, requested_dimension: int = 4)
 	vertical = {"axis": SliceBasis4DScript.AXIS_Y, "sign": 1}
 	if dimension == 2:
 		yaw_half_turn = nearest_yaw_half_turn(yaw_radians)
-		horizontal = {"axis": SliceBasis4DScript.AXIS_X, "sign": 1 if yaw_half_turn == 0 else -1}
+		var flat_slots: Array = basis.slots() if basis != null else SliceBasis4DScript.IDENTITY_SLOTS
+		horizontal = _signed_axis(int(flat_slots[0]))
+		if yaw_half_turn == 1:
+			horizontal = _flipped(horizontal)
+		vertical = _signed_axis(int(flat_slots[1]))
 		depth = {"axis": -1, "sign": 0}
 		slice = {"axis": -1, "sign": 0}
 		rotation_horizontal = horizontal.duplicate()
@@ -146,7 +150,7 @@ func snapshot() -> Dictionary:
 		"horizontal": horizontal.duplicate(), "vertical": vertical.duplicate(),
 		"depth": depth.duplicate(), "slice": slice.duplicate(),
 		"horizontal_axis": signed_label(horizontal), "depth_axis": signed_label(depth),
-		"slice_axis": signed_label(slice), "gravity_axis": "+Y",
+		"slice_axis": signed_label(slice), "vertical_axis": signed_label(vertical), "gravity_axis": "+Y",
 	}
 
 

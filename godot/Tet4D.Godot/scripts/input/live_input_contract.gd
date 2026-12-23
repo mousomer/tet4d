@@ -34,14 +34,14 @@ const ACTION_SPECS := {
 	"explorer_move_y_pos": {"id": "move_y_pos", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_X], "display_key": KEY_X, "context": "explorer"},
 	"explorer_retry": {"id": "retry", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE, "context": "explorer"},
 	"explorer_reset_view": {"id": "view_reset", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_0], "display_key": KEY_0, "context": "explorer"},
-	"explorer_camera_pitch_up": {"id": "look_pitch_up", "board_contexts": ["E3", "E4"], "keys": [KEY_I], "display_key": KEY_I, "context": "explorer"},
-	"explorer_camera_pitch_down": {"id": "look_pitch_down", "board_contexts": ["E3", "E4"], "keys": [KEY_K], "display_key": KEY_K, "context": "explorer"},
-	"explorer_camera_yaw_left": {"id": "look_yaw_left", "board_contexts": ["E3", "E4"], "keys": [KEY_O], "display_key": KEY_O, "context": "explorer"},
-	"explorer_camera_yaw_right": {"id": "look_yaw_right", "board_contexts": ["E3", "E4"], "keys": [KEY_L], "display_key": KEY_L, "context": "explorer"},
+	"explorer_camera_pitch_up": {"id": "look_pitch_up", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_I], "display_key": KEY_I, "context": "explorer"},
+	"explorer_camera_pitch_down": {"id": "look_pitch_down", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_K], "display_key": KEY_K, "context": "explorer"},
+	"explorer_camera_yaw_left": {"id": "look_yaw_left", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_O], "display_key": KEY_O, "context": "explorer"},
+	"explorer_camera_yaw_right": {"id": "look_yaw_right", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_L], "display_key": KEY_L, "context": "explorer"},
 	"explorer_camera_zoom_in": {"id": "zoom_in", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], "display_key": KEY_EQUAL, "context": "explorer"},
 	"explorer_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS, "context": "explorer"},
-	"explorer_view_xz_neg": {"id": "basis_xz_neg", "board_contexts": ["E4"], "keys": [KEY_1], "display_key": KEY_1, "context": "explorer", "exact": true},
-	"explorer_view_xz_pos": {"id": "basis_xz_pos", "board_contexts": ["E4"], "keys": [KEY_2], "display_key": KEY_2, "context": "explorer", "exact": true},
+	"explorer_view_xz_neg": {"id": "basis_xz_neg", "board_contexts": ["E3", "E4"], "keys": [KEY_1], "display_key": KEY_1, "context": "explorer", "exact": true},
+	"explorer_view_xz_pos": {"id": "basis_xz_pos", "board_contexts": ["E3", "E4"], "keys": [KEY_2], "display_key": KEY_2, "context": "explorer", "exact": true},
 	"explorer_view_xw_neg": {"id": "basis_xw_neg", "board_contexts": ["E4"], "keys": [KEY_3], "display_key": KEY_3, "context": "explorer", "exact": true},
 	"explorer_view_xw_pos": {"id": "basis_xw_pos", "board_contexts": ["E4"], "keys": [KEY_4], "display_key": KEY_4, "context": "explorer", "exact": true},
 	"explorer_view_zw_neg": {"id": "basis_zw_neg", "board_contexts": ["E4"], "keys": [KEY_5], "display_key": KEY_5, "context": "explorer", "exact": true},
@@ -60,10 +60,20 @@ const ACTION_SPECS := {
 	"explorer_rotate_zw_pos": {"id": "rotate_zw_pos", "board_contexts": ["E4"], "keys": [KEY_M], "display_key": KEY_M, "context": "explorer"},
 	"explorer_fit_view": {"id": "view_fit", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_9], "display_key": KEY_9, "context": "explorer"},
 	"explorer_replace_piece": {"id": "replace", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_ENTER], "display_key": KEY_ENTER, "context": "explorer", "exact": true},
-	"explorer_view_xy_neg": {"id": "basis_xy_neg", "board_contexts": ["E4"], "keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer", "exact": true},
-	"explorer_view_xy_pos": {"id": "basis_xy_pos", "board_contexts": ["E4"], "keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer", "exact": true},
-	"explorer_view_yz_neg": {"id": "basis_yz_neg", "board_contexts": ["E4"], "keys": [KEY_3], "alt": true, "display_key": KEY_3, "context": "explorer", "exact": true},
-	"explorer_view_yz_pos": {"id": "basis_yz_pos", "board_contexts": ["E4"], "keys": [KEY_4], "alt": true, "display_key": KEY_4, "context": "explorer", "exact": true},
+	"explorer_quarter_yaw_left": {"id": "quarter_yaw_left", "board_contexts": ["E2"], "keys": [KEY_O], "alt": true, "display_key": KEY_O, "exact": true, "context": "explorer"},
+	"explorer_quarter_yaw_right": {"id": "quarter_yaw_right", "board_contexts": ["E2"], "keys": [KEY_L], "alt": true, "display_key": KEY_L, "exact": true, "context": "explorer"},
+	"explorer_quarter_pitch_up": {"id": "quarter_pitch_up", "board_contexts": ["E2"], "keys": [KEY_I], "alt": true, "display_key": KEY_I, "exact": true, "context": "explorer"},
+	"explorer_quarter_pitch_down": {"id": "quarter_pitch_down", "board_contexts": ["E2"], "keys": [KEY_K], "alt": true, "display_key": KEY_K, "exact": true, "context": "explorer"},
+	"explorer_view_front": {"id": "view_front", "board_contexts": ["E2"], "keys": [KEY_0], "alt": true, "display_key": KEY_0, "exact": true, "context": "explorer"},
+	"explorer_view_back": {"id": "view_back", "board_contexts": ["E2"], "keys": [KEY_9], "alt": true, "display_key": KEY_9, "exact": true, "context": "explorer"},
+	"explorer_pan_left": {"id": "pan_left", "board_contexts": ["E2", "E3"], "keys": [KEY_LEFT], "alt": true, "display_key": KEY_LEFT, "exact": true, "context": "explorer"},
+	"explorer_pan_right": {"id": "pan_right", "board_contexts": ["E2", "E3"], "keys": [KEY_RIGHT], "alt": true, "display_key": KEY_RIGHT, "exact": true, "context": "explorer"},
+	"explorer_pan_up": {"id": "pan_up", "board_contexts": ["E2", "E3"], "keys": [KEY_UP], "alt": true, "display_key": KEY_UP, "exact": true, "context": "explorer"},
+	"explorer_pan_down": {"id": "pan_down", "board_contexts": ["E2", "E3"], "keys": [KEY_DOWN], "alt": true, "display_key": KEY_DOWN, "exact": true, "context": "explorer"},
+	"explorer_view_xy_neg": {"id": "basis_xy_neg", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer", "exact": true},
+	"explorer_view_xy_pos": {"id": "basis_xy_pos", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer", "exact": true},
+	"explorer_view_yz_neg": {"id": "basis_yz_neg", "board_contexts": ["E3", "E4"], "keys": [KEY_3], "alt": true, "display_key": KEY_3, "context": "explorer", "exact": true},
+	"explorer_view_yz_pos": {"id": "basis_yz_pos", "board_contexts": ["E3", "E4"], "keys": [KEY_4], "alt": true, "display_key": KEY_4, "context": "explorer", "exact": true},
 	"explorer_view_yw_neg": {"id": "basis_yw_neg", "board_contexts": ["E4"], "keys": [KEY_5], "alt": true, "display_key": KEY_5, "context": "explorer", "exact": true},
 	"explorer_view_yw_pos": {"id": "basis_yw_pos", "board_contexts": ["E4"], "keys": [KEY_6], "alt": true, "display_key": KEY_6, "context": "explorer", "exact": true},
 	"explorer_slice_neg": {"id": "slice_neg", "board_contexts": ["E4"], "keys": [KEY_BRACKETLEFT], "display_key": KEY_BRACKETLEFT, "context": "explorer"},
@@ -128,13 +138,13 @@ const ACTION_SPECS := {
 	"live_4d_rotate_zw_pos": {"id": "rotate_zw_pos", "board_contexts": ["P4"], "keys": [KEY_M], "display_key": KEY_M},
 	"live_4d_pause": {"id": "pause", "board_contexts": ["P4"], "keys": [KEY_P], "display_key": KEY_P},
 	"live_4d_reset": {"id": "restart", "board_contexts": ["P4"], "keys": [KEY_BACKSPACE], "display_key": KEY_BACKSPACE},
-	"live_4d_camera_pitch_up": {"id": "look_pitch_up", "board_contexts": ["P3", "P4"], "keys": [KEY_I], "display_key": KEY_I},
-	"live_4d_camera_pitch_down": {"id": "look_pitch_down", "board_contexts": ["P3", "P4"], "keys": [KEY_K], "display_key": KEY_K},
-	"live_4d_camera_yaw_left": {"id": "look_yaw_left", "board_contexts": ["P3", "P4"], "keys": [KEY_O], "display_key": KEY_O},
-	"live_4d_camera_yaw_right": {"id": "look_yaw_right", "board_contexts": ["P3", "P4"], "keys": [KEY_L], "display_key": KEY_L},
+	"live_4d_camera_pitch_up": {"id": "look_pitch_up", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_I], "display_key": KEY_I},
+	"live_4d_camera_pitch_down": {"id": "look_pitch_down", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_K], "display_key": KEY_K},
+	"live_4d_camera_yaw_left": {"id": "look_yaw_left", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_O], "display_key": KEY_O},
+	"live_4d_camera_yaw_right": {"id": "look_yaw_right", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_L], "display_key": KEY_L},
 	# No main-row "+": it is Shift+=, and Shift is soft drop in Play.
-	"live_4d_camera_zoom_in": {"id": "zoom_in", "board_contexts": ["P3", "P4"], "keys": [KEY_EQUAL, KEY_KP_ADD], "display_key": KEY_EQUAL},
-	"live_4d_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["P3", "P4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS},
+	"live_4d_camera_zoom_in": {"id": "zoom_in", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_EQUAL, KEY_KP_ADD], "display_key": KEY_EQUAL},
+	"live_4d_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS},
 	# Existing repository-wide view action IDs are reused for exact Stage 54C
 	# basis turns. Piece rotations retain their separate live_4d_rotate_* IDs.
 	"view_zx_neg": {"id": "basis_xz_neg", "board_contexts": ["P4"], "keys": [KEY_1], "display_key": KEY_1},
@@ -148,7 +158,19 @@ const ACTION_SPECS := {
 	# registry step. Free of every piece, camera and Explorer binding.
 	"live_locked_opacity_down": {"id": "opacity_down", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_7], "display_key": KEY_7},
 	"live_fit_board": {"id": "view_fit", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_9], "display_key": KEY_9, "exact": true},
-	"live_inspect": {"id": "inspect", "board_contexts": ["P3", "P4"], "keys": [KEY_QUOTELEFT], "display_key": KEY_QUOTELEFT},
+	"live_inspect": {"id": "inspect", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_QUOTELEFT], "display_key": KEY_QUOTELEFT},
+	# The 2D camera turns without limits, so it alone has 90-degree steps and the
+	# two faces. Pan follows wherever VIEW has room for its buttons.
+	"live_2d_quarter_yaw_left": {"id": "quarter_yaw_left", "board_contexts": ["P2"], "keys": [KEY_O], "alt": true, "display_key": KEY_O, "exact": true},
+	"live_2d_quarter_yaw_right": {"id": "quarter_yaw_right", "board_contexts": ["P2"], "keys": [KEY_L], "alt": true, "display_key": KEY_L, "exact": true},
+	"live_2d_quarter_pitch_up": {"id": "quarter_pitch_up", "board_contexts": ["P2"], "keys": [KEY_I], "alt": true, "display_key": KEY_I, "exact": true},
+	"live_2d_quarter_pitch_down": {"id": "quarter_pitch_down", "board_contexts": ["P2"], "keys": [KEY_K], "alt": true, "display_key": KEY_K, "exact": true},
+	"live_2d_view_front": {"id": "view_front", "board_contexts": ["P2"], "keys": [KEY_0], "alt": true, "display_key": KEY_0, "exact": true},
+	"live_2d_view_back": {"id": "view_back", "board_contexts": ["P2"], "keys": [KEY_9], "alt": true, "display_key": KEY_9, "exact": true},
+	"live_2d_pan_left": {"id": "pan_left", "board_contexts": ["P2"], "keys": [KEY_LEFT], "alt": true, "display_key": KEY_LEFT, "exact": true},
+	"live_2d_pan_right": {"id": "pan_right", "board_contexts": ["P2"], "keys": [KEY_RIGHT], "alt": true, "display_key": KEY_RIGHT, "exact": true},
+	"live_2d_pan_up": {"id": "pan_up", "board_contexts": ["P2"], "keys": [KEY_UP], "alt": true, "display_key": KEY_UP, "exact": true},
+	"live_2d_pan_down": {"id": "pan_down", "board_contexts": ["P2"], "keys": [KEY_DOWN], "alt": true, "display_key": KEY_DOWN, "exact": true},
 	"live_locked_opacity_up": {"id": "opacity_up", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_8], "display_key": KEY_8},
 }
 
@@ -193,12 +215,22 @@ const BOARD_OPERATIONS := {
 	"retry": {"kind": "session", "label": "Retry object", "direction": 0, "repeat": "edge"},
 	"view_fit": {"kind": "view", "label": "Fit", "direction": 0, "repeat": "edge"},
 	"view_reset": {"kind": "view", "label": "Reset view", "direction": 0, "repeat": "edge"},
-	"zoom_in": {"kind": "view", "label": "Zoom in", "direction": 1, "repeat": "edge"},
-	"zoom_out": {"kind": "view", "label": "Zoom out", "direction": -1, "repeat": "edge"},
-	"look_pitch_up": {"kind": "view", "label": "Pitch up", "direction": 1, "repeat": "edge"},
-	"look_pitch_down": {"kind": "view", "label": "Pitch down", "direction": -1, "repeat": "edge"},
-	"look_yaw_left": {"kind": "view", "label": "Yaw left", "direction": -1, "repeat": "edge"},
-	"look_yaw_right": {"kind": "view", "label": "Yaw right", "direction": 1, "repeat": "edge"},
+	"zoom_in": {"kind": "view", "label": "Zoom in", "direction": 1, "repeat": "repeat"},
+	"zoom_out": {"kind": "view", "label": "Zoom out", "direction": -1, "repeat": "repeat"},
+	"look_pitch_up": {"kind": "view", "label": "Pitch up", "direction": 1, "repeat": "repeat"},
+	"look_pitch_down": {"kind": "view", "label": "Pitch down", "direction": -1, "repeat": "repeat"},
+	"look_yaw_left": {"kind": "view", "label": "Yaw left", "direction": -1, "repeat": "repeat"},
+	"look_yaw_right": {"kind": "view", "label": "Yaw right", "direction": 1, "repeat": "repeat"},
+	"quarter_yaw_left": {"kind": "view", "label": "Yaw left 90°", "direction": -1, "repeat": "edge"},
+	"quarter_yaw_right": {"kind": "view", "label": "Yaw right 90°", "direction": 1, "repeat": "edge"},
+	"quarter_pitch_up": {"kind": "view", "label": "Pitch up 90°", "direction": 1, "repeat": "edge"},
+	"quarter_pitch_down": {"kind": "view", "label": "Pitch down 90°", "direction": -1, "repeat": "edge"},
+	"view_front": {"kind": "view", "label": "Front view", "direction": 0, "repeat": "edge"},
+	"view_back": {"kind": "view", "label": "Back view", "direction": 0, "repeat": "edge"},
+	"pan_left": {"kind": "view", "label": "Pan left", "direction": -1, "repeat": "repeat"},
+	"pan_right": {"kind": "view", "label": "Pan right", "direction": 1, "repeat": "repeat"},
+	"pan_up": {"kind": "view", "label": "Pan up", "direction": 1, "repeat": "repeat"},
+	"pan_down": {"kind": "view", "label": "Pan down", "direction": -1, "repeat": "repeat"},
 	"basis_xy_neg": {"kind": "basis", "label": "XY basis −", "direction": -1, "repeat": "edge"},
 	"basis_xy_pos": {"kind": "basis", "label": "XY basis +", "direction": 1, "repeat": "edge"},
 	"basis_xz_neg": {"kind": "basis", "label": "XZ basis −", "direction": -1, "repeat": "edge"},
@@ -261,7 +293,13 @@ const VIEW_ACTIONS := [
 	{"operation": "ZW", "role": "view_exact", "commands": ["basis_zw_neg", "basis_zw_pos"], "re_slices": true},
 	{"operation": "Yaw", "role": "view_orient", "commands": ["look_yaw_left", "look_yaw_right"]},
 	{"operation": "Pitch", "role": "view_orient", "commands": ["look_pitch_up", "look_pitch_down"]},
+	{"operation": "Yaw 90°", "role": "view_orient", "commands": ["quarter_yaw_left", "quarter_yaw_right"]},
+	{"operation": "Pitch 90°", "role": "view_orient", "commands": ["quarter_pitch_up", "quarter_pitch_down"]},
+	{"operation": "Front", "role": "view_orient", "commands": ["view_front"]},
+	{"operation": "Back", "role": "view_orient", "commands": ["view_back"]},
 	{"operation": "Zoom", "role": "view_framing", "commands": ["zoom_out", "zoom_in"]},
+	{"operation": "Pan ↔", "role": "view_framing", "commands": ["pan_left", "pan_right"]},
+	{"operation": "Pan ↕", "role": "view_framing", "commands": ["pan_up", "pan_down"]},
 	{"operation": "Fit", "role": "view_framing", "commands": ["view_fit"]},
 	{"operation": "Reset", "role": "view_framing", "commands": ["view_reset"]},
 	{"operation": "Slice", "role": "view_slice", "commands": ["slice_neg", "slice_pos"]},
@@ -303,7 +341,7 @@ static func view_input_actions(context: String, dimension: int) -> Array:
 	for row in view_actions(context, dimension):
 		for index in row.actions.size():
 			var action := str(row.actions[index])
-			result.append({"action": action, "command": str(row.commands[index]), "kind": "view", "role": str(row.role), "exact": exact_binding(action)})
+			result.append({"action": action, "command": str(row.commands[index]), "kind": "view", "role": str(row.role), "exact": exact_binding(action), "held": repeat_policy(action) == "repeat"})
 	return result
 
 
@@ -474,11 +512,22 @@ static func chord_modifiers(event: InputEventKey, platform: String) -> String:
 static var glyph_platform := OS.get_name()
 
 
-# An action's display key for a compact button. Help and tooltips keep the
-# spelled-out display_key().
+# An action's display key for a compact button, with arrow keys as arrows. Help
+# and tooltips keep the spelled-out display_key().
 static func compact_key(action_name: String) -> String:
 	var event := _display_event(action_name)
-	return chord_glyph(event, glyph_platform) if event is InputEventKey else display_key(action_name)
+	if not event is InputEventKey:
+		return display_key(action_name)
+	var arrows := {KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓"}
+	if arrows.has(event.keycode):
+		return chord_modifiers(event, glyph_platform) + str(arrows[event.keycode])
+	return chord_glyph(event, glyph_platform)
+
+
+# The modifiers of that key alone, as compact_key() writes them.
+static func key_modifiers(action_name: String) -> String:
+	var event := _display_event(action_name)
+	return chord_modifiers(event, glyph_platform) if event is InputEventKey else ""
 
 
 static func action_specs() -> Dictionary:
@@ -528,10 +577,6 @@ static func camera_helper_items() -> Array:
 
 
 # The same gestures in short form, for a panel footer.
-static func pointer_line(separator: String = " · ") -> String:
-	return separator.join(CAMERA_CONTROL_SPECS.values().map(func(spec): return str(spec.gesture)))
-
-
 static func live_4d_pointer_helper_items() -> Array:
 	return [
 		[str(CAMERA_CONTROL_SPECS["camera_orbit"]["display"]), "Orient slices", {"operation": "Orient"}],
@@ -579,13 +624,9 @@ static func full_help_groups(mode: String, basis: Dictionary, frame: Dictionary)
 			"Session":
 				rows[0][1] = "Pause / resume — press once to pause, again to continue."
 				rows[1][1] = "Restart Game (Delete on Mac)"
-				if mode in ["live_3d", "live_4d"]:
-					var key := _display_key("live_inspect")
-					var hint := "Hold and drag to inspect. Release to restore the view. Play continues."
-					if key == "Backtick":
-						key = "`  Backtick"
-						hint += " On Mac, use the grave accent (`) without Shift. Look below Esc or beside left Shift, depending on layout."
-					rows.insert(1, [key, hint])
+				rows.insert(1, _inspect_item("Play continues."))
+			"Practice":
+				rows.append(_inspect_item("The object stays where it is."))
 			"Piece movement":
 				if dimension >= 3 or explore:
 					for index in (1 if dimension == 2 else 2):
@@ -685,7 +726,7 @@ static func explorer_profile(dimension: int, basis_snapshot: Dictionary = {}, co
 		topologies.append({"label": record[0], "id": record[1], "disabled": dimension != 2 and record[1] != "bounded"})
 	var view_groups := _explorer_view_groups(dimension)
 	var context := board_context(mode, true)
-	return {"input_actions": _explorer_input_actions(dimension, axes, planes, session), "axes": axes, "rotation_planes": planes, "session": session, "piece_actions": actions, "topologies": topologies, "view_groups": view_groups, "piece_groups": _explorer_piece_groups(mode, axes, planes, session, basis_snapshot, control_frame), "capabilities": {"camera_orbit": is_board_action_available("explorer_camera_yaw_left", context), "basis_turns": is_board_action_available("explorer_view_xz_neg", context), "slice": is_board_action_available("explorer_slice_neg", context), "relative_frame": true, "topology_selector": dimension == 2}}
+	return {"input_actions": _explorer_input_actions(dimension, axes, planes, session), "axes": axes, "rotation_planes": planes, "session": session, "piece_actions": actions, "topologies": topologies, "view_groups": view_groups, "piece_groups": _explorer_piece_groups(mode, axes, planes, session, basis_snapshot, control_frame), "capabilities": {"camera_orbit": is_board_action_available("explorer_camera_yaw_left", context), "basis_turns": is_board_action_available("explorer_view_xy_neg", context), "slice": is_board_action_available("explorer_slice_neg", context), "relative_frame": true, "topology_selector": dimension == 2}}
 
 
 # Help's Explore card: the practice piece keys, then every VIEW helper group,
@@ -693,7 +734,7 @@ static func explorer_profile(dimension: int, basis_snapshot: Dictionary = {}, co
 static func explorer_help_groups(dimension: int) -> Array:
 	var profile := explorer_profile(dimension)
 	var groups: Array = profile.piece_groups.duplicate(true)
-	var titles := {"view_exact": "View rotation · all six planes", "view_orient": "Look", "view_framing": "Framing", "view_slice": "Slice", "view_pointer": "Pointer"}
+	var titles := {"view_exact": "View rotation · all six planes" if dimension == 4 else "View rotation · exact 90° turns", "view_orient": "Look", "view_framing": "Framing", "view_slice": "Slice", "view_pointer": "Pointer"}
 	for raw_group in profile.view_groups:
 		var group: Dictionary = raw_group.duplicate(true)
 		group["group"] = str(titles.get(str(group.get("cockpit_role", "")), "View"))
@@ -815,9 +856,9 @@ static func _live_2d_groups(control_frame: Dictionary = {}) -> Array:
 		# 2D double-click is a full Reset View (owner, round 2): the flat board
 		# has nothing a framing-only Fit would keep, so one gesture restores it.
 		# Fit stays on the Fit View button.
-		{"group": "Framing", "cockpit_role": "view_framing", "items": [_live_fit_item(2, "Fit button"), _view_item(_view_row("Reset", 2), "Reset View (restore flat canonical view)", "Double-click / %s" % _display_key(_view_row("Reset", 2).actions[0]))]},
-		# Help lists the 2D mouse camera; with no cockpit role it stays out of
-		# the locked 2D View strip, which holds only Fit and Reset.
+		{"group": "Framing", "cockpit_role": "view_framing", "items": [_live_fit_item(2, "Fit button"), _view_item(_view_row("Reset", 2), "Reset View (restore flat canonical view)", "Double-click / %s" % _display_key(_view_row("Reset", 2).actions[0])), _live_zoom_item(2), _look_item(_view_row("Pan ↔", 2)), _look_item(_view_row("Pan ↕", 2))]},
+		{"group": "Look", "cockpit_role": "view_orient", "items": view_actions("live", 2).filter(func(row): return row.role == "view_orient").map(_look_item)},
+		# Help lists the 2D mouse camera; the View strip names it in a tooltip.
 		{"group": "Pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_pause"), "Pause"], [_display_key("live_reset"), "Restart Game"]]},
 		_display_help_group(),
@@ -899,6 +940,26 @@ static func _explore_only_turns_item() -> Array:
 	var rows := view_actions("explore", 4).filter(func(row): return row.role == "view_exact" and row.operation not in play)
 	var planes: Array = rows.map(func(row): return str(row.operation))
 	return ["%s … %s" % [_display_key(rows[0].actions[0]), _display_key(rows[-1].actions[1])], "%s and %s view turns, in Explore 4D where nothing falls" % [", ".join(planes.slice(0, -1)), planes[-1]]]
+
+
+static func _inspect_item(promise: String) -> Array:
+	var key := _display_key("live_inspect")
+	var hint := "Hold and drag to inspect. Release to restore the view. " + promise
+	if key == "Backtick":
+		key = "`  Backtick"
+		hint += " On Mac, use the grave accent (`) without Shift. Look below Esc or beside left Shift, depending on layout."
+	return [key, hint]
+
+
+# A view row under the words Help and VIEW use for it.
+static func _look_item(row: Dictionary) -> Array:
+	var labels := {
+		"Yaw": "Yaw left / right", "Pitch": "Pitch up / down",
+		"Yaw 90°": "Yaw left / right by exactly 90°", "Pitch 90°": "Pitch up / down by exactly 90°",
+		"Front": "Front view, face-on. Keeps pan and zoom", "Back": "Back view, face-on from behind",
+		"Pan ↔": "Pan left / right", "Pan ↕": "Pan up / down",
+	}
+	return _view_item(row, labels.get(row.operation, ""), "", " / ")
 
 
 # Play's Fit row names the pointer gesture before its key.

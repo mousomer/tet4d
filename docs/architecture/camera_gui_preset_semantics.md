@@ -415,8 +415,17 @@ The canonical 2D presentation is genuinely flat and simple: an orthographic,
 front-on board with no gratuitous yaw, pitch, roll, perspective, or oblique
 depth presentation. For the current XY board plane this means yaw `0`, pitch
 `0`, roll `0`, no horizontal reflection, and orthographic projection. Reset
-View restores that view and fits it. Fit View only reframes it. Orientation
-presets remain absent because they cannot add a meaningful 2D choice.
+View restores that view and fits it. Fit View only reframes it. The six
+orientation presets remain absent.
+
+Unified controls K4 lets the player turn this board freely. Yaw and pitch have
+no limits: the camera's axes are built from the two angles (yaw about the
+board's vertical, then pitch about the yawed right axis), so the picture never
+flips at the poles, as aiming with a fixed up vector would. 90° steps count
+whole turns, so four return exactly. Front and Back face the board and keep pan
+and zoom. While the board is turned, its lower-left corner says which way it
+faces and where the board's down points. 3D and 4D keep their bounded pitch and
+their own camera path.
 
 E4b must replace Live 2D's current fall-through to replay-style oblique
 `fit_bounds()` defaults with an explicit 2D canonical-view owner/path. This is

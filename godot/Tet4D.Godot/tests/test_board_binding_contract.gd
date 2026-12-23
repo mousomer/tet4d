@@ -58,7 +58,7 @@ func _check_conflicts() -> Array:
 
 
 # Reviewed keyboard semantics, independent of the contract tables and generated
-# fixture: the pre-K1 keys (26e7a03) with K3's reviewed changes. Count legacy aliases as one operation per chord and state.
+# fixture: the pre-K1 keys (26e7a03) with K3's and K4's reviewed changes. Count legacy aliases as one operation per chord and state.
 func _check_keyboard_defaults() -> Array:
 	var failures: Array = []
 	for context in ["P2", "E2", "P3", "E3", "P4", "E4"]:
@@ -92,8 +92,18 @@ func _expected_keys(context: String) -> Dictionary:
 	else:
 		keys.merge({"start": ["Enter", "Space"], "soft_drop": ["Ctrl", "Shift"], "restart": ["Backspace"],
 			"pause": ["P"], "opacity_down": ["7"], "opacity_up": ["8"]})
+	# K4: inspection, look and zoom work alike on every board.
+	keys.merge({"inspect": ["Backtick"], "zoom_in": ["+", "="], "zoom_out": ["-"],
+		"look_yaw_left": ["O"], "look_yaw_right": ["L"], "look_pitch_up": ["I"], "look_pitch_down": ["K"]})
+	if flat:
+		keys.merge({"quarter_yaw_left": ["Alt+O"], "quarter_yaw_right": ["Alt+L"], "quarter_pitch_up": ["Alt+I"],
+			"quarter_pitch_down": ["Alt+K"], "view_front": ["Alt+0"], "view_back": ["Alt+9"]})
+	if flat or (explore and not four):
+		keys.merge({"pan_left": ["Alt+Left"], "pan_right": ["Alt+Right"], "pan_up": ["Alt+Up"], "pan_down": ["Alt+Down"]})
+	if explore:
+		keys.merge({"basis_xy_neg": ["Alt+1"], "basis_xy_pos": ["Alt+2"]})
 		if not flat:
-			keys.inspect = ["Backtick"]
+			keys.merge({"basis_xz_neg": ["1"], "basis_xz_pos": ["2"], "basis_yz_neg": ["Alt+3"], "basis_yz_pos": ["Alt+4"]})
 	if flat:
 		keys.rotate_xy_pos.append_array(["W", "Up"])
 		keys.rotate_xy_neg.append_array(["S", "Down"])
@@ -106,21 +116,14 @@ func _expected_keys(context: String) -> Dictionary:
 			"basis_xz_neg": ["1"], "basis_xz_pos": ["2"], "basis_xw_neg": ["3"], "basis_xw_pos": ["4"],
 			"basis_zw_neg": ["5"], "basis_zw_pos": ["6"]})
 		if explore:
-			keys.merge({"basis_xy_neg": ["Alt+1"], "basis_xy_pos": ["Alt+2"], "basis_yz_neg": ["Alt+3"],
-				"basis_yz_pos": ["Alt+4"], "basis_yw_neg": ["Alt+5"], "basis_yw_pos": ["Alt+6"],
+			keys.merge({"basis_yw_neg": ["Alt+5"], "basis_yw_pos": ["Alt+6"],
 				"slice_neg": ["["], "slice_pos": ["]"]})
-	if explore or not flat:
-		# "+" is the main-row character and the keypad key; Play keeps the keypad.
-		keys.merge({"zoom_in": ["+", "="], "zoom_out": ["-"]})
-		# Live 3D gained look and zoom in #277; pre-K1 only 4D and Explorer had them.
-		if not flat:
-			keys.merge({"look_yaw_left": ["O"], "look_yaw_right": ["L"], "look_pitch_up": ["I"], "look_pitch_down": ["K"]})
 	var expected := {}
 	for operation: String in keys:
 		var policy := "edge"
-		if operation.begins_with("move_"):
+		if operation.get_slice("_", 0) in ["move", "pan", "look", "zoom"]:
 			policy = "repeat"
-		elif not explore and operation in ["inspect", "soft_drop"]:
+		elif operation in ["inspect", "soft_drop"]:
 			policy = "hold"
 		for chord in keys[operation]:
 			expected["%s/%s" % [chord, "waiting" if operation == "start" else ""]] = [operation, policy]
@@ -182,7 +185,7 @@ func _check_explore_availability() -> Array:
 					if not action_name.is_empty() and not Contract.is_board_action_available(action_name, context):
 						failures.append("Explore %dD VIEW shows %s outside its contract context" % [dimension, action_name])
 		var capabilities: Dictionary = profile.capabilities
-		if capabilities.camera_orbit != (dimension > 2) or capabilities.basis_turns != (dimension == 4) or capabilities.slice != (dimension == 4):
+		if not capabilities.camera_orbit or not capabilities.basis_turns or capabilities.slice != (dimension == 4):
 			failures.append("Explore %dD capabilities must follow the contract: %s" % [dimension, str(capabilities)])
 		for axis in profile.axes:
 			var expected_repeat: bool = Contract.repeat_policy(axis.negative_action) == "repeat"

@@ -224,6 +224,7 @@ var _game_area: PanelContainer
 var _game_viewport_container: TextureRect
 var _game_over_banner: PanelContainer
 var _controls_notice: ControlsNoticeScript
+var _flat_view_status: Label
 var _seen_notices = SeenNoticesStoreScript.new()
 # Automated headless runs opt in, so their Esc presses reach the board.
 var controls_notices_enabled := DisplayServer.get_name() != "headless"
@@ -1032,6 +1033,12 @@ func offer_controls_notice(id: String) -> void:
 func hide_controls_notice() -> void:
 	if _controls_notice != null:
 		_controls_notice.hide_notice()
+
+
+# How a turned 2D board is seen, in the board's corner; empty hides it.
+func set_flat_view_status(text: String) -> void:
+	_flat_view_status.text = text
+	_flat_view_status.visible = not text.is_empty()
 
 
 func dismiss_controls_notice() -> bool:
@@ -2748,6 +2755,14 @@ func _build_layout() -> void:
 	_game_viewport_container.attach(_game_viewport)
 	_game_over_banner = LiveGameOverBannerScript.new()
 	_game_viewport_container.add_child(_game_over_banner)
+	_flat_view_status = Label.new()
+	_flat_view_status.name = "FlatViewStatus"
+	_flat_view_status.visible = false
+	_flat_view_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flat_view_status.add_theme_font_size_override("font_size", ShellDesignTokensScript.FONT_CHROME_BODY)
+	_flat_view_status.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, ShellDesignTokensScript.SPACE_2)
+	_flat_view_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_game_viewport_container.add_child(_flat_view_status)
 	_controls_notice = ControlsNoticeScript.new()
 	_controls_notice.dismissed.connect(_seen_notices.remember)
 	_game_viewport_container.add_child(_controls_notice)

@@ -16,11 +16,15 @@ const LiveInputContractScript = preload("res://scripts/input/live_input_contract
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 
-# Rows top to bottom and the table operations each shows, left to right. The
-# first row is untitled: Reset and Fit name themselves.
+# Rows top to bottom and the table operations each shows, left to right. Rows
+# of named buttons (Reset, Fit, Front, Back) are untitled. A row marked
+# "shared_modifier" names its keys' modifier once, in the title.
 const PANEL_ROWS := [
 	{"id": "frame", "title": "", "operations": ["Reset", "Fit", "Zoom"]},
+	{"id": "face", "title": "", "operations": ["Front", "Back"]},
 	{"id": "look", "title": "Look", "operations": ["Yaw", "Pitch"]},
+	{"id": "look_90", "title": "90°", "operations": ["Yaw 90°", "Pitch 90°"], "shared_modifier": true},
+	{"id": "pan", "title": "Pan", "operations": ["Pan ↔", "Pan ↕"], "shared_modifier": true},
 	{"id": "planes", "title": "4D", "operations": []},
 	{"id": "slice", "title": "Slice", "operations": ["Slice"]},
 ]
@@ -33,9 +37,14 @@ const PLANE_GRID := [["XZ", "XW"], ["YZ", "ZW"], ["XY", "YW"]]
 # mode does not offer are left out; the rest keep this order.
 const EXPLORE_ROWS := [
 	{"id": "frame", "title": "", "operations": ["Reset", "Fit"]},
+	{"id": "face", "title": "", "operations": ["Front", "Back"]},
 	{"id": "zoom", "title": "Zoom", "operations": ["Zoom"]},
 	{"id": "orbit", "title": "Orbit", "operations": ["Yaw"]},
+	{"id": "orbit_90", "title": "90°", "operations": ["Yaw 90°"]},
 	{"id": "tilt", "title": "Tilt", "operations": ["Pitch"]},
+	{"id": "tilt_90", "title": "90°", "operations": ["Pitch 90°"]},
+	{"id": "pan_x", "title": "Pan ↔", "operations": ["Pan ↔"]},
+	{"id": "pan_y", "title": "Pan ↕", "operations": ["Pan ↕"]},
 	{"id": "slice", "title": "Slice", "operations": ["Slice"]},
 	{"id": "xz", "title": "XZ", "operations": ["XZ"]},
 	{"id": "xw", "title": "XW", "operations": ["XW"]},
@@ -45,11 +54,12 @@ const EXPLORE_ROWS := [
 	{"id": "yw", "title": "YW", "operations": ["YW"]},
 ]
 # The mouse gesture that does the same as an operation's buttons.
-const OPERATION_GESTURES := {"Yaw": "camera_orbit", "Pitch": "camera_orbit", "Zoom": "camera_zoom", "Fit": "camera_pan", "Reset": "camera_pan"}
+const OPERATION_GESTURES := {"Yaw": "camera_orbit", "Pitch": "camera_orbit", "Pan ↔": "camera_pan", "Pan ↕": "camera_pan", "Zoom": "camera_zoom", "Fit": "camera_pan", "Reset": "camera_pan"}
 # Commands drawn as a direction instead of a word.
 const COMMAND_GLYPHS := {
 	"zoom_out": "−", "zoom_in": "+",
 	"look_yaw_left": "←", "look_yaw_right": "→", "look_pitch_up": "↑", "look_pitch_down": "↓",
+	"quarter_yaw_left": "←", "quarter_yaw_right": "→", "quarter_pitch_up": "↑", "quarter_pitch_down": "↓",
 	"slice_neg": "‹", "slice_pos": "›",
 }
 # Zoom keys are the familiar - and =; showing them beside − and + only adds noise.
@@ -129,7 +139,7 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	var rows: Array = []
 	for row in authority.view_actions(context, dimension):
 		var bindings: Array = (row.actions as Array).map(func(action): return str(authority.display_key(action)))
-		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action)))})
+		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action))), "modifier": str(authority.key_modifiers(row.actions[0]))})
 	# Provenance is part of the cached identity: an injected fixture that happens
 	# to yield identical rows must not keep reporting contract provenance.
 	var pointer: Array = authority.pointer_items(context, dimension)
@@ -267,7 +277,7 @@ func _rebuild() -> void:
 	titled.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
 	titled.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
 	for panel_row in EXPLORE_ROWS if _practice else PANEL_ROWS:
-		var content := _plane_grid(by_operation) if panel_row.id == "planes" else _button_row(panel_row.operations, by_operation)
+		var content := _plane_grid(by_operation) if panel_row.id == "planes" else _button_row(panel_row.operations, by_operation, panel_row.has("shared_modifier"))
 		if content == null:
 			continue
 		content.name = "ViewRow__%s" % panel_row.id
@@ -277,6 +287,8 @@ func _rebuild() -> void:
 		var title := Label.new()
 		title.name = "ViewRowTitle__%s" % panel_row.id
 		title.text = str(panel_row.title)
+		if panel_row.has("shared_modifier"):
+			title.text += " " + str(by_operation[panel_row.operations[0]].modifier).trim_suffix("+")
 		title.theme_type_variation = "SecondaryLabel"
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		if _practice and by_operation[panel_row.operations[0]].role == "view_exact":
@@ -289,28 +301,22 @@ func _rebuild() -> void:
 		_body.add_child(titled)
 	else:
 		titled.free()
-	# Mouse gestures: one per line under Explore's controls. The 4D panel gives
-	# that room to its rotations, so there each control's tooltip names its
-	# gesture; in Play they are in the header's tooltip. Help always lists them.
+	# Explore gives its height to the controls, so there each control's tooltip
+	# names its mouse gesture; in Play the header's tooltip lists them. Help
+	# always does.
 	var gestures: Array = _pointer.map(func(item: Array): return "%s: %s" % [item[0], item[1]])
 	_toggle.tooltip_text = "\n".join(["Show or hide the camera view controls"] + gestures)
-	if _practice and _plane_rows.is_empty():
-		var hint := Label.new()
-		hint.name = "ViewPointerHint"
-		hint.text = LiveInputContractScript.pointer_line("\n")
-		hint.theme_type_variation = "DimLabel"
-		_body.add_child(hint)
 	_apply_disclosure()
 
 
-func _button_row(operations: Array, by_operation: Dictionary) -> Control:
+func _button_row(operations: Array, by_operation: Dictionary, shared_modifier: bool = false) -> Control:
 	var box := HBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
 	for operation in operations:
 		if by_operation.has(operation):
-			_add_buttons(box, by_operation[operation])
+			_add_buttons(box, by_operation[operation], shared_modifier)
 	if box.get_child_count() == 0:
 		box.free()
 		return null
@@ -370,24 +376,25 @@ func _mark_plane(label: Label, plane: String, row: CanvasItem) -> void:
 	_plane_rows[plane] = row
 
 
-func _add_buttons(parent: Container, row: Dictionary) -> void:
+func _add_buttons(parent: Container, row: Dictionary, shared_modifier: bool = false) -> void:
 	for index in row.commands.size():
 		var command := str(row.commands[index])
 		var binding := str(row.bindings[index])
 		var parts: Array = []
-		if row.role == "view_framing" and not COMMAND_GLYPHS.has(command):
+		# Pan keys are the arrows themselves, so their chord alone says it all.
+		if row.commands.size() == 1:
 			parts.append(str(row.operation))
 		if COMMAND_GLYPHS.has(command):
 			parts.append(COMMAND_GLYPHS[command])
 		if _practice and row.role == "view_exact":
 			parts.append("−" if index == 0 else "+")
 		if not command in UNLABELLED_KEYS:
-			parts.append(str(row["keys"][index]))
+			parts.append(str(row["keys"][index]).trim_prefix(row.modifier if shared_modifier else ""))
 		var button := Button.new()
 		button.name = "ViewCommand__%s" % command
 		button.text = " ".join(parts)
 		button.tooltip_text = "%s · %s" % [_describe(row, index), binding]
-		if _practice and _mode == "live_4d" and OPERATION_GESTURES.has(row.operation):
+		if _practice and OPERATION_GESTURES.has(row.operation):
 			button.tooltip_text += "\n" + str(LiveInputContractScript.CAMERA_CONTROL_SPECS[OPERATION_GESTURES[row.operation]].gesture)
 		button.focus_mode = Control.FOCUS_NONE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -399,6 +406,10 @@ func _add_buttons(parent: Container, row: Dictionary) -> void:
 
 func _describe(row: Dictionary, index: int) -> String:
 	var command := str(row.commands[index])
+	if command.begins_with("pan_"):
+		return "Pan %s" % command.get_slice("_", 1)
+	if command in ["view_front", "view_back"]:
+		return "%s of the board, face-on. Keeps pan and zoom" % row.operation
 	match str(row.role):
 		"view_exact":
 			return "Rotate view %s %s90°%s" % [row.operation, "−" if index == 0 else "+", " (re-slice)" if str(row.operation).contains("W") else ""]

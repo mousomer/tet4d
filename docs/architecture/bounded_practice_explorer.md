@@ -110,13 +110,17 @@ existing model consumers; removing their UI does not redefine adjacency.
 View is the primary interactive panel; Piece is the secondary page for object
 selection and manipulation. VIEW is one shared helper/control component inside
 the View page: its keycaps are clickable and print the current bindings for
-Fit, Reset and Zoom in every dimension, Look in 3D and 4D, and all six
-exact planes and slice inspection in 4D. K1 selects the available actions.
+Fit, Reset, Zoom, Orbit and Tilt in every dimension; Front, Back, 90° steps
+and pan in 2D; pan in 3D; the exact planes of each dimension (XY in 2D, XZ, XY
+and YZ in 3D, all six in 4D); and slice inspection in 4D. K1 selects the
+available actions.
 The View tab names the panel, so it has no second View header, and the
 navigation bar alone switches dimension or returns to Play. Each row holds one
 operation and at most two buttons, and every rotation the mode offers stays on
-screen: in 4D all six planes. 2D and 3D end with the mouse gestures; 4D gives
-that room to its rotations and names the gestures in tooltips. Buttons write
+screen. The mouse gestures are named in the buttons' tooltips and in Help, so
+the panel's height goes to the controls. In 2D and 3D an exact turn moves the
+camera, not the object: movement keys then follow the axes as shown, and Reset
+undoes it (unified controls K4). Buttons write
 Option (Alt) as the platform does; tooltips and Help spell out the whole chord.
 Each key or click records one history action and refreshes the practice snapshot. Its semantic
 action descriptors also drive keyboard dispatch, so the printed help and

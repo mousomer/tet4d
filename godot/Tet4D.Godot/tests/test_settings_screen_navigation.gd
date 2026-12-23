@@ -366,47 +366,43 @@ func _check_camera_actions(app, hud, dimension: int, failures: Array) -> void:
 	if fit.current_yaw != requested or fit.zoom_multiplier != 1.0 or fit.current_focus != fit.fit_focus:
 		failures.append("9 must finish orbit and fit the board in %dD" % dimension)
 	_camera_key(app, KEY_QUOTELEFT, true)
-	if dimension == 2:
-		if not app._inspection.is_empty():
-			failures.append("Flat play cannot begin inspection")
+	if app._inspection.is_empty():
+		failures.append("Inspection did not start in %dD" % dimension)
+	var local: Dictionary = app._live_4d_local_orientation.snapshot()
+	var basis = app._live_4d_basis
+	if dimension == 4:
+		app._apply_live_4d_orientation_drag(Vector2(65, 20))
+		app._apply_live_4d_basis_turn("xw", 1)
 	else:
-		if app._inspection.is_empty():
-			failures.append("Inspection did not start in %dD" % dimension)
-		var local: Dictionary = app._live_4d_local_orientation.snapshot()
-		var basis = app._live_4d_basis
-		if dimension == 4:
-			app._apply_live_4d_orientation_drag(Vector2(65, 20))
-			app._apply_live_4d_basis_turn("xw", 1)
-		else:
-			rig.orbit(Vector2(65, 20))
-		rig.zoom(-1.0)
-		_camera_key(app, KEY_QUOTELEFT, true, true)
-		_camera_key(app, KEY_9, true)
-		app._mouse_orbiting = true
-		_camera_key(app, KEY_QUOTELEFT, false)
-		if rig.presentation_snapshot() != fit or app._live_4d_local_orientation.snapshot() != local or app._live_4d_basis != basis or app._mouse_orbiting:
-			failures.append("Release must restore pose, slice and pointer in %dD" % dimension)
-		rig.pan_screen(Vector2(8, 12))
-		rig.zoom(-1.0)
-		var manual: Dictionary = rig.presentation_snapshot()
-		_camera_key(app, KEY_QUOTELEFT, true)
-		_camera_key(app, KEY_9, true)
-		hud._open_cockpit_screen("settings")
-		hud.close_game_settings()
-		if not app._inspection.is_empty() or rig.presentation_snapshot() != manual:
-			failures.append("Opening settings must restore manual framing in %dD" % dimension)
-		_camera_key(app, KEY_QUOTELEFT, true)
-		rig.zoom(1.0)
-		app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
-		app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
-		if not app._inspection.is_empty() or rig.presentation_snapshot() != manual:
-			failures.append("Focus loss must end inspection in %dD" % dimension)
-		_camera_key(app, KEY_QUOTELEFT, true)
-		app._reset_view()
-		var reset: Dictionary = rig.presentation_snapshot()
-		_camera_key(app, KEY_QUOTELEFT, false)
-		if not app._inspection.is_empty() or rig.presentation_snapshot() != reset:
-			failures.append("Reset must supersede inspection in %dD" % dimension)
+		rig.orbit(Vector2(65, 20))
+	rig.zoom(-1.0)
+	_camera_key(app, KEY_QUOTELEFT, true, true)
+	_camera_key(app, KEY_9, true)
+	app._mouse_orbiting = true
+	_camera_key(app, KEY_QUOTELEFT, false)
+	if rig.presentation_snapshot() != fit or app._live_4d_local_orientation.snapshot() != local or app._live_4d_basis != basis or app._mouse_orbiting:
+		failures.append("Release must restore pose, slice and pointer in %dD" % dimension)
+	rig.pan_screen(Vector2(8, 12))
+	rig.zoom(-1.0)
+	var manual: Dictionary = rig.presentation_snapshot()
+	_camera_key(app, KEY_QUOTELEFT, true)
+	_camera_key(app, KEY_9, true)
+	hud._open_cockpit_screen("settings")
+	hud.close_game_settings()
+	if not app._inspection.is_empty() or rig.presentation_snapshot() != manual:
+		failures.append("Opening settings must restore manual framing in %dD" % dimension)
+	_camera_key(app, KEY_QUOTELEFT, true)
+	rig.zoom(1.0)
+	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	if not app._inspection.is_empty() or rig.presentation_snapshot() != manual:
+		failures.append("Focus loss must end inspection in %dD" % dimension)
+	_camera_key(app, KEY_QUOTELEFT, true)
+	app._reset_view()
+	var reset: Dictionary = rig.presentation_snapshot()
+	_camera_key(app, KEY_QUOTELEFT, false)
+	if not app._inspection.is_empty() or rig.presentation_snapshot() != reset:
+		failures.append("Reset must supersede inspection in %dD" % dimension)
 	if hud.board_viewport_size() != viewport or app._live_bridge.live_state_hash(dimension) != state:
 		failures.append("Camera actions must preserve board area and game state")
 	app._reset_view()

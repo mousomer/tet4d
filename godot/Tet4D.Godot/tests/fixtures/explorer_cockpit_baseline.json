@@ -19,16 +19,24 @@
 			"A": [
 				"move_x_neg"
 			],
-			"Alt+0": [],
-			"Alt+1": [],
-			"Alt+2": [],
+			"Alt+0": [
+				"view_front"
+			],
+			"Alt+1": [
+				"basis_xy_neg"
+			],
+			"Alt+2": [
+				"basis_xy_pos"
+			],
 			"Alt+3": [],
 			"Alt+4": [],
 			"Alt+5": [],
 			"Alt+6": [],
 			"Alt+7": [],
 			"Alt+8": [],
-			"Alt+9": [],
+			"Alt+9": [
+				"view_back"
+			],
 			"Alt+A": [],
 			"Alt+B": [],
 			"Alt+Backspace": [],
@@ -37,24 +45,36 @@
 			"Alt+C": [],
 			"Alt+Ctrl": [],
 			"Alt+D": [],
-			"Alt+Down": [],
+			"Alt+Down": [
+				"pan_down"
+			],
 			"Alt+E": [],
 			"Alt+Enter": [],
 			"Alt+Equal": [],
 			"Alt+F": [],
 			"Alt+G": [],
 			"Alt+H": [],
-			"Alt+I": [],
+			"Alt+I": [
+				"quarter_pitch_up"
+			],
 			"Alt+J": [],
-			"Alt+K": [],
+			"Alt+K": [
+				"quarter_pitch_down"
+			],
 			"Alt+Kp Add": [],
 			"Alt+Kp Subtract": [],
-			"Alt+L": [],
-			"Alt+Left": [],
+			"Alt+L": [
+				"quarter_yaw_right"
+			],
+			"Alt+Left": [
+				"pan_left"
+			],
 			"Alt+M": [],
 			"Alt+Minus": [],
 			"Alt+N": [],
-			"Alt+O": [],
+			"Alt+O": [
+				"quarter_yaw_left"
+			],
 			"Alt+P": [],
 			"Alt+PageDown": [],
 			"Alt+PageUp": [],
@@ -62,13 +82,17 @@
 			"Alt+Q": [],
 			"Alt+QuoteLeft": [],
 			"Alt+R": [],
-			"Alt+Right": [],
+			"Alt+Right": [
+				"pan_right"
+			],
 			"Alt+S": [],
 			"Alt+Shift": [],
 			"Alt+Space": [],
 			"Alt+T": [],
 			"Alt+U": [],
-			"Alt+Up": [],
+			"Alt+Up": [
+				"pan_up"
+			],
 			"Alt+V": [],
 			"Alt+W": [],
 			"Alt+X": [],
@@ -100,16 +124,22 @@
 			"F": [],
 			"G": [],
 			"H": [],
-			"I": [],
+			"I": [
+				"look_pitch_up"
+			],
 			"J": [],
-			"K": [],
+			"K": [
+				"look_pitch_down"
+			],
 			"Kp Add": [
 				"zoom_in"
 			],
 			"Kp Subtract": [
 				"zoom_out"
 			],
-			"L": [],
+			"L": [
+				"look_yaw_right"
+			],
 			"Left": [
 				"move_x_neg"
 			],
@@ -118,7 +148,9 @@
 				"zoom_out"
 			],
 			"N": [],
-			"O": [],
+			"O": [
+				"look_yaw_left"
+			],
 			"P": [],
 			"PageDown": [],
 			"PageUp": [],
@@ -178,16 +210,22 @@
 			"Shift+F": [],
 			"Shift+G": [],
 			"Shift+H": [],
-			"Shift+I": [],
+			"Shift+I": [
+				"look_pitch_up"
+			],
 			"Shift+J": [],
-			"Shift+K": [],
+			"Shift+K": [
+				"look_pitch_down"
+			],
 			"Shift+Kp Add": [
 				"zoom_in"
 			],
 			"Shift+Kp Subtract": [
 				"zoom_out"
 			],
-			"Shift+L": [],
+			"Shift+L": [
+				"look_yaw_right"
+			],
 			"Shift+Left": [
 				"move_x_neg"
 			],
@@ -196,7 +234,9 @@
 				"zoom_out"
 			],
 			"Shift+N": [],
-			"Shift+O": [],
+			"Shift+O": [
+				"look_yaw_left"
+			],
 			"Shift+P": [],
 			"Shift+PageDown": [],
 			"Shift+PageUp": [],
@@ -780,6 +820,22 @@
 			},
 			"View": {
 				"buttons": {
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__face/ViewCommand__view_back": {
+						"action": "explorer_view_back",
+						"commands": [
+							"view_back"
+						],
+						"disabled": false,
+						"text": "Back ⌥9"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__face/ViewCommand__view_front": {
+						"action": "explorer_view_front",
+						"commands": [
+							"view_front"
+						],
+						"disabled": false,
+						"text": "Front ⌥0"
+					},
 					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__frame/ViewCommand__view_fit": {
 						"action": "replay_fit_view",
 						"commands": [
@@ -795,6 +851,118 @@
 						],
 						"disabled": false,
 						"text": "Reset 0"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_left": {
+						"action": "live_4d_camera_yaw_left",
+						"commands": [
+							"look_yaw_left"
+						],
+						"disabled": false,
+						"text": "← O"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_right": {
+						"action": "live_4d_camera_yaw_right",
+						"commands": [
+							"look_yaw_right"
+						],
+						"disabled": false,
+						"text": "→ L"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit_90/ViewCommand__quarter_yaw_left": {
+						"action": "explorer_quarter_yaw_left",
+						"commands": [
+							"quarter_yaw_left"
+						],
+						"disabled": false,
+						"text": "← ⌥O"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit_90/ViewCommand__quarter_yaw_right": {
+						"action": "explorer_quarter_yaw_right",
+						"commands": [
+							"quarter_yaw_right"
+						],
+						"disabled": false,
+						"text": "→ ⌥L"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_left": {
+						"action": "explorer_pan_left",
+						"commands": [
+							"pan_left"
+						],
+						"disabled": false,
+						"text": "⌥←"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_right": {
+						"action": "explorer_pan_right",
+						"commands": [
+							"pan_right"
+						],
+						"disabled": false,
+						"text": "⌥→"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_down": {
+						"action": "explorer_pan_down",
+						"commands": [
+							"pan_down"
+						],
+						"disabled": false,
+						"text": "⌥↓"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_up": {
+						"action": "explorer_pan_up",
+						"commands": [
+							"pan_up"
+						],
+						"disabled": false,
+						"text": "⌥↑"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_down": {
+						"action": "live_4d_camera_pitch_down",
+						"commands": [
+							"look_pitch_down"
+						],
+						"disabled": false,
+						"text": "↓ K"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_up": {
+						"action": "live_4d_camera_pitch_up",
+						"commands": [
+							"look_pitch_up"
+						],
+						"disabled": false,
+						"text": "↑ I"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt_90/ViewCommand__quarter_pitch_down": {
+						"action": "explorer_quarter_pitch_down",
+						"commands": [
+							"quarter_pitch_down"
+						],
+						"disabled": false,
+						"text": "↓ ⌥K"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt_90/ViewCommand__quarter_pitch_up": {
+						"action": "explorer_quarter_pitch_up",
+						"commands": [
+							"quarter_pitch_up"
+						],
+						"disabled": false,
+						"text": "↑ ⌥I"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_neg": {
+						"action": "explorer_view_xy_neg",
+						"commands": [
+							"basis_xy_neg"
+						],
+						"disabled": false,
+						"text": "− ⌥1"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_pos": {
+						"action": "explorer_view_xy_pos",
+						"commands": [
+							"basis_xy_pos"
+						],
+						"disabled": false,
+						"text": "+ ⌥2"
 					},
 					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in": {
 						"action": "live_4d_camera_zoom_in",
@@ -885,6 +1053,21 @@
 						""
 					],
 					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__face",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__face/ViewCommand__view_front",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewRow__face/ViewCommand__view_back",
+						"Button",
+						""
+					],
+					[
 						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows",
 						"GridContainer",
 						""
@@ -910,8 +1093,153 @@
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewPointerHint",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__orbit",
 						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_left",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit/ViewCommand__look_yaw_right",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__orbit_90",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit_90",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit_90/ViewCommand__quarter_yaw_left",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__orbit_90/ViewCommand__quarter_yaw_right",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__tilt",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_up",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_down",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__tilt_90",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt_90",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt_90/ViewCommand__quarter_pitch_up",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt_90/ViewCommand__quarter_pitch_down",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__pan_x",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_left",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_right",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__pan_y",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_up",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_down",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewDivider__0",
+						"HSeparator",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewDivider__1",
+						"HSeparator",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__xy",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_neg",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_pos",
+						"Button",
 						""
 					],
 					[
@@ -930,6 +1258,136 @@
 		"view_helper": [
 			{
 				"action_ids": [
+					"explorer_view_xy_neg",
+					"explorer_view_xy_pos"
+				],
+				"item": [
+					"Alt+1/Alt+2",
+					"XY",
+					{
+						"negative_action": "explorer_view_xy_neg",
+						"negative_binding": "Alt+1",
+						"negative_command": "basis_xy_neg",
+						"operation": "XY",
+						"positive_action": "explorer_view_xy_pos",
+						"positive_binding": "Alt+2",
+						"positive_command": "basis_xy_pos"
+					}
+				],
+				"role": "view_exact"
+			},
+			{
+				"action_ids": [
+					"live_4d_camera_yaw_left",
+					"live_4d_camera_yaw_right"
+				],
+				"item": [
+					"O/L",
+					"Yaw",
+					{
+						"negative_action": "live_4d_camera_yaw_left",
+						"negative_binding": "O",
+						"negative_command": "look_yaw_left",
+						"operation": "Yaw",
+						"positive_action": "live_4d_camera_yaw_right",
+						"positive_binding": "L",
+						"positive_command": "look_yaw_right"
+					}
+				],
+				"role": "view_orient"
+			},
+			{
+				"action_ids": [
+					"live_4d_camera_pitch_down",
+					"live_4d_camera_pitch_up"
+				],
+				"item": [
+					"I/K",
+					"Pitch",
+					{
+						"negative_action": "live_4d_camera_pitch_up",
+						"negative_binding": "I",
+						"negative_command": "look_pitch_up",
+						"operation": "Pitch",
+						"positive_action": "live_4d_camera_pitch_down",
+						"positive_binding": "K",
+						"positive_command": "look_pitch_down"
+					}
+				],
+				"role": "view_orient"
+			},
+			{
+				"action_ids": [
+					"explorer_quarter_yaw_left",
+					"explorer_quarter_yaw_right"
+				],
+				"item": [
+					"Alt+O/Alt+L",
+					"Yaw 90°",
+					{
+						"negative_action": "explorer_quarter_yaw_left",
+						"negative_binding": "Alt+O",
+						"negative_command": "quarter_yaw_left",
+						"operation": "Yaw 90°",
+						"positive_action": "explorer_quarter_yaw_right",
+						"positive_binding": "Alt+L",
+						"positive_command": "quarter_yaw_right"
+					}
+				],
+				"role": "view_orient"
+			},
+			{
+				"action_ids": [
+					"explorer_quarter_pitch_down",
+					"explorer_quarter_pitch_up"
+				],
+				"item": [
+					"Alt+I/Alt+K",
+					"Pitch 90°",
+					{
+						"negative_action": "explorer_quarter_pitch_up",
+						"negative_binding": "Alt+I",
+						"negative_command": "quarter_pitch_up",
+						"operation": "Pitch 90°",
+						"positive_action": "explorer_quarter_pitch_down",
+						"positive_binding": "Alt+K",
+						"positive_command": "quarter_pitch_down"
+					}
+				],
+				"role": "view_orient"
+			},
+			{
+				"action_ids": [
+					"explorer_view_front"
+				],
+				"item": [
+					"Alt+0",
+					"Front",
+					{
+						"action": "explorer_view_front",
+						"command": "view_front",
+						"operation": "Front"
+					}
+				],
+				"role": "view_orient"
+			},
+			{
+				"action_ids": [
+					"explorer_view_back"
+				],
+				"item": [
+					"Alt+9",
+					"Back",
+					{
+						"action": "explorer_view_back",
+						"command": "view_back",
+						"operation": "Back"
+					}
+				],
+				"role": "view_orient"
+			},
+			{
+				"action_ids": [
 					"live_4d_camera_zoom_in",
 					"live_4d_camera_zoom_out"
 				],
@@ -944,6 +1402,46 @@
 						"positive_action": "live_4d_camera_zoom_in",
 						"positive_binding": "=",
 						"positive_command": "zoom_in"
+					}
+				],
+				"role": "view_framing"
+			},
+			{
+				"action_ids": [
+					"explorer_pan_left",
+					"explorer_pan_right"
+				],
+				"item": [
+					"Alt+Left/Alt+Right",
+					"Pan ↔",
+					{
+						"negative_action": "explorer_pan_left",
+						"negative_binding": "Alt+Left",
+						"negative_command": "pan_left",
+						"operation": "Pan ↔",
+						"positive_action": "explorer_pan_right",
+						"positive_binding": "Alt+Right",
+						"positive_command": "pan_right"
+					}
+				],
+				"role": "view_framing"
+			},
+			{
+				"action_ids": [
+					"explorer_pan_down",
+					"explorer_pan_up"
+				],
+				"item": [
+					"Alt+Up/Alt+Down",
+					"Pan ↕",
+					{
+						"negative_action": "explorer_pan_up",
+						"negative_binding": "Alt+Up",
+						"negative_command": "pan_up",
+						"operation": "Pan ↕",
+						"positive_action": "explorer_pan_down",
+						"positive_binding": "Alt+Down",
+						"positive_command": "pan_down"
 					}
 				],
 				"role": "view_framing"
@@ -1019,8 +1517,12 @@
 			"0": [
 				"view_reset"
 			],
-			"1": [],
-			"2": [],
+			"1": [
+				"basis_xz_neg"
+			],
+			"2": [
+				"basis_xz_pos"
+			],
 			"3": [],
 			"4": [],
 			"5": [],
@@ -1034,10 +1536,18 @@
 				"move_x_neg"
 			],
 			"Alt+0": [],
-			"Alt+1": [],
-			"Alt+2": [],
-			"Alt+3": [],
-			"Alt+4": [],
+			"Alt+1": [
+				"basis_xy_neg"
+			],
+			"Alt+2": [
+				"basis_xy_pos"
+			],
+			"Alt+3": [
+				"basis_yz_neg"
+			],
+			"Alt+4": [
+				"basis_yz_pos"
+			],
 			"Alt+5": [],
 			"Alt+6": [],
 			"Alt+7": [],
@@ -1051,7 +1561,9 @@
 			"Alt+C": [],
 			"Alt+Ctrl": [],
 			"Alt+D": [],
-			"Alt+Down": [],
+			"Alt+Down": [
+				"pan_down"
+			],
 			"Alt+E": [],
 			"Alt+Enter": [],
 			"Alt+Equal": [],
@@ -1064,7 +1576,9 @@
 			"Alt+Kp Add": [],
 			"Alt+Kp Subtract": [],
 			"Alt+L": [],
-			"Alt+Left": [],
+			"Alt+Left": [
+				"pan_left"
+			],
 			"Alt+M": [],
 			"Alt+Minus": [],
 			"Alt+N": [],
@@ -1076,13 +1590,17 @@
 			"Alt+Q": [],
 			"Alt+QuoteLeft": [],
 			"Alt+R": [],
-			"Alt+Right": [],
+			"Alt+Right": [
+				"pan_right"
+			],
 			"Alt+S": [],
 			"Alt+Shift": [],
 			"Alt+Space": [],
 			"Alt+T": [],
 			"Alt+U": [],
-			"Alt+Up": [],
+			"Alt+Up": [
+				"pan_up"
+			],
 			"Alt+V": [],
 			"Alt+W": [],
 			"Alt+X": [],
@@ -1995,6 +2513,38 @@
 						"disabled": false,
 						"text": "→ L"
 					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_left": {
+						"action": "explorer_pan_left",
+						"commands": [
+							"pan_left"
+						],
+						"disabled": false,
+						"text": "⌥←"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_right": {
+						"action": "explorer_pan_right",
+						"commands": [
+							"pan_right"
+						],
+						"disabled": false,
+						"text": "⌥→"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_down": {
+						"action": "explorer_pan_down",
+						"commands": [
+							"pan_down"
+						],
+						"disabled": false,
+						"text": "⌥↓"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_up": {
+						"action": "explorer_pan_up",
+						"commands": [
+							"pan_up"
+						],
+						"disabled": false,
+						"text": "⌥↑"
+					},
 					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__tilt/ViewCommand__look_pitch_down": {
 						"action": "live_4d_camera_pitch_down",
 						"commands": [
@@ -2010,6 +2560,54 @@
 						],
 						"disabled": false,
 						"text": "↑ I"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_neg": {
+						"action": "explorer_view_xy_neg",
+						"commands": [
+							"basis_xy_neg"
+						],
+						"disabled": false,
+						"text": "− ⌥1"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_pos": {
+						"action": "explorer_view_xy_pos",
+						"commands": [
+							"basis_xy_pos"
+						],
+						"disabled": false,
+						"text": "+ ⌥2"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_neg": {
+						"action": "view_zx_neg",
+						"commands": [
+							"basis_xz_neg"
+						],
+						"disabled": false,
+						"text": "− 1"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_pos": {
+						"action": "view_zx_pos",
+						"commands": [
+							"basis_xz_pos"
+						],
+						"disabled": false,
+						"text": "+ 2"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_neg": {
+						"action": "explorer_view_yz_neg",
+						"commands": [
+							"basis_yz_neg"
+						],
+						"disabled": false,
+						"text": "− ⌥3"
+					},
+					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_pos": {
+						"action": "explorer_view_yz_pos",
+						"commands": [
+							"basis_yz_pos"
+						],
+						"disabled": false,
+						"text": "+ ⌥4"
 					},
 					"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__zoom/ViewCommand__zoom_in": {
 						"action": "live_4d_camera_zoom_in",
@@ -2165,8 +2763,113 @@
 						""
 					],
 					[
-						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewPointerHint",
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__pan_x",
 						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_left",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_x/ViewCommand__pan_right",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__pan_y",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_up",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__pan_y/ViewCommand__pan_down",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewDivider__0",
+						"HSeparator",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewDivider__1",
+						"HSeparator",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__xz",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_neg",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xz/ViewCommand__basis_xz_pos",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__xy",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_neg",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__xy/ViewCommand__basis_xy_pos",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRowTitle__yz",
+						"Label",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz",
+						"HBoxContainer",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_neg",
+						"Button",
+						""
+					],
+					[
+						"./TabContainer_0/View/VBoxContainer_0/LiveViewControlStrip/ViewControlFrame/MarginContainer_0/VBoxContainer_0/ViewControlRows/ViewTitledRows/ViewRow__yz/ViewCommand__basis_yz_pos",
+						"Button",
 						""
 					],
 					[
@@ -2183,6 +2886,66 @@
 			}
 		},
 		"view_helper": [
+			{
+				"action_ids": [
+					"explorer_view_xy_neg",
+					"explorer_view_xy_pos"
+				],
+				"item": [
+					"Alt+1/Alt+2",
+					"XY",
+					{
+						"negative_action": "explorer_view_xy_neg",
+						"negative_binding": "Alt+1",
+						"negative_command": "basis_xy_neg",
+						"operation": "XY",
+						"positive_action": "explorer_view_xy_pos",
+						"positive_binding": "Alt+2",
+						"positive_command": "basis_xy_pos"
+					}
+				],
+				"role": "view_exact"
+			},
+			{
+				"action_ids": [
+					"view_zx_neg",
+					"view_zx_pos"
+				],
+				"item": [
+					"1/2",
+					"XZ",
+					{
+						"negative_action": "view_zx_neg",
+						"negative_binding": "1",
+						"negative_command": "basis_xz_neg",
+						"operation": "XZ",
+						"positive_action": "view_zx_pos",
+						"positive_binding": "2",
+						"positive_command": "basis_xz_pos"
+					}
+				],
+				"role": "view_exact"
+			},
+			{
+				"action_ids": [
+					"explorer_view_yz_neg",
+					"explorer_view_yz_pos"
+				],
+				"item": [
+					"Alt+3/Alt+4",
+					"YZ",
+					{
+						"negative_action": "explorer_view_yz_neg",
+						"negative_binding": "Alt+3",
+						"negative_command": "basis_yz_neg",
+						"operation": "YZ",
+						"positive_action": "explorer_view_yz_pos",
+						"positive_binding": "Alt+4",
+						"positive_command": "basis_yz_pos"
+					}
+				],
+				"role": "view_exact"
+			},
 			{
 				"action_ids": [
 					"live_4d_camera_yaw_left",
@@ -2239,6 +3002,46 @@
 						"positive_action": "live_4d_camera_zoom_in",
 						"positive_binding": "=",
 						"positive_command": "zoom_in"
+					}
+				],
+				"role": "view_framing"
+			},
+			{
+				"action_ids": [
+					"explorer_pan_left",
+					"explorer_pan_right"
+				],
+				"item": [
+					"Alt+Left/Alt+Right",
+					"Pan ↔",
+					{
+						"negative_action": "explorer_pan_left",
+						"negative_binding": "Alt+Left",
+						"negative_command": "pan_left",
+						"operation": "Pan ↔",
+						"positive_action": "explorer_pan_right",
+						"positive_binding": "Alt+Right",
+						"positive_command": "pan_right"
+					}
+				],
+				"role": "view_framing"
+			},
+			{
+				"action_ids": [
+					"explorer_pan_down",
+					"explorer_pan_up"
+				],
+				"item": [
+					"Alt+Up/Alt+Down",
+					"Pan ↕",
+					{
+						"negative_action": "explorer_pan_up",
+						"negative_binding": "Alt+Up",
+						"negative_command": "pan_up",
+						"operation": "Pan ↕",
+						"positive_action": "explorer_pan_down",
+						"positive_binding": "Alt+Down",
+						"positive_command": "pan_down"
 					}
 				],
 				"role": "view_framing"

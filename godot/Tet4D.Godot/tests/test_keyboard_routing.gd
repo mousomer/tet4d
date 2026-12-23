@@ -58,11 +58,12 @@ func _check_play_chords(app, dimension: int) -> void:
 	var pose: Dictionary = app._camera_rig.presentation_snapshot()
 	var basis: Array = app._live_4d_basis.slots()
 	var before: String = app._live_bridge.live_snapshot_json(dimension)
-	for code in [KEY_0, KEY_9, KEY_1, KEY_A, KEY_T, KEY_C, KEY_P, KEY_SPACE, KEY_EQUAL, KEY_BACKSPACE, KEY_TAB]:
+	# In 2D, Alt+0 and Alt+9 are the Front and Back views.
+	for code in ([] if dimension == 2 else [KEY_0, KEY_9]) + [KEY_1, KEY_A, KEY_T, KEY_C, KEY_P, KEY_SPACE, KEY_EQUAL, KEY_BACKSPACE, KEY_TAB]:
 		_send(app, _key(code, {"alt": true}))
 		_send(app, _key(code, {"meta": true}))
 	_check(app._live_bridge.live_snapshot_json(dimension) == before and app._mode == mode and not app._live_mode_paused(), "%s Alt and Cmd chords leave the game alone" % mode)
-	_check(app._camera_rig.presentation_snapshot() == pose and app._live_4d_basis.slots() == basis, "%s Alt+0, Alt+9 and Alt+1 leave the view alone" % mode)
+	_check(app._camera_rig.presentation_snapshot() == pose and app._live_4d_basis.slots() == basis, "%s Alt+digits without a binding leave the view alone" % mode)
 	var left := "live_move_left" if dimension == 2 else mode + "_move_x_neg"
 	Input.action_press(left)
 	_send(app, _key(KEY_LEFT, {"alt": true}))
