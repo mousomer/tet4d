@@ -86,7 +86,7 @@ def _run_rejection(run: dict[str, Any], *, repository: str) -> str | None:
         return "it came from another repository"
     if run.get("status") != "completed" or run.get("conclusion") != "success":
         return "its run did not succeed"
-    if run.get("run_attempt") != 1:
+    if type(run.get("run_attempt")) is not int or run["run_attempt"] != 1:
         return "its evidence could belong to a different attempt"
     if run.get("event") == "push" and run.get("head_branch") != "master":
         return "it was not a default-branch push"
@@ -120,7 +120,8 @@ def _record_rejection(
         or record.get("tree") != tree
         or type(record.get("run_id")) is not int
         or record["run_id"] != run_id
-        or record.get("run_attempt") != 1
+        or type(record.get("run_attempt")) is not int
+        or record["run_attempt"] != 1
     ):
         return "recorded different content or identity"
     if not _matching_tree(api_get, repository, record.get("commit"), tree):
@@ -271,6 +272,9 @@ def write_outputs(
     tree: str,
 ) -> None:
     always_run = config.always_run_lanes
+    needed = tuple(lane for lane in selection.selected_lanes if lane not in always_run)
+    if decision.reused and decision.reused_lanes != needed:
+        raise LaneSelectionError("CI reuse decision does not cover every selected lane")
     to_run = (
         tuple(lane for lane in selection.selected_lanes if lane in always_run)
         if decision.reused

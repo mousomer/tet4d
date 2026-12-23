@@ -604,6 +604,10 @@ jobs:
             local selected_value="$1"
             local result_value="$2"
             local label="$3"
+            if [[ "$selected_value" != "true" && "$selected_value" != "false" ]]; then
+              echo "$label has missing or invalid lane selection" >&2
+              exit 1
+            fi
             if [[ "$selected_value" != "true" ]]; then
               return
             fi
@@ -812,7 +816,7 @@ jobs:
           echo "All selected CI lanes passed."
 
       - name: Describe the evidence for this tree
-        if: needs.plan.outputs.record_evidence == 'true'
+        if: needs.plan.outputs.record_evidence == 'true' && github.run_attempt == 1
         env:
           TREE: ${{ needs.plan.outputs.tree }}
           LANES: ${{ needs.plan.outputs.selected_lanes }}
@@ -824,7 +828,7 @@ jobs:
               run_id: $run_id, run_attempt: $run_attempt}' > evidence.json
 
       - name: Record the evidence for this tree
-        if: needs.plan.outputs.record_evidence == 'true'
+        if: needs.plan.outputs.record_evidence == 'true' && github.run_attempt == 1
         # Recording only speeds up later runs, so it must never fail this one.
         continue-on-error: true
         uses: actions/upload-artifact@v7

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import io
 import json
 import re
 import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -276,6 +278,36 @@ def test_failed_lookup_runs_the_selected_lanes(
     assert outputs["reused_lanes"] == "[]"
     assert outputs["record_evidence"] == "true"
     assert outputs["evidence_name"] == reuse.artifact_name(TREE)
+
+
+def test_partial_reuse_decision_cannot_skip_uncovered_lanes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    decision = reuse.ReuseDecision(7, ("python",), "incomplete")
+    monkeypatch.setattr(reuse, "decide_reuse", lambda *_a, **_k: decision)
+    with pytest.raises(LaneSelectionError, match="every selected lane"):
+        _main(tmp_path)
+    assert not (tmp_path / "output").exists()
+
+
+@pytest.mark.parametrize("filename", ["evidence.json", "../evidence.json"])
+def test_download_reads_only_the_identified_artifact(
+    filename: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive = io.BytesIO()
+    with ZipFile(archive, "w") as zipped:
+        zipped.writestr(filename, json.dumps(_record()))
+
+    def run(args: list[str], **_kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        assert args == ["gh", "api", f"repos/{REPOSITORY}/actions/artifacts/19/zip"]
+        return subprocess.CompletedProcess(args, 0, stdout=archive.getvalue())
+
+    monkeypatch.setattr(reuse.subprocess, "run", run)
+    if filename == "evidence.json":
+        assert reuse._gh_download(REPOSITORY)(19) == _record()
+    else:
+        with pytest.raises(ValueError, match="unexpected CI evidence archive"):
+            reuse._gh_download(REPOSITORY)(19)
 
 
 # --- Workflow contract ----------------------------------------------------
