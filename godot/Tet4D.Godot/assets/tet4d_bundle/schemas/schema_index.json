@@ -22,6 +22,11 @@
       "source_path": "config/schema/explorer_topology_transport_fixtures_v1.schema.json"
     },
     {
+      "purpose": "game history v6.schema JSON schema",
+      "sha256": "1fd3934d550d4ffedaa0fb14761cfffc746daf492b87279656e3ab340e14f37d",
+      "source_path": "config/schema/game_history_v6.schema.json"
+    },
+    {
       "purpose": "help action map.schema JSON schema",
       "sha256": "acb29a4b1b7d1aa7dd7e337e19667a057bee166008319aec88e7b97c6edc54fe",
       "source_path": "config/schema/help_action_map.schema.json"

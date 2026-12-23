@@ -2463,11 +2463,6 @@
 						""
 					],
 					[
-						"./TabContainer_0/Space/_v_scroll",
-						"VScrollBar",
-						""
-					],
-					[
 						"./ScrollContainer_0",
 						"ScrollContainer",
 						""
@@ -4310,11 +4305,6 @@
 					[
 						"./TabContainer_0/Space/VBoxContainer_0/Label_1",
 						"Label",
-						""
-					],
-					[
-						"./TabContainer_0/Space/_v_scroll",
-						"VScrollBar",
 						""
 					],
 					[

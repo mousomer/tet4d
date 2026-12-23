@@ -21,10 +21,11 @@ dev = [
 ]
 
 [tool.setuptools]
-package-dir = {"" = "src"}
+# tet4d_pieces is the independent piece module (pieces/); it ships beside tet4d.
+package-dir = {"" = "src", "tet4d_pieces" = "pieces/python/tet4d_pieces"}
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "pieces/python"]
 include = ["tet4d*"]
 
 [tool.ruff]

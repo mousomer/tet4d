@@ -1,6 +1,11 @@
+import os
 import random
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
+from tet4d.engine.gameplay import piece_module, pieces2d, pieces_nd
 from tet4d.engine.gameplay.pieces_nd import (
     PIECE_SET_3D_DEBUG,
     PIECE_SET_3D_EMBED_2D,
@@ -19,6 +24,45 @@ from tet4d.engine.gameplay.pieces_nd import (
     get_standard_pieces_nd,
     rotate_point_nd,
 )
+
+# A source checkout can import tet4d_pieces only after the engine's binding ran.
+tet4d_pieces = sys.modules["tet4d_pieces"]
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class TestPieceModuleBinding(unittest.TestCase):
+    """The engine reaches tet4d_pieces through one binding and keeps its names."""
+
+    def test_engine_names_are_the_module_objects(self):
+        self.assertIs(pieces2d.PieceShape2D, tet4d_pieces.PieceShape2D)
+        self.assertIs(pieces_nd.PieceShapeND, tet4d_pieces.PieceShapeND)
+        self.assertIs(pieces_nd.get_piece_shapes_nd, tet4d_pieces.get_piece_shapes_nd)
+        self.assertIs(pieces2d.get_piece_bag_2d, tet4d_pieces.get_piece_bag_2d)
+
+    def test_binding_reexports_exactly_the_public_names_it_lists(self):
+        self.assertLessEqual(set(piece_module.__all__), set(tet4d_pieces.__all__))
+        for name in piece_module.__all__:
+            self.assertIs(getattr(piece_module, name), getattr(tet4d_pieces, name))
+
+    def test_source_checkout_binds_without_installing(self):
+        # A source checkout bound with PYTHONPATH=src alone must still import pieces.
+        env = {**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")}
+        script = (
+            "import tet4d.engine.gameplay.pieces_nd as nd, tet4d_pieces;"
+            "print(len(nd.get_standard_pieces_nd(4)), tet4d_pieces.__version__)"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=REPO_ROOT / "pieces",
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        count, version = result.stdout.split()
+        self.assertGreater(int(count), 0)
+        self.assertEqual(version, tet4d_pieces.__version__)
 
 
 class TestPiecesND(unittest.TestCase):

@@ -34,9 +34,15 @@ Export("env")
 env = SConscript("../third_party/godot-cpp/SConstruct")
 env = env.Clone()
 
-env.Append(CPPPATH=["include", "src/core", "src/godot"])
+env.Append(CPPPATH=["include", "src/core", "src/godot", "../../pieces/native/include"])
 
-sources = Glob("src/core/*.cpp") + Glob("src/godot/*.cpp")
+# The independent piece module (pieces/) is compiled into the extension; its
+# objects go under build/ so the module folder stays source-only.
+env.VariantDir("build/pieces", "../../pieces/native/src", duplicate=0)
+
+sources = (
+    Glob("src/core/*.cpp") + Glob("src/godot/*.cpp") + Glob("build/pieces/*.cpp")
+)
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(

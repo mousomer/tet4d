@@ -134,7 +134,10 @@ CONFIG_CATEGORY_PREFIXES: tuple[tuple[str, str], ...] = (
     ("config/tutorial/", "tutorial_defaults"),
     ("config/playbot/", "playbot_defaults"),
     ("config/ui/", "ui_defaults"),
+    ("pieces/config/", "piece_module"),
 )
+# Config roots outside config/: the independent piece module owns pieces/config.
+MODULE_CONFIG_ROOTS: tuple[Path, ...] = (Path("pieces/config"),)
 
 
 def _repo_path(path: Path) -> str:
@@ -166,6 +169,8 @@ def _iter_config_source_paths() -> tuple[Path, ...]:
         if path.suffix not in {".json", ".txt"}:
             continue
         paths.append(path)
+    for root in MODULE_CONFIG_ROOTS:
+        paths.extend(path for path in root.glob("*.json") if path.is_file())
     return tuple(sorted(paths, key=_repo_path))
 
 

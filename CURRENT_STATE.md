@@ -19,11 +19,12 @@ gameplay and basis bindings, and 1,296 Explorer first-match cases agree.
 The independent six-context test caught four Shift/Ctrl rejection rows in
 E3/E4. They now describe one press. The original cockpit snapshot is unchanged.
 
-## Earlier handoff
+## Piece module and delivery handoff
 
-15 December 2026 — #268 merged. Resume #269 → #270 → #271. #271 now
-carries the numeric-ownership and Faint commits; confirm its fresh CI run. #272 is independent. See
-[delivery manifest](docs/plans/post_010_delivery_manifest.json) and
+#269–#271 are merged; #272's audio evidence landed in #288. Device acceptance
+remains open. #276 extracts piece ownership (AT-0001); keep classic 2D data,
+set metadata and capability discovery migration in the next stage.
+See [delivery manifest](docs/plans/post_010_delivery_manifest.json) and
 [acceptance plan](docs/plans/game_designer_acceptance.md).
 
 Tet4D consumes distribution 1.8.4 / runtime 1.0.4. `gov op` provides
@@ -150,7 +151,7 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 5.99` (`low`)
+- `tech_debt.score = 5.98` (`low`)
 
 Dominant remaining pressure:
 

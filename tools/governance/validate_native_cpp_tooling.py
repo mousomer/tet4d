@@ -12,6 +12,7 @@ POLICY_PACK_REL = "config/project/policy_pack.json"
 
 NATIVE_DIRS = (
     "native",
+    "pieces/native",
     "gdextension",
     "godot_cpp",
     "cpp",

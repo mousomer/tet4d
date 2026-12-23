@@ -113,6 +113,9 @@
     "platform_macos",
     "release_acceptance"
   ],
+  "evidence_reuse": {
+    "max_age_hours": 24
+  },
   "path_classification": {
     "schema_version": 1,
     "unknown_path_policy": "full_repository_gate",
@@ -147,8 +150,10 @@
           "config/project/codex_ci_lanes.json",
           "tools/governance/classify_codex_ci_paths.py",
           "tools/governance/select_codex_ci_lanes.py",
+          "tools/governance/reuse_ci_evidence.py",
           "tests/unit/governance/test_classify_codex_ci_paths.py",
           "tests/unit/governance/test_select_codex_ci_lanes.py",
+          "tests/unit/governance/test_reuse_ci_evidence.py",
           "tests/unit/governance/test_platform_ci_routing.py"
         ],
         "requirements": [
@@ -192,6 +197,18 @@
         ]
       },
       {
+        "id": "piece_module",
+        "patterns": [
+          "pieces/**"
+        ],
+        "requirements": [
+          "python",
+          "native",
+          "godot",
+          "deterministic"
+        ]
+      },
+      {
         "id": "documentation",
         "patterns": [
           "*.md",
@@ -211,6 +228,43 @@
         "requirements": [
           "documentation",
           "python"
+        ]
+      },
+      {
+        "id": "documentation_visual_evidence",
+        "patterns": [
+          "docs/design/screenshots/**",
+          "docs/design/evidence/**",
+          "docs/design/baselines/**",
+          "docs/design/graphical_language/**",
+          "docs/philosophy/figures/**"
+        ],
+        "requirements": [
+          "documentation"
+        ]
+      },
+      {
+        "id": "vendored_governance_pack",
+        "patterns": [
+          ".governance/**",
+          ".githooks/**",
+          "tools/workspace_governance/**"
+        ],
+        "requirements": [
+          "governance_structure",
+          "python"
+        ],
+        "requires_full_repository_gate": true
+      },
+      {
+        "id": "exported_configuration_bundle",
+        "patterns": [
+          "migration/exported_bundle/**"
+        ],
+        "requirements": [
+          "python",
+          "godot",
+          "parity_or_conformance"
         ]
       },
       {

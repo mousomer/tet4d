@@ -12,8 +12,6 @@ Coverage:
 
 ## Included files
 - `config/audio/sfx.json`
-- `config/gameplay/debug_blocks.json`
-- `config/gameplay/piece_sets_nd.json`
 - `config/gameplay/score_analyzer.json`
 - `config/gameplay/tuning.json`
 - `config/governance/project.json`
@@ -45,6 +43,9 @@ Coverage:
 - `config/tutorial/plan.json`
 - `config/ui/gameplay_feedback.json`
 - `config/ui/theme.json`
+- `pieces/config/debug_blocks.json`
+- `pieces/config/generators.json`
+- `pieces/config/piece_sets.json`
 - `godot/Tet4D.Godot/config/graphical_language.json`
 - `godot/Tet4D.Godot/config/camera_tuning.json`
 
@@ -246,46 +247,6 @@ Parameters:
 - `godot_playback.silent_origins.gravity[]`: array[`string`]; examples: `"piece_moved"`, `"piece_rotated"`, `"action_rejected"`
 - `godot_playback.terminal_kind`: `"game_over"` (`string`)
 - `godot_playback.voice_limit`: `8` (`int`)
-- `version`: `1` (`int`)
-
-### `config/gameplay/debug_blocks.json`
-Top-level keys: `pieces`, `version`
-Parameters:
-- `pieces[]`: array[`object`]
-- `pieces[].color_id`: varies (`int`); examples: `1`, `2`, `3`
-- `pieces[].height`: varies (`int`); examples: `1`, `2`, `3`
-- `pieces[].name`: varies (`string`); examples: `"DBG_FULL_SLAB"`, `"DBG_THICK_SLAB"`, `"DBG_HALF_BLOCK"`
-- `pieces[].transverse_divisor`: varies (`int`); examples: `1`, `2`, `4`
-- `version`: `1` (`int`)
-
-### `config/gameplay/piece_sets_nd.json`
-Top-level keys: `pieces_3d`, `pieces_4d_5`, `pieces_4d_6`, `pieces_4d_7`, `pieces_4d_8`, `version`
-Parameters:
-- `pieces_3d[]`: array[`object`]
-- `pieces_3d[].blocks[]`: array[`array`]
-- `pieces_3d[].blocks[][]`: array[`int`]; examples: `-1`, `0`, `1`
-- `pieces_3d[].color_id`: varies (`int`); examples: `1`, `2`, `3`
-- `pieces_3d[].name`: varies (`string`); examples: `"I3"`, `"O3"`, `"L3"`
-- `pieces_4d_5[]`: array[`object`]
-- `pieces_4d_5[].blocks[]`: array[`array`]
-- `pieces_4d_5[].blocks[][]`: array[`int`]; examples: `0`, `1`, `-1`
-- `pieces_4d_5[].color_id`: varies (`int`); examples: `1`, `2`, `3`
-- `pieces_4d_5[].name`: varies (`string`); examples: `"CROSS4"`, `"SKEW4_A"`, `"SKEW4_B"`
-- `pieces_4d_6[]`: array[`object`]
-- `pieces_4d_6[].blocks[]`: array[`array`]
-- `pieces_4d_6[].blocks[][]`: array[`int`]; examples: `0`, `-1`, `1`
-- `pieces_4d_6[].color_id`: varies (`int`); examples: `1`, `2`, `3`
-- `pieces_4d_6[].name`: varies (`string`); examples: `"CROSS6"`, `"RIBBON6_A"`, `"RIBBON6_B"`
-- `pieces_4d_7[]`: array[`object`]
-- `pieces_4d_7[].blocks[]`: array[`array`]
-- `pieces_4d_7[].blocks[][]`: array[`int`]; examples: `0`, `-1`, `1`
-- `pieces_4d_7[].color_id`: varies (`int`); examples: `1`, `2`, `3`
-- `pieces_4d_7[].name`: varies (`string`); examples: `"CROSS7"`, `"RIBBON7_A"`, `"RIBBON7_B"`
-- `pieces_4d_8[]`: array[`object`]
-- `pieces_4d_8[].blocks[]`: array[`array`]
-- `pieces_4d_8[].blocks[][]`: array[`int`]; examples: `0`, `-1`, `1`
-- `pieces_4d_8[].color_id`: varies (`int`); examples: `1`, `2`, `3`
-- `pieces_4d_8[].name`: varies (`string`); examples: `"CROSS8"`, `"RIBBON8_A"`, `"RIBBON8_B"`
 - `version`: `1` (`int`)
 
 ### `config/gameplay/score_analyzer.json`
@@ -1906,10 +1867,11 @@ Parameters:
 - `schema_version`: `1` (`int`)
 
 ### `config/project/codex_ci_lanes.json`
-Top-level keys: `abstract_requirements`, `always_run_lanes`, `full_repository_gate_lanes`, `lane_order`, `manual_requirements`, `path_classification`, `platform_evidence`, `requirement_to_lanes`, `resolution_schema_version`, `schema_version`
+Top-level keys: `abstract_requirements`, `always_run_lanes`, `evidence_reuse`, `full_repository_gate_lanes`, `lane_order`, `manual_requirements`, `path_classification`, `platform_evidence`, `requirement_to_lanes`, `resolution_schema_version`, `schema_version`
 Parameters:
 - `abstract_requirements.platform[]`: array[`string`]; examples: `"platform_macos"`, `"platform_windows"`, `"platform_linux"`
 - `always_run_lanes[]`: array[`string`]; examples: `"baseline"`
+- `evidence_reuse.max_age_hours`: `24` (`int`)
 - `full_repository_gate_lanes[]`: array[`string`]; examples: `"baseline"`, `"documentation_governance"`, `"python"`
 - `lane_order[]`: array[`string`]; examples: `"baseline"`, `"documentation_governance"`, `"python"`
 - `manual_requirements[]`: array[`string`]; examples: `"human_visual"`, `"platform_windows"`, `"platform_linux"`
@@ -2961,6 +2923,67 @@ Parameters:
 - `button.text[]`: array[`int`]; examples: `232`, `236`, `248`
 - `panel.bg[]`: array[`int`]; examples: `18`, `22`, `38`
 - `panel.border[]`: array[`int`]; examples: `76`, `84`, `112`
+- `version`: `1` (`int`)
+
+### `pieces/config/debug_blocks.json`
+Top-level keys: `pieces`, `version`
+Parameters:
+- `pieces[]`: array[`object`]
+- `pieces[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces[].height`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces[].name`: varies (`string`); examples: `"DBG_FULL_SLAB"`, `"DBG_THICK_SLAB"`, `"DBG_HALF_BLOCK"`
+- `pieces[].transverse_divisor`: varies (`int`); examples: `1`, `2`, `4`
+- `version`: `1` (`int`)
+
+### `pieces/config/generators.json`
+Top-level keys: `random_cells`, `version`
+Parameters:
+- `random_cells.color_cycle`: `7` (`int`)
+- `random_cells.dimensions.2.bag_attempts_per_piece`: `120` (`int`)
+- `random_cells.dimensions.2.bag_size`: `7` (`int`)
+- `random_cells.dimensions.2.cell_attempts_per_cell`: `80` (`int`)
+- `random_cells.dimensions.2.cell_count`: `4` (`int`)
+- `random_cells.dimensions.2.min_cell_attempts`: `0` (`int`)
+- `random_cells.dimensions.3.bag_attempts_per_piece`: `160` (`int`)
+- `random_cells.dimensions.3.bag_size`: `7` (`int`)
+- `random_cells.dimensions.3.cell_attempts_per_cell`: `120` (`int`)
+- `random_cells.dimensions.3.cell_count`: `5` (`int`)
+- `random_cells.dimensions.3.min_cell_attempts`: `50` (`int`)
+- `random_cells.dimensions.4.bag_attempts_per_piece`: `160` (`int`)
+- `random_cells.dimensions.4.bag_size`: `7` (`int`)
+- `random_cells.dimensions.4.cell_attempts_per_cell`: `120` (`int`)
+- `random_cells.dimensions.4.cell_count`: `5` (`int`)
+- `random_cells.dimensions.4.min_cell_attempts`: `50` (`int`)
+- `version`: `1` (`int`)
+
+### `pieces/config/piece_sets.json`
+Top-level keys: `pieces_3d`, `pieces_4d_5`, `pieces_4d_6`, `pieces_4d_7`, `pieces_4d_8`, `version`
+Parameters:
+- `pieces_3d[]`: array[`object`]
+- `pieces_3d[].blocks[]`: array[`array`]
+- `pieces_3d[].blocks[][]`: array[`int`]; examples: `-1`, `0`, `1`
+- `pieces_3d[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces_3d[].name`: varies (`string`); examples: `"I3"`, `"O3"`, `"L3"`
+- `pieces_4d_5[]`: array[`object`]
+- `pieces_4d_5[].blocks[]`: array[`array`]
+- `pieces_4d_5[].blocks[][]`: array[`int`]; examples: `0`, `1`, `-1`
+- `pieces_4d_5[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces_4d_5[].name`: varies (`string`); examples: `"CROSS4"`, `"SKEW4_A"`, `"SKEW4_B"`
+- `pieces_4d_6[]`: array[`object`]
+- `pieces_4d_6[].blocks[]`: array[`array`]
+- `pieces_4d_6[].blocks[][]`: array[`int`]; examples: `0`, `-1`, `1`
+- `pieces_4d_6[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces_4d_6[].name`: varies (`string`); examples: `"CROSS6"`, `"RIBBON6_A"`, `"RIBBON6_B"`
+- `pieces_4d_7[]`: array[`object`]
+- `pieces_4d_7[].blocks[]`: array[`array`]
+- `pieces_4d_7[].blocks[][]`: array[`int`]; examples: `0`, `-1`, `1`
+- `pieces_4d_7[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces_4d_7[].name`: varies (`string`); examples: `"CROSS7"`, `"RIBBON7_A"`, `"RIBBON7_B"`
+- `pieces_4d_8[]`: array[`object`]
+- `pieces_4d_8[].blocks[]`: array[`array`]
+- `pieces_4d_8[].blocks[][]`: array[`int`]; examples: `0`, `-1`, `1`
+- `pieces_4d_8[].color_id`: varies (`int`); examples: `1`, `2`, `3`
+- `pieces_4d_8[].name`: varies (`string`); examples: `"CROSS8"`, `"RIBBON8_A"`, `"RIBBON8_B"`
 - `version`: `1` (`int`)
 
 ### `godot/Tet4D.Godot/config/graphical_language.json`
