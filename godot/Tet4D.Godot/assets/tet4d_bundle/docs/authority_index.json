@@ -4,13 +4,13 @@
     {
       "purpose": "Current migration and handoff state.",
       "role": "restart_handoff",
-      "sha256": "374dec14452b775c430fd1ec765f60fe7b0537cb1e1bc26cfa3119879824ca3c",
+      "sha256": "287ae4d534612a1b5b655b5c17ed355d7f2c46f9fb554679af78a46ecd84dda4",
       "source_path": "CURRENT_STATE.md"
     },
     {
       "purpose": "Active migration follow-up tracker.",
       "role": "backlog",
-      "sha256": "76658c7ba36e8ad1743168df22f0188f015d8b0fcf90d1235dab3080edc60b16",
+      "sha256": "69551fba1040b562b8215477a2e07e79901636ebee7dc766944eb1a045fa4a88",
       "source_path": "docs/BACKLOG.md"
     },
     {
@@ -28,7 +28,7 @@
     {
       "purpose": "Menu/config authority for launcher, settings, and keybindings.",
       "role": "menu_requirements",
-      "sha256": "fabbd4ddc90ddf3b1cff6cba05dd58423262d38550ca5e1ee0d535e8fbb342ad",
+      "sha256": "8bf08a7ea679ff56edc80d104d1a24ff5f17ef400a1f9f9f7fbc155ccf9d42e4",
       "source_path": "docs/rds/RDS_MENU_STRUCTURE.md"
     },
     {

@@ -169,7 +169,7 @@ Integration ownership to inspect before coding:
 
 Do not add HTTP, scoring, or filesystem writes directly to the large app controller. Provide narrow signals/callbacks at existing authoritative post-action seams. New UI should reuse cockpit style/navigation, not invent a separate menu framework.
 
-Use `user://participant_data/` with versioned record files and checksums. Design atomic append/segment replacement, crash-tail recovery, bounded memory, journal compaction after verified ACK, migration of old local schema, protection against duplicate session imports, and disk-full behavior. Confirm durability guarantees on actual builds for each release platform, in the programme's order (currently Windows → Linux → Android tablets; macOS once its packaging is scheduled). Android needs its own evidence: the OS may stop the app at any moment without a clean shutdown, so recovery must never depend on an orderly exit. Godot file closure alone must not be claimed as crash-proof without tests.
+Use `user://participant_data/` with versioned record files and checksums. Design atomic append/segment replacement, crash-tail recovery, bounded memory, journal compaction after verified ACK, migration of old local schema, protection against duplicate session imports, and disk-full behavior. Confirm durability guarantees on actual builds for each release platform, in the programme's order (currently Windows → macOS → Linux → Android tablets). Android needs its own evidence: the OS may stop the app at any moment without a clean shutdown, so recovery must never depend on an orderly exit. Godot file closure alone must not be claimed as crash-proof without tests.
 
 **Authentication token safety:** do not put privileged keys in clients. The public Supabase project URL and publishable key are not service credentials, but tokens still require protection. Persist a long-lived refresh token only if the target platform has an approved secure-storage adapter (OS credential store on desktop; an Android Keystore-backed adapter, which Godot does not provide natively and needs a plugin); otherwise require login again across launches. Server never trusts a local flag for identity or study authorization.
 
@@ -309,7 +309,7 @@ When PR 1/2 may start relative to other work is set by `professional_godot_game_
 | Volume/performance | Representative 30-min activity, bursty input, memory cap, bytes/session, no frame/input-loop blocking |
 | Research reproducibility | Export+recompute from identical fixtures independent of original client/server |
 | Operations | Backup/restore both database and objects, orphan reconciliation, retention/deletion, cost alert |
-| Platform | Human review on each release platform in programme order (Windows → Linux → Android tablets), including journal recovery after the OS stops the app on Android; no release readiness inferred from headless CI |
+| Platform | Human review on each release platform in programme order (Windows → macOS → Linux → Android tablets), including journal recovery after the OS stops the app on Android; no release readiness inferred from headless CI |
 
 Required gates:
 

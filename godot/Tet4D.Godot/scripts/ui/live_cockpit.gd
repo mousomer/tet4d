@@ -687,13 +687,26 @@ func _fit_height(group: String, modules: Array, measure: Callable, room_for: Cal
 		settled and _fit_content_settled(group), Engine.get_process_frames(), savings, fresh, content_key)
 	_set_compact(modules, bool(decision["compact"]))
 	var fit = _fit_box(group)
-	var scale := float(decision["scale"])
+	var scale := minf(float(decision["scale"]), _width_fit_scale(group))
 	if not is_equal_approx(scale, fit.fit_scale):
 		fit.fit_scale = scale
 		_schedule_fit_settle()
 	if bool(decision["remeasure"]):
 		_schedule_fit_settle()
 	return natural * scale
+
+
+# A row wider than its host shrinks the group with it instead of scrolling
+# sideways. Widths do not wrap, so this bound is independent of the height
+# search above and cannot oscillate with it.
+func _width_fit_scale(group: String) -> float:
+	var content: Control = _fit_box(group).content()
+	var host := _fit_host(group)
+	if content == null or host.size.x <= 1.0:
+		return 1.0
+	var room := host.size.x - host.get_v_scroll_bar().get_combined_minimum_size().x
+	var natural := content.get_combined_minimum_size().x
+	return clampf(room / natural, FIT_SCALE_FLOOR, 1.0) if natural > room else 1.0
 
 
 func layout_generation() -> int:

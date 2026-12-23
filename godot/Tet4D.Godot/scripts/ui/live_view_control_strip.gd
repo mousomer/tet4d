@@ -1,127 +1,153 @@
-extends PanelContainer
+extends Container
 
 class_name LiveViewControlStrip
 
-signal requested(action: String)
+# The VIEW panel: one clickable control per VIEW operation, in the same rows
+# and order in every mode, Play and Explore. Which operations apply, their
+# commands and their keys come from LiveInputContract's VIEW action table;
+# this script only arranges them. A press emits the operation's command, the
+# same command its key runs.
+signal requested(command: String)
 # The game's View disclosure lives in this panel's own header, so the button
 # always sits beside the controls it shows and hides.
 signal expanded_changed(expanded: bool)
 
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
-const PassiveControlComponentsScript = preload("res://scripts/ui/passive_control_components.gd")
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
-const ControlLegendGlyphScript = preload("res://scripts/ui/control_legend_glyph.gd")
-const LivePieceControlStripScript = preload("res://scripts/ui/live_piece_control_strip.gd")
+const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 
-const LAYOUT_GRID := "grid"
-# The Live 4D deck shows only what play needs: view turns, drawn with the same
-# plane glyphs as piece rotation, and look. Zoom, Fit and pointer gestures stay
-# in the full help and the header.
-const LAYOUT_WIDE := "wide"
-const WIDE_ROLES := ["view_exact", "view_orient"]
+# Rows top to bottom and the table operations each shows, left to right. The
+# first row is untitled: Reset and Fit name themselves.
+const PANEL_ROWS := [
+	{"id": "frame", "title": "", "operations": ["Reset", "Fit", "Zoom"]},
+	{"id": "look", "title": "Look", "operations": ["Yaw", "Pitch"]},
+	{"id": "planes", "title": "4D", "operations": []},
+	{"id": "slice", "title": "Slice", "operations": ["Slice"]},
+]
+# Exact view turns: turns within the slice on the left, turns that re-slice
+# (through W) on the right. A plane a mode does not offer leaves its cell
+# empty, so the planes both modes share keep their place.
+const PLANE_GRID := [["XZ", "XW"], ["YZ", "ZW"], ["XY", "YW"]]
+# Explore has the height for one operation per row, at most two buttons each,
+# so every rotation a mode offers stays on screen under its own name. Rows a
+# mode does not offer are left out; the rest keep this order.
+const EXPLORE_ROWS := [
+	{"id": "frame", "title": "", "operations": ["Reset", "Fit"]},
+	{"id": "zoom", "title": "Zoom", "operations": ["Zoom"]},
+	{"id": "orbit", "title": "Orbit", "operations": ["Yaw"]},
+	{"id": "tilt", "title": "Tilt", "operations": ["Pitch"]},
+	{"id": "slice", "title": "Slice", "operations": ["Slice"]},
+	{"id": "xz", "title": "XZ", "operations": ["XZ"]},
+	{"id": "xw", "title": "XW", "operations": ["XW"]},
+	{"id": "zw", "title": "ZW", "operations": ["ZW"]},
+	{"id": "xy", "title": "XY", "operations": ["XY"]},
+	{"id": "yz", "title": "YZ", "operations": ["YZ"]},
+	{"id": "yw", "title": "YW", "operations": ["YW"]},
+]
+# The mouse gesture that does the same as an operation's buttons.
+const OPERATION_GESTURES := {"Yaw": "camera_orbit", "Pitch": "camera_orbit", "Zoom": "camera_zoom", "Fit": "camera_pan", "Reset": "camera_pan"}
+# Commands drawn as a direction instead of a word.
+const COMMAND_GLYPHS := {
+	"zoom_out": "−", "zoom_in": "+",
+	"look_yaw_left": "←", "look_yaw_right": "→", "look_pitch_up": "↑", "look_pitch_down": "↓",
+	"slice_neg": "‹", "slice_pos": "›",
+}
+# Zoom keys are the familiar - and =; showing them beside − and + only adds noise.
+const UNLABELLED_KEYS := ["zoom_out", "zoom_in"]
 
 var _practice := false
 var _mode := "live_4d"
-var _density := "normal"
-var _groups: Array = []
-var _groups_box: GridContainer
-var _signature := ""
 var _source := "LiveInputContract"
-var _layout := LAYOUT_GRID
-var _glyphs: Array = []
-var _screen_directions := {}
-var _wide_box: VBoxContainer
+var _signature := ""
+var _rows: Array = []
+var _pointer: Array = []
+var _frame: PanelContainer
+var _content: VBoxContainer
 var _title: Label
 var _toggle: Button
+var _body: VBoxContainer
+var _plane_rows := {}
 var _collapsible := false
 var _expanded := true
-var _fit_to_content := false
+# Collapsed, the panel still reports its open size and draws only its header
+# at the top of it, so opening or closing VIEW never moves or rescales what
+# sits above it (NEXT, HOLD, the stats): the stable cockpit.
+var keep_open_size := false: set = set_keep_open_size
 
 
 func _init() -> void:
 	name = "LiveViewControlStrip"
-	theme_type_variation = "ViewportFrame"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	set_meta("semantic_role", "passive_view_guidance")
-	var scroll := ScrollContainer.new()
-	scroll.name = "ViewHelpScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	add_child(scroll)
+	set_meta("semantic_role", "interactive_view_guidance")
+	# Cockpit controls, sized like the navigation bar and footer buttons.
+	set_meta("shell_chrome", true)
+	_frame = PanelContainer.new()
+	_frame.name = "ViewControlFrame"
+	_frame.theme_type_variation = "ViewportFrame"
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frame)
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_%s" % side, ShellDesignTokensScript.SPACE_1)
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(margin)
-	var content := VBoxContainer.new()
-	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_theme_constant_override("separation", 3)
-	margin.add_child(content)
+	_frame.add_child(margin)
+	_content = VBoxContainer.new()
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
+	margin.add_child(_content)
 	_toggle = Button.new()
 	_toggle.name = "ViewControlToggle"
 	_toggle.toggle_mode = true
 	_toggle.focus_mode = Control.FOCUS_NONE
 	_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_toggle.tooltip_text = "Show or hide the camera view controls"
-	# A panel disclosure, not a keycap: the help rows stay passive labels.
 	_toggle.set_meta("semantic_role", "view_disclosure")
 	_toggle.visible = false
 	_toggle.toggled.connect(func(pressed: bool) -> void:
 		set_expanded(pressed)
 		expanded_changed.emit(pressed)
 	)
-	content.add_child(_toggle)
-	var title := Label.new()
-	_title = title
-	title.name = "ViewControlTitle"
-	title.text = "VIEW"
-	title.theme_type_variation = "AccentLabel"
-	title.add_theme_font_size_override("font_size", ShellDesignTokensScript.FONT_SECTION)
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(title)
-	_groups_box = GridContainer.new()
-	_groups_box.name = "ViewControlGroups"
-	_groups_box.columns = 2
-	_groups_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_groups_box.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
-	_groups_box.add_theme_constant_override("v_separation", 3)
-	content.add_child(_groups_box)
-	# Stacked: in Live 4D this module lives in the narrow side column.
-	_wide_box = VBoxContainer.new()
-	_wide_box.name = "ViewControlWideGroups"
-	_wide_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_wide_box.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_2)
-	_wide_box.visible = false
-	content.add_child(_wide_box)
+	_content.add_child(_toggle)
+	_title = Label.new()
+	_title.name = "ViewControlTitle"
+	_title.text = "VIEW"
+	_title.theme_type_variation = "AccentLabel"
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(_title)
+	_body = VBoxContainer.new()
+	_body.name = "ViewControlRows"
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
+	_content.add_child(_body)
 
 
-func configure(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}, density: String = "normal", mode: String = "live_4d", authority = LiveInputContractScript, layout: String = LAYOUT_GRID, practice: bool = false) -> bool:
-	var groups: Array = authority.practice_view_control_groups(mode) if practice else authority.view_control_groups(mode, basis_snapshot, control_frame)
-	if layout == LAYOUT_WIDE:
-		groups = groups.filter(func(group): return str(group.get("cockpit_role", "")) in WIDE_ROLES)
+# practice selects the Explorer context; otherwise the Play bindings apply.
+# authority stands in for LiveInputContract in tests.
+func configure(mode: String, practice: bool = false, authority = LiveInputContractScript) -> bool:
+	var context := "explore" if practice else "live"
+	var dimension := int(mode.trim_prefix("live_").trim_suffix("d"))
 	var source := "LiveInputContract" if authority == LiveInputContractScript else "injected_fixture"
+	var rows: Array = []
+	for row in authority.view_actions(context, dimension):
+		var bindings: Array = (row.actions as Array).map(func(action): return str(authority.display_key(action)))
+		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action)))})
 	# Provenance is part of the cached identity: an injected fixture that happens
-	# to yield identical groups must not keep reporting contract provenance.
-	var next_signature := JSON.stringify([mode, density, source, layout, practice, groups])
+	# to yield identical rows must not keep reporting contract provenance.
+	var pointer: Array = authority.pointer_items(context, dimension)
+	var next_signature := JSON.stringify([mode, practice, source, rows, pointer])
 	if next_signature == _signature:
 		return false
-	_layout = LAYOUT_WIDE if layout == LAYOUT_WIDE else LAYOUT_GRID
-	_practice = practice
-	set_meta("semantic_role", "interactive_view_guidance" if practice else "passive_view_guidance")
 	_mode = mode
-	_density = density
-	_groups = groups.duplicate(true)
+	_practice = practice
 	_source = source
+	_rows = rows
+	_pointer = pointer
 	_signature = next_signature
 	_rebuild()
 	return true
 
 
-# Collapsible panels show the View toggle as their header; others keep the
-# plain title and always show their controls (the Designer's authoring deck).
+# Collapsible panels show the View toggle as their header; others always show
+# their controls, under a plain title unless Explore's View tab names them.
 func set_collapsible(enabled: bool) -> void:
 	if enabled == _collapsible:
 		return
@@ -144,209 +170,240 @@ func is_expanded() -> bool:
 
 
 func _apply_disclosure() -> void:
-	var shown := not _collapsible or _expanded
 	_toggle.visible = _collapsible
 	_toggle.text = "View ▾" if _expanded else "View ▸"
-	# TURN VIEW and LOOK already name themselves; the module title would only
-	# cost the 4D side column a row. The toggle replaces it when collapsible.
-	_title.visible = _layout == LAYOUT_GRID and not _collapsible
-	_groups_box.visible = _layout == LAYOUT_GRID and shown
-	_wide_box.visible = _layout == LAYOUT_WIDE and shown
-	_apply_scroll_mode()
+	_title.visible = not _collapsible and not _practice
+	_body.visible = not _collapsible or _expanded
+	# A hidden body's size changes reach no container: re-report on every
+	# disclosure pass, which the owner runs after styling the panel.
+	update_minimum_size()
+	_resort_host.call_deferred()
 
 
-func set_detached_layout(enabled: bool) -> void:
-	_groups_box.columns = 1 if enabled else 2
+# A host can sort this panel to a transient minimum (rebuilt rows before
+# styling). When the minimum settles back to its last reported value Godot
+# emits no change, so the host would keep the stale size: sort it again.
+func _resort_host() -> void:
+	var host := get_parent() as Container
+	if host != null and size.y > get_combined_minimum_size().y + 0.5:
+		host.queue_sort()
 
 
-func set_fit_to_content(enabled: bool) -> void:
-	_fit_to_content = enabled
-	_apply_scroll_mode()
+func set_keep_open_size(enabled: bool) -> void:
+	keep_open_size = enabled
+	update_minimum_size()
 
 
-# The inner scroll must report the module's true height whenever something
-# outside it fits or scrolls the whole panel: the practice rail, the wide 4D
-# layout, and the game's collapsible panel, whose header must never be
-# scrolled or clipped away.
-func _apply_scroll_mode() -> void:
-	var scroll := get_node("ViewHelpScroll") as ScrollContainer
-	var report_full_height := _fit_to_content or _layout == LAYOUT_WIDE or _collapsible
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if report_full_height else ScrollContainer.SCROLL_MODE_AUTO
+func _get_minimum_size() -> Vector2:
+	var shown := _frame.get_combined_minimum_size()
+	if _body.visible or not keep_open_size:
+		return shown
+	var chrome := shown.x - _content.get_combined_minimum_size().x
+	var body := _body.get_combined_minimum_size()
+	return Vector2(maxf(shown.x, body.x + chrome), shown.y + body.y + _content.get_theme_constant("separation"))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SORT_CHILDREN:
+		fit_child_in_rect(_frame, Rect2(Vector2.ZERO, Vector2(size.x, _frame.get_combined_minimum_size().y)))
+
+
+# Every control the panel shows, in reading order, with the command it runs.
+func controls() -> Array:
+	return _body.find_children("ViewCommand__*", "Button", true, false)
 
 
 func deterministic_snapshot() -> Dictionary:
 	var rows: Array = []
-	for group in _groups:
-		var role := str(group.get("cockpit_role", ""))
-		for item in group.get("items", []):
-			rows.append(_semantic_row(role, item))
+	var roles: Array = []
+	var row_ids: Array = []
+	for row in _rows:
+		for index in row.commands.size():
+			rows.append({"role": row.role, "operation": row.operation, "command": row.commands[index], "action": row.actions[index], "binding": row.bindings[index]})
+		if not roles.has(row.role):
+			roles.append(row.role)
+		row_ids.append("%s:%s" % [row.role, row.operation])
 	return {
 		"source": _source,
+		"context": "explore" if _practice else "live",
 		"practice": _practice,
 		"mode": _mode,
-		"density": _density,
-		"roles": _groups.map(func(group): return str(group.get("cockpit_role", ""))),
-		"groups": _groups.duplicate(true),
+		"roles": roles,
+		"pointer": _pointer.map(func(item: Array): return str(item[2].get("operation", ""))),
 		"rows": rows,
-		"row_ids": rows.map(func(row: Dictionary): return "%s:%s" % [row.get("role"), row.get("operation")]),
-		"rect": get_global_rect(),
+		"row_ids": row_ids,
+		"buttons": controls().map(func(button: Button): return {"command": button.get_meta("view_command"), "action": button.get_meta("binding_action"), "text": button.text, "visible": button.is_visible_in_tree()}),
+		"rect": _frame.get_global_rect(),
 		"visible": visible,
-		"layout": _layout,
 		"collapsible": _collapsible,
 		"expanded": _expanded,
-		"plane_glyphs": _glyphs.map(func(glyph): return (glyph as ControlLegendGlyph).plane_axes),
 	}
 
 
+# A brief tint on the plane a view turn just used, as the piece legend does.
 func flash_plane(plane: String) -> bool:
-	return ControlLegendGlyphScript.flash_matching(_glyphs, plane)
-
-
-func set_screen_directions(directions: Dictionary) -> void:
-	_screen_directions = directions.duplicate()
-	for glyph in _glyphs:
-		(glyph as ControlLegendGlyph).set_directions(_screen_directions)
+	var row := _plane_rows.get(plane) as CanvasItem
+	if row == null or not row.is_inside_tree():
+		return false
+	row.set_meta("legend_flash_count", int(row.get_meta("legend_flash_count", 0)) + 1)
+	var flash := "cockpit.legend_flash."
+	row.modulate = Color(GraphicalLanguageConfigScript.number(flash + "tint_r"), GraphicalLanguageConfigScript.number(flash + "tint_g"), GraphicalLanguageConfigScript.number(flash + "tint_b"))
+	row.create_tween().tween_property(row, "modulate", Color.WHITE, GraphicalLanguageConfigScript.number(flash + "seconds"))
+	return true
 
 
 func _rebuild() -> void:
-	for box in [_groups_box, _wide_box]:
-		for child in box.get_children():
-			box.remove_child(child)
-			child.queue_free()
-	_glyphs.clear()
+	for child in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
+	_plane_rows.clear()
+	var by_operation := {}
+	for row in _rows:
+		by_operation[row.operation] = row
+	var titled := GridContainer.new()
+	titled.name = "ViewTitledRows"
+	titled.columns = 2
+	titled.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	titled.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
+	titled.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
+	for panel_row in EXPLORE_ROWS if _practice else PANEL_ROWS:
+		var content := _plane_grid(by_operation) if panel_row.id == "planes" else _button_row(panel_row.operations, by_operation)
+		if content == null:
+			continue
+		content.name = "ViewRow__%s" % panel_row.id
+		if str(panel_row.title).is_empty():
+			_body.add_child(content)
+			continue
+		var title := Label.new()
+		title.name = "ViewRowTitle__%s" % panel_row.id
+		title.text = str(panel_row.title)
+		title.theme_type_variation = "SecondaryLabel"
+		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if _practice and by_operation[panel_row.operations[0]].role == "view_exact":
+			if _plane_rows.is_empty():
+				_add_divider(titled)
+			_mark_plane(title, panel_row.title, content)
+		titled.add_child(title)
+		titled.add_child(content)
+	if titled.get_child_count() > 0:
+		_body.add_child(titled)
+	else:
+		titled.free()
+	# Mouse gestures: one per line under Explore's controls. The 4D panel gives
+	# that room to its rotations, so there each control's tooltip names its
+	# gesture; in Play they are in the header's tooltip. Help always lists them.
+	var gestures: Array = _pointer.map(func(item: Array): return "%s: %s" % [item[0], item[1]])
+	_toggle.tooltip_text = "\n".join(["Show or hide the camera view controls"] + gestures)
+	if _practice and _plane_rows.is_empty():
+		var hint := Label.new()
+		hint.name = "ViewPointerHint"
+		hint.text = LiveInputContractScript.pointer_line("\n")
+		hint.theme_type_variation = "DimLabel"
+		_body.add_child(hint)
 	_apply_disclosure()
-	if _practice:
-		_rebuild_practice()
-		return
-	if _layout == LAYOUT_WIDE:
-		_rebuild_wide()
-		return
-	for group in _groups:
-		var role := str(group.get("cockpit_role", ""))
-		var section := PassiveControlComponentsScript.section(_section_title(role), role, _density)
-		section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		# Two readable columns leave room for PIECE STATE at standard widths.
-		section.custom_minimum_size.x = 205.0
-		for item in group.get("items", []):
-			var semantic := _semantic_row(role, item)
-			section.add_child(PassiveControlComponentsScript.row(
-				str(semantic["operation"]),
-				str(semantic["binding"]),
-				role,
-				_density,
-				role == "view_pointer"
-			))
-		_groups_box.add_child(section)
 
 
-func _rebuild_practice() -> void:
-	for group in _groups:
-		var role := str(group.cockpit_role)
-		var section := PassiveControlComponentsScript.section("ROTATE VIEW · − / +" if role == "view_exact" else _section_title(role), role, _density)
-		section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		for item in group.items:
-			var metadata := _item_metadata(item)
-			if role == "view_pointer":
-				section.add_child(PassiveControlComponentsScript.row(str(item[1]), str(item[0]), role, _density, true))
+func _button_row(operations: Array, by_operation: Dictionary) -> Control:
+	var box := HBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
+	for operation in operations:
+		if by_operation.has(operation):
+			_add_buttons(box, by_operation[operation])
+	if box.get_child_count() == 0:
+		box.free()
+		return null
+	return box
+
+
+func _plane_grid(by_operation: Dictionary) -> Control:
+	var grid := GridContainer.new()
+	grid.columns = PLANE_GRID[0].size()
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grid.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
+	grid.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
+	for planes in PLANE_GRID:
+		if not planes.any(func(plane): return by_operation.has(plane)):
+			continue
+		for plane: String in planes:
+			var cell := HBoxContainer.new()
+			cell.name = "ViewPlane__%s" % plane
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
+			grid.add_child(cell)
+			if not by_operation.has(plane):
 				continue
-			var row := HBoxContainer.new()
-			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			var operation := Label.new()
-			operation.text = str(metadata.operation)
-			operation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(operation)
-			if metadata.has("negative_command"):
-				for sign_name in ["negative", "positive"]:
-					_action_button(row, str(metadata[sign_name + "_binding"]), str(metadata[sign_name + "_command"]), str(metadata[sign_name + "_action"]), str(metadata.operation))
-			else:
-				_action_button(row, str(item[0]), str(metadata.command), str(metadata.action), str(metadata.operation))
-			section.add_child(row)
-		_groups_box.add_child(section)
+			var label := Label.new()
+			label.name = "ViewPlaneName__%s" % plane
+			label.text = plane
+			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			_mark_plane(label, plane, cell)
+			cell.add_child(label)
+			_add_buttons(cell, by_operation[plane])
+	if grid.get_child_count() == 0:
+		grid.free()
+		return null
+	return grid
 
 
-func _action_button(parent: Node, binding: String, command: String, action: String, operation: String) -> void:
-	var button := Button.new()
-	button.text = binding.replace("Shift+", "⇧").replace("Alt+", "⌥")
-	var description := operation
-	if command.begins_with("basis_"):
-		description = "Rotate view %s %s90°" % [operation, "−" if command.ends_with("neg") else "+"]
-	elif command.begins_with("look_"):
-		var direction := command.get_slice("_", 2)
-		description += " " + direction
-		button.text += " " + str({"left": "←", "right": "→", "up": "↑", "down": "↓"}.get(direction, ""))
-	button.tooltip_text = "%s · %s" % [description, binding]
-	button.clip_text = true
-	button.focus_mode = Control.FOCUS_NONE
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.set_meta("practice_action", command)
-	button.set_meta("binding_action", action)
-	button.pressed.connect(func() -> void: requested.emit(command))
-	parent.add_child(button)
+# One line across both columns, between the camera rows and the exact turns.
+func _add_divider(grid: GridContainer) -> void:
+	for column in grid.columns:
+		var line := HSeparator.new()
+		line.name = "ViewDivider__%d" % column
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if column < grid.columns - 1:
+			var style := ThemeDB.get_default_theme().get_stylebox("separator", "HSeparator").duplicate() as StyleBoxLine
+			style.grow_end = grid.get_theme_constant("h_separation")
+			line.add_theme_stylebox_override("separator", style)
+		grid.add_child(line)
 
 
-func _rebuild_wide() -> void:
-	var key_column := 2.0 * (float(ShellDesignTokensScript.FONT_CONTROL_HINT) * 1.4 + 4.0)
-	for group in _groups:
-		var role := str(group.get("cockpit_role", ""))
-		var section := PassiveControlComponentsScript.section({"view_exact": "TURN VIEW", "view_orient": "LOOK"}.get(role, role.to_upper()), role, _density)
-		# Look pairs stack inside the bounded side column; labels wrap at
-		# its width while the module remains vertically scrollable.
-		var row_parent: Container = section
-		if role == "view_orient":
-			row_parent = VBoxContainer.new()
-			row_parent.name = "LookRow"
-			row_parent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row_parent.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_3)
-			section.add_child(row_parent)
-		for item in group.get("items", []):
-			var semantic := _semantic_row(role, item)
-			var plane := str(semantic["operation"])
-			var exact := role == "view_exact"
-			var operation := str(LivePieceControlStripScript.ROTATION_WORDS.get(plane, plane)) if exact else plane
-			var row := PassiveControlComponentsScript.key_first_row(operation, str(semantic["binding"]), role, key_column if exact else 0.0)
-			(row.get_node("LegendOperation") as Label).text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-			(row.get_node("LegendOperation") as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			if exact:
-				var glyph := ControlLegendGlyphScript.plane(Array(plane.to_lower().split("")), row.get_node("LegendKeys").get_child(0) as Label)
-				glyph.name = "LegendPlaneGlyph__%s" % plane
-				glyph.set_directions(_screen_directions)
-				row.add_child(glyph)
-				row.move_child(glyph, 1)
-				_glyphs.append(glyph)
-			row_parent.add_child(row)
-		_wide_box.add_child(section)
+# Names a plane's row and the item its flash tints. Turns through W re-slice
+# the board: they carry the W-layer colour.
+func _mark_plane(label: Label, plane: String, row: CanvasItem) -> void:
+	if plane.contains("W"):
+		label.theme_type_variation = "WLayerLabel"
+	_plane_rows[plane] = row
 
 
-func _section_title(role: String) -> String:
-	return str({
-		"view_exact": "EXACT ROTATE VIEW",
-		"view_orient": "LOOK",
-		"view_framing": "FRAMING",
-		"view_pointer": "POINTER",
-		"view_slice": "SLICE",
-	}.get(role, role.to_upper()))
+func _add_buttons(parent: Container, row: Dictionary) -> void:
+	for index in row.commands.size():
+		var command := str(row.commands[index])
+		var binding := str(row.bindings[index])
+		var parts: Array = []
+		if row.role == "view_framing" and not COMMAND_GLYPHS.has(command):
+			parts.append(str(row.operation))
+		if COMMAND_GLYPHS.has(command):
+			parts.append(COMMAND_GLYPHS[command])
+		if _practice and row.role == "view_exact":
+			parts.append("−" if index == 0 else "+")
+		if not command in UNLABELLED_KEYS:
+			parts.append(str(row["keys"][index]))
+		var button := Button.new()
+		button.name = "ViewCommand__%s" % command
+		button.text = " ".join(parts)
+		button.tooltip_text = "%s · %s" % [_describe(row, index), binding]
+		if _practice and _mode == "live_4d" and OPERATION_GESTURES.has(row.operation):
+			button.tooltip_text += "\n" + str(LiveInputContractScript.CAMERA_CONTROL_SPECS[OPERATION_GESTURES[row.operation]].gesture)
+		button.focus_mode = Control.FOCUS_NONE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.set_meta("view_command", command)
+		button.set_meta("binding_action", str(row.actions[index]))
+		button.pressed.connect(func() -> void: requested.emit(command))
+		parent.add_child(button)
 
 
-func _semantic_row(role: String, item: Array) -> Dictionary:
-	var metadata := _item_metadata(item)
-	return {
-		"role": role,
-		"operation": str(metadata.get("operation", _operation_label(item))),
-		"binding": str(item[0]),
-		"source_label": str(item[1]),
-		"semantic": metadata,
-	}
-
-
-func _operation_label(item: Array) -> String:
-	var label := str(item[1])
-	for suffix in [" - / + (re-slice)", " - / +", " up / down", " left / right", " out / in", " (framing only)"]:
-		if label.ends_with(suffix):
-			return label.trim_suffix(suffix)
-	return label
-
-
-func _item_metadata(item: Array) -> Dictionary:
-	if item.size() < 3 or not (item[2] is Dictionary):
-		return {}
-	return item[2].duplicate(true)
+func _describe(row: Dictionary, index: int) -> String:
+	var command := str(row.commands[index])
+	match str(row.role):
+		"view_exact":
+			return "Rotate view %s %s90°%s" % [row.operation, "−" if index == 0 else "+", " (re-slice)" if str(row.operation).contains("W") else ""]
+		"view_orient":
+			return "%s %s" % [row.operation, command.get_slice("_", 2)]
+		"view_slice":
+			return "Previous W slice" if index == 0 else "Next W slice"
+	return {"zoom_out": "Zoom out", "zoom_in": "Zoom in"}.get(command, "%s view" % row.operation)

@@ -1,8 +1,30 @@
 # CURRENT_STATE (Restart Handoff)
 
-15 December 2026 — #268 merged. Resume #269 → #270 → #271. #271 now
-carries the numeric-ownership and Faint commits; confirm its fresh CI run. #272 is independent. See
-[delivery manifest](docs/plans/post_010_delivery_manifest.json) and
+## Shared VIEW controls · 22 December 2026
+
+K1 merged in #283. The combined #277/#278/#279 change uses its context
+rules for the clickable VIEW panel, keyboard routes and Help. The agreement
+test exercises the 58 context-specific commands by key and click, including
+history counts. Look changes the 3D camera or 4D slice orientation.
+
+## Controls K2 presentation · 22 December 2026
+
+Explore VIEW and guide texts only; no binding or Play layout changes. Next is
+K3 (keyboard), then K4 (2D camera).
+
+## PR #283 binding checks · 22 December 2026
+
+Compared with pre-K1 `26e7a03`, all 118 retained action definitions, 72 Play
+gameplay and basis bindings, and 1,296 Explorer first-match cases agree.
+The independent six-context test caught four Shift/Ctrl rejection rows in
+E3/E4. They now describe one press. The original cockpit snapshot is unchanged.
+
+## Piece module and delivery handoff
+
+#269–#271 are merged; #272's audio evidence landed in #288. Device acceptance
+remains open. #276 extracts piece ownership (AT-0001); keep classic 2D data,
+set metadata and capability discovery migration in the next stage.
+See [delivery manifest](docs/plans/post_010_delivery_manifest.json) and
 [acceptance plan](docs/plans/game_designer_acceptance.md).
 
 Tet4D consumes distribution 1.8.4 / runtime 1.0.4. `gov op` provides
@@ -14,6 +36,9 @@ The Stage 56H unified baseline is committed at `0cb30958`.
 This file contains only the compact state needed to resume staged or
 phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
+## Game history checkpoint
+Design history remediation awaits re-review. Schema 6 conformance migration is local only. Hosted sign-in and Keychain restore verified. Hosted synthetic signup rejected. Exact synthetic orphan removed. Both ownership constraints validated. Check storage before test batches. See docs/architecture/game_history_sync.md.
+
 ## Active Focus
 Gameplay-focused Concept C is with Claude for review. A/B remain unchanged.
 See docs/plans/gameplay_focused_cockpit_c.md and the delivery inventory in
@@ -126,12 +151,12 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 6.09` (`low`)
+- `tech_debt.score = 5.97` (`low`)
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.18`
-2. `code_balance = 1.91`
+1. `delivery_size_pressure = 3.19`
+2. `code_balance = 1.79`
 <!-- END GENERATED:current_state_metric_snapshot -->
 
 <!-- BEGIN GENERATED:current_state_drift_watch -->

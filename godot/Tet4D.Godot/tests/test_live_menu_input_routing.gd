@@ -178,7 +178,9 @@ func _assert_reset_view_is_reachable_by_input(
 		if is_equal_approx(app._camera_rig._current_yaw, float(expected[0])):
 			failures.append("%s Reset View routing test should start from an off-canonical view" % mode)
 
-		app._unhandled_input(_reset_view_event())
+		# Through the viewport, as a real key press: VIEW keys are claimed
+		# before GUI dispatch and never reach _unhandled_input.
+		app.get_viewport().push_input(_reset_view_event())
 		await tree.process_frame
 		await tree.process_frame
 

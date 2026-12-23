@@ -224,6 +224,15 @@ func _ready() -> void:
 
 
 func _deferred_ready() -> void:
+	_players = preload("res://scripts/history/player_store.gd").new()
+	_account = preload("res://scripts/history/account_session.gd").new()
+	_sync = preload("res://scripts/history/history_sync.gd").new()
+	add_child(_account)
+	_account.setup(_players)
+	add_child(_sync)
+	_sync.setup(_players,_account)
+	_history = preload("res://scripts/history/activity_recorder.gd").new(_players)
+	_history.completed.connect(_sync.enqueue)
 	_wire_hud()
 	_hud.configure_product_ui()
 	_build_world_in_game_viewport()
@@ -319,6 +328,7 @@ func _update_p4_visibility() -> void:
 
 
 func _process(delta: float) -> void:
+	_history_tick()
 	if _hud != null and _hud.visiting_game_settings():
 		if _renderer != null and _renderer.endgame_active():
 			_renderer._release_suspended = true
@@ -360,9 +370,6 @@ func _begin_camera_action(event: InputEvent) -> bool:
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit or focus is TextEdit:
 		return false
-	if event.is_action_pressed("live_fit_board", false, true):
-		_hud.fit_view_requested.emit()
-		return true
 	if _mode not in [MODE_LIVE_3D, MODE_LIVE_4D] or not event.is_action_pressed("live_inspect", false, true):
 		return false
 	if _inspection.is_empty():
@@ -482,7 +489,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if _claim_explorer_movement_input(event):
 		return
-	if _practice == null and _mode == MODE_LIVE_4D and _handle_live_4d_camera_input(event):
+	if _practice == null and _handle_live_view_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if _is_live_mode() and _event_is_camera_mouse_input(event) and _mouse_event_in_game_viewport(event):
@@ -609,6 +616,9 @@ func _handle_camera_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var camera_control := LiveInputContractScript.camera_control_for_button(event.button_index)
 		if event.pressed and camera_control in ["camera_orbit", "camera_pan", "camera_zoom"]:
+			_history.action(camera_control)
+			if camera_control == "camera_zoom" and _camera_rig != null:
+				_history.travel("zoom",log(_camera_rig.zoom_sensitivity))
 			_note_guide_action(camera_control)
 		if camera_control == "camera_orbit":
 			if event.pressed and event.double_click:
@@ -633,12 +643,16 @@ func _handle_camera_input(event: InputEvent) -> void:
 				_refresh_camera_status()
 	elif event is InputEventMouseMotion:
 		if _mouse_orbiting:
+			if _camera_rig != null:
+				var sensitivity := float(_camera_rig.presentation_snapshot().get("sensitivity_factor",1.0))
+				_history.travel("orbit",rad_to_deg(event.relative.length()*_camera_rig.orbit_sensitivity*sensitivity))
 			if _mode == MODE_LIVE_4D:
 				_apply_live_4d_orientation_drag(event.relative)
 			elif _camera_rig != null:
 				_camera_rig.orbit(event.relative)
 				_refresh_camera_status()
 		elif _mouse_panning:
+			_history.travel("pan",(event.relative / get_viewport().get_visible_rect().size).length())
 			if _camera_rig != null:
 				# Input is in root-viewport units; the camera consumes render pixels.
 				# Convert at the real surface boundary without changing pan signs.
@@ -673,9 +687,6 @@ func _handle_live_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("mode_toggle_replay_live"):
 		_select_play_dimension(_next_play_mode(_mode))
 		return true
-	if _mode == MODE_LIVE_4D and _practice == null:
-		if _handle_live_4d_camera_input(event) or _handle_live_4d_basis_input(event):
-			return true
 	# Presentation only: allowed while paused or over, never touches gameplay.
 	if _event_action_pressed(event, ["live_locked_opacity_down", "live_locked_opacity_up"]):
 		_hud.step_locked_cell_opacity(1 if event.is_action_pressed("live_locked_opacity_up") else -1)
@@ -692,11 +703,6 @@ func _handle_live_input(event: InputEvent) -> bool:
 			_return_to_main_menu()
 			return true
 	else:
-		# F rotates XZ in 3D/4D, so 2D fits the view by double-click like them.
-		if _event_action_pressed_once(event, ["reset"]):
-			_note_guide_action("reset_view")
-			_reset_view()
-			return true
 		if event.is_action_pressed("replay_toggle_help"):
 			_hud.toggle_help()
 			return true
@@ -720,33 +726,92 @@ func _handle_live_input(event: InputEvent) -> bool:
 	return false
 
 
-func _handle_live_4d_camera_input(event: InputEvent) -> bool:
-	if _event_action_pressed_once(event, ["live_4d_camera_yaw_left"]):
-		# `L` is passive relative to the outer camera, so its adapter inverts
-		# a camera-space delta. Pass the inverse here to retain the public
-		# local-orientation contract: O lowers L.local_yaw and L raises it.
-		_nudge_live_4d_local_yaw(CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD)
-		return true
-	if _event_action_pressed_once(event, ["live_4d_camera_yaw_right"]):
-		_nudge_live_4d_local_yaw(-CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD)
-		return true
-	if _event_action_pressed_once(event, ["live_4d_camera_pitch_up"]):
-		_nudge_live_4d_local_pitch(CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD)
-		return true
-	if _event_action_pressed_once(event, ["live_4d_camera_pitch_down"]):
-		_nudge_live_4d_local_pitch(-CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD)
-		return true
-	if _event_is_live_4d_zoom_in(event):
-		if _camera_rig != null:
-			_camera_rig.zoom(-1.0)
-			_refresh_camera_status()
-		return true
-	if _event_is_live_4d_zoom_out(event):
-		if _camera_rig != null:
-			_camera_rig.zoom(1.0)
-			_refresh_camera_status()
-		return true
+# Play's VIEW keys, read from the same VIEW rows as the VIEW panel and Help.
+# Runs before GUI dispatch, so a focused control never swallows a view key;
+# a focused text field keeps its typing.
+func _handle_live_view_input(event: InputEvent) -> bool:
+	if not (event is InputEventKey or event is InputEventAction):
+		return false
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		return false
+	for spec in LiveInputContractScript.view_input_actions("live", _live_dimension(_mode)):
+		if _event_action_pressed_once(event, [spec.action], spec.exact) or _event_is_typed_zoom(event, spec.command):
+			return _execute_view_command(spec.command)
 	return false
+
+
+# Play accepts the typed zoom characters on layouts where = or - sit on
+# other physical keys.
+func _event_is_typed_zoom(event: InputEvent, command: String) -> bool:
+	match command:
+		"zoom_in":
+			return _event_key_pressed_once(event, [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], ["=", "+"])
+		"zoom_out":
+			return _event_key_pressed_once(event, [KEY_MINUS, KEY_KP_SUBTRACT], ["-"])
+	return false
+
+
+# The one executor for every VIEW command, whichever surface asked: Play and
+# Explorer keys, Explorer VIEW buttons and the HUD's Fit and Reset buttons.
+# Returns false for a command that is not a VIEW command.
+func _execute_view_command(command: String) -> bool:
+	var context := "live" if _practice == null else "explore"
+	var dimension: int = _live_dimension(_mode) if _practice == null else _practice.dimension()
+	var rows := LiveInputContractScript.view_actions(context, dimension)
+	if not rows.any(func(row): return command in row.commands):
+		return false
+	# Fit/Reset record via _note_guide_action and turns via _apply_live_4d_basis_turn.
+	match command:
+		"view_fit":
+			_note_guide_action("fit_view")
+			_fit_view()
+		"view_reset":
+			_note_guide_action("reset_view")
+			_reset_view()
+		"look_yaw_left", "look_yaw_right", "look_pitch_up", "look_pitch_down":
+			_history.action("camera_" + command.trim_prefix("look_"))
+			_nudge_view_look(command.begins_with("look_yaw"), 1.0 if command.ends_with("left") or command.ends_with("up") else -1.0)
+		"zoom_out", "zoom_in":
+			_history.action("camera_" + command)
+			if _camera_rig != null:
+				_camera_rig.zoom(1.0 if command == "zoom_out" else -1.0)
+				_refresh_camera_status()
+		"slice_neg", "slice_pos":
+			_history.action(command)
+			_step_practice_slice(-1 if command == "slice_neg" else 1)
+		_:
+			if not command.begins_with("basis_"):
+				return false
+			_apply_live_4d_basis_turn(command.get_slice("_", 1), -1 if command.ends_with("neg") else 1)
+	return true
+
+
+# A VIEW panel press. Explorer commands also refresh the practice snapshot.
+func _on_view_requested(command: String) -> void:
+	if _practice != null:
+		_practice_action(command)
+	else:
+		_execute_view_command(command)
+
+
+# One look step. 4D turns the local slice orientation: it is passive relative
+# to the outer camera, so a positive step lowers local yaw for Yaw left (O) and
+# raises it for Yaw right (L). 3D turns the outer camera.
+func _nudge_view_look(yaw: bool, direction: float) -> void:
+	var step := (CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD if yaw else CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD) * direction
+	var dimension: int = _practice.dimension() if _practice != null else _live_dimension(_mode)
+	if dimension == 4:
+		if yaw:
+			_nudge_live_4d_local_yaw(step)
+		else:
+			_nudge_live_4d_local_pitch(step)
+	elif _camera_rig != null:
+		if yaw:
+			_camera_rig.nudge_yaw(step)
+		else:
+			_camera_rig.nudge_pitch(step)
+		_refresh_camera_status()
 
 
 func _apply_live_4d_orientation_drag(delta: Vector2) -> void:
@@ -818,24 +883,45 @@ func _refresh_live_4d_presentation(reset_fit_reference: bool = false) -> void:
 	_refresh_control_frame_presentation()
 
 
-func _handle_live_4d_basis_input(event: InputEvent) -> bool:
-	for spec in LiveInputContractScript.exact_camera_rotation_specs():
-		# Public descriptors are passed through verbatim. SliceBasis4D owns the
-		# XZ/zx compatibility normalization at its own boundary.
-		var plane := str(spec.get("plane", "")).to_lower()
-		if _event_action_pressed_once(event, [str(spec["negative_action"])]):
-			_apply_live_4d_basis_turn(plane, -1)
-			return true
-		if _event_action_pressed_once(event, [str(spec["positive_action"])]):
-			_apply_live_4d_basis_turn(plane, 1)
-			return true
-	if _event_action_pressed_once(event, ["reset"]):
-		_reset_view()
-		return true
-	return false
+var _history
+var _players
+var _account
+var _sync
+
+
+func _history_start(kind := "play") -> void:
+	if _history == null or _waiting_to_start or _is_designer_product():
+		return
+	var config := {
+		"dimension":_live_dimension(_mode),
+		"shape":_current_snapshot.get("board_shape",[]).duplicate(),
+		"set":str(_current_snapshot.get("piece_set_id",_active_live_setup.get("piece_set_id",""))),
+		"topology":"bounded" if _active_live_setup.get("topology_profile",{}).get("seams",[]).is_empty() else "custom",
+		"initial_level":int(_active_live_setup.get("initial_speed_level",1)),
+		"gravity_ms":roundi(_live_gravity_interval_seconds*1000) if kind == "play" else 0,
+		"binding":str(_translation_frame),"actor":"human","rules":1,
+		"view":str(_mode),"assistance":"none",
+	}
+	_history.begin(kind,config,_current_snapshot)
+
+
+func _history_tick() -> void:
+	if _history == null or not is_instance_valid(_hud) or _history.doc.is_empty():
+		return
+	var help := _hud.current_screen() == ReplayHud.SCREEN_CONTROLS or (_is_live_viewer_active() and _hud.onboarding_suspends_live_gameplay())
+	var active := _is_live_viewer_active() and _explorer_window_focused and not _waiting_to_start and not _hud.visiting_game_settings()
+	active = active and (_practice != null or not _live_mode_paused()) and not _hud.live_interaction_owns_input()
+	_history.tick(active and not help,help and _explorer_window_focused)
+
+
+func _finish_history(reason: String) -> void:
+	if _history != null and not _history.doc.is_empty():
+		_history_tick()
+		_history.finish(reason)
 
 
 func _wire_hud() -> void:
+	if not _is_designer_product(): _hud.bind_profiles(_players,_history,_account,_sync)
 	_hud.audio_settings_changed.connect(_on_audio_settings_changed)
 	_hud.onboarding_suspension_changed.connect(_sync_live_feedback_suspension)
 	_hud.play_pause_requested.connect(_toggle_play_pause)
@@ -850,10 +936,8 @@ func _wire_hud() -> void:
 		_diagnostics_visible = visible
 		_refresh_hud()
 	)
-	_hud.fit_view_requested.connect(func() -> void:
-		_note_guide_action("fit_view")
-		_fit_view()
-	)
+	_hud.fit_view_requested.connect(_execute_view_command.bind("view_fit"))
+	_hud.view_requested.connect(_on_view_requested)
 	_hud.game_viewport_geometry_changed.connect(_on_game_viewport_geometry_changed)
 	_hud.preferred_view_requested.connect(_recall_preferred_view)
 	_hud.settings_visit_changed.connect(func() -> void:
@@ -877,10 +961,7 @@ func _wire_hud() -> void:
 			_sync_control_frames_from_setup(_mode)
 			_refresh_control_frame_presentation()
 	)
-	_hud.reset_view_requested.connect(func() -> void:
-		_note_guide_action("reset_view")
-		_reset_view()
-	)
+	_hud.reset_view_requested.connect(_execute_view_command.bind("view_reset"))
 	_hud.quit_requested.connect(_quit_application)
 	_hud.main_menu_requested.connect(_return_to_main_menu)
 	_hud.live_2d_requested.connect(_select_play_dimension.bind(MODE_LIVE_2D))
@@ -905,7 +986,9 @@ func _configure_product_tools() -> void:
 # quit the process, discarding an in-flight comparison session. Back instead
 # follows the same deterministic ladder as Escape and is inert at the main menu.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_finish_history("quit")
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_system_back_request()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_cancel_indicator()
@@ -913,6 +996,7 @@ func _notification(what: int) -> void:
 		_mouse_panning = false
 		_end_inspection()
 		_explorer_window_focused = false
+		_history_tick()
 		_sync_live_feedback_suspension()
 		_ensure_live_game_paused_for_focus_loss()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
@@ -932,6 +1016,7 @@ func _handle_system_back_request() -> bool:
 
 
 func _quit_application() -> void:
+	_finish_history("quit")
 	get_tree().quit(0)
 
 
@@ -984,6 +1069,7 @@ func _reset_playback() -> void:
 	if _is_live_mode():
 		if _waiting_to_start:
 			_waiting_to_start = false
+			_history_start()
 			_set_live_pause_states(_mode)
 			_clear_live_ui_focus()
 			_reset_live_repeat_state()
@@ -1367,14 +1453,18 @@ func _clear_practice() -> void:
 func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	var mode_name: String = {2: MODE_LIVE_2D, 3: MODE_LIVE_3D, 4: MODE_LIVE_4D}[dimension]
 	var setup: Dictionary = _hud.configured_live_setup(mode_name).duplicate(true)
-	if not _start_configured_live_game(setup):
+	if not _start_configured_live_game(setup, false, false, true):
 		return
 	var candidate = preload("res://scripts/presentation/practice_explorer.gd").new(_live_bridge)
 	if not candidate.begin(_current_snapshot):
 		push_error("Explorer could not initialize a bounded native piece pose")
+		# The configured board stays live as ordinary play, so it is recorded as play.
+		_history_start()
+		_history_tick()
 		return
 	_live_feedback_router.cancel("explorer_entry")
 	_practice = candidate
+	_history_start("explorer")
 	_sync_live_feedback_suspension()
 	# Explorer keys, buttons and glyphs use shared camera-relative frames in every dimension.
 	_translation_frame = ControlFrameMappingScript.FRAME_RELATIVE
@@ -1406,6 +1496,18 @@ func _practice_action(action: String) -> void:
 		return
 	if _practice == null:
 		return
+	if action.begins_with("piece_"):
+		_history.action("replace")
+	elif action.begins_with("board_"):
+		_history.action("resize")
+	elif action.begins_with("topology_"):
+		_history.action("topology")
+	elif LiveInputContractScript.BOARD_OPERATIONS.get(action, {}).get("kind", "") in ["view", "basis"]:
+		if _execute_view_command(action):
+			_refresh_practice_snapshot()
+		return
+	else:
+		_history.action(action)
 	if action.begins_with("topology_"):
 		var previous_shape: Array = _current_snapshot.board_shape.duplicate()
 		var mode_spec: Dictionary = BoardExtentContractV1.mode_spec(MODE_LIVE_2D)
@@ -1427,47 +1529,26 @@ func _practice_action(action: String) -> void:
 			_practice.replace_next_piece()
 		"target":
 			_practice.place_target()
-		"view_reset":
-			_reset_view()
-		"view_fit":
-			_fit_view()
-		"look_yaw_left", "look_yaw_right", "look_pitch_up", "look_pitch_down":
-			var yaw := action.begins_with("look_yaw")
-			var positive := action.ends_with("left") or action.ends_with("up")
-			var step: float = (CameraRigScript.LIVE_4D_CAMERA_YAW_STEP_RAD if yaw else CameraRigScript.LIVE_4D_CAMERA_PITCH_STEP_RAD) * (1 if positive else -1)
-			if _practice.dimension() == 4:
-				if yaw:
-					_nudge_live_4d_local_yaw(step)
-				else:
-					_nudge_live_4d_local_pitch(step)
-			elif _camera_rig != null:
-				if yaw:
-					_camera_rig.nudge_yaw(step)
-				else:
-					_camera_rig.nudge_pitch(step)
-		"zoom_out", "zoom_in":
-			if _camera_rig != null:
-				_camera_rig.zoom(1.0 if action == "zoom_out" else -1.0)
-				_refresh_camera_status()
-		"slice_neg", "slice_pos":
-			if _practice.dimension() == 4:
-				var axis := _practice_hidden_axis()
-				var direction := -1 if action == "slice_neg" else 1
-				var start := _practice_slice
-				if start < 0:
-					# Leave the object's own slice span on the first step.
-					var coordinates: Array = _practice.cells.map(func(cell): return int(cell[axis]))
-					start = coordinates.min() if direction < 0 else coordinates.max()
-				_practice_slice = posmod(start + direction, int(_current_snapshot.board_shape[axis]))
 		_:
 			if action.begins_with("piece_"):
 				var piece_index := action.trim_prefix("piece_")
 				_practice.replace_piece(piece_index.to_int() if piece_index.is_valid_int() else -1)
-			elif action.begins_with("basis_"):
-				_apply_live_4d_basis_turn(action.get_slice("_", 1), -1 if action.ends_with("neg") else 1)
 			else:
 				_practice.command(action)
 	_refresh_practice_snapshot()
+
+
+# Explorer 4D steps the isolated slice along the hidden axis.
+func _step_practice_slice(direction: int) -> void:
+	if _practice == null or _practice.dimension() != 4:
+		return
+	var axis := _practice_hidden_axis()
+	var start := _practice_slice
+	if start < 0:
+		# Leave the object's own slice span on the first step.
+		var coordinates: Array = _practice.cells.map(func(cell): return int(cell[axis]))
+		start = coordinates.min() if direction < 0 else coordinates.max()
+	_practice_slice = posmod(start + direction, int(_current_snapshot.board_shape[axis]))
 
 
 # board_<axis>_<neg|pos>: one cell smaller/larger along that axis, within the
@@ -1649,7 +1730,8 @@ func _on_camera_presented_orientation_changed() -> void:
 func _start_configured_live_game(
 	setup: Dictionary,
 	preserve_current_view: bool = false,
-	wait_for_start: bool = false
+	wait_for_start: bool = false,
+	for_explorer: bool = false
 ) -> bool:
 	var native_setup := setup.duplicate(true)
 	native_setup.erase("progression")
@@ -1659,6 +1741,7 @@ func _start_configured_live_game(
 	if not _live_modes.has(mode_name):
 		push_error("Unknown live mode: %s" % mode_name)
 		return false
+	_finish_history("switch" if for_explorer else "restart")
 	_live_feedback_router.cancel("configuration")
 	var validation: Dictionary = _live_bridge.live_configure_checked(_live_dimension(mode_name), native_setup)
 	var configured := bool(validation.get("ok", false))
@@ -1670,6 +1753,9 @@ func _start_configured_live_game(
 	_active_live_setup = setup.duplicate(true)
 	_live_gravity_interval_seconds = _gravity_interval_for_setup(_active_live_setup)
 	_enter_live_mode(mode_name, preserve_current_view, wait_for_start)
+	if not for_explorer:
+		_history_start()
+		_history_tick()
 	return true
 
 
@@ -1777,6 +1863,7 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 func _return_to_main_menu() -> void:
 	_cancel_indicator()
 	_end_inspection()
+	_finish_history("quit")
 	_note_guide_action("main_menu")
 	if _is_live_mode():
 		_retained_live_navigation_mode = _mode
@@ -1861,6 +1948,12 @@ func _live_command(mode_name: String, command: String, origin: String = "direct"
 	var receipt: Dictionary = _live_feedback_receipt(mode_name)
 	_update_live_drop_timing(command, result)
 	_refresh_live_snapshot(mode_name)
+	if _history != null and not _history.doc.is_empty():
+		_history_tick()
+		if _history.doc.kind == "play":
+			_history.observe(command,origin,receipt,_current_snapshot,_live_snapshot_game_over())
+		elif command != "tick":
+			_history.action(command,receipt.get("outcome") == "accepted")
 	var observation := {"valid": _live_feedback_snapshot_valid}
 	if _live_feedback_snapshot_valid and before > 0:
 		var progression: Dictionary = _live_progression_settings(mode_name)
@@ -1945,6 +2038,7 @@ func _sync_live_feedback_suspension() -> void:
 
 
 func _exit_tree() -> void:
+	_finish_history("quit")
 	_live_completion_geometry.dispose()
 	_live_feedback_router.dispose()
 
@@ -1975,6 +2069,8 @@ func _dispatch_live_rotation_intent(mode_name: String, intent: String) -> bool:
 # Player-initiated shell actions that a guide step may teach. Only live play
 # shows the guide; replay and explorer actions never advance it.
 func _note_guide_action(action: String) -> void:
+	if _history != null and action in ["fit_view","reset_view"]:
+		_history.action("camera_"+action)
 	if _hud != null and _is_live_mode() and _practice == null:
 		_hud.note_onboarding_action(action)
 
@@ -2071,6 +2167,9 @@ func _apply_live_4d_basis_turn(plane: String, direction: int) -> void:
 		return
 	if _mode != MODE_LIVE_4D or _renderer == null:
 		return
+	if _history != null:
+		_history.action("camera_turn_"+plane+("_pos" if direction > 0 else "_neg"))
+		_history.travel("orbit",90.0)
 	_flash_legend_plane(plane, true)
 	_live_4d_basis = _live_4d_basis.turned(plane, direction)
 	if _practice != null:
@@ -2124,6 +2223,7 @@ func _clear_live_4d_presentation_state(end_session: bool) -> void:
 
 func _reset_native_live_session(mode_name: String) -> void:
 	_end_inspection(false)
+	_finish_history("restart")
 	_live_feedback_router.cancel("reset")
 	_live_bridge.live_reset(_live_dimension(mode_name))
 	_begin_live_feedback_session(mode_name)
@@ -2150,6 +2250,7 @@ func _reset_live(mode_name: String) -> void:
 	live.paused = false
 	_reset_live_repeat_state()
 	_refresh_live_snapshot(mode_name)
+	_history_start()
 
 
 func _restart_deals_new_order(mode_name: String) -> bool:
@@ -2166,6 +2267,7 @@ func _toggle_live_pause(mode_name: String) -> void:
 	_note_guide_action("pause")
 	var live: LiveModeState = _live_modes[mode_name]
 	live.paused = not live.paused
+	_history_tick()
 	_reset_live_repeat_state()
 	_refresh_hud()
 
@@ -2443,18 +2545,6 @@ func _event_is_space_pressed_once(event: InputEvent) -> bool:
 	)
 
 
-func _event_is_live_4d_zoom_in(event: InputEvent) -> bool:
-	if _event_action_pressed_once(event, ["live_4d_camera_zoom_in"]):
-		return true
-	return _event_key_pressed_once(event, [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], ["=", "+"])
-
-
-func _event_is_live_4d_zoom_out(event: InputEvent) -> bool:
-	if _event_action_pressed_once(event, ["live_4d_camera_zoom_out"]):
-		return true
-	return _event_key_pressed_once(event, [KEY_MINUS, KEY_KP_SUBTRACT], ["-"])
-
-
 func _event_key_pressed_once(event: InputEvent, keycodes: Array, unicode_chars: Array) -> bool:
 	if not (event is InputEventKey):
 		return false
@@ -2522,11 +2612,13 @@ func _ensure_input_map() -> void:
 		if InputMap.has_action(obsolete_action):
 			InputMap.erase_action(obsolete_action)
 	# Legacy action names used by Help and menu navigation in both products.
-	_ensure_key_action("replay_toggle_help", KEY_H)
-	_ensure_key_action("replay_quit", KEY_Q)
-	_ensure_key_action("replay_quit", KEY_ESCAPE)
-	_ensure_key_action("quit", KEY_ESCAPE)
-	_ensure_key_action("mode_toggle_replay_live", KEY_TAB)
+	# The contract owns their keys; Godot owns its built-in actions.
+	for shell_action: String in LiveInputContractScript.SHELL_ACTION_SPECS:
+		var shell_spec: Dictionary = LiveInputContractScript.SHELL_ACTION_SPECS[shell_action]
+		if bool(shell_spec.get("builtin", false)):
+			continue
+		for keycode in shell_spec.get("keys", []):
+			_ensure_key_action(shell_action, int(keycode) as Key)
 	var live_action_specs := LiveInputContractScript.action_specs()
 	_physical_fallback_bound = PhysicalKeyFallbackScript.bound_keycodes(live_action_specs)
 	for action_name in live_action_specs:

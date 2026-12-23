@@ -8,24 +8,28 @@ const LiveInputContractScript = preload("res://scripts/input/live_input_contract
 # lists has been used (owner, Stage 56H round 2: the 3D guide must have the
 # player try every relevant key); the guide names the ones still to try.
 # Other steps finish on the first listed command or action.
+# Bodies name actions, never keys, so a rebound key is taught correctly:
+#   {key:a}      the action's display key
+#   {any:a}      every key of the action: "T, W or Up"
+#   {pair:a|b}   opposite actions, key for key: "A/D or Left/Right"
 const MODE_STEPS := {
 	"live_2d": [
-		{"id": "move", "title": "Move the piece", "body": "Move with A/D or Left/Right.", "accepted_commands": ["move_left", "move_right"]},
-		{"id": "rotate", "title": "Rotate", "body": "Rotate clockwise with T, W or Up, and counter-clockwise with R, S or Down. T and R are the same XY keys as in 3D and 4D.", "accepted_commands": ["rotate_cw", "rotate_ccw"]},
-		{"id": "drop", "title": "Drop", "body": "Hold Shift for Soft Drop. Space locks the piece immediately.", "accepted_commands": ["soft_drop", "hard_drop"]},
-		{"id": "system", "title": "System controls", "body": "P pauses. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.", "accepted_commands": [], "accepted_actions": ["pause", "restart", "main_menu"]},
+		{"id": "move", "title": "Move the piece", "body": "Move with {pair:live_move_left|live_move_right}.", "accepted_commands": ["move_left", "move_right"]},
+		{"id": "rotate", "title": "Rotate", "body": "Rotate clockwise with {any:live_rotate_cw}, and counter-clockwise with {any:live_rotate_ccw}. {key:live_rotate_cw} and {key:live_rotate_ccw} are the same XY keys as in 3D and 4D.", "accepted_commands": ["rotate_cw", "rotate_ccw"]},
+		{"id": "drop", "title": "Drop", "body": "Hold {key:live_soft_drop} for Soft Drop. {key:live_hard_drop} locks the piece immediately.", "accepted_commands": ["soft_drop", "hard_drop"]},
+		{"id": "system", "title": "System controls", "body": "{key:live_pause} pauses. {key:live_reset} restarts. Esc returns to the Main Menu. Use one to finish the guide.", "accepted_commands": [], "accepted_actions": ["pause", "restart", "main_menu"]},
 	],
 	"live_3d": [
-		{"id": "move", "title": "Move across the board", "body": "Movement uses X and Z; falling is separate. Move along X with A/D or Left/Right and along Z with W/S or Up/Down. Try all four directions.", "require_all": true, "accepted_commands": ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos"]},
-		{"id": "rotate", "title": "Rotate in planes", "body": "Rotate in the XY, XZ, and YZ planes, both ways: R/T turn XY, F/G turn XZ, V/B turn YZ.", "require_all": true, "accepted_commands": ["rotate_xy_neg", "rotate_xy_pos", "rotate_xz_neg", "rotate_xz_pos", "rotate_yz_neg", "rotate_yz_pos"]},
-		{"id": "drop", "title": "Drop and hold", "body": "Hold Shift for Soft Drop, press C to put the piece in HOLD, and Space to lock it immediately.", "require_all": true, "accepted_commands": ["soft_drop", "hold", "hard_drop"]},
-		{"id": "camera", "title": "Move the view", "body": "Camera movement changes only the view, not the piece. Orbit, pan, and zoom the view once each. Double-click fits the board again; 0 restores the canonical view.", "require_all": true, "accepted_commands": [], "accepted_actions": ["camera_orbit", "camera_pan", "camera_zoom"]},
-		{"id": "system", "title": "System controls", "body": "P pauses and resumes. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.", "accepted_commands": [], "accepted_actions": ["pause", "restart", "main_menu"]},
+		{"id": "move", "title": "Move across the board", "body": "Movement uses X and Z; falling is separate. Move along X with {pair:live_3d_move_x_neg|live_3d_move_x_pos} and along Z with {pair:live_3d_move_z_neg|live_3d_move_z_pos}. Try all four directions.", "require_all": true, "accepted_commands": ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos"]},
+		{"id": "rotate", "title": "Rotate in planes", "body": "Rotate in the XY, XZ, and YZ planes, both ways: {pair:live_3d_rotate_xy_neg|live_3d_rotate_xy_pos} turn XY, {pair:live_3d_rotate_xz_neg|live_3d_rotate_xz_pos} turn XZ, {pair:live_3d_rotate_yz_neg|live_3d_rotate_yz_pos} turn YZ.", "require_all": true, "accepted_commands": ["rotate_xy_neg", "rotate_xy_pos", "rotate_xz_neg", "rotate_xz_pos", "rotate_yz_neg", "rotate_yz_pos"]},
+		{"id": "drop", "title": "Drop and hold", "body": "Hold {key:live_3d_soft_drop} for Soft Drop, press {key:live_hold} to put the piece in HOLD, and {key:live_3d_hard_drop} to lock it immediately.", "require_all": true, "accepted_commands": ["soft_drop", "hold", "hard_drop"]},
+		{"id": "camera", "title": "Move the view", "body": "Camera movement changes only the view, not the piece. Orbit, pan, and zoom the view once each. Double-click fits the board again; {key:reset} restores the canonical view.", "require_all": true, "accepted_commands": [], "accepted_actions": ["camera_orbit", "camera_pan", "camera_zoom"]},
+		{"id": "system", "title": "System controls", "body": "{key:live_3d_pause} pauses and resumes. {key:live_3d_reset} restarts. Esc returns to the Main Menu. Use one to finish the guide.", "accepted_commands": [], "accepted_actions": ["pause", "restart", "main_menu"]},
 	],
 	"live_4d": [
 		{"id": "same_object", "title": "Same object, rotated view", "body": "Use one Exact camera rotation control. Watch the presentation change while the falling object stays the same.", "predicate": "basis_changed", "completion": "Same object. Exact view rotation."},
 		{"id": "useful_slice", "title": "Choose a clearer slice", "body": "Re-slice once more. Choose X or Z as the slice direction so W becomes visible inside each board.", "predicate": "non_w_slice_used", "completion": "A different slicing direction can expose structure."},
-		{"id": "find_coordinate", "title": "Find a stable coordinate", "body": "The marked coordinate is fixed in 4D. Use Q/E to navigate the current signed slice axis and follow its layer frame.", "predicate": "slice_navigation_used", "target_coordinate": [2, 7, 2, 0], "accepted_commands": ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos", "move_w_neg", "move_w_pos"], "completion": "The coordinate stayed fixed; only its displayed layer changed."},
+		{"id": "find_coordinate", "title": "Find a stable coordinate", "body": "The marked coordinate is fixed in 4D. Use {pair:live_4d_move_w_neg|live_4d_move_w_pos} to navigate the current signed slice axis and follow its layer frame.", "predicate": "slice_navigation_used", "target_coordinate": [2, 7, 2, 0], "accepted_commands": ["move_x_neg", "move_x_pos", "move_z_neg", "move_z_pos", "move_w_neg", "move_w_pos"], "completion": "The coordinate stayed fixed; only its displayed layer changed."},
 		{"id": "match_basis", "title": "Match the target basis", "body": "Reach View: +W · +Y · +Z / Slice: -X using exact quarter turns.", "predicate": "basis_equals_target", "target_basis": [4, 2, 3, -1], "completion": "Exact basis matched."},
 		{"id": "inspect_placement", "title": "Inspect a difficult placement", "body": "Rotate the view once more to inspect the placement without rotating the piece. Y remains down.", "predicate": "basis_changed", "completion": "Inspection complete. The gameplay state did not rotate."},
 	],
@@ -97,6 +101,24 @@ func _remaining(step: Dictionary) -> Array:
 	return remaining
 
 
+# A step's text with its key tokens replaced by the keys bound now.
+static func _with_keys(body: String) -> String:
+	var parts := body.split("{")
+	var text := parts[0]
+	for part in parts.slice(1):
+		var token := part.get_slice("}", 0)
+		var actions := token.get_slice(":", 1).split("|")
+		var keys: Array = LiveInputContractScript.key_labels(actions[0])
+		match token.get_slice(":", 0):
+			"key":
+				keys = [keys[0]]
+			"pair":
+				var opposite: Array = LiveInputContractScript.key_labels(actions[1])
+				keys = range(mini(keys.size(), opposite.size())).map(func(index): return "%s/%s" % [keys[index], opposite[index]])
+		text += (", ".join(keys.slice(0, -1)) + " or " if keys.size() > 1 else "") + str(keys[-1]) + part.substr(token.length() + 1)
+	return text
+
+
 # The key or gesture that performs a guide item, from the input contract.
 func _item_label(item: String) -> String:
 	var camera: Dictionary = LiveInputContractScript.camera_control_specs()
@@ -162,7 +184,7 @@ func snapshot() -> Dictionary:
 	var step := current_step()
 	var steps: Array = MODE_STEPS.get(_mode, [])
 	var remaining := _remaining(step)
-	var body := str(step.get("body", ""))
+	var body := _with_keys(str(step.get("body", "")))
 	if not remaining.is_empty():
 		body += "\nStill to try: %s." % ", ".join(remaining.map(func(item): return _item_label(str(item))))
 	return {"mode": _mode, "visible": is_visible(), "enabled": _enabled, "dismissed": _dismissed, "step_index": current_index(), "step_count": steps.size(), "step_id": str(step.get("id", "")), "title": str(step.get("title", "")), "body": body, "remaining": remaining, "predicate": str(step.get("predicate", "")), "target_basis": step.get("target_basis", []).duplicate(), "target_coordinate": step.get("target_coordinate", []).duplicate(), "completion": str(step.get("completion", ""))}

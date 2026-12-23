@@ -80,7 +80,10 @@ default. Keyboard and button rotations in every dimension use the same
 camera-relative rotation mapper. MOVE helpers project the mapped commands;
 ROTATE glyph axes preserve both the axis and sign from that same mapper.
 Keyboard and button rotations flash the same local-plane glyph.
-Z/X provide Y up/down movement in every dimension;
+Z/X provide Y up/down movement in every dimension through
+`explorer_move_y_neg` and `explorer_move_y_pos`. They repeat in 2D and step
+once per press in 3D and 4D. The historic up/down IDs belong only to the
+cockpit test's projection of the pre-migration snapshot.
 PageUp/PageDown are retired. All relevant object
 rotation planes remain available. Slice emphasis (active-slice frame, selected
 label and receding neighbours) follows the object as in Play until Slice −/+
@@ -106,14 +109,23 @@ existing model consumers; removing their UI does not redefine adjacency.
 View is the primary interactive panel; Piece is the secondary page for object
 selection and manipulation. VIEW is one shared helper/control component inside
 the View page: its keycaps are clickable and print the current bindings for
-all six exact planes, look, zoom, framing and slice inspection. Its semantic
+Fit, Reset and Zoom in every dimension, Look in 3D and 4D, and all six
+exact planes and slice inspection in 4D. K1 selects the available actions.
+The View tab names the panel, so it has no second View header, and the
+navigation bar alone switches dimension or returns to Play. Each row holds one
+operation and at most two buttons, and every rotation the mode offers stays on
+screen: in 4D all six planes. 2D and 3D end with the mouse gestures; 4D gives
+that room to its rotations and names the gestures in tooltips. Buttons write
+Option (Alt) as the platform does; tooltips and Help spell out the whole chord.
+Each key or click records one history action and refreshes the practice snapshot. Its semantic
 action descriptors also drive keyboard dispatch, so the printed help and
 buttons cannot choose different commands. The lower object helper remains
 visible with Explorer translations, object rotations, Z/X and Retry; there is
 no separate lower VIEW copy. Explorer-only Option (Alt)+1/2, +3/4 and +5/6
 rotate XY, YZ and YW respectively. Plain 1–6 keep XZ/XW/ZW; exact modifier
 matching prevents Option shortcuts from also invoking the plain pair. Shift is
-reserved for soft drop. Controls never take
+reserved for soft drop. In 3D and 4D Explorer, Shift and Ctrl give rejection
+feedback once per press. Holding either key never repeats the rejection. Controls never take
 gameplay keyboard focus. No gravity/drop, hold or pause actions are shown.
 Ordinary practice actions update only changed readouts. They do not run Live
 HUD initialization, restyle the panel, reparent its controls, or reset its tab

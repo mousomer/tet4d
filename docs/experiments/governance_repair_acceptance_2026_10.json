@@ -45,8 +45,8 @@
     },
     {
       "id": "S2",
-      "expected": "Raizor default workspace environment and explicit existing-runtime selection; no environment creation/install",
-      "source": "inherited workspace/Raizor doctrine and current runner"
+      "expected": "External product default workspace environment and explicit existing-runtime selection; no environment creation/install",
+      "source": "inherited workspace/product doctrine and current runner"
     },
     {
       "id": "S3",

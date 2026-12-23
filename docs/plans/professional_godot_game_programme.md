@@ -15,6 +15,38 @@ Game-first integration and independent audio review. Use the
 Designer capabilities or a replacement cockpit. Record decisions in
 docs/BACKLOG.md. This checkpoint preserves the long-term programme below.
 
+### Configuration independence and static piece catalog debt
+
+Within the post-0.10.0 technical-debt stage, after the P0 structural integration
+and before new piece-set features, implement the architecture configuration/data
+boundary under
+`docs/governance/CONFIG_AND_GENERATED_DATA.md` (Constants).
+This work is data/code separation, not a Python-to-Godot migration mandate.
+The Python game may later retire; the data's identity and schema must not depend
+on it. Python reference/replay/research consumers continue only as required by
+explicit authority and compatibility decisions.
+
+PR 0 (#276) extracts `tet4d_pieces` and moves the inherited ND data to
+`pieces/config/piece_sets.json`, debug recipes and generator parameters into the
+same independent module. The narrow, explicit AT-0001 transfer covers catalogue
+ownership; Python and C++ adapters retain their existing observable behaviour.
+PR 1 must externalize the remaining classic 2D tables and debug spans, and move
+set metadata/defaults to language-independent data. Use the existing
+`pieces/tools/generate.py` deterministic generation pattern. Godot
+`game_setup_spec.gd` must consume supported-set identity from the runtime
+capability owner; keep UI presentation separate. Do not add a second editable catalogue.
+
+Acceptance: preserve the currently supported set IDs, membership, order, local
+coordinates (including otherwise unusual shapes), colour IDs, embedding, seed
+sequences, spawn/extent checks and replay/trace identity. Validate malformed
+catalog data, unsupported sets and stale generated artifacts; compare against
+independently retained approved fixtures and verify actual consumers. Keep the
+packaged product independent of a Python game installation. Record existing
+compatibility consumers and any retired adapters. No implicit gameplay redesign,
+new piece family activation, random-generator parity or authority transfer.
+Apply the same ownership rule incrementally to other domains as their debt is
+reviewed; no wholesale schema conversion or speculative compatibility framework.
+
 ## 1. Purpose
 
 This document defines the active long-term product programme for Tet4D.
@@ -1618,8 +1650,8 @@ distribution and possible monetization. Do not start these merely because the
 research order has changed.
 
 Distribution priority, when justified by research deployment or commercial
-need, remains **Windows -> Linux -> Android tablets**. Public macOS packaging
-is deferred, and iPadOS remains a later option. This is a priority sequence,
+need, is **Windows -> macOS -> Linux -> Android tablets**. iPadOS is
+deferred and remains a later option. This is a priority sequence,
 not a new claim of package support or a change to
 `product_platform_contract`.
 
@@ -1710,7 +1742,7 @@ The new priority order is:
 | P10 | Broader product/platform features | Android tablets, gamepad, audio beyond approved design P5, and advanced gameplay only when justified |
 | P11 | Unified physics/simulation | Versioned state conversion, explosion simulation foundation |
 | P12 | Commercial professional product | Campaign, distribution, possible monetization |
-| P13 | Later platforms | Public macOS and iPadOS, deferred |
+| P13 | Later platforms | iPadOS, deferred |
 
 P1T is the newly approved product direction for Explorer topology; it may be
 staged alongside P2-P4 where dependencies permit but does not imply completed

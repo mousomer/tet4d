@@ -215,6 +215,17 @@
         ]
       },
       {
+        "id": "documentation_json_records",
+        "patterns": [
+          "docs/*.json",
+          "docs/**/*.json"
+        ],
+        "requirements": [
+          "documentation",
+          "python"
+        ]
+      },
+      {
         "id": "agent_skills",
         "patterns": [
           "tools/agent-skills/**",
@@ -295,7 +306,19 @@
         "patterns": [
           "godot/**"
         ],
+        "requirements": ["godot"]
+      },
+      {
+        "id": "history_contract",
+        "patterns": [
+          "supabase/**",
+          "config/schema/game_history_v6.schema.json",
+          "tools/history/**",
+          "tests/integration/test_history_corpus.py"
+        ],
+        "requires_full_repository_gate": true,
         "requirements": [
+          "python",
           "godot"
         ]
       },

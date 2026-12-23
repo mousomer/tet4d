@@ -2211,7 +2211,7 @@ Parameters:
 - `schema_version`: `1` (`int`)
 
 ### `config/project/policy/manifests/secret_scan.json`
-Top-level keys: `allowlist`, `exclude_dirs`, `exclude_globs`, `max_file_bytes`, `patterns`, `scan_roots`, `version`
+Top-level keys: `allowlist`, `exclude_dirs`, `exclude_globs`, `max_file_bytes`, `patterns`, `publishable_resource`, `scan_roots`, `version`
 Parameters:
 - `allowlist[]`: array[`empty`]
 - `exclude_dirs[]`: array[`string`]; examples: `".git"`, `".claude/worktrees"`, `".venv"`
@@ -2219,7 +2219,9 @@ Parameters:
 - `max_file_bytes`: `1048576` (`int`)
 - `patterns[]`: array[`object`]
 - `patterns[].id`: varies (`string`); examples: `"aws_access_key"`, `"github_personal_token"`, `"github_fine_grained_token"`
-- `patterns[].regex`: varies (`string`); examples: `"AKIA[0-9A-Z]{16}"`, `"gh[pousr]_[A-Za-z0-9]{20,}"`, `"github_pat_[A-Za-z0-9_]{70,}"`
+- `patterns[].prefix`: varies (`string`); examples: `"gh"`, `"github_"`, `"sb_secret_"`
+- `patterns[].regex`: varies (`string`); examples: `"AKIA[0-9A-Z]{16}"`, `"gh[pousr]_[\\w-]{20,}"`, `"github_pat_[\\w-]{20,}"`
+- `publishable_resource`: `"sb_publishable_[\\w-]{20,}"` (`string`)
 - `scan_roots[]`: array[`string`]; examples: `"."`
 - `version`: `1` (`int`)
 

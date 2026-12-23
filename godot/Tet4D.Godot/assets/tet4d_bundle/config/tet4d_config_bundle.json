@@ -67,7 +67,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "920fe1797c4c58d5f8cb827fb7cccf11be9f038291e36542b89690b1b2279dd3",
+  "combined_digest": "01c3cb4bd2783e0dca099375cdc9a587c83620b59a0f245af6cf74163f9394c8",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -88,6 +88,11 @@
       "purpose": "explorer topology transport fixtures v1.schema JSON schema",
       "sha256": "1f4b88213d8ef59bbf6c61f8399239f48ea21028cfc5bdf4f7bd80fa53abb17b",
       "source_path": "config/schema/explorer_topology_transport_fixtures_v1.schema.json"
+    },
+    {
+      "purpose": "game history v6.schema JSON schema",
+      "sha256": "1fd3934d550d4ffedaa0fb14761cfffc746daf492b87279656e3ab340e14f37d",
+      "source_path": "config/schema/game_history_v6.schema.json"
     },
     {
       "purpose": "help action map.schema JSON schema",
@@ -152,7 +157,7 @@
     "config/menu/structure.json": "94a52df1986dcf9194c3704ba6e68c4cb43b53addc9251c3f22707b26b1a6e7a",
     "config/playbot/policy.json": "8b3aa9f093e7123ca7dcbf68d0d4d484fafe7b30c816bbbf9d8141e990ba45ea",
     "config/project/backlog_debt.json": "b5837703b4190a1f7fd149f6ae0f52653282f95663b495a0de2ba1584d329581",
-    "config/project/codex_ci_lanes.json": "2a02d3d9bd85331de342d2450eafb01a535cbaa157a3a39af2d624a130513f95",
+    "config/project/codex_ci_lanes.json": "c1ccc06bfd2a04f026a52fe5392c16571a64cd6e1ac47758cbb4db949c57bffb",
     "config/project/constants.json": "40b3fb2f1847a2be04eb0667a1162b44534af3c65984f34dc77b87fa8a7b3a22",
     "config/project/folder_balance_budgets.json": "40be71886ddf09abed928139b9dae1377e3cd7f5d957501508322067481f3247",
     "config/project/format_allowlist.txt": "8cf5def88437d157738243eea6c4ee69cb9c18cc5c8402daa4a66977fa5631c0",
@@ -160,7 +165,7 @@
     "config/project/policy/manifests/help_assets_manifest.json": "f65301e28c585cc61f6662b86b22c491f29b4adce604bf07fedb643cfbdf95e7",
     "config/project/policy/manifests/replay_manifest.json": "04bd5feb7c312f94043585b09eb62d5707075861c13660697f4599b14ae81395",
     "config/project/policy/manifests/sanitation_references.json": "5034a7dcbb7c4c3678c6412719d4f5163edb9358b53269524844ebcb8e47f44c",
-    "config/project/policy/manifests/secret_scan.json": "719c0d7f5792df85d3d7a773a90703c1bd9c46b88c101aa072fe5ed3f9c3414c",
+    "config/project/policy/manifests/secret_scan.json": "9a3f2b487dd3bf56484a9133b22434c46438c40ed0f6e812574073dcea300472",
     "config/project/policy_pack.json": "3a5fe8b8f54398dafb9e6d9e079aff39ded4c5ae61ea1ed54d5030c9386e7a60",
     "config/topology/designer_presets.json": "aa580530ae440285615e6f4d27f168a637efd481dfe688de4580fdfd16957a6a",
     "config/topology/lab_menu.json": "66dca73fdd7d141d6d2d001c1af0da6a5718b5cde6bd01d471502089b468110c",
@@ -7816,6 +7821,17 @@
               ]
             },
             {
+              "id": "documentation_json_records",
+              "patterns": [
+                "docs/*.json",
+                "docs/**/*.json"
+              ],
+              "requirements": [
+                "documentation",
+                "python"
+              ]
+            },
+            {
               "id": "agent_skills",
               "patterns": [
                 "tools/agent-skills/**",
@@ -7899,6 +7915,20 @@
               "requirements": [
                 "godot"
               ]
+            },
+            {
+              "id": "history_contract",
+              "patterns": [
+                "supabase/**",
+                "config/schema/game_history_v6.schema.json",
+                "tools/history/**",
+                "tests/integration/test_history_corpus.py"
+              ],
+              "requirements": [
+                "python",
+                "godot"
+              ],
+              "requires_full_repository_gate": true
             },
             {
               "id": "live_translation_native_boundary",
@@ -8090,7 +8120,7 @@
         "schema_version": 1
       },
       "payload_included": true,
-      "sha256": "2a02d3d9bd85331de342d2450eafb01a535cbaa157a3a39af2d624a130513f95"
+      "sha256": "c1ccc06bfd2a04f026a52fe5392c16571a64cd6e1ac47758cbb4db949c57bffb"
     },
     "config/project/constants.json": {
       "category": "project_governance",
@@ -8968,11 +8998,13 @@
           },
           {
             "id": "github_personal_token",
-            "regex": "gh[pousr]_[A-Za-z0-9]{20,}"
+            "prefix": "gh",
+            "regex": "gh[pousr]_[\\w-]{20,}"
           },
           {
             "id": "github_fine_grained_token",
-            "regex": "github_pat_[A-Za-z0-9_]{70,}"
+            "prefix": "github_",
+            "regex": "github_pat_[\\w-]{20,}"
           },
           {
             "id": "openai_api_key",
@@ -8989,15 +9021,51 @@
           {
             "id": "stripe_live_secret",
             "regex": "sk_live_[A-Za-z0-9]{16,}"
+          },
+          {
+            "id": "supabase_secret",
+            "prefix": "sb_secret_",
+            "regex": "sb_secret_[\\w-]{16,}"
+          },
+          {
+            "id": "supabase_personal",
+            "prefix": "sbp_",
+            "regex": "sbp_[\\w-]{20,}"
+          },
+          {
+            "id": "jwt",
+            "prefix": "eyJ",
+            "regex": "eyJ[\\w-]{10,}\\.[\\w-]{12,}\\.[\\w-]{12,}"
+          },
+          {
+            "id": "postgres_password",
+            "prefix": "postgres",
+            "regex": "postgres(?:ql)?://[^\\s:@/]{1,80}:[^\\s@/]{4,128}@"
+          },
+          {
+            "id": "bearer",
+            "prefix": "Bearer ",
+            "regex": "Bearer [\\w.-]{24,}"
+          },
+          {
+            "id": "pem_body",
+            "prefix": "-----BEGIN",
+            "regex": "-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----\\s+[A-Za-z0-9+/=\\s]{64,}"
+          },
+          {
+            "id": "refresh_token",
+            "prefix": "refresh_token",
+            "regex": "refresh_token[\"']?\\s*[:=]\\s*[\"'][\\w.-]{12,}[\"']"
           }
         ],
+        "publishable_resource": "sb_publishable_[\\w-]{20,}",
         "scan_roots": [
           "."
         ],
         "version": 1
       },
       "payload_included": true,
-      "sha256": "719c0d7f5792df85d3d7a773a90703c1bd9c46b88c101aa072fe5ed3f9c3414c"
+      "sha256": "9a3f2b487dd3bf56484a9133b22434c46438c40ed0f6e812574073dcea300472"
     },
     "config/project/policy_pack.json": {
       "category": "project_governance",

@@ -5,7 +5,7 @@ Status: active
 Source of truth: docs/BACKLOG.md
 Supersedes: none
 
-## Delivery on 15 December 2026
+## Delivery status (23 December 2026)
 
 Use the delivery manifest (`docs/plans/post_010_delivery_manifest.json`) for dependencies
 and the acceptance plan (`docs/plans/game_designer_acceptance.md`) for product evidence.
@@ -14,14 +14,13 @@ This snapshot grants no approval to merge, remove a checkout or change defaults.
 | PR | Observed state | Next action |
 | --- | --- | --- |
 | [268](https://github.com/mousomer/tet4d/pull/268) | Merged into master | Preserve baseline and check retirement eligibility |
-| [269](https://github.com/mousomer/tet4d/pull/269) | Clean against master, 34 successful checks | Review and integrate foundation |
-| [270](https://github.com/mousomer/tet4d/pull/270) | Clean against foundation, 14 successful checks | Confirm child diff and seeded parity after 269 |
-| [271](https://github.com/mousomer/tet4d/pull/271) | Run 49425461266 failed on an unassigned macOS runner; numeric and Faint commits now pushed | Confirm the fresh run, then integrate after 270 |
-| [272](https://github.com/mousomer/tet4d/pull/272) | Independent draft behind master, four successful checks | Refresh and review audio evidence separately |
+| [269](https://github.com/mousomer/tet4d/pull/269) | Merged into master | Check retirement eligibility |
+| [270](https://github.com/mousomer/tet4d/pull/270) | Merged into master | Check retirement eligibility |
+| [271](https://github.com/mousomer/tet4d/pull/271) | Merged into master | Owner acceptance of Faint and integrated product |
+| [272](https://github.com/mousomer/tet4d/pull/272) | Superseded by merged #288 | Device and Godot-upgrade recheck |
 
-1. Integrate 269 → 270 → 271. After each merge verify the child's base,
-   remaining diff and required checks, especially after squashing. Keep the
-   parent until its dependents are safe. Skipped checks provide no acceptance.
+1. The #269 → #270 → #271 sequence is merged. Preserve parent branches until
+   retirement eligibility is verified; skipped checks provide no acceptance.
 2. Investigate the [cancelled macOS Universal package](https://github.com/mousomer/tet4d/actions/runs/49425461266/job/152136785775),
    [cross-layer gate](https://github.com/mousomer/tet4d/actions/runs/49425461266/job/152152109363)
    and [required gate](https://github.com/mousomer/tet4d/actions/runs/49425461266/job/152152404182).
@@ -50,8 +49,8 @@ This snapshot grants no approval to merge, remove a checkout or change defaults.
    invalid-config fixture into registry-derived range and order cases (the old
    fixture passed with range validation deleted); 3339b912 makes preferred-view
    saves enforce the reader's byte budget.
-5. Apply the retirement checks (`docs/plans/cleanup_master_plan.md`). Review 272
-   independently. Complete device checks, review C and close remaining debt
+5. Apply the retirement checks (`docs/plans/cleanup_master_plan.md`). The audio
+   evidence is in #288. Complete device checks, review C and close remaining debt
    before deciding on a new baseline. Prioritizing integration over additional
    features is a recommendation, not an imposed development freeze.
 
@@ -74,7 +73,7 @@ Use the [original assessment](post_010_technical_debt.md) and
 | TD-A | Measurement merged. Retain the baseline and retirement evidence. |
 | TD-B | Independently calibrate B1 prompts and scoring key, run matched trials, then decide whether retrieval automation is justified. |
 | TD-C | Cover scanner blind spots and negative controls across loading and build paths. Check neutral presentation and native edges against C1. No blanket API extension. |
-| TD-D | Measure residual HUD duplication, review progression serialization and follow through on numeric ownership. |
+| TD-D | Measure residual HUD duplication, review progression serialization, follow through on numeric ownership and complete static piece-data migration after PR 0 extraction (#276, AT-0001), under `docs/plans/professional_godot_game_programme.md` (Configuration independence and static piece catalog debt). Classic 2D data, set metadata and Godot capability discovery remain. Preserve gameplay. |
 | TD-E | Preserve E1 named-ref recovery evidence for both AV9 revisions. Gather E2 performance, CI timing, audio and platform evidence. |
 | TD-F | Review policy consistency, shared numeric enforcement and fleet adoption. Keep memory improvements conditional on B1 results. |
 | TD-G | Verify integrated revisions, collect human and platform acceptance and record the baseline decision. |
