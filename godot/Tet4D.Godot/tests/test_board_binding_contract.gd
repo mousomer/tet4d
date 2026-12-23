@@ -10,7 +10,7 @@ const Contract = preload("res://scripts/input/live_input_contract.gd")
 const TraceReplayAppScript = preload("res://scripts/app/trace_replay_app.gd")
 const GOLDEN_PATH := "res://tests/fixtures/board_effective_bindings.json"
 # Legacy names that keep a registered binding but dispatch in no board context.
-const UNBOUND_ADAPTERS := ["replay_quit"]
+const UNBOUND_ADAPTERS := ["replay_quit", "replay_toggle_help"]
 const REPEAT_POLICIES := ["repeat", "hold", "edge"]
 
 
@@ -44,10 +44,6 @@ func _check_specs() -> Array:
 					failures.append("%s names unknown board context %s" % [action_name, context])
 			if contexts.is_empty() != (action_name in UNBOUND_ADAPTERS):
 				failures.append("%s board contexts %s disagree with the unbound adapter list" % [action_name, str(contexts)])
-	for action_name in Contract.BOARD_REPEAT_EXCEPTIONS:
-		for context in Contract.BOARD_REPEAT_EXCEPTIONS[action_name]:
-			if not Contract.is_board_action_available(action_name, context):
-				failures.append("repeat exception %s/%s names a context the action does not dispatch in" % [action_name, context])
 	if Contract.board_context("live_3d", false) != "P3" or Contract.board_context("live_2d", true) != "E2":
 		failures.append("board_context must name Play/Explore and the dimension")
 	return failures
@@ -61,8 +57,8 @@ func _check_conflicts() -> Array:
 	return failures
 
 
-# Pre-K1 keyboard semantics (26e7a03), independent of the contract tables and
-# generated fixture. Count legacy aliases as one operation per chord and state.
+# Reviewed keyboard semantics, independent of the contract tables and generated
+# fixture: the pre-K1 keys (26e7a03) with K3's and K4's reviewed changes. Count legacy aliases as one operation per chord and state.
 func _check_keyboard_defaults() -> Array:
 	var failures: Array = []
 	for context in ["P2", "E2", "P3", "E3", "P4", "E4"]:
@@ -88,20 +84,29 @@ func _expected_keys(context: String) -> Dictionary:
 		"move_x_neg": ["A", "Left"], "move_x_pos": ["D", "Right"],
 		"rotate_xy_neg": ["R"], "rotate_xy_pos": ["T"],
 		"view_reset": ["0"], "view_fit": ["9"], "fullscreen": ["F11", "Alt+Enter"],
-		"main_menu": ["Escape"], "next_dimension": ["Tab"],
+		"main_menu": ["Escape"], "next_dimension": ["Tab"], "help": ["F1"],
+		"hold": ["C"], "hard_drop": ["Space"],
 	}
 	if explore:
-		keys.merge({"replace": ["Space"], "retry": ["Backspace"], "move_y_neg": ["Z"], "move_y_pos": ["X"]})
+		keys.merge({"replace": ["Enter"], "retry": ["Backspace"], "move_y_neg": ["Z"], "move_y_pos": ["X"]})
 	else:
-		keys.merge({"start": ["Enter", "Space"], "hard_drop": ["Space"], "restart": ["Backspace"],
+		keys.merge({"start": ["Enter", "Space"], "soft_drop": ["Ctrl", "Shift"], "restart": ["Backspace"],
 			"pause": ["P"], "opacity_down": ["7"], "opacity_up": ["8"]})
-		if not flat:
-			keys.inspect = ["Backtick"]
-	if not explore or not flat:
-		keys.merge({"hold": ["C"], "soft_drop": ["Ctrl", "Shift"]})
+	# K4: inspection, look and zoom work alike on every board.
+	keys.merge({"inspect": ["Backtick"], "zoom_in": ["+", "="], "zoom_out": ["-"],
+		"look_yaw_left": ["O"], "look_yaw_right": ["L"], "look_pitch_up": ["I"], "look_pitch_down": ["K"]})
 	if flat:
-		keys["move_y_neg" if explore else "rotate_xy_pos"].append_array(["W", "Up"])
-		keys["move_y_pos" if explore else "rotate_xy_neg"].append_array(["S", "Down"])
+		keys.merge({"quarter_yaw_left": ["Alt+O"], "quarter_yaw_right": ["Alt+L"], "quarter_pitch_up": ["Alt+I"],
+			"quarter_pitch_down": ["Alt+K"], "view_front": ["Alt+0"], "view_back": ["Alt+9"]})
+	if flat or (explore and not four):
+		keys.merge({"pan_left": ["Alt+Left"], "pan_right": ["Alt+Right"], "pan_up": ["Alt+Up"], "pan_down": ["Alt+Down"]})
+	if explore:
+		keys.merge({"basis_xy_neg": ["Alt+1"], "basis_xy_pos": ["Alt+2"]})
+		if not flat:
+			keys.merge({"basis_xz_neg": ["1"], "basis_xz_pos": ["2"], "basis_yz_neg": ["Alt+3"], "basis_yz_pos": ["Alt+4"]})
+	if flat:
+		keys.rotate_xy_pos.append_array(["W", "Up"])
+		keys.rotate_xy_neg.append_array(["S", "Down"])
 	else:
 		keys.merge({"move_z_neg": ["W", "Up"], "move_z_pos": ["S", "Down"],
 			"rotate_xz_neg": ["F"], "rotate_xz_pos": ["G"], "rotate_yz_neg": ["V"], "rotate_yz_pos": ["B"]})
@@ -111,22 +116,14 @@ func _expected_keys(context: String) -> Dictionary:
 			"basis_xz_neg": ["1"], "basis_xz_pos": ["2"], "basis_xw_neg": ["3"], "basis_xw_pos": ["4"],
 			"basis_zw_neg": ["5"], "basis_zw_pos": ["6"]})
 		if explore:
-			keys.merge({"basis_xy_neg": ["Alt+1"], "basis_xy_pos": ["Alt+2"], "basis_yz_neg": ["Alt+3"],
-				"basis_yz_pos": ["Alt+4"], "basis_yw_neg": ["Alt+5"], "basis_yw_pos": ["Alt+6"],
+			keys.merge({"basis_yw_neg": ["Alt+5"], "basis_yw_pos": ["Alt+6"],
 				"slice_neg": ["["], "slice_pos": ["]"]})
-	else:
-		keys.help = ["H"]
-	if explore or not flat:
-		keys.merge({"zoom_in": ["+", "="], "zoom_out": ["-"]})
-		# Live 3D gained look and zoom in #277; pre-K1 only 4D and Explorer had them.
-		if not flat:
-			keys.merge({"look_yaw_left": ["O"], "look_yaw_right": ["L"], "look_pitch_up": ["I"], "look_pitch_down": ["K"]})
 	var expected := {}
 	for operation: String in keys:
 		var policy := "edge"
-		if operation.begins_with("move_") and (flat or not operation.begins_with("move_y_")):
+		if operation.get_slice("_", 0) in ["move", "pan", "look", "zoom"]:
 			policy = "repeat"
-		elif not explore and operation in ["inspect", "soft_drop"]:
+		elif operation in ["inspect", "soft_drop"]:
 			policy = "hold"
 		for chord in keys[operation]:
 			expected["%s/%s" % [chord, "waiting" if operation == "start" else ""]] = [operation, policy]
@@ -188,10 +185,10 @@ func _check_explore_availability() -> Array:
 					if not action_name.is_empty() and not Contract.is_board_action_available(action_name, context):
 						failures.append("Explore %dD VIEW shows %s outside its contract context" % [dimension, action_name])
 		var capabilities: Dictionary = profile.capabilities
-		if capabilities.camera_orbit != (dimension > 2) or capabilities.basis_turns != (dimension == 4) or capabilities.slice != (dimension == 4):
+		if not capabilities.camera_orbit or not capabilities.basis_turns or capabilities.slice != (dimension == 4):
 			failures.append("Explore %dD capabilities must follow the contract: %s" % [dimension, str(capabilities)])
 		for axis in profile.axes:
-			var expected_repeat: bool = Contract.repeat_policy(axis.negative_action, context) == "repeat"
+			var expected_repeat: bool = Contract.repeat_policy(axis.negative_action) == "repeat"
 			if axis.repeat != expected_repeat:
 				failures.append("Explore %dD axis %s repeat must follow the contract" % [dimension, axis.label])
 	return failures

@@ -202,5 +202,15 @@ rebinding remains outside this surface. No new cockpit controls are required.
 Game stores one user://preferred_view_Nd.json per dimension N (2, 3 or 4)
 using the shared replacement writer. Version 1 contains only version,
 dimension, yaw and pitch in radians. Reject mismatched versions or dimensions,
-non-numeric, non-finite or out-of-range angles. Pan, zoom, slice basis and
+non-numeric, non-finite or out-of-range angles. The 2D view turns freely, so
+2D saves version 2, whose pitch covers the whole revolution (−π to π); version
+1 files for 2D still load under their old limit. 3D and 4D stay at version 1.
+Pan, zoom, slice basis and
 game setup stay outside this record. Clear affects only the active slot.
+
+### Seen notices
+
+`user://seen_controls_notices.json` lists the one-time changed-key notices the
+player has closed. It is history, not a preference, so it stays outside the
+settings registry, design presets and their exports. A missing or damaged file
+shows the notices again.

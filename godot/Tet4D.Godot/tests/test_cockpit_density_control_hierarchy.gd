@@ -44,8 +44,10 @@ func _check_authoritative_piece_sets() -> Array:
 		for binding in cases[mode]["bindings"]:
 			if text.find(str(binding)) == -1:
 				failures.append("%s piece strip binding must match LiveInputContract: %s" % [mode, binding])
+		# Notes are Help prose, which may name a plane; only offered controls count.
+		var offered := str(groups.map(func(group): return group.items))
 		for forbidden in cases[mode]["forbidden"]:
-			if text.find(str(forbidden)) != -1:
+			if offered.find(str(forbidden)) != -1:
 				failures.append("%s piece strip must omit inapplicable control %s" % [mode, forbidden])
 	var strip_source := FileAccess.get_file_as_string("res://scripts/ui/live_piece_control_strip.gd")
 	for forbidden_inventory in ["live_2d_move", "live_3d_rotate", "live_4d_rotate", "KEY_A", "KEY_R", "Slice Down / Up", "begins_with(\"Left / Right\")", "begins_with(\"Forward / Back\")"]:

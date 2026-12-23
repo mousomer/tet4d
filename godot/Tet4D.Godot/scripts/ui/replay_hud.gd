@@ -15,6 +15,8 @@ const ShellStyleRolesScript = preload("res://scripts/ui/style/shell_style_roles.
 const LiveOnboardingModelScript = preload("res://scripts/ui/onboarding/live_onboarding_model.gd")
 const LiveOnboardingPanelScript = preload("res://scripts/ui/onboarding/live_onboarding_panel.gd")
 const LiveGameOverBannerScript = preload("res://scripts/ui/live_game_over_banner.gd")
+const ControlsNoticeScript = preload("res://scripts/ui/controls_notice.gd")
+const SeenNoticesStoreScript = preload("res://scripts/persistence/seen_notices_store.gd")
 const NextPiecePanelScript = preload("res://scripts/ui/pieces/next_piece_panel.gd")
 const HoldPiecePanelScript = preload("res://scripts/ui/pieces/hold_piece_panel.gd")
 const LivePieceControlStripScript = preload("res://scripts/ui/live_piece_control_strip.gd")
@@ -148,6 +150,7 @@ var _diagnostics_screen_panel: DiagnosticsPanel
 var _event_screen_panel: EventListPanel
 var _settings_panel: SettingsPanel
 var _settings_screen_panel: SettingsPanel
+# Settings or Help opened over a running game, which waits underneath.
 var _settings_from_play := false
 var _play_button: Button
 var _reset_button: Button
@@ -220,6 +223,12 @@ var _left_panel: PanelContainer
 var _game_area: PanelContainer
 var _game_viewport_container: TextureRect
 var _game_over_banner: PanelContainer
+var _controls_notice: ControlsNoticeScript
+var _flat_view_status: Label
+var _seen_notices = SeenNoticesStoreScript.new()
+# Automated headless runs opt in, so their Esc presses reach the board.
+var controls_notices_enabled := DisplayServer.get_name() != "headless"
+var _help_viewer_button: Button
 var _game_viewport: SubViewport
 var _right_scroll: ScrollContainer
 var _right_column: VBoxContainer
@@ -1010,8 +1019,30 @@ func live_interaction_owns_input() -> bool:
 	return _live_interaction_owns_input
 
 
-func overlay_contains_global_point(_point: Vector2) -> bool:
-	return false
+func overlay_contains_global_point(point: Vector2) -> bool:
+	return _controls_notice != null and _controls_notice.is_visible_in_tree() and _controls_notice.get_global_rect().has_point(point)
+
+
+# Shows a changed-key notice once. A notice the player never closed returns.
+func offer_controls_notice(id: String) -> void:
+	if not controls_notices_enabled or id in _seen_notices.seen():
+		return
+	_controls_notice.show_notice(id)
+
+
+func hide_controls_notice() -> void:
+	if _controls_notice != null:
+		_controls_notice.hide_notice()
+
+
+# How a turned 2D board is seen, in the board's corner; empty hides it.
+func set_flat_view_status(text: String) -> void:
+	_flat_view_status.text = text
+	_flat_view_status.visible = not text.is_empty()
+
+
+func dismiss_controls_notice() -> bool:
+	return _controls_notice != null and _controls_notice.is_visible_in_tree() and _controls_notice.dismiss()
 
 
 func configure_product_ui() -> void:
@@ -1125,9 +1156,9 @@ func show_screen(screen_name: String) -> void:
 		_screen_last_focus[_current_screen] = focus_owner
 	var was_visiting := visiting_game_settings()
 	_current_screen = screen_name if _screens.has(screen_name) else SCREEN_MAIN_MENU
-	if _current_screen != SCREEN_SETTINGS:
+	if _current_screen not in [SCREEN_SETTINGS, SCREEN_CONTROLS]:
 		_settings_from_play = false
-	elif _settings_screen_panel is GameSettingsScript:
+	elif _current_screen == SCREEN_SETTINGS and _settings_screen_panel is GameSettingsScript:
 		_settings_screen_panel.set_play_context(_settings_from_play)
 		_settings_screen_panel.refresh_all_controls()
 		if _settings_screen_panel.section == "Controls":
@@ -1136,6 +1167,7 @@ func show_screen(screen_name: String) -> void:
 		settings_visit_changed.emit()
 	if _current_screen == SCREEN_CONTROLS:
 		_apply_controls_help_scope(_controls_help_scope_next)
+		_help_viewer_button.text = "Back to Game" if _settings_from_play else "Viewer"
 	_controls_help_scope_next = ""
 	_apply_safe_area_insets()
 	for key in _screens.keys():
@@ -2723,6 +2755,17 @@ func _build_layout() -> void:
 	_game_viewport_container.attach(_game_viewport)
 	_game_over_banner = LiveGameOverBannerScript.new()
 	_game_viewport_container.add_child(_game_over_banner)
+	_flat_view_status = Label.new()
+	_flat_view_status.name = "FlatViewStatus"
+	_flat_view_status.visible = false
+	_flat_view_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flat_view_status.add_theme_font_size_override("font_size", ShellDesignTokensScript.FONT_CHROME_BODY)
+	_flat_view_status.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, ShellDesignTokensScript.SPACE_2)
+	_flat_view_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_game_viewport_container.add_child(_flat_view_status)
+	_controls_notice = ControlsNoticeScript.new()
+	_controls_notice.dismissed.connect(_seen_notices.remember)
+	_game_viewport_container.add_child(_controls_notice)
 	_game_viewport.size_changed.connect(_publish_game_viewport_geometry, CONNECT_DEFERRED)
 	_game_viewport_container.visibility_changed.connect(_publish_game_viewport_geometry, CONNECT_DEFERRED)
 
@@ -3265,13 +3308,24 @@ func _open_cockpit_screen(screen: String) -> void:
 		_settings_from_play = true
 		show_screen(SCREEN_SETTINGS)
 		return
-	# Read the game before main_menu_requested lets the app leave it.
-	var game_mode := _active_live_mode if _current_screen == SCREEN_VIEWER and not _explorer_cockpit.active else ""
-	if _current_screen == SCREEN_VIEWER and _explorer_cockpit.active:
-		game_mode = _active_live_mode.replace("live_", "explore_")
+	# Help covers the game it explains and returns to it.
+	if screen == SCREEN_CONTROLS and _current_screen == SCREEN_VIEWER and not _active_live_mode.is_empty():
+		_settings_from_play = true
+		_controls_help_scope_next = _active_live_mode.replace("live_", "explore_") if _explorer_cockpit.active else _active_live_mode
+		show_screen(SCREEN_CONTROLS)
+		return
 	main_menu_requested.emit()
-	if screen == SCREEN_CONTROLS:
-		_controls_help_scope_next = game_mode
+	show_screen(screen)
+
+
+func open_help() -> void:
+	_open_cockpit_screen(SCREEN_CONTROLS)
+
+
+# Leaving Help for another screen leaves the game underneath it too.
+func _open_from_nav(screen: String) -> void:
+	if visiting_game_settings():
+		main_menu_requested.emit()
 	show_screen(screen)
 
 
@@ -3563,13 +3617,16 @@ func set_preferred_context(dimension: int, angles: PackedFloat64Array) -> void:
 
 
 func visiting_game_settings() -> bool:
-	return _settings_from_play and _current_screen == SCREEN_SETTINGS
+	return _settings_from_play and _current_screen in [SCREEN_SETTINGS, SCREEN_CONTROLS]
 
 
 func close_game_settings() -> bool:
+	if visiting_game_settings():
+		show_screen(SCREEN_VIEWER)
+		return true
 	if _current_screen != SCREEN_SETTINGS or not _settings_screen_panel is GameSettingsScript:
 		return false
-	show_screen(SCREEN_VIEWER if _settings_from_play else SCREEN_MAIN_MENU)
+	show_screen(SCREEN_MAIN_MENU)
 	return true
 
 
@@ -3616,6 +3673,7 @@ func _build_controls_screen(screen: Control) -> void:
 	screen.add_child(layout)
 	var nav := _screen_nav(CONTROLS_HELP_TITLE)
 	_controls_title = nav.get_child(0) as Label
+	_help_viewer_button = nav.get_child(2) as Button
 	layout.add_child(nav)
 	_controls_scroll = ScrollContainer.new()
 	_controls_scroll.name = "ControlsHelpScroll"
@@ -3754,31 +3812,32 @@ func _screen_nav(title_text: String) -> HFlowContainer:
 	var menu_button := Button.new()
 	menu_button.text = "Back to Main Menu"
 	menu_button.pressed.connect(func() -> void:
-		show_screen(SCREEN_MAIN_MENU)
+		_open_from_nav(SCREEN_MAIN_MENU)
 	)
 	nav.add_child(menu_button)
 	var viewer_button := Button.new()
 	viewer_button.text = "Viewer"
 	viewer_button.pressed.connect(func() -> void:
-		viewer_requested.emit()
+		if not (_current_screen == SCREEN_CONTROLS and close_game_settings()):
+			viewer_requested.emit()
 	)
 	nav.add_child(viewer_button)
 	var diagnostics_button := Button.new()
 	diagnostics_button.text = "Diagnostics"
 	diagnostics_button.pressed.connect(func() -> void:
-		show_screen(SCREEN_DIAGNOSTICS)
+		_open_from_nav(SCREEN_DIAGNOSTICS)
 	)
 	nav.add_child(diagnostics_button)
 	var about_button := Button.new()
 	about_button.text = "About"
 	about_button.pressed.connect(func() -> void:
-		show_screen(SCREEN_ABOUT)
+		_open_from_nav(SCREEN_ABOUT)
 	)
 	nav.add_child(about_button)
 	var settings_button := Button.new()
 	settings_button.text = "Settings"
 	settings_button.pressed.connect(func() -> void:
-		show_screen(SCREEN_SETTINGS)
+		_open_from_nav(SCREEN_SETTINGS)
 	)
 	nav.add_child(settings_button)
 	nav.add_child(_make_quit_button("Quit Application"))

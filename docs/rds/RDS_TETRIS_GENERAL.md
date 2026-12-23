@@ -952,7 +952,7 @@ Vertical movement uses Z/X, with PageUp/PageDown aliases. Movement updates
 readouts in place and preserves side-panel controls, selected tab and scroll;
 it must not rerun ordinary Live HUD initialization or restyle the panel.
 Camera/basis turns and W-key order changes update helper metadata and labels
-in place. A piece selector and Replace piece (Space; P alias) use the configured native
+in place. A piece selector and Replace piece (Enter) use the configured native
 catalogue without advancing gameplay/RNG. Replacement becomes the Retry
 baseline while preserving view, target and pane state; invalid choices reject
 atomically.

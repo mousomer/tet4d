@@ -402,7 +402,7 @@ func run() -> Array:
 			failures.append("Live 4D manual zoom should survive a live snapshot refresh")
 		var focused_zoom_size := live_4d_camera.size if live_4d_camera != null else 0.0
 		var plus_event := InputEventKey.new()
-		plus_event.keycode = KEY_PLUS
+		plus_event.keycode = KEY_KP_ADD
 		plus_event.unicode = 43
 		plus_event.pressed = true
 		app._input(plus_event)

@@ -37,6 +37,7 @@ const RIGHT_INSPECTOR_WIDTH := 260
 const RIGHT_PANEL_WIDTH := RIGHT_INSPECTOR_WIDTH
 const RIGHT_PANEL_MIN_WIDTH := RIGHT_INSPECTOR_WIDTH
 const GAME_AREA_MIN_WIDTH := 120
+const CONTROLS_NOTICE_WIDTH := 640
 const BODY_MIN_HEIGHT := 400
 const LIVE_BODY_MIN_HEIGHT := 240
 # Live 4D draws a wide, short slice row that rarely uses the shared floor's

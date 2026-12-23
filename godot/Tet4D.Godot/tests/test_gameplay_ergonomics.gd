@@ -126,7 +126,7 @@ func _check_bindings(failures: Array, app, hud, mode: String) -> void:
 		if not strip.get("roles", []).has(role):
 			failures.append("%s must retain %s controls during play" % [mode, role])
 	var reference := str(Contract.control_hint_groups(mode))
-	if mode == "live_2d" and (reference.contains("Slice") or reference.contains("Rotate XW") or reference.contains("Pitch")):
+	if mode == "live_2d" and (reference.contains("Slice") or reference.contains("Rotate XW") or reference.contains("Rotate XZ")):
 		failures.append("2D reference must exclude 3D/4D actions")
 	if mode == "live_4d" and not reference.contains("Slice"):
 		failures.append("4D reference must include slice movement")

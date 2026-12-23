@@ -241,7 +241,6 @@ func _legacy_id_projection(value: Variant, dimension: int) -> Variant:
 	var owner := "live_%dd_" % (3 if dimension == 2 else dimension)
 	var aliases := {
 		"explorer_move_y_neg": "explorer_move_up", "explorer_move_y_pos": "explorer_move_down",
-		"explorer_2d_move_y_neg": "live_3d_move_z_neg", "explorer_2d_move_y_pos": "live_3d_move_z_pos",
 		"explorer_retry": owner + "reset", "explorer_reset_view": "reset", "explorer_fit_view": "replay_fit_view",
 		"explorer_view_xz_neg": "view_zx_neg", "explorer_view_xz_pos": "view_zx_pos",
 		"explorer_view_xw_neg": "view_xw_neg", "explorer_view_xw_pos": "view_xw_pos",

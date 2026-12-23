@@ -60,7 +60,7 @@ and 4D, Bounded is the only selectable topology and the panel explains why
 the other choices are disabled. Switch dimensions while on Space and verify
 the tab and controls stay in place and 2D options become available again.
 
-In 2D, use Z/X, W/S or Up/Down for Y, A/D or Left/Right for X, R/T for
+In 2D, use Z/X for Y, A/D or Left/Right for X, R/S/Down and T/W/Up for
 XY rotation and Backspace for Retry. PageUp/PageDown are retired. Try bounded,
 X/Y cylinders, torus, Möbius, Klein, Projective and Sphere from Space. Verify
 seam crossing, wrapped-axis inverse, unwrapped walls, exact Retry and atomic
@@ -80,8 +80,8 @@ Z moves up and X moves down on compact keyboards in every dimension. Repeated mo
 scroll position, updating only changed readouts.
 The same invariants apply to camera/basis changes, Reset/Fit View and piece
 replacement. Use the piece selector for direct native-catalog choice or
-Replace piece (Space; P alias) for the next catalogue entry; Retry restores that choice.
-Test Space after clicking a control, and switch 3D/4D from the Piece or View tab;
+Replace piece (Enter) for the next catalogue entry; Retry restores that choice.
+Space and C only say that the command is unavailable. Test Enter and Space after clicking a control, and switch 3D/4D from the Piece or View tab;
 the Explorer tab/control instances must survive dimension changes.
 Verify every VIEW keycap against its shortcut, including Option+1/2 (XY),
 Option+3/4 (YZ), Option+5/6 (YW), plain 1–6 (XZ/XW/ZW), O/L, I/K, zoom,

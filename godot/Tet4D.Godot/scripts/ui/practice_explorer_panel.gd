@@ -15,6 +15,7 @@ var _piece_names: Array = []
 var view_controls_host: VBoxContainer
 var _title: Label
 var _topology_note: Label
+var _rotation_title: Label
 var _undo: Button
 var _dimensional_controls: Array[Control] = []
 var _board_rows: Dictionary = {}
@@ -74,7 +75,8 @@ func configure(dimension: int) -> void:
 	for axis in Contract.explorer_profile(4).axes:
 		_button(moves, "−" + str(axis.label).to_upper(), axis.negative_command)
 		_button(moves, "+" + str(axis.label).to_upper(), axis.positive_command)
-	object_page.add_child(_label("Rotate object · view-relative"))
+	_rotation_title = _label("")
+	object_page.add_child(_rotation_title)
 	var rotations := GridContainer.new()
 	rotations.columns = 2
 	object_page.add_child(rotations)
@@ -134,6 +136,7 @@ func configure(dimension: int) -> void:
 
 func _update_dimension_controls(profile: Dictionary) -> void:
 	_title.text = "Explorer · %dD" % _dimension
+	_rotation_title.text = "Rotate object · " + ("view-relative" if Contract.rotation_follows_view(_dimension) else "fixed to the board")
 	for page in _tabs.get_children():
 		page.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _dimension == 2 or page.name == "View" else ScrollContainer.SCROLL_MODE_AUTO
 	for index in _topologies.item_count:

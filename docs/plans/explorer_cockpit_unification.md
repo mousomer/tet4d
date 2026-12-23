@@ -76,6 +76,10 @@ the panel, the helper deck and the keyboard dispatcher all consume.
 
 ### Keys
 
+These are the keys before Phase 5. `RDS_KEYBINDINGS.md` §4.5 owns today's keys;
+unified controls K3 (23 December 2026) later made 2D W/S and ↑/↓ rotate and
+moved Replace piece to Enter.
+
 | Command | 2D | 3D | 4D |
 | --- | --- | --- | --- |
 | Move X −/+ | A/D, ←/→ (`live_3d_move_x_*`) | A/D, ←/→ (camera-relative) | A/D, ←/→ (camera-relative) |
@@ -408,6 +412,7 @@ and phase-specific test migrations. It supersedes the former Q2 alias text.
   X = down (Y+) in 2D, 3D and 4D. PageUp/PageDown are retired in every
   Explorer dimension. 2D additionally keeps W/S and ↑/↓, because 2D's Y is the screen
   vertical. In 2D Explorer, Z/X stop being swallowed as Live 2D rotations.
+  Superseded for 2D W/S and ↑/↓ by unified controls K3: they rotate, as in Play.
 - **Q3 Fit key — `9` in every dimension, double-click kept.** `9` sits next
   to Reset on `0` and is unbound today. 2D Explorer's F→Fit is retired so F
   means nothing in 2D and rotate XZ− in 3D/4D.
@@ -455,7 +460,7 @@ enough on its own; check for script errors in the log.
 ## Phase 2 owner review (pending)
 
 Use the existing local game launch, enter Explorer and repeat in 2D/3D/4D:
-move, hold/release opposite movement keys, rotate, Retry, replace with Space/P,
+move, hold/release opposite movement keys, rotate, Retry, replace with Enter,
 change view and return from Main Menu. Focus another app while holding a move;
 return and confirm the object waits for a fresh press. Check that Space does
 not also activate a focused GUI button. Runtime rebinding remains a test seam;

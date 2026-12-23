@@ -4,13 +4,13 @@
 
 K1 merged in #283. The combined #277/#278/#279 change uses its context
 rules for the clickable VIEW panel, keyboard routes and Help. The agreement
-test exercises the 58 context-specific commands by key and click, including
+test exercises the context-specific commands by key and click, including
 history counts. Look changes the 3D camera or 4D slice orientation.
 
-## Controls K2 presentation · 22 December 2026
+## Controls K3 and K4 · 23 December 2026
 
-Explore VIEW and guide texts only; no binding or Play layout changes. Next is
-K3 (keyboard), then K4 (2D camera).
+K3: one-handed 2D rotation in Explore, Enter replaces, F1 Help, Alt chords.
+K4: free 2D camera and Explore 2D/3D view turns (RDS_KEYBINDINGS §4.5). Next: K5.
 
 ## PR #283 binding checks · 22 December 2026
 

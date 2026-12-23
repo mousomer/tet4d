@@ -3082,7 +3082,7 @@ Parameters:
 - `schema_version`: `1` (`int`)
 
 ### `godot/Tet4D.Godot/config/camera_tuning.json`
-Top-level keys: `description`, `distance`, `fit`, `live_4d_steps`, `orbit`, `orientation_gizmo`, `orthographic`, `persistence`, `schema_version`, `views`, `zoom`
+Top-level keys: `description`, `distance`, `fit`, `hold`, `live_4d_steps`, `orbit`, `orientation_gizmo`, `orientation_status`, `orthographic`, `pan`, `persistence`, `schema_version`, `views`, `zoom`
 Parameters:
 - `description`: `"Camera tuning for the Godot game and Designer: view angles, orbit, z...` (`string`)
 - `distance.initial`: `22.0` (`float`)
@@ -3100,6 +3100,11 @@ Parameters:
 - `fit.live_4d_margin`: `1.05` (`float`)
 - `fit.min_aspect`: `0.1` (`float`)
 - `fit.min_height`: `4.0` (`float`)
+- `hold.delay_s`: `0.25` (`float`)
+- `hold.pan_viewport_per_s`: `0.6` (`float`)
+- `hold.pitch_deg_per_s`: `60` (`int`)
+- `hold.yaw_deg_per_s`: `75` (`int`)
+- `hold.zoom_steps_per_s`: `8` (`int`)
 - `live_4d_steps.matrix_scroll`: `4.0` (`float`)
 - `live_4d_steps.pitch_deg`: `4` (`int`)
 - `live_4d_steps.roll_deg`: `5` (`int`)
@@ -3121,9 +3126,13 @@ Parameters:
 - `orientation_gizmo.shaft_length`: `0.58` (`float`)
 - `orientation_gizmo.shaft_offset`: `0.35` (`float`)
 - `orientation_gizmo.shaft_radius`: `0.035` (`float`)
+- `orientation_status.depth_threshold`: `0.05` (`float`)
+- `orientation_status.flat_deg`: `0.5` (`float`)
+- `orientation_status.vertical_threshold`: `0.1` (`float`)
 - `orthographic.initial_size`: `16.0` (`float`)
 - `orthographic.max_size`: `96.0` (`float`)
 - `orthographic.min_size`: `2.0` (`float`)
+- `pan.key_step_viewport`: `0.05` (`float`)
 - `persistence.preferred_view_max_bytes`: `1024` (`int`)
 - `schema_version`: `1` (`int`)
 - `views.iso.pitch_deg`: `26` (`int`)
