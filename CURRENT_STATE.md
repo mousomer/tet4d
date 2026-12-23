@@ -11,7 +11,6 @@ history counts. Look changes the 3D camera or 4D slice orientation.
 
 Explore VIEW and guide texts only; no binding or Play layout changes. Next is
 K3 (keyboard), then K4 (2D camera).
-Explore 3D/4D Piece and Space pages now fill the helper column before scrolling.
 
 ## PR #283 binding checks · 22 December 2026
 

@@ -223,24 +223,24 @@ def hole_count(
     dims: tuple[int, ...],
     gravity_axis: int,
 ) -> int:
+    # From the top occupied cell to the floor, every site is either occupied
+    # or a hole. Empty lateral columns contribute zero. Avoid scanning every
+    # possible column (particularly costly for sparse 4D candidate boards).
     lateral_axes = tuple(axis for axis in range(len(dims)) if axis != gravity_axis)
-    top_map = top_by_column(cells, lateral_axes, gravity_axis)
-
-    holes = 0
-    for column in iter_lateral_columns(dims, lateral_axes):
-        top = top_map.get(column)
-        if top is None:
+    gravity_size = dims[gravity_axis]
+    tops: dict[tuple[int, ...], int] = {}
+    occupied = 0
+    for coord in cells:
+        column = column_key(coord, lateral_axes)
+        level = coord[gravity_axis]
+        if level >= gravity_size or any(
+            value < 0 or value >= dims[axis]
+            for value, axis in zip(column, lateral_axes)
+        ):
             continue
-        seen_block = False
-        for g_val in range(top, dims[gravity_axis]):
-            coord = coord_from_column(
-                column, lateral_axes, gravity_axis, g_val, len(dims)
-            )
-            if coord in cells:
-                seen_block = True
-            elif seen_block:
-                holes += 1
-    return holes
+        tops[column] = min(tops.get(column, level), level)
+        occupied += 1
+    return sum(gravity_size - top for top in tops.values()) - occupied
 
 
 def greedy_key_4d(

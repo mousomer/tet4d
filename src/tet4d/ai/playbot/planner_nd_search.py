@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 
 from tet4d.ai.playbot.lookahead_common import choose_best_with_followup
 from tet4d.ai.playbot.planner_nd_core import (
@@ -37,11 +38,14 @@ from tet4d.engine.gameplay.pieces_nd import ActivePieceND, PieceShapeND
 canonical_blocks = canonicalize_blocks_nd
 
 
+@lru_cache(maxsize=512)
 def enumerate_orientations(
     start_blocks: tuple[tuple[int, ...], ...],
     ndim: int,
     gravity_axis: int,
 ) -> tuple[tuple[tuple[int, ...], ...], ...]:
+    # Complete pose, dimension and gravity axis are immutable cache keys; order
+    # and reachability remain identical to cold enumeration.
     planes = rotation_planes_nd(ndim, gravity_axis)
     max_depth = 8 if ndim == 3 else 7
     max_states = 240
