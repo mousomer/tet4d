@@ -61,6 +61,16 @@ base/target, task or accepted scope, why an existing branch cannot serve that
 purpose, and the completion/removal condition. Reuse an existing branch when
 its purpose already fits; different names or wording alone do not justify
 duplicate work. Explain any necessary isolation of otherwise overlapping work.
+Prefer one multi-stage working branch and one PR for a coherent delivery or
+explicitly authorized consolidation. Keep reviewable stage commits, stage scope,
+acceptance evidence and explicit deferrals; a stage boundary alone does not
+justify another branch or PR. Separate branches require a concrete isolation,
+independent release/rollback, or concurrent ownership need. Review existing and
+superseded branches before creation rather than accumulating overlapping PRs.
+Prefer squash merges into master after the complete delivery passes its gates;
+retain stage history and evidence in the PR and original refs until accepted.
+Use merge commits or rebase only for a documented need to retain ancestry or
+independent commit identity. Do not rewrite published work or bypass checks.
 
 Store the local note in `branch.<name>.description` with `git config`. Keep a
 durable copy in the README's branch table for permanent branches, or the PR
@@ -199,9 +209,10 @@ PR/stage/run references and historical evidence remain valid.
 2. State a concise plan and acceptance criteria. Compare restructuring or
    behaviour changes with the owning RDS, architecture record, ADR, or
    equivalent design source.
-3. Keep one semantic objective per PR. Record allowed and forbidden scope and
-   explicit deferrals. Cross-layer work includes a provider/consumer scope
-   matrix.
+3. Keep one coherent delivery objective per PR; related stages and explicitly
+   authorized consolidation may share it. Each stage retains its semantic
+   objective, allowed/forbidden scope, verification and explicit deferrals.
+   Cross-layer work includes a provider/consumer scope matrix.
    Track the LOC delta and prefer net reduction for non-feature refactors.
 4. A behaviour change requires appropriate regression or behavioural evidence in every execution mode.
    If an owning RDS, design authority, or contract normatively documents the behaviour and that documented behaviour changes, update that authority.
