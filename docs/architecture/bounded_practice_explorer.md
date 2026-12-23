@@ -7,8 +7,9 @@ complete its separate native transport transfer. Bounded 2D uses the same
 inherited geometry authority as the existing bounded practice adapter.
 Keyboard movement defaults to the shared camera-relative control frame in
 2D/3D/4D; absolute board-axis movement is opt-in. In 2D, A/D or Left/Right move
-view-relative X (canonical X in explicit absolute mode); W/S, Up/Down or the
-shared Z/X pair move Y, R/T rotate XY and Backspace retries. PageUp/PageDown
+view-relative X (canonical X in explicit absolute mode); the shared Z/X pair
+moves Y. T, W or Up turn XY clockwise and R, S or Down counter-clockwise, fixed
+to the board as in Play 2D, so turns look reversed from behind. Backspace retries. PageUp/PageDown
 are retired from Explorer in every dimension; 9 fits the view. Ordinary piece actions update only practice readouts and
 render inputs, without camera-status/control-help initialization.
 
@@ -142,7 +143,7 @@ bounded, font-relative scrolling readout. Successful actions do not add diagnost
 Changing text must not change the cockpit's intrinsic height. Window size,
 font/UI scale, density and dimension changes may recalculate layout.
 
-Replace piece (Space; P alias) cycles through the configured native production catalogue;
+Replace piece (Enter) cycles through the configured native production catalogue;
 the piece selector also permits direct choice. Native catalogue entries supply
 names, cells and colours. Native normalization/translation and bounded pose
 queries prepare and validate replacement atomically. An unavailable or

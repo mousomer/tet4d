@@ -274,7 +274,7 @@ documentation/priority decision, not approval to deploy a study or backend.
   duplicate. The lower object helper remains; Piece controls are secondary.
   Rejected-action feedback uses a bounded scrolling slot so action text cannot restart HUD
   fitting; frame-by-frame geometry/scale regressions cover both dimensions.
-  Native-catalog piece selection and Replace piece (Space; P alias) preserve view and game
+  Native-catalog piece selection and Replace piece (Enter) preserve view and game
   queue; Retry restores the selected replacement.
 - [x] Compact Settings and presentation Designer preference menus: use the
   scoped compact typography/padding, smaller Designer list and popup fonts,

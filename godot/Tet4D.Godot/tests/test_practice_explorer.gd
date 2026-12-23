@@ -401,11 +401,15 @@ func _check_view_and_replacement(tree: SceneTree, app, hud, dimension: int) -> v
 	replace_key.keycode = KEY_SPACE
 	replace_key.pressed = true
 	app._input(replace_key)
-	_check(model.selected_piece == posmod(choice + 1, model.piece_names().size()), "%dD Space replaces the piece through the actual input interception path" % dimension)
+	_check(model.selected_piece == choice and model.cells == replacement and "unavailable" in model.feedback, "%dD Space never discards the object and says why" % dimension)
+	replace_key.keycode = KEY_ENTER
+	replace_key.pressed = true
+	app._input(replace_key)
+	_check(model.selected_piece == posmod(choice + 1, model.piece_names().size()), "%dD Enter replaces the piece through the actual input interception path" % dimension)
 	_check(not app._live_mode_paused(), "%dD replacement shortcut leaves practice controls active" % dimension)
 	replace_key.echo = true
 	app._input(replace_key)
-	_check(model.selected_piece == posmod(choice + 1, model.piece_names().size()), "%dD held Space does not replace repeatedly" % dimension)
+	_check(model.selected_piece == posmod(choice + 1, model.piece_names().size()), "%dD held Enter does not replace repeatedly" % dimension)
 	replace_key.echo = false
 	replace_key.keycode = KEY_P
 	app._unhandled_input(replace_key)
@@ -701,15 +705,15 @@ func _check_2d_access(tree: SceneTree, app, hud) -> void:
 	for pair in [[KEY_W, KEY_S], [KEY_UP, KEY_DOWN]]:
 		key.keycode = pair[0]
 		app._unhandled_input(key)
-		_check(model.cells != initial, "2D 3D-subset binding moves vertically")
+		_check(model.cells != initial, "2D one-handed key rotates")
 		key.keycode = pair[1]
 		app._unhandled_input(key)
-		_check(model.cells == initial, "2D inverse vertical binding restores object")
+		_check(model.cells == initial, "2D inverse one-handed key restores object")
 	for unused in [KEY_PAGEUP, KEY_PAGEDOWN, KEY_F]:
 		key.keycode = unused
 		app._unhandled_input(key)
 		_check(model.cells == initial, "2D excludes retired aliases: " + OS.get_keycode_string(unused))
-	# Z/X move Y in every Explorer dimension, including 2D (not Live 2D rotation).
+	# Z/X move Y in every Explorer dimension.
 	key.keycode = KEY_Z
 	app._unhandled_input(key)
 	_check(model.cells != initial, "2D Z moves the piece up")
@@ -722,24 +726,29 @@ func _check_2d_access(tree: SceneTree, app, hud) -> void:
 	key.keycode = KEY_R
 	app._unhandled_input(key)
 	_check(model.cells == oracle.cells, "2D R reuses 3D XY rotation")
+	for alias in [KEY_S, KEY_DOWN]:
+		app._practice_action("retry")
+		key.keycode = alias
+		app._unhandled_input(key)
+		_check(model.cells == oracle.cells, "2D %s is the same turn as R" % OS.get_keycode_string(alias))
 	key.keycode = KEY_BACKSPACE
 	app._unhandled_input(key)
 	_check(model.cells == initial, "2D Backspace reuses 3D Retry")
 	app._practice_action("retry")
-	Input.action_press("explorer_2d_move_y_neg")
-	key.keycode = KEY_W
+	Input.action_press("explorer_move_y_neg")
+	key.keycode = KEY_Z
 	app._unhandled_input(key)
 	app._process_explorer_input_repeat(0.0)
 	app._process_explorer_input_repeat(1.0)
-	_check(model.cells != initial, "2D held W repeats Y movement through its Explorer action")
-	Input.action_press("explorer_2d_move_y_pos")
-	key.keycode = KEY_S
+	_check(model.cells != initial, "2D held Z repeats Y movement through its Explorer action")
+	Input.action_press("explorer_move_y_pos")
+	key.keycode = KEY_X
 	app._unhandled_input(key)
 	var held_pose: Array = model.cells.duplicate(true)
 	app._process_explorer_input_repeat(1.0)
 	_check(model.cells == held_pose, "2D opposite held directions cancel")
-	Input.action_release("explorer_2d_move_y_neg")
-	Input.action_release("explorer_2d_move_y_pos")
+	Input.action_release("explorer_move_y_neg")
+	Input.action_release("explorer_move_y_pos")
 	app._practice_action("retry")
 	for turn in 4:
 		_check(model.command("rotate_xy_pos"), "2D XY quarter-turn accepted")
@@ -942,13 +951,14 @@ func _check_board_resize_and_sphere(tree: SceneTree, app, hud) -> void:
 	_check(panel._board_rows.x[0].text == "X" and panel._board_rows.y[0].visible, "leaving square surfaces restores independent extents")
 	app._practice.resize_board(shape)
 	app._refresh_practice_snapshot()
-	# The 2D helper reuses the spatial legend without duplicate Up/Down.
+	# The 2D helper reuses the spatial legend; its Up/Down pair is Z/X as in 3D.
 	var strip = hud._piece_control_strip
 	var legend: Dictionary = strip.deterministic_snapshot()
 	var compass: Dictionary = legend.get("compass_keys", {})
-	_check(compass.get("move_x_neg", "") == "A" and compass.get("move_y_neg", "") == "W", "2D helper draws the shared movement compass")
-	_check(legend.get("spatial", false) and legend.get("plane_glyphs", []).size() == 1, "2D helper draws the shared rotation glyph")
-	_check(legend.rows.filter(func(row): return row.semantic.get("cockpit_direction", "") == "vertical").is_empty(), "2D compass has no duplicate Up/Down row")
+	_check(compass.get("move_x_neg", "") == "A" and not compass.has("move_y_neg"), "2D compass holds only the sideways pair")
+	_check(legend.get("spatial", false) and legend.get("plane_glyphs", []) == [["x", "y"], ["x", "y"]], "2D helper draws the shared rotation glyph")
+	_check(legend.rows.filter(func(row): return row.semantic.get("cockpit_direction", "") == "vertical").map(func(row): return row.binding) == ["Z/X"], "2D helper lists Z/X as Up/Down once")
+	_check(legend.rows.filter(func(row): return row.role == "rotate").map(func(row): return row.binding) == ["R/S/Down", "T/W/Up"], "2D helper shows every one-handed rotation key")
 	_check(panel._pieces.get_theme_font_size("font_size") == preload("res://scripts/ui/style/shell_design_tokens.gd").FONT_CHROME_BODY, "Explorer menu reuses compact shell typography")
 	app._publish_legend_screen_directions()
 	var directions_before: Dictionary = strip.deterministic_snapshot().screen_directions
@@ -957,9 +967,9 @@ func _check_board_resize_and_sphere(tree: SceneTree, app, hud) -> void:
 	app._publish_legend_screen_directions()
 	var directions_after: Dictionary = strip.deterministic_snapshot().screen_directions
 	_check(directions_before.move_x_pos.dot(directions_after.move_x_pos) > 0.99, "2D camera-relative MOVE arrow retains its screen direction after a half-turn")
-	_check(directions_after.x.dot(app._board_axis_screen_direction(model.board_shape(), [2, 2], 0, -1)) > 0.99, "2D ROTATE helper preserves the reversed camera-relative X sign")
+	_check(directions_after.x.dot(app._board_axis_screen_direction(model.board_shape(), [2, 2], 0, 1)) > 0.99, "2D ROTATE helper keeps the board's X sign from behind")
 	_check(directions_after.move_x_pos.dot(app._board_axis_screen_direction(model.board_shape(), [2, 2], 0, -1)) > 0.99, "2D MOVE projects the same camera-relative command as input")
-	for action in ["explorer_move_x_pos", "explorer_move_x_neg", "explorer_2d_move_y_pos", "explorer_2d_move_y_neg", "explorer_move_y_pos", "explorer_move_y_neg"]:
+	for action in ["explorer_move_x_pos", "explorer_move_x_neg", "explorer_move_y_pos", "explorer_move_y_neg"]:
 		model.retry()
 		var before: Array = model.cells.duplicate(true)
 		var event := InputEventAction.new()
@@ -973,7 +983,7 @@ func _check_board_resize_and_sphere(tree: SceneTree, app, hud) -> void:
 	var before_click: Array = model.cells.duplicate(true)
 	panel._dimensional_controls.filter(func(button): return button.get_meta("practice_action") == "move_x_pos")[0].pressed.emit()
 	_check(model.cells[0][0] == before_click[0][0] - 1, "2D clickable movement shares camera-relative keyboard dispatch")
-	_check(strip._glyphs.all(func(glyph): return glyph.directions() == directions_after), "2D movement and animated rotation glyphs consume the same projected directions")
+	_check(strip._glyphs.all(func(glyph): return glyph.directions() == directions_after), "2D movement and rotation glyphs consume the same projected directions")
 	for yaw in [0.0, PI]:
 		app._practice_action("view_reset")
 		app._camera_rig.nudge_yaw(yaw)
@@ -982,7 +992,7 @@ func _check_board_resize_and_sphere(tree: SceneTree, app, hud) -> void:
 		for sign in ["neg", "pos"]:
 			var command: String = "rotate_xy_" + sign
 			model.retry()
-			model.command("rotate_xy_" + (sign if yaw == 0.0 else ("neg" if sign == "pos" else "pos")))
+			model.command(command)
 			var expected_rotation: Array = model.cells.duplicate(true)
 			for button in [false, true]:
 				model.retry()
@@ -993,8 +1003,8 @@ func _check_board_resize_and_sphere(tree: SceneTree, app, hud) -> void:
 					event.keycode = KEY_T if sign == "pos" else KEY_R
 					event.pressed = true
 					app._unhandled_input(event)
-				_check(model.cells == expected_rotation, "2D %s yaw=%s button=%s matches native camera-relative rotation" % [command, yaw, button])
-		_check(strip._glyphs.all(func(glyph): return glyph.directions() == app._legend_screen_directions(2)), "2D rotation glyphs share the mapped camera axes")
+				_check(model.cells == expected_rotation, "2D %s yaw=%s button=%s keeps the board direction" % [command, yaw, button])
+		_check(strip._glyphs.all(func(glyph): return glyph.directions() == app._legend_screen_directions(2)), "2D rotation glyphs share the published directions")
 	app._practice_action("view_reset")
 
 

@@ -575,7 +575,7 @@ func _rotation_row(semantic: Dictionary, key_column: float) -> HBoxContainer:
 
 
 func _rotation_plane(semantic: Dictionary) -> String:
-	return str(semantic["source_label"]).trim_prefix("Rotate ").strip_edges()
+	return str((semantic["semantic"] as Dictionary).get("plane", str(semantic["source_label"]).trim_prefix("Rotate ").strip_edges()))
 
 
 func _section_title(role: String) -> String:

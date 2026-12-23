@@ -151,6 +151,9 @@ var _practice
 var _practice_neighbors := false
 var _explorer_repeat_state: Dictionary = {}
 var _explorer_window_focused := true
+# Movement keys pressed together with Alt or Cmd: their plain hold must not
+# move the piece, whichever key is released first.
+var _chorded_held: Dictionary = {}
 # Inspected canonical coordinate on the hidden axis; -1 follows the object.
 var _practice_slice := -1
 var _live_repeat_elapsed := {
@@ -465,6 +468,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey:
 		_track_physical_fallback(event)
+		_track_chorded_keys(event)
 	if _hud != null and _hud.handle_main_menu_shortcut(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -484,10 +488,20 @@ func _input(event: InputEvent) -> void:
 	if _hud != null and _hud.live_interaction_owns_input():
 		_explorer_repeat_state.clear()
 		return
+	if _event_is_escape(event) and _hud != null and _hud.dismiss_controls_notice():
+		get_viewport().set_input_as_handled()
+		return
+	if _hud != null and _event_action_pressed_once(event, ["shell_help"]):
+		_hud.open_help()
+		get_viewport().set_input_as_handled()
+		return
+	if _mode != MODE_LIVE_4D and _hud != null and _event_action_pressed_once(event, ["replay_toggle_help"]):
+		# H is reserved on 2D and 3D boards; say once where Help and hints went.
+		_hud.offer_controls_notice("help_key")
 	if _begin_camera_action(event):
 		get_viewport().set_input_as_handled()
 		return
-	if _claim_explorer_movement_input(event):
+	if _claim_explorer_movement_input(event) or _claim_explorer_accept_input(event):
 		return
 	if _practice == null and _handle_live_view_input(event):
 		get_viewport().set_input_as_handled()
@@ -496,43 +510,66 @@ func _input(event: InputEvent) -> void:
 		_handle_camera_input(event)
 		get_viewport().set_input_as_handled()
 		return
-	if _is_live_mode() and not _waiting_to_start and _event_is_space_pressed_once(event):
-		if _practice != null:
-			if _explorer_window_focused and _event_action_pressed_once(event, ["explorer_replace_piece"]):
-				_practice_action("replace")
-		else:
-			_handle_live_space_hard_drop()
+	if _is_live_mode() and _practice == null and not _waiting_to_start and _event_is_space_pressed_once(event):
+		_handle_live_space_hard_drop()
 		get_viewport().set_input_as_handled()
 
 
-# Reserve movement before GUI focus navigation, including releases and OS echo.
+# Reserve movement and rotation before GUI focus navigation (2D rotates with
+# the arrows), including releases and OS echo.
 # Fresh presses still use the same descriptor-driven dispatcher and held timers.
 func _claim_explorer_movement_input(event: InputEvent) -> bool:
-	if _practice == null or not _explorer_window_focused or not event is InputEventKey:
+	if _practice == null or not _explorer_window_focused or not event is InputEventKey or _text_field_has_focus():
 		return false
 	var matching := event.duplicate() as InputEventKey
 	matching.pressed = true
 	matching.echo = false
 	for spec in LiveInputContractScript.explorer_profile(_practice.dimension()).input_actions:
-		if spec.kind == "move" and _event_action_pressed(matching, [spec.action], spec.get("exact", false)):
+		if spec.kind in ["move", "rotate"] and _event_action_pressed(matching, [spec.action], spec.get("exact", false)):
 			_handle_explorer_input(event)
 			get_viewport().set_input_as_handled()
 			return true
 	return false
 
 
-# One descriptor-driven dispatcher; movement and Space reserve pre-GUI ownership.
+# Enter and Space press a control that shows keyboard focus. Otherwise the board
+# owns them, so a button last clicked with the mouse is never pressed again.
+func _claim_explorer_accept_input(event: InputEvent) -> bool:
+	if _practice == null or not _explorer_window_focused or not _event_is_accept_key(event) or _control_shows_focus():
+		return false
+	_handle_explorer_input(event)
+	get_viewport().set_input_as_handled()
+	return true
+
+
+func _event_is_accept_key(event: InputEvent) -> bool:
+	return event is InputEventKey and event.is_pressed() and not _event_has_chord(event) and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+
+
+func _control_shows_focus() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus != null and focus.has_focus(true)
+
+
+func _text_field_has_focus() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus is LineEdit or focus is TextEdit
+
+
+# One descriptor-driven dispatcher; movement, Enter and Space reserve pre-GUI ownership.
 # Remaining actions reach it through unhandled input.
 func _handle_explorer_input(event: InputEvent) -> bool:
 	if not _explorer_window_focused or not _is_live_viewer_active() or _hud.live_interaction_owns_input():
 		_explorer_repeat_state.clear()
+		return false
+	if _event_is_accept_key(event) and _control_shows_focus():
 		return false
 	var profile: Dictionary = LiveInputContractScript.explorer_profile(_practice.dimension())
 	for spec in profile.input_actions:
 		if not _event_action_pressed_once(event, [spec.action], spec.get("exact", false)):
 			continue
 		if spec.get("repeat", false):
-			_explorer_repeat_state[spec.get("repeat_action", spec.action)] = {"started": false, "elapsed": 0.0, "next": LIVE_HORIZONTAL_REPEAT_INITIAL_DELAY_SECONDS}
+			_explorer_repeat_state[spec.action] = {"started": false, "elapsed": 0.0, "next": LIVE_HORIZONTAL_REPEAT_INITIAL_DELAY_SECONDS}
 		_dispatch_explorer_intent(spec)
 		get_viewport().set_input_as_handled()
 		return true
@@ -542,18 +579,18 @@ func _handle_explorer_input(event: InputEvent) -> bool:
 	if _event_is_escape(event):
 		_return_to_main_menu()
 		return true
-	if _mode != MODE_LIVE_4D and _event_action_pressed_once(event, ["replay_toggle_help"]):
-		_hud.toggle_help()
-		return true
 	return false
 
 
 func _dispatch_explorer_intent(spec: Dictionary) -> void:
 	var command: String = spec.command
-	if spec.get("relative", false):
+	if spec.kind == "rotate":
+		_flash_legend_plane(command.get_slice("_", 1), false)
+	# Keys, panel buttons and glyphs all pass here, so a 2D turn keeps its board
+	# direction on every route.
+	if spec.get("relative", false) and (spec.kind != "rotate" or LiveInputContractScript.rotation_follows_view(_practice.dimension())):
 		var mapping = _control_frame_mapping(_practice.dimension())
 		if spec.kind == "rotate":
-			_flash_legend_plane(command.get_slice("_", 1), false)
 			command = mapping.rotation_command(command, _rotation_frame)
 		else:
 			command = mapping.translation_command(command, _translation_frame)
@@ -568,9 +605,8 @@ func _process_explorer_input_repeat(delta: float) -> void:
 	var profile: Dictionary = LiveInputContractScript.explorer_profile(_practice.dimension())
 	for axis in profile.axes:
 		if not axis.repeat: continue
-		var aliases: Array = axis.get("alias_actions", [])
-		var negative := _any_action_pressed([axis.negative_action] + aliases.slice(0, 1))
-		var positive := _any_action_pressed([axis.positive_action] + aliases.slice(1, 2))
+		var negative := _any_action_pressed([axis.negative_action])
+		var positive := _any_action_pressed([axis.positive_action])
 		for prefix in ["negative_", "positive_"]:
 			var action: String = axis[prefix + "action"]
 			var held: bool = negative if prefix == "negative_" else positive
@@ -592,7 +628,8 @@ func _process_explorer_input_repeat(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _hud != null and _event_is_escape(event) and _hud.close_game_settings():
+	var leaves_help := _hud != null and _hud.current_screen() == ReplayHud.SCREEN_CONTROLS and _event_action_pressed_once(event, ["shell_help"])
+	if _hud != null and (_event_is_escape(event) or leaves_help) and _hud.close_game_settings():
 		get_viewport().set_input_as_handled()
 		return
 	if _hud != null and _hud.live_interaction_owns_input():
@@ -684,7 +721,7 @@ func _handle_live_input(event: InputEvent) -> bool:
 	if _waiting_to_start and _event_action_pressed_once(event, ["ui_accept"]):
 		_reset_playback()
 		return true
-	if event.is_action_pressed("mode_toggle_replay_live"):
+	if _event_action_pressed_once(event, ["mode_toggle_replay_live"]):
 		_select_play_dimension(_next_play_mode(_mode))
 		return true
 	# Presentation only: allowed while paused or over, never touches gameplay.
@@ -703,9 +740,6 @@ func _handle_live_input(event: InputEvent) -> bool:
 			_return_to_main_menu()
 			return true
 	else:
-		if event.is_action_pressed("replay_toggle_help"):
-			_hud.toggle_help()
-			return true
 		if event.is_action_pressed("quit"):
 			_return_to_main_menu()
 			return true
@@ -732,24 +766,31 @@ func _handle_live_input(event: InputEvent) -> bool:
 func _handle_live_view_input(event: InputEvent) -> bool:
 	if not (event is InputEventKey or event is InputEventAction):
 		return false
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
+	if _text_field_has_focus():
 		return false
 	for spec in LiveInputContractScript.view_input_actions("live", _live_dimension(_mode)):
+		if spec.command == "zoom_in" and _event_is_shifted_main_row(event):
+			continue
 		if _event_action_pressed_once(event, [spec.action], spec.exact) or _event_is_typed_zoom(event, spec.command):
 			return _execute_view_command(spec.command)
 	return false
 
 
 # Play accepts the typed zoom characters on layouts where = or - sit on
-# other physical keys.
+# other physical keys. Zoom in is never "+" on the main row: Shift is soft drop.
 func _event_is_typed_zoom(event: InputEvent, command: String) -> bool:
+	if _event_has_chord(event):
+		return false
 	match command:
 		"zoom_in":
-			return _event_key_pressed_once(event, [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], ["=", "+"])
+			return _event_key_pressed_once(event, [KEY_EQUAL, KEY_KP_ADD], ["="])
 		"zoom_out":
 			return _event_key_pressed_once(event, [KEY_MINUS, KEY_KP_SUBTRACT], ["-"])
 	return false
+
+
+func _event_is_shifted_main_row(event: InputEvent) -> bool:
+	return event is InputEventKey and event.shift_pressed and event.keycode != KEY_KP_ADD and event.physical_keycode != KEY_KP_ADD
 
 
 # The one executor for every VIEW command, whichever surface asked: Play and
@@ -996,6 +1037,7 @@ func _notification(what: int) -> void:
 		_mouse_panning = false
 		_end_inspection()
 		_explorer_window_focused = false
+		_chorded_held.clear()
 		_history_tick()
 		_sync_live_feedback_suspension()
 		_ensure_live_game_paused_for_focus_loss()
@@ -1007,7 +1049,7 @@ func _notification(what: int) -> void:
 func _handle_system_back_request() -> bool:
 	if _hud == null:
 		return false
-	if _hud.close_game_settings():
+	if _hud.close_game_settings() or _hud.dismiss_controls_notice():
 		return true
 	if _is_live_mode():
 		_return_to_main_menu()
@@ -1448,6 +1490,7 @@ func _clear_practice() -> void:
 	_practice_slice = -1
 	if _hud != null:
 		_hud.set_practice_state(0)
+		_hud.hide_controls_notice()
 
 
 func _start_practice(dimension: int, remember_view: bool = true) -> void:
@@ -1463,6 +1506,7 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 		_history_tick()
 		return
 	_live_feedback_router.cancel("explorer_entry")
+	_hud.offer_controls_notice("explore_2d_keys" if dimension == 2 else "explore_replace_key")
 	_practice = candidate
 	_history_start("explorer")
 	_sync_live_feedback_suspension()
@@ -2119,7 +2163,7 @@ func _legend_screen_directions(dimension: int) -> Dictionary:
 	for intent in intents:
 		var command := str(mapping.translation_command(intent, _translation_frame))
 		result[intent] = _board_axis_screen_direction(shape, origin, "xyzw".find(command.get_slice("_", 1)), 1 if command.ends_with("_pos") else -1)
-	var relative := ControlFrameMappingScript.normalize_frame(_rotation_frame) == ControlFrameMappingScript.FRAME_RELATIVE
+	var relative := LiveInputContractScript.rotation_follows_view(dimension) and ControlFrameMappingScript.normalize_frame(_rotation_frame) == ControlFrameMappingScript.FRAME_RELATIVE
 	for local_index in range(dimension):
 		var label := "xyzw"[local_index]
 		var mapped: Dictionary = mapping.axis_for_local(label) if relative else {"axis": local_index, "sign": 1}
@@ -2513,7 +2557,15 @@ func _live_snapshot_game_over_reason() -> String:
 	return ""
 
 
+# Alt or Cmd makes a different key: such a chord matches only a binding that
+# names it, so Alt+0 cannot reset and Alt+1 cannot turn a Play view. Shift and
+# Ctrl stay loose, because soft drop is held while moving and rotating.
+func _event_has_chord(event: InputEvent) -> bool:
+	return event is InputEventKey and (event.alt_pressed or event.meta_pressed)
+
+
 func _event_action_pressed(event: InputEvent, action_names: Array, exact_match: bool = false) -> bool:
+	exact_match = exact_match or _event_has_chord(event)
 	for action_name in action_names:
 		if event.is_action_pressed(str(action_name), false, exact_match):
 			return true
@@ -2542,6 +2594,7 @@ func _event_is_space_pressed_once(event: InputEvent) -> bool:
 		and event.is_pressed()
 		and not (event as InputEventKey).echo
 		and (event as InputEventKey).keycode == KEY_SPACE
+		and not _event_has_chord(event)
 	)
 
 
@@ -2570,6 +2623,8 @@ func _handle_live_space_hard_drop() -> bool:
 
 func _any_action_pressed(action_names: Array) -> bool:
 	for action_name in action_names:
+		if _chorded_held.has(str(action_name)):
+			continue
 		if Input.is_action_pressed(str(action_name)) or _physical_fallback_held.has(str(action_name)):
 			return true
 	return false
@@ -2583,10 +2638,22 @@ func _track_physical_fallback(event: InputEvent) -> void:
 	if positional == null:
 		return
 	for action_name in _live_repeat_action_names():
-		if positional.is_action_pressed(str(action_name)):
+		if positional.is_action_pressed(str(action_name)) and not _event_has_chord(event):
 			_physical_fallback_held[str(action_name)] = true
 		elif positional.is_action_released(str(action_name)):
 			_physical_fallback_held.erase(str(action_name))
+
+
+func _track_chorded_keys(event: InputEventKey) -> void:
+	if event.echo:
+		return
+	for action_name in _live_repeat_action_names():
+		if not event.is_action(str(action_name)):
+			continue
+		if event.pressed and _event_has_chord(event):
+			_chorded_held[str(action_name)] = true
+		else:
+			_chorded_held.erase(str(action_name))
 
 
 func _live_repeat_action_names() -> Array:

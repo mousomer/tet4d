@@ -15,14 +15,19 @@ const CAMERA_CONTROL_SPECS := {
 }
 
 const ACTION_SPECS := {
-	"explorer_reject_hold": {"id": "hold", "board_contexts": ["E3", "E4"], "keys": [KEY_C], "display_key": KEY_C, "context": "explorer"},
-	"explorer_reject_soft_drop": {"id": "soft_drop", "board_contexts": ["E3", "E4"], "keys": [KEY_SHIFT, KEY_CTRL], "display_key": KEY_SHIFT, "context": "explorer"},
+	# Play-only keys that Explore answers with a short reason and nothing else.
+	# Space must never discard an Explore object. Shift stays silent there, so
+	# Shift+= zooms without a complaint about soft drop.
+	"explorer_reject_hold": {"id": "hold", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_C], "display_key": KEY_C, "context": "explorer"},
+	"explorer_reject_hard_drop": {"id": "hard_drop", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_SPACE], "display_key": KEY_SPACE, "context": "explorer"},
 	"explorer_move_x_neg": {"id": "move_x_neg", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_LEFT, KEY_A], "display_key": KEY_A, "context": "explorer"},
 	"explorer_move_x_pos": {"id": "move_x_pos", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D, "context": "explorer"},
 	"explorer_move_z_neg": {"id": "move_z_neg", "board_contexts": ["E3", "E4"], "keys": [KEY_UP, KEY_W], "display_key": KEY_W, "context": "explorer"},
 	"explorer_move_z_pos": {"id": "move_z_pos", "board_contexts": ["E3", "E4"], "keys": [KEY_DOWN, KEY_S], "display_key": KEY_S, "context": "explorer"},
-	"explorer_2d_move_y_neg": {"id": "move_y_neg", "board_contexts": ["E2"], "keys": [KEY_UP, KEY_W], "display_key": KEY_W, "context": "explorer"},
-	"explorer_2d_move_y_pos": {"id": "move_y_pos", "board_contexts": ["E2"], "keys": [KEY_DOWN, KEY_S], "display_key": KEY_S, "context": "explorer"},
+	# Explore 2D's one-handed rotation aliases, the same signs as Play 2D:
+	# W/Up positive, S/Down negative. Y moves with Z/X in every dimension.
+	"explorer_2d_rotate_xy_neg": {"id": "rotate_xy_neg", "board_contexts": ["E2"], "keys": [KEY_S, KEY_DOWN], "display_key": KEY_S, "context": "explorer"},
+	"explorer_2d_rotate_xy_pos": {"id": "rotate_xy_pos", "board_contexts": ["E2"], "keys": [KEY_W, KEY_UP], "display_key": KEY_W, "context": "explorer"},
 	"explorer_move_w_neg": {"id": "move_w_neg", "board_contexts": ["E4"], "keys": [KEY_Q], "display_key": KEY_Q, "context": "explorer"},
 	"explorer_move_w_pos": {"id": "move_w_pos", "board_contexts": ["E4"], "keys": [KEY_E], "display_key": KEY_E, "context": "explorer"},
 	"explorer_move_y_neg": {"id": "move_y_neg", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_Z], "display_key": KEY_Z, "context": "explorer"},
@@ -54,7 +59,7 @@ const ACTION_SPECS := {
 	"explorer_rotate_zw_neg": {"id": "rotate_zw_neg", "board_contexts": ["E4"], "keys": [KEY_N], "display_key": KEY_N, "context": "explorer"},
 	"explorer_rotate_zw_pos": {"id": "rotate_zw_pos", "board_contexts": ["E4"], "keys": [KEY_M], "display_key": KEY_M, "context": "explorer"},
 	"explorer_fit_view": {"id": "view_fit", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_9], "display_key": KEY_9, "context": "explorer"},
-	"explorer_replace_piece": {"id": "replace", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_SPACE], "display_key": KEY_SPACE, "context": "explorer"},
+	"explorer_replace_piece": {"id": "replace", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_ENTER], "display_key": KEY_ENTER, "context": "explorer", "exact": true},
 	"explorer_view_xy_neg": {"id": "basis_xy_neg", "board_contexts": ["E4"], "keys": [KEY_1], "alt": true, "display_key": KEY_1, "context": "explorer", "exact": true},
 	"explorer_view_xy_pos": {"id": "basis_xy_pos", "board_contexts": ["E4"], "keys": [KEY_2], "alt": true, "display_key": KEY_2, "context": "explorer", "exact": true},
 	"explorer_view_yz_neg": {"id": "basis_yz_neg", "board_contexts": ["E4"], "keys": [KEY_3], "alt": true, "display_key": KEY_3, "context": "explorer", "exact": true},
@@ -64,6 +69,7 @@ const ACTION_SPECS := {
 	"explorer_slice_neg": {"id": "slice_neg", "board_contexts": ["E4"], "keys": [KEY_BRACKETLEFT], "display_key": KEY_BRACKETLEFT, "context": "explorer"},
 	"explorer_slice_pos": {"id": "slice_pos", "board_contexts": ["E4"], "keys": [KEY_BRACKETRIGHT], "display_key": KEY_BRACKETRIGHT, "context": "explorer"},
 	"shell_toggle_fullscreen": {"id": "fullscreen", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_F11], "alt_keys": [KEY_ENTER], "display_key": KEY_F11},
+	"shell_help": {"id": "help", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_F1], "display_key": KEY_F1},
 	"live_move_left": {"id": "move_x_neg", "board_contexts": ["P2"], "keys": [KEY_LEFT, KEY_A], "display_key": KEY_A},
 	"live_move_right": {"id": "move_x_pos", "board_contexts": ["P2"], "keys": [KEY_RIGHT, KEY_D], "display_key": KEY_D},
 	# One key, one meaning across dimensions (owner, Stage 56H): 2D rotates its
@@ -126,7 +132,8 @@ const ACTION_SPECS := {
 	"live_4d_camera_pitch_down": {"id": "look_pitch_down", "board_contexts": ["P3", "P4"], "keys": [KEY_K], "display_key": KEY_K},
 	"live_4d_camera_yaw_left": {"id": "look_yaw_left", "board_contexts": ["P3", "P4"], "keys": [KEY_O], "display_key": KEY_O},
 	"live_4d_camera_yaw_right": {"id": "look_yaw_right", "board_contexts": ["P3", "P4"], "keys": [KEY_L], "display_key": KEY_L},
-	"live_4d_camera_zoom_in": {"id": "zoom_in", "board_contexts": ["P3", "P4"], "keys": [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD], "display_key": KEY_EQUAL},
+	# No main-row "+": it is Shift+=, and Shift is soft drop in Play.
+	"live_4d_camera_zoom_in": {"id": "zoom_in", "board_contexts": ["P3", "P4"], "keys": [KEY_EQUAL, KEY_KP_ADD], "display_key": KEY_EQUAL},
 	"live_4d_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["P3", "P4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS},
 	# Existing repository-wide view action IDs are reused for exact Stage 54C
 	# basis turns. Piece rotations retain their separate live_4d_rotate_* IDs.
@@ -209,20 +216,12 @@ const BOARD_OPERATIONS := {
 	"inspect": {"kind": "view", "label": "Inspect", "direction": 0, "repeat": "hold"},
 	"opacity_down": {"kind": "presentation", "label": "Locked cells more see-through", "direction": -1, "repeat": "edge"},
 	"opacity_up": {"kind": "presentation", "label": "Locked cells less see-through", "direction": 1, "repeat": "edge"},
-	"help": {"kind": "shell", "label": "Help hints", "direction": 0, "repeat": "edge"},
+	"help": {"kind": "shell", "label": "Help", "direction": 0, "repeat": "edge"},
+	"toggle_hints": {"kind": "shell", "label": "Toggle key hints", "direction": 0, "repeat": "edge"},
 	"next_dimension": {"kind": "shell", "label": "Next dimension", "direction": 0, "repeat": "edge"},
 	"main_menu": {"kind": "shell", "label": "Main menu", "direction": 0, "repeat": "edge"},
 	"fullscreen": {"kind": "shell", "label": "Fullscreen", "direction": 0, "repeat": "edge"},
 	"replay_quit": {"kind": "shell", "label": "Quit replay", "direction": 0, "repeat": "edge"},
-}
-
-# Per-context exceptions to an operation's repeat policy. Explorer 3D/4D Y is
-# discrete; 2D Y shares the planar repeat with its compass pair.
-const BOARD_REPEAT_EXCEPTIONS := {
-	# Explorer rejects the Play drop command once per press.
-	"explorer_reject_soft_drop": {"E3": "edge", "E4": "edge"},
-	"explorer_move_y_neg": {"E3": "edge", "E4": "edge"},
-	"explorer_move_y_pos": {"E3": "edge", "E4": "edge"},
 }
 
 # Shell actions registered by the app beside the board actions. They are also
@@ -231,7 +230,9 @@ const BOARD_REPEAT_EXCEPTIONS := {
 # Both Enter and Space reach ui_accept, which starts a waiting Play session
 # before the hard-drop route sees Space.
 const SHELL_ACTION_SPECS := {
-	"replay_toggle_help": {"id": "help", "board_contexts": ["P2", "E2", "P3", "E3"], "keys": [KEY_H], "display_key": KEY_H},
+	# H toggles hints in the replay viewer only. On a 2D or 3D board it is
+	# reserved: YW rotation in 4D owns it, and F1 opens Help.
+	"replay_toggle_help": {"id": "toggle_hints", "board_contexts": [], "keys": [KEY_H], "display_key": KEY_H},
 	"replay_quit": {"id": "replay_quit", "board_contexts": [], "keys": [KEY_Q, KEY_ESCAPE], "display_key": KEY_Q},
 	"quit": {"id": "main_menu", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_ESCAPE], "display_key": KEY_ESCAPE},
 	"mode_toggle_replay_live": {"id": "next_dimension", "board_contexts": ["P2", "E2", "P3", "E3", "P4", "E4"], "keys": [KEY_TAB], "display_key": KEY_TAB},
@@ -398,10 +399,7 @@ static func board_actions(context: String) -> Array:
 	return result
 
 
-static func repeat_policy(action_name: String, context: String) -> String:
-	var exceptions: Dictionary = BOARD_REPEAT_EXCEPTIONS.get(action_name, {})
-	if exceptions.has(context):
-		return str(exceptions[context])
+static func repeat_policy(action_name: String) -> String:
 	return str(BOARD_OPERATIONS.get(action_operation(action_name), {}).get("repeat", "edge"))
 
 
@@ -431,7 +429,7 @@ static func effective_bindings(context: String) -> Array:
 	for action_name in board_actions(context):
 		var spec := _board_spec(action_name)
 		for event in default_binding_events(action_name):
-			rows.append({"chord": _binding_label(event), "action": action_name, "id": action_operation(action_name), "repeat": repeat_policy(action_name, context), "when": str(spec.get("when", ""))})
+			rows.append({"chord": _binding_label(event), "action": action_name, "id": action_operation(action_name), "repeat": repeat_policy(action_name), "when": str(spec.get("when", ""))})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return [a.chord, a.action] < [b.chord, b.action])
 	return rows
 
@@ -590,13 +588,9 @@ static func full_help_groups(mode: String, basis: Dictionary, frame: Dictionary)
 					rows.insert(1, [key, hint])
 			"Piece movement":
 				if dimension >= 3 or explore:
-					for index in 2:
+					for index in (1 if dimension == 2 else 2):
 						var prefix := ("explorer" if explore else mode) + "_move_" + ("x" if index == 0 else "z")
-						if dimension == 2:
-							prefix = "explorer_move_x" if index == 0 else "explorer_2d_move_y"
 						rows[index][0] = _all_keys(prefix + "_neg") + " / " + _all_keys(prefix + "_pos")
-						if dimension == 2 and index == 1:
-							rows[index][1] += " (also %s)" % _pair("explorer_move_y_neg", "explorer_move_y_pos")
 			"Drop":
 				if not explore:
 					rows[0][0] = _all_keys("live_soft_drop" if mode == "live_2d" else mode + "_soft_drop")
@@ -610,8 +604,7 @@ static func full_help_groups(mode: String, basis: Dictionary, frame: Dictionary)
 				rows.append([_all_keys("shell_toggle_fullscreen", " / "), "Toggle fullscreen. On Mac, Alt means Option and Enter means Return."])
 				if explore:
 					rows.append(["Tab", "Explore %dD" % (2 if dimension == 4 else dimension + 1)])
-				if dimension != 4:
-					rows.append(["H", "Toggle help hints when enabled."])
+				rows.append([_display_key("shell_help"), "Open this Help. On a Mac laptop, hold Fn if F1 changes the brightness. Settings > Accessibility hides the key hints."])
 				rows.append(["Main menu", "2 / 3 / 4 play · E explore · C setup · S settings · H help · A about · D advanced · Esc quit"])
 	if not explore:
 		for index in groups.size():
@@ -647,24 +640,35 @@ static func play_legend_groups(mode: String, basis_snapshot: Dictionary = {}, co
 	return piece_control_groups(mode, basis_snapshot, control_frame)
 
 
+# XY is the flat board's only plane, so its turns keep their board direction
+# from behind, whichever frame the view-relative controls use.
+static func rotation_follows_view(dimension: int) -> bool:
+	return dimension > 2
+
+
+# Help and the guide explain the 2D frames with the same sentences.
+const FLAT_TURN_NOTE := "XY turns stay fixed to the board and look reversed from behind."
+
+
+static func flat_frame_note(relative: bool) -> String:
+	return "A/D follow the view horizontally. " + FLAT_TURN_NOTE if relative else "A/D follow board X. XY turns stay fixed to the board."
+
+
 # Presentation/input inventory only; native providers retain geometry/topology truth.
-# Each call returns detached data. Legacy bindings and labels are deliberately
-# preserved until the separately approved visible-key phase.
+# Each call returns detached data.
 static func explorer_profile(dimension: int, basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}) -> Dictionary:
 	assert(dimension in [2, 3, 4])
 	var mode := "live_%dd" % dimension
 	var axes: Array = []
 	for label in "xyzw".substr(0, dimension):
-		var prefix := "explorer_2d_move_y_" if dimension == 2 and label == "y" else "explorer_move_%s_" % label
-		var axis := {"label": label, "negative_command": "move_%s_neg" % label, "positive_command": "move_%s_pos" % label, "negative_action": prefix + "neg", "positive_action": prefix + "pos", "alias_actions": [], "relative": label != "y", "repeat": repeat_policy(prefix + "neg", "E%d" % dimension) == "repeat"}
-		if dimension == 2 and label == "y":
-			axis.alias_actions = ["explorer_move_y_neg", "explorer_move_y_pos"]
+		var prefix := "explorer_move_%s_" % label
+		var axis := {"label": label, "negative_command": "move_%s_neg" % label, "positive_command": "move_%s_pos" % label, "negative_action": prefix + "neg", "positive_action": prefix + "pos", "relative": label != "y", "repeat": repeat_policy(prefix + "neg") == "repeat"}
 		axes.append(axis)
 	var planes: Array = []
 	for spec in rotation_control_specs("piece"):
 		var label: String = str(spec.plane).to_lower()
 		if (dimension < 4 and "w" in label) or (dimension < 3 and "z" in label): continue
-		planes.append({"label": label, "negative_command": "rotate_%s_neg" % label, "positive_command": "rotate_%s_pos" % label, "negative_action": "explorer_rotate_" + label + "_neg", "positive_action": "explorer_rotate_" + label + "_pos", "relative": true})
+		planes.append({"label": label, "negative_command": "rotate_%s_neg" % label, "positive_command": "rotate_%s_pos" % label, "negative_action": "explorer_rotate_" + label + "_neg", "positive_action": "explorer_rotate_" + label + "_pos", "alias_actions": ["explorer_2d_rotate_xy_neg", "explorer_2d_rotate_xy_pos"] if dimension == 2 else [], "relative": rotation_follows_view(dimension)})
 	var session := {
 		"replace": {"label": "Replace piece", "command": "replace", "action": "explorer_replace_piece"},
 		"target": {"label": "New target", "command": "target", "action": ""},
@@ -718,43 +722,43 @@ static func _explorer_piece_groups(mode: String, axes: Array, planes: Array, ses
 		var text: String = ("Visible X - / +" if label == "x" else ("Visible Z - / +" if label == "z" else "Slice W - / +")) if legacy and mode == "live_4d" else (({"x": "Left / Right", "z": "Forward / Back", "w": "Slice - / +"}[label] + " [%s]" % signed_axis) if relative and not legacy else label.to_upper() + "− / " + label.to_upper() + "+")
 		move_rows.append([_pair(axis.negative_action, axis.positive_action, " / " if mode == "live_4d" else "/"), text, {"cockpit_direction": direction, "signed_axis": signed_axis}])
 	var y: Dictionary = axes.filter(func(record): return record.label == "y")[0]
-	if flat:
-		# 2D's Y is already on the compass; Z/X remain keyboard aliases.
-		move_rows.append([_pair(y.negative_action, y.positive_action, "/"), "Y− / Y+", {"cockpit_direction": "screen_vertical", "signed_axis": "+Y"}])
-	else:
-		move_rows.append([_pair(y.negative_action, y.positive_action), "Y− / Y+", {"cockpit_direction": "vertical", "signed_axis": "+Y"}])
+	move_rows.append([_pair(y.negative_action, y.positive_action), "Y− / Y+", {"cockpit_direction": "vertical", "signed_axis": "+Y"}])
 	var rotation_rows: Array = []
-	for plane in planes:
+	if flat:
+		# One row per direction, like Play 2D, so the one-handed keys fit.
+		rotation_rows = [
+			[_all_keys(planes[0].negative_action) + "/" + _all_keys(planes[0].alias_actions[0]), "Rotate counter-clockwise", {"plane": "XY"}],
+			[_all_keys(planes[0].positive_action) + "/" + _all_keys(planes[0].alias_actions[1]), "Rotate clockwise", {"plane": "XY"}],
+		]
+	for plane in ([] if flat else planes):
 		var text: String = ("" if mode == "live_4d" else "Rotate ") + str(plane.label).to_upper()
 		var row: Array = [_pair(plane.negative_action, plane.positive_action, " / " if mode == "live_4d" else "/"), text]
 		if mode == "live_4d": row.append({"operation": str(plane.label).to_upper()})
 		rotation_rows.append(row)
-	var movement_note := "Canonical X/Y axes." if flat and not relative else (("Controls follow the current view; Forward recedes and Back approaches." if mode == "live_3d" else "Controls follow the current view.") if relative else ("Canonical X/Z axes." if mode == "live_3d" else "Canonical X/Z/W axes."))
-	var rotation_note := ("Plane follows the current view." if rotation_relative else "Canonical XY plane.") if flat else (("Planes follow the current view." if rotation_relative else "Canonical XYZ planes.") if mode == "live_3d" else ("Left: CCW · Right: CW" if legacy else ("Left: CCW · Right: CW · Planes follow the current view." if rotation_relative else "Left: CCW · Right: CW · Canonical XY/XZ/YZ/XW/YW/ZW planes.")))
+	var movement_note := flat_frame_note(relative) if flat else (("Controls follow the current view; Forward recedes and Back approaches." if mode == "live_3d" else "Controls follow the current view.") if relative else ("Canonical X/Z axes." if mode == "live_3d" else "Canonical X/Z/W axes."))
+	var rotation_note := (("Planes follow the current view." if rotation_relative else "Canonical XYZ planes.") if mode == "live_3d" else ("Left: CCW · Right: CW" if legacy else ("Left: CCW · Right: CW · Planes follow the current view." if rotation_relative else "Left: CCW · Right: CW · Canonical XY/XZ/YZ/XW/YW/ZW planes.")))
 	groups.append({"group": "Piece movement", "cockpit_role": "translate", "note": movement_note, "items": move_rows})
-	groups.append({"group": "Piece rotation", "cockpit_role": "rotate", "note": rotation_note, "items": rotation_rows})
+	groups.append({"group": "Piece rotation", "cockpit_role": "rotate", "items": rotation_rows})
+	if not flat:
+		groups[-1]["note"] = rotation_note
 	groups.append({"group": "Practice", "cockpit_role": "session", "items": [[_display_key(session.replace.action), session.replace.label], [_display_key(session.retry.action), session.retry.label]]})
 	return groups
 
 
 static func _explorer_input_actions(dimension: int, axes: Array, planes: Array, session: Dictionary) -> Array:
-	var actions: Array = [{"action": session.replace.action, "command": session.replace.command, "kind": "session"}]
+	var actions: Array = [{"action": session.replace.action, "command": session.replace.command, "kind": "session", "exact": exact_binding(session.replace.action)}]
 	actions.append_array(view_input_actions("explore", dimension))
-	var context := "E%d" % dimension
 	for collection in [axes, planes]:
 		for record in collection:
 			for prefix in ["negative_", "positive_"]:
 				actions.append({"action": record[prefix + "action"], "command": record[prefix + "command"], "kind": "move" if collection == axes else "rotate", "relative": record.relative, "repeat": record.get("repeat", false)})
-			# A 2D alias pair (Z/X for Y) dispatches the same command and shares
-			# its axis's held-key repeat state.
+			# A 2D alias pair (S/W for R/T) dispatches the same command.
 			var aliases: Array = record.get("alias_actions", [])
 			for index in aliases.size():
 				var prefix := "negative_" if index == 0 else "positive_"
-				actions.append({"action": aliases[index], "command": record[prefix + "command"], "kind": "move", "relative": record.relative, "repeat": record.get("repeat", false), "repeat_action": record[prefix + "action"]})
-	# Preserve existing explicit rejection feedback for Play-only keys.
-	for action_name in ["explorer_reject_hold", "explorer_reject_soft_drop"]:
-		if is_board_action_available(action_name, context):
-			actions.append({"action": action_name, "command": action_operation(action_name), "kind": "rejected"})
+				actions.append({"action": aliases[index], "command": record[prefix + "command"], "kind": "rotate", "relative": record.relative})
+	for action_name in ["explorer_reject_hold", "explorer_reject_hard_drop"]:
+		actions.append({"action": action_name, "command": action_operation(action_name), "kind": "rejected"})
 	actions.append({"action": session.retry.action, "command": session.retry.command, "kind": "session"})
 	return actions
 
@@ -804,7 +808,7 @@ static func _live_2d_groups(control_frame: Dictionary = {}) -> Array:
 	var movement_label := "Move left / right" if legacy else ("Left / Right [%s]" % horizontal if relative else "X− / X+")
 	var movement_meta := {"cockpit_direction": "horizontal", "signed_axis": horizontal if relative else "+X"}
 	return [
-		{"group": "Piece movement", "cockpit_role": "translate", "note": "Controls follow the current view." if relative else "Canonical X axis.", "items": [[_pair("live_move_left", "live_move_right"), movement_label, movement_meta], [_pair("live_2d_move_left", "live_2d_move_right"), movement_label, movement_meta]]},
+		{"group": "Piece movement", "cockpit_role": "translate", "note": flat_frame_note(relative), "items": [[_pair("live_move_left", "live_move_right"), movement_label, movement_meta], [_pair("live_2d_move_left", "live_2d_move_right"), movement_label, movement_meta]]},
 		{"group": "Piece rotation", "cockpit_role": "rotate", "items": [[_all_keys("live_rotate_cw"), "Rotate clockwise", {"legend_binding": _keys_among("live_rotate_cw", [KEY_UP, KEY_W])}], [_all_keys("live_rotate_ccw"), "Rotate counter-clockwise", {"legend_binding": _keys_among("live_rotate_ccw", [KEY_DOWN, KEY_S])}]]},
 		{"group": "Drop", "cockpit_role": "drop", "items": [[_display_key("live_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},

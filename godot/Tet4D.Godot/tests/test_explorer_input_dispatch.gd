@@ -21,7 +21,7 @@ func bind(action: String, code: int) -> void:
 func send(app, event: InputEvent) -> void:
 	var before: int = app.observed.size()
 	app._input(event)
-	if app.observed.size() == before and (not event is InputEventKey or event.keycode != KEY_SPACE):
+	if app.observed.size() == before and (not event is InputEventKey or event.keycode not in [KEY_SPACE, KEY_ENTER]):
 		app._unhandled_input(event)
 
 func run() -> Array:
@@ -95,14 +95,15 @@ func run() -> Array:
 		check(app._practice.cells == opposed, "focus return cannot replay a stale held key")
 		Input.action_release("explorer_move_x_neg")
 		app._practice_action("retry")
-		# The old 3D/4D Y pair is deliberately still one-shot in this refactor.
-		if dimension > 2:
-			Input.action_press("explorer_move_y_neg")
-			send(app, key(KEY_Z))
-			var y_once: Array = app._practice.cells.duplicate(true)
-			app._process_explorer_input_repeat(1.0)
-			check(app._practice.cells == y_once, "Phase 2 preserves one-shot 3D/4D Y movement")
-			Input.action_release("explorer_move_y_neg")
+		# Y repeats like every other axis, in every dimension.
+		Input.action_press("explorer_move_y_neg")
+		app.observed.clear()
+		send(app, key(KEY_Z))
+		app._process_explorer_input_repeat(0.0)
+		app._process_explorer_input_repeat(1.0)
+		check(app.observed == ["move_y_neg", "move_y_neg"], "%dD held Z repeats Y movement" % dimension)
+		Input.action_release("explorer_move_y_neg")
+		app._practice_action("retry")
 		# Modal ownership and navigation disarm existing movement, including held Input state.
 		Input.action_press("explorer_move_x_neg")
 		send(app, key(KEY_F9))
@@ -174,20 +175,29 @@ func run() -> Array:
 	var pressed := {"count": 0}
 	button.pressed.connect(func(): pressed.count += 1)
 	tree.root.add_child(button)
-	button.grab_focus()
+	# A mouse click leaves hidden focus: the board still owns Enter and Space.
+	button.grab_focus(true)
 	app.observed.clear()
-	Input.parse_input_event(key(KEY_SPACE))
-	await tree.process_frame
-	Input.parse_input_event(key(KEY_SPACE, false))
-	await tree.process_frame
-	check(app.observed.count("replace") == 1 and pressed.count == 0, "early Space replaces once without activating focused GUI button")
+	await _tap(tree, KEY_ENTER)
+	check(app.observed == ["replace"] and pressed.count == 0, "Enter replaces once without pressing the last clicked button")
+	app.observed.clear()
+	await _tap(tree, KEY_SPACE)
+	check(app.observed == ["hard_drop"] and pressed.count == 0, "Space never replaces and never presses the last clicked button")
+	# Visible keyboard focus owns both keys, and the board gets neither.
+	button.release_focus()
+	button.grab_focus()
+	for code in [KEY_ENTER, KEY_SPACE]:
+		app.observed.clear()
+		pressed.count = 0
+		await _tap(tree, code)
+		check(app.observed.is_empty() and pressed.count == 1, "%s presses only the control that shows focus" % OS.get_keycode_string(code))
+	button.release_focus()
+	button.grab_focus(true)
 	bind("explorer_replace_piece", KEY_F8)
 	app.observed.clear()
-	Input.parse_input_event(key(KEY_SPACE))
-	await tree.process_frame
-	Input.parse_input_event(key(KEY_SPACE, false))
-	await tree.process_frame
-	check(app.observed.is_empty() and pressed.count == 0, "unbound Space stays claimed without resurrecting Replace or activating GUI")
+	pressed.count = 0
+	await _tap(tree, KEY_ENTER)
+	check(app.observed.is_empty() and pressed.count == 0, "unbound Enter stays claimed without resurrecting Replace or activating GUI")
 	button.queue_free()
 	for action in saved:
 		InputMap.action_erase_events(action)
@@ -197,6 +207,12 @@ func run() -> Array:
 	tree.root.size = previous_size
 	completed = true
 	return failures
+
+
+func _tap(tree: SceneTree, code: int) -> void:
+	for down in [true, false]:
+		Input.parse_input_event(key(code, down))
+		await tree.process_frame
 
 
 func _check_focused_arrows(tree: SceneTree, app, hud, dimension: int) -> void:
@@ -212,7 +228,8 @@ func _check_focused_arrows(tree: SceneTree, app, hud, dimension: int) -> void:
 		app.observed.clear()
 		Input.parse_input_event(key(code))
 		await tree.process_frame
-		check(app.observed.size() == 1 and app.observed[0].begins_with("move_") and app._practice.cells != before, "%dD focused-tab arrow moves the piece exactly once" % dimension)
+		var turns: bool = dimension == 2 and code in [KEY_UP, KEY_DOWN]
+		check(app.observed.size() == 1 and app.observed[0].begins_with("rotate_xy_" if turns else "move_") and app._practice.cells != before, "%dD focused-tab arrow acts on the piece exactly once" % dimension)
 		var echo_event := key(code)
 		echo_event.echo = true
 		Input.parse_input_event(echo_event)

@@ -259,9 +259,15 @@ dimension and in the Explorer.
    3D/4D XZ rotation, so it does nothing in 2D.
 4. 2D has no Z axis, so `W`/`Up` also rotate clockwise and `S`/`Down`
    counter-clockwise there (owner, round 2, reversing round 1's removal); in
-   3D/4D they move along Z. `Z`/`X` move along Y in the Explorer, so neither
-   acts in 2D gameplay.
-5. `P` is Pause only; the Explorer replaces its piece with `Space` alone.
+   3D/4D they move along Z. The 2D Explorer uses the same rotation keys
+   (unified controls K3). `Z`/`X` move along Y in the Explorer, so neither
+   acts in 2D gameplay. 2D XY turns are fixed to the board in both modes, while
+   `A`/`D` stay view-relative.
+5. `P` is Pause only; the Explorer replaces its piece with bare `Enter`. `Space`
+   and `C` there only report that Hard Drop and Hold are unavailable, so a Play
+   habit cannot discard the object. `F1` opens the Help card of the current
+   board in every mode, and `F1` or `Esc` returns. `H` no longer toggles hints;
+   in 2D/3D it explains the change once, and in 4D it stays YW rotation.
 6. `tests/test_consistent_keys.gd` enforces these meanings through the runtime
    InputMap.
 7. 4D view turns: Play turns the three planes without Y on `1`–`6`; the Y
@@ -501,8 +507,8 @@ defaults at launch and supports process-local InputMap changes; it does not
 load the legacy Python saved key profiles described elsewhere in this RDS.
 
 Cockpit Phase 5 keys (Q2/Q3, landed 2026-11-15): Z/X move Y up/down in every
-Explorer dimension through `explorer_move_y_neg/pos`; 2D additionally keeps
-`explorer_2d_move_y_neg/pos` on W/S and Up/Down. PageUp/PageDown are retired
+Explorer dimension through `explorer_move_y_neg/pos`, repeating while held; in
+2D, `explorer_2d_rotate_xy_neg/pos` puts XY rotation on S/Down and W/Up (K3). PageUp/PageDown are retired
 from Explorer. X/Z/W and piece rotations use
 `explorer_move_<axis>_<sign>` and `explorer_rotate_<plane>_<sign>`; Retry is
 `explorer_retry` on Backspace. Fit is `explorer_fit_view` on 9 in every
@@ -510,8 +516,10 @@ dimension, plus double-click; F no longer fits in 2D. The §4.1 profile lines
 above describe the legacy Python profiles and are not read by Godot.
 Q4 (3D view turns) remains open.
 
-`explorer_replace_piece` uses Space alone (P is Pause only, §4.5) to choose the next native catalogue piece in
-practice; Space and Explorer movement bindings are claimed before GUI activation/navigation. Arrow keys move the piece even when a cockpit tab or control has focus; releases and OS echo cannot navigate menus. Modal UI retains input ownership. Other Explorer keyboard actions use the unified unhandled-input path. P retains its ordinary Pause behavior outside Explorer.
+`explorer_replace_piece` uses bare Enter (P is Pause only, §4.5) to choose the next native catalogue piece in
+practice. Enter, Space and Explorer movement and rotation bindings are claimed before GUI activation/navigation, except that a control showing keyboard focus owns Enter and Space, and a text field owns every key.
+With Alt or Cmd held, only an exactly matching chord acts, and releasing the modifier first never turns a held chord into the plain key.
+Shift combines with movement for soft drop; Play zooms in on `=` and keypad `+`, never on `Shift+=`, while Explore also accepts main-row `+`. Arrow keys move the piece even when a cockpit tab or control has focus; releases and OS echo cannot navigate menus. Modal UI retains input ownership. Other Explorer keyboard actions use the unified unhandled-input path. P retains its ordinary Pause behavior outside Explorer.
 The unified VIEW helper/control panel exposes all six 4D view planes. Its
 keycaps display current bindings and are clickable: Option (Alt)+1/2 selects
 XY−/+, Option+3/4 selects YZ−/+, and Option+5/6 selects YW−/+ (keycaps ⌥1–⌥6).

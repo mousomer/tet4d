@@ -61,6 +61,12 @@
 			""
 		],
 		[
+			"C",
+			"hold",
+			"edge",
+			""
+		],
+		[
 			"D",
 			"move_x_pos",
 			"repeat",
@@ -68,8 +74,14 @@
 		],
 		[
 			"Down",
-			"move_y_pos",
-			"repeat",
+			"rotate_xy_neg",
+			"edge",
+			""
+		],
+		[
+			"Enter",
+			"replace",
+			"edge",
 			""
 		],
 		[
@@ -79,14 +91,14 @@
 			""
 		],
 		[
-			"F11",
-			"fullscreen",
+			"F1",
+			"help",
 			"edge",
 			""
 		],
 		[
-			"H",
-			"help",
+			"F11",
+			"fullscreen",
 			"edge",
 			""
 		],
@@ -110,13 +122,13 @@
 		],
 		[
 			"S",
-			"move_y_pos",
-			"repeat",
+			"rotate_xy_neg",
+			"edge",
 			""
 		],
 		[
 			"Space",
-			"replace",
+			"hard_drop",
 			"edge",
 			""
 		],
@@ -134,14 +146,14 @@
 		],
 		[
 			"Up",
-			"move_y_neg",
-			"repeat",
+			"rotate_xy_pos",
+			"edge",
 			""
 		],
 		[
 			"W",
-			"move_y_neg",
-			"repeat",
+			"rotate_xy_pos",
+			"edge",
 			""
 		],
 		[
@@ -231,12 +243,6 @@
 			""
 		],
 		[
-			"Ctrl",
-			"soft_drop",
-			"edge",
-			""
-		],
-		[
 			"D",
 			"move_x_pos",
 			"repeat",
@@ -246,6 +252,12 @@
 			"Down",
 			"move_z_pos",
 			"repeat",
+			""
+		],
+		[
+			"Enter",
+			"replace",
+			"edge",
 			""
 		],
 		[
@@ -261,6 +273,12 @@
 			""
 		],
 		[
+			"F1",
+			"help",
+			"edge",
+			""
+		],
+		[
 			"F11",
 			"fullscreen",
 			"edge",
@@ -269,12 +287,6 @@
 		[
 			"G",
 			"rotate_xz_pos",
-			"edge",
-			""
-		],
-		[
-			"H",
-			"help",
 			"edge",
 			""
 		],
@@ -327,14 +339,8 @@
 			""
 		],
 		[
-			"Shift",
-			"soft_drop",
-			"edge",
-			""
-		],
-		[
 			"Space",
-			"replace",
+			"hard_drop",
 			"edge",
 			""
 		],
@@ -371,13 +377,13 @@
 		[
 			"X",
 			"move_y_pos",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"Z",
 			"move_y_neg",
-			"edge",
+			"repeat",
 			""
 		]
 	],
@@ -527,12 +533,6 @@
 			""
 		],
 		[
-			"Ctrl",
-			"soft_drop",
-			"edge",
-			""
-		],
-		[
 			"D",
 			"move_x_pos",
 			"repeat",
@@ -551,6 +551,12 @@
 			""
 		],
 		[
+			"Enter",
+			"replace",
+			"edge",
+			""
+		],
+		[
 			"Escape",
 			"main_menu",
 			"edge",
@@ -559,6 +565,12 @@
 		[
 			"F",
 			"rotate_xz_neg",
+			"edge",
+			""
+		],
+		[
+			"F1",
+			"help",
 			"edge",
 			""
 		],
@@ -653,14 +665,8 @@
 			""
 		],
 		[
-			"Shift",
-			"soft_drop",
-			"edge",
-			""
-		],
-		[
 			"Space",
-			"replace",
+			"hard_drop",
 			"edge",
 			""
 		],
@@ -703,7 +709,7 @@
 		[
 			"X",
 			"move_y_pos",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -715,7 +721,7 @@
 		[
 			"Z",
 			"move_y_neg",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -811,14 +817,14 @@
 			""
 		],
 		[
-			"F11",
-			"fullscreen",
+			"F1",
+			"help",
 			"edge",
 			""
 		],
 		[
-			"H",
-			"help",
+			"F11",
+			"fullscreen",
 			"edge",
 			""
 		],
@@ -945,12 +951,6 @@
 			""
 		],
 		[
-			"+",
-			"zoom_in",
-			"edge",
-			""
-		],
-		[
 			"-",
 			"zoom_out",
 			"edge",
@@ -1065,6 +1065,12 @@
 			""
 		],
 		[
+			"F1",
+			"help",
+			"edge",
+			""
+		],
+		[
 			"F11",
 			"fullscreen",
 			"edge",
@@ -1073,12 +1079,6 @@
 		[
 			"G",
 			"rotate_xz_pos",
-			"edge",
-			""
-		],
-		[
-			"H",
-			"help",
 			"edge",
 			""
 		],
@@ -1198,12 +1198,6 @@
 		]
 	],
 	"P4": [
-		[
-			"+",
-			"zoom_in",
-			"edge",
-			""
-		],
 		[
 			"+",
 			"zoom_in",
@@ -1363,6 +1357,12 @@
 		[
 			"F",
 			"rotate_xz_neg",
+			"edge",
+			""
+		],
+		[
+			"F1",
+			"help",
 			"edge",
 			""
 		],
