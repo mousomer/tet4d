@@ -703,7 +703,7 @@ static func explorer_profile(dimension: int, basis_snapshot: Dictionary = {}, co
 	var axes: Array = []
 	for label in "xyzw".substr(0, dimension):
 		var prefix := "explorer_move_%s_" % label
-		var axis := {"label": label, "negative_command": "move_%s_neg" % label, "positive_command": "move_%s_pos" % label, "negative_action": prefix + "neg", "positive_action": prefix + "pos", "relative": label != "y", "repeat": repeat_policy(prefix + "neg") == "repeat"}
+		var axis := {"label": label, "negative_command": "move_%s_neg" % label, "positive_command": "move_%s_pos" % label, "negative_action": prefix + "neg", "positive_action": prefix + "pos", "relative": true, "repeat": repeat_policy(prefix + "neg") == "repeat"}
 		axes.append(axis)
 	var planes: Array = []
 	for spec in rotation_control_specs("piece"):

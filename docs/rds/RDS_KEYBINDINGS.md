@@ -286,9 +286,12 @@ dimension and in the Explorer.
    moving the view, in every mode; 90° steps, faces and exact turns act once per
    press. `config/camera_tuning.json` (`pan`, `hold`) owns the speeds.
 10. Holding Backtick inspects in Play and Explore in every dimension; releasing
-   it restores the exact view.
+   it restores the exact view. Play goes on meanwhile, and a restart keeps the
+   view from before the inspection. In Explore the object, its board and target
+   cannot be changed until the key is released.
 11. Explore 2D turns XY on `Alt+1`/`2`. Explore 3D turns XZ on `1`/`2`, XY on
    `Alt+1`/`2` and YZ on `Alt+3`/`4`, the keys these planes have in Explore 4D.
+   After a turn, A/D, Z/X and W/S follow the axes as shown, one axis each.
    Play 3D exact turns, Play 3D/4D 90° steps and pan keys, and Explore 4D pan
    keys are not implemented.
 

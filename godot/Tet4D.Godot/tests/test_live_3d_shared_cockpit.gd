@@ -14,6 +14,8 @@ class HistoryRecorder:
 	var names: Array = []
 	func action(name: String, _ok := true, _terminal := false, _automatic := false) -> void:
 		names.append(name)
+	func travel(_method: String, _amount: float) -> void:
+		pass
 
 
 func run() -> Array:
