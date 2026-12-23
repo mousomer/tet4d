@@ -311,6 +311,15 @@ func _relocate(next_placement: String) -> void:
 	deck_row_host.size_flags_vertical = Control.SIZE_FILL if side else Control.SIZE_EXPAND_FILL
 
 
+# A scrolling panel in the split column has no minimum to ask for room with, so
+# the column stretches it over the free height instead. Only sizes change, never
+# minimums, so the helper fit is unaffected. Play leaves this off.
+func set_side_column_fill(enabled: bool) -> void:
+	var flags := Control.SIZE_EXPAND_FILL if enabled else Control.SIZE_FILL
+	side_fit.size_flags_vertical = flags
+	piece_state.size_flags_vertical = flags
+
+
 func deck_placement() -> String:
 	return _placement
 

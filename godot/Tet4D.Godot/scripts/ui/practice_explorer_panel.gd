@@ -3,6 +3,8 @@ extends VBoxContainer
 const Contract = preload("res://scripts/input/live_input_contract.gd")
 
 signal requested(action: String)
+# Another page is now in view.
+signal page_changed
 var _feedback: Label
 var _tabs: TabContainer
 var _dimension := 0
@@ -44,6 +46,7 @@ func configure(dimension: int) -> void:
 	# Every page's tab stays in view: the tabs' full width is the panel's
 	# minimum, so a narrow column scales down instead of hiding a page.
 	_tabs.clip_tabs = false
+	_tabs.tab_changed.connect(func(_index: int) -> void: page_changed.emit())
 	# Each page draws its own frame; the tabs' grey backing only showed as an
 	# empty strip below a short page. Its margins stay, so nothing moves.
 	var backing := ThemeDB.get_default_theme().get_stylebox("panel", "TabContainer")
@@ -194,6 +197,13 @@ func update_state(feedback: String) -> void:
 
 func dimension() -> int:
 	return _dimension
+
+
+# A page that scrolls reports no minimum height, so it needs the column to give
+# it the free room. Other pages report their full height and need none.
+func page_scrolls() -> bool:
+	var page := _tabs.get_current_tab_control() as ScrollContainer if _tabs != null else null
+	return page != null and page.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED
 
 
 func update_piece_choices(names: Array, selected: int) -> void:
