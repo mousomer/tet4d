@@ -7,10 +7,10 @@ rules for the clickable VIEW panel, keyboard routes and Help. The agreement
 test exercises the context-specific commands by key and click, including
 history counts. Look changes the 3D camera or 4D slice orientation.
 
-## Controls K3 keyboard · 23 December 2026
+## Controls K3 and K4 · 23 December 2026
 
-One-handed 2D rotation in Explore, Enter replaces, F1 Help, exact Alt chords
-(RDS_KEYBINDINGS §4.5). K2 (#291) is merged. Next is K4 (2D camera).
+K3: one-handed 2D rotation in Explore, Enter replaces, F1 Help, Alt chords.
+K4: free 2D camera and Explore 2D/3D view turns (RDS_KEYBINDINGS §4.5). Next: K5.
 
 ## PR #283 binding checks · 22 December 2026
 

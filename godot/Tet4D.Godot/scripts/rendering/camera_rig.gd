@@ -48,6 +48,8 @@ static var LIVE_4D_CAMERA_ROLL_STEP_RAD: float = CameraTuningScript.angle("live_
 const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const CameraPresetScript = preload("res://scripts/presentation/camera_preset.gd")
 const ControlFrameMappingScript = preload("res://scripts/presentation/control_frame_mapping.gd")
+const SliceBasis4DScript = preload("res://scripts/presentation/slice_basis_4d.gd")
+const QuarterTurnAngleScript = preload("res://scripts/presentation/quarter_turn_angle.gd")
 static var ORIENTATION_GIZMO_SCREEN_SCALE: float = CameraTuningScript.number("orientation_gizmo.screen_scale")
 static var ORIENTATION_GIZMO_EDGE_OFFSET: float = CameraTuningScript.number("orientation_gizmo.edge_offset")
 static var ORIENTATION_GIZMO_CAMERA_DEPTH: float = CameraTuningScript.number("orientation_gizmo.camera_depth")
@@ -105,6 +107,15 @@ var _sensitivity_factor := 1.0
 var _invert_y := false
 var _interpolation_scale := 1.0
 var _horizontal_reflection_active := false
+# The 2D board turns freely in yaw and pitch, through both poles. Every other
+# view keeps the bounded pitch.
+var _unrestricted_orbit := false
+var _yaw_quarters := QuarterTurnAngleScript.new()
+var _pitch_quarters := QuarterTurnAngleScript.new()
+# Explore 2D and 3D exact view turns. The world never moves: the camera takes
+# the inverse turn, under the same signed axes 4D uses for its slices.
+var _board_basis = SliceBasis4DScript.free_inspection()
+var _board_turn := Basis.IDENTITY
 var _world_presentation_root: Node3D
 var _orientation_gizmo: Node3D
 var _orientation_basis_snapshot := {
@@ -266,6 +277,8 @@ func clear_presentation_state() -> void:
 	_current_roll = 0.0
 	_zoom_multiplier = 1.0
 	_base_orthographic_size = DEFAULT_ORTHOGRAPHIC_SIZE
+	_unrestricted_orbit = false
+	set_board_basis(SliceBasis4DScript.free_inspection())
 	_view_context = "cleared"
 	_framing_status = "cleared"
 	_set_horizontal_reflection(false)
@@ -288,7 +301,8 @@ func clear_presentation_state() -> void:
 func orbit(delta: Vector2) -> void:
 	var orbit_delta := camera_orbit_delta(delta, orbit_sensitivity, _sensitivity_factor, _invert_y)
 	_target_yaw += orbit_delta.x
-	_target_pitch = CameraPresetScript.clamp_outer_pitch(_target_pitch + orbit_delta.y)
+	_target_pitch = _allowed_pitch(_target_pitch + orbit_delta.y)
+	_reduce_revolutions()
 	_mark_manual_view("manual")
 
 
@@ -332,6 +346,7 @@ static func live_4d_screen_row_y_per_world_x() -> float:
 
 func nudge_yaw(delta_radians: float) -> void:
 	_target_yaw += delta_radians * _sensitivity_factor
+	_reduce_revolutions()
 	_current_yaw = _target_yaw
 	_mark_manual_view("manual")
 	_update_camera()
@@ -339,10 +354,77 @@ func nudge_yaw(delta_radians: float) -> void:
 
 func nudge_pitch(delta_radians: float) -> void:
 	var vertical_direction := -1.0 if _invert_y else 1.0
-	_target_pitch = CameraPresetScript.clamp_outer_pitch(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction)
+	_target_pitch = _allowed_pitch(_target_pitch + delta_radians * _sensitivity_factor * vertical_direction)
+	_reduce_revolutions()
 	_current_pitch = _target_pitch
 	_mark_manual_view("manual")
 	_update_camera()
+
+
+func set_unrestricted_orbit(enabled: bool) -> void:
+	_unrestricted_orbit = enabled
+
+
+func _allowed_pitch(pitch: float) -> float:
+	return pitch if _unrestricted_orbit else CameraPresetScript.clamp_outer_pitch(pitch)
+
+
+# Keeps free angles within one revolution. The drawn angle shifts with its
+# target, so nothing on screen moves.
+func _reduce_revolutions() -> void:
+	if not _unrestricted_orbit:
+		return
+	var yaw := wrapf(_target_yaw, -PI, PI)
+	var pitch := wrapf(_target_pitch, -PI, PI)
+	_current_yaw += yaw - _target_yaw
+	_current_pitch += pitch - _target_pitch
+	_target_yaw = yaw
+	_target_pitch = pitch
+
+
+# Exactly 90 degrees from the requested angle, whatever that angle is, in the
+# direction of the matching small step. Only the unrestricted view has these.
+func quarter_turn(yaw: bool, direction: int) -> void:
+	if not _unrestricted_orbit:
+		return
+	if yaw:
+		_turn_to(_yaw_quarters.turned(_target_yaw, direction), _target_pitch)
+	else:
+		_turn_to(_target_yaw, _pitch_quarters.turned(_target_pitch, -direction if _invert_y else direction))
+	_mark_manual_view("manual")
+
+
+# The board face-on from the front or from behind. Pan, zoom and exact turns stay.
+func show_board_face(back: bool) -> void:
+	_turn_to(PI if back else 0.0, 0.0)
+	_mark_manual_view("manual")
+
+
+# Animates to the angles by the shorter way round.
+func _turn_to(yaw: float, pitch: float) -> void:
+	_target_yaw = yaw
+	_target_pitch = pitch
+	_current_yaw = yaw - wrapf(yaw - _current_yaw, -PI, PI)
+	_current_pitch = pitch - wrapf(pitch - _current_pitch, -PI, PI)
+
+
+func board_basis():
+	return _board_basis
+
+
+func set_board_basis(basis) -> void:
+	_board_basis = basis
+	# Column k is the world direction that slot k now shows. World Y points up
+	# while the board's Y points down, which cancels only for the slot itself.
+	var slots: Array = basis.slots()
+	_board_turn = Basis(_slot_world_direction(int(slots[0])), -_slot_world_direction(int(slots[1])), _slot_world_direction(int(slots[2])))
+	if _camera != null:
+		_update_camera()
+
+
+static func _slot_world_direction(signed_axis: int) -> Vector3:
+	var direction: Vector3 = [Vector3.RIGHT, Vector3.DOWN, Vector3.BACK][absi(signed_axis) - 1]
+	return direction * signf(signed_axis)
 
 
 func nudge_roll(delta_radians: float) -> void:
@@ -362,6 +444,13 @@ func pan_focus(offset: Vector3) -> void:
 	_mark_manual_view("matrix scroll")
 	if _camera != null:
 		_update_camera()
+
+
+# Moves the drawn board by a share of the viewport's height, like a right-drag
+# in the same direction.
+func pan_viewport(share: Vector2) -> void:
+	if _camera != null and _camera.get_viewport() != null:
+		pan_screen(share * _camera.get_viewport().get_visible_rect().size.y)
 
 
 # delta is expressed in this camera viewport's render pixels.
@@ -490,7 +579,13 @@ func set_live_4d_orientation_state(basis, local_orientation, control_frame: Dict
 func set_control_frame_mapping(mapping: Dictionary) -> void:
 	if mapping.is_empty():
 		return
-	_orientation_basis_snapshot["visible_axes"] = [str(mapping.get("horizontal_axis", "+X")), "+Y", str(mapping.get("depth_axis", "+Z"))]
+	var shown_axes: Array = [str(mapping.get("horizontal_axis", "+X")), "+Y", str(mapping.get("depth_axis", "+Z"))]
+	# Gravity's own arrow is always Y. An exact turn can put Y across or into
+	# the screen; that arrow then names the axis standing vertical instead.
+	for slot in [0, 2]:
+		if str(shown_axes[slot]).ends_with("Y"):
+			shown_axes[slot] = str(mapping.get("vertical_axis", "+X"))
+	_orientation_basis_snapshot["visible_axes"] = shown_axes
 	_orientation_basis_snapshot["slice_axis"] = str(mapping.get("slice_axis", "+W"))
 	_orientation_basis_snapshot["control_frame_dimension"] = int(mapping.get("dimension", 4))
 	_orientation_basis_snapshot["translation_commands"] = mapping.get("translation_commands", {}).duplicate(true)
@@ -713,7 +808,60 @@ func _mark_manual_view(framing_status: String) -> void:
 	_framing_status = framing_status
 
 
+# The free view builds the camera's axes from the angles alone: yaw about the
+# board's vertical, then pitch about the yawed right axis. Aiming with a fixed
+# up vector, as the bounded view does, would flip the picture at the poles.
+func _uses_turntable() -> bool:
+	return _unrestricted_orbit or not _board_basis.is_identity()
+
+
+func _view_basis(yaw: float, pitch: float, roll_radians: float) -> Basis:
+	if not _uses_turntable():
+		return _fit_camera_basis(yaw, pitch, roll_radians)
+	return _board_turn * turntable_basis(yaw, pitch) * Basis(Vector3.FORWARD, roll_radians)
+
+
+static func turntable_basis(yaw: float, pitch: float) -> Basis:
+	return Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch)
+
+
+# How the flat board is turned, for the board-corner status: empty when it is
+# face-on and upright. "Down" is the board's own downward direction as drawn.
+func flat_view_status() -> String:
+	var yaw := wrapf(_current_yaw, -PI, PI)
+	var pitch := wrapf(_current_pitch, -PI, PI)
+	var still := CameraTuningScript.angle("orientation_status.flat_deg")
+	if _board_basis.is_identity() and absf(yaw) < still and absf(pitch) < still:
+		return ""
+	var to_view := _view_basis(_current_yaw, _current_pitch, _current_roll).inverse()
+	var down := to_view * Vector3.DOWN
+	var vertical := CameraTuningScript.number("orientation_status.vertical_threshold")
+	var parts: Array[String] = []
+	if (to_view * Vector3.BACK).z < -vertical:
+		parts.append("Back view")
+	if absf(down.y) > vertical:
+		parts.append("Upright" if down.y < 0.0 else "Inverted")
+	if Vector2(down.x, down.y).length() < CameraTuningScript.number("orientation_status.depth_threshold"):
+		parts.append("Down toward you" if down.z > 0.0 else "Down away from you")
+	else:
+		parts.append("Down %s" % ["→", "↗", "↑", "↖", "←", "↙", "↓", "↘"][posmod(roundi(Vector2(down.x, down.y).angle() / (PI * 0.25)), 8)])
+	parts.append("Yaw %d°" % _status_degrees(yaw))
+	parts.append("Pitch %d°" % _status_degrees(pitch))
+	return "\n".join(parts)
+
+
+# Half a turn reads 180, never -180.
+static func _status_degrees(angle: float) -> int:
+	var degrees := roundi(rad_to_deg(angle))
+	return 180 if degrees == -180 else degrees
+
+
 func _update_camera() -> void:
+	if _uses_turntable():
+		var view := _view_basis(_current_yaw, _current_pitch, _current_roll)
+		_camera.global_transform = Transform3D(view, _current_focus + view.z * _current_distance)
+		_finish_camera_update()
+		return
 	var horizontal_radius: float = _current_distance * cos(_current_pitch)
 	var offset: Vector3 = Vector3(
 		sin(_current_yaw) * horizontal_radius,
@@ -724,6 +872,10 @@ func _update_camera() -> void:
 	var forward := (_current_focus - _camera.global_position).normalized()
 	var rolled_up := Basis(forward, _current_roll) * Vector3.UP
 	_camera.look_at(_current_focus, rolled_up)
+	_finish_camera_update()
+
+
+func _finish_camera_update() -> void:
 	_update_fit_horizontal_offset()
 	_apply_world_presentation_transform()
 	_update_orientation_gizmo()
@@ -1018,7 +1170,7 @@ func _box_corners(min_pos: Vector3, max_pos: Vector3) -> Array:
 # so the fit measured a different frame than the one that renders and solved
 # for a span the camera never shows.
 func _project_for_fit(point: Vector3, yaw: float, pitch: float, roll: float = 0.0) -> Vector2:
-	var basis := _fit_camera_basis(yaw, pitch, roll)
+	var basis := _view_basis(yaw, pitch, roll)
 	return Vector2(point.dot(basis.x), point.dot(basis.y))
 
 

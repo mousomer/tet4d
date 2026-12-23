@@ -279,6 +279,18 @@ dimension and in the Explorer.
    also while paused. They are presentation only and bound nowhere else; the
    Godot shell zooms on `-`/`=`, unlike the inherited Pygame 4D `7`/`8` zoom
    in section 4.3. See `RDS_MENU_STRUCTURE.md`, "In-game locked-cell opacity".
+9. The 2D camera uses the 3D and 4D keys (unified controls K4): `O`/`L` yaw,
+   `I`/`K` pitch, `-`/`=` zoom. With `Alt` (Option) the same four letters turn
+   exactly 90°, `Alt+0` shows the Front, `Alt+9` the Back, and `Alt+arrows` pan.
+   Pan also works in Explore 3D. Holding a yaw, pitch, zoom or pan key keeps
+   moving the view, in every mode; 90° steps, faces and exact turns act once per
+   press. `config/camera_tuning.json` (`pan`, `hold`) owns the speeds.
+10. Holding Backtick inspects in Play and Explore in every dimension; releasing
+   it restores the exact view.
+11. Explore 2D turns XY on `Alt+1`/`2`. Explore 3D turns XZ on `1`/`2`, XY on
+   `Alt+1`/`2` and YZ on `Alt+3`/`4`, the keys these planes have in Explore 4D.
+   Play 3D exact turns, Play 3D/4D 90° steps and pan keys, and Explore 4D pan
+   keys are not implemented.
 
 ## 5. Load, Change, Save Workflow
 
@@ -514,7 +526,7 @@ from Explorer. X/Z/W and piece rotations use
 `explorer_retry` on Backspace. Fit is `explorer_fit_view` on 9 in every
 dimension, plus double-click; F no longer fits in 2D. The §4.1 profile lines
 above describe the legacy Python profiles and are not read by Godot.
-Q4 (3D view turns) remains open.
+Q4 (3D view turns) is settled for Explore by §4.5 item 11; Play 3D remains open.
 
 `explorer_replace_piece` uses bare Enter (P is Pause only, §4.5) to choose the next native catalogue piece in
 practice. Enter, Space and Explorer movement and rotation bindings are claimed before GUI activation/navigation, except that a control showing keyboard focus owns Enter and Space, and a text field owns every key.

@@ -412,8 +412,8 @@ func _check_live_mode_progression(hud: Node, viewport_size: Vector2i) -> Array:
 	var two_d: Dictionary = hud.layout_contract_snapshot()
 	if bool(two_d.get("view_action_menu_visible", true)) or hud._basis_panel.is_visible_in_tree() or hud._camera_panel.is_visible_in_tree() or hud._camera_status_label.is_visible_in_tree():
 		failures.append("live 2D viewport %s: named views, basis, and legacy inspector diagnostics must be absent" % str(viewport_size))
-	if two_d.get("view_control_strip", {}).get("row_ids", []) != ["view_framing:Fit", "view_framing:Reset"]:
-		failures.append("live 2D viewport %s: shared View module must contain only Fit and Reset" % str(viewport_size))
+	if two_d.get("view_control_strip", {}).get("row_ids", []) != ["view_orient:Yaw", "view_orient:Pitch", "view_orient:Yaw 90°", "view_orient:Pitch 90°", "view_orient:Front", "view_orient:Back", "view_framing:Zoom", "view_framing:Pan ↔", "view_framing:Pan ↕", "view_framing:Fit", "view_framing:Reset"]:
+		failures.append("live 2D viewport %s: shared View module must contain exactly the 2D camera" % str(viewport_size))
 	var two_d_piece_rows: Array = two_d.get("piece_control_strip", {}).get("row_ids", [])
 	for required in ["translate:Move", "drop:Soft drop", "drop:Hard drop", "rotate:Right (CW)", "rotate:Left (CCW)", "session:Restart"]:
 		if required not in two_d_piece_rows:

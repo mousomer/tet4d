@@ -25,6 +25,9 @@ class InjectedAuthority:
 	func compact_key(action: String) -> String:
 		return display_key(action)
 
+	func key_modifiers(action: String) -> String:
+		return LiveInputContractScript.key_modifiers(action)
+
 	func pointer_items(context: String, dimension: int) -> Array:
 		return LiveInputContractScript.pointer_items(context, dimension)
 
@@ -41,7 +44,7 @@ func run() -> Array:
 
 # Compact buttons name modifiers the way the platform does, while tooltips and
 # Help spell them out. Explore keeps every rotation on screen, one operation
-# per row; gestures close its 2D and 3D panels and are 4D's tooltips.
+# per row, with its gestures in their tooltips.
 func _check_platform_keys_and_gestures() -> Array:
 	var failures: Array = []
 	var platform := LiveInputContractScript.glyph_platform
@@ -72,9 +75,12 @@ func _check_platform_keys_and_gestures() -> Array:
 		for practice in [false, true]:
 			var strip = LiveViewControlStripScript.new()
 			strip.configure(mode, practice)
-			var hints: Array = strip.find_children("ViewPointerHint", "Label", true, false).map(func(label): return label.text)
-			if hints != (["Drag orbit\nRight-drag pan\nWheel zoom"] if practice and mode != "live_4d" else []):
-				failures.append("%s practice=%s must list gestures only in 2D and 3D Explore, got %s" % [mode, practice, hints])
+			var yaw: Button = strip.controls().filter(func(control): return control.get_meta("view_command") == "look_yaw_left")[0]
+			if yaw.tooltip_text.ends_with("Drag orbit") != practice:
+				failures.append("%s practice=%s Orbit tooltip must name its gesture in Explore only, got %s" % [mode, practice, yaw.tooltip_text])
+			for row in strip.find_children("ViewRow__*", "HBoxContainer", true, false):
+				if row.get_child_count() > (2 if practice else 4):
+					failures.append("%s practice=%s row %s holds too many buttons" % [mode, practice, row.name])
 			for gesture in ["Left Drag", "Right Drag", "Wheel"]:
 				if not strip._toggle.tooltip_text.contains(gesture):
 					failures.append("%s practice=%s View tooltip must name %s" % [mode, practice, gesture])

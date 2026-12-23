@@ -58,12 +58,9 @@ func run() -> Array:
 		for required in ["Ctrl", "fullscreen", "Option", "preferred view", "Cells button", "Delete on Mac"]:
 			if not text.contains(required):
 				failures.append("Missing %s in %s" % [required, mode])
-		if mode != "live_2d":
-			for required in ["Backtick", "`", "without Shift", "Release to restore", "Play continues", "Axis click", "View Actions"]:
-				if not text.contains(required):
-					failures.append("Missing %s in %s" % [required, mode])
-		elif text.contains("Backtick"):
-			failures.append("2D has no temporary inspection")
+		for required in ["Backtick", "`", "without Shift", "Release to restore", "Play continues"] + (["Axis click", "View Actions"] if mode != "live_2d" else ["Alt+O", "Alt+Left", "Front view", "Back view"]):
+			if not text.contains(required):
+				failures.append("Missing %s in %s" % [required, mode])
 		for required in REQUIRED_TEXT.get(mode, []):
 			if not text.contains(str(required)):
 				failures.append("Help for %s must include %s" % [mode, required])
@@ -76,7 +73,7 @@ func run() -> Array:
 		var scope := "explore_%dd" % dimension
 		_assert_modes(failures, hud, [scope], scope)
 		var instructions := _card_text(hud, scope)
-		if instructions.contains("Backtick") or instructions.contains("Pause / resume") or not instructions.contains("Replace piece") or not instructions.contains("Tab"):
+		if not instructions.contains("Backtick") or instructions.contains("Play continues") or instructions.contains("Pause / resume") or not instructions.contains("Replace piece") or not instructions.contains("Tab"):
 			failures.append("Incorrect practice controls in " + scope)
 	app._start_practice(4)
 	await tree.process_frame
