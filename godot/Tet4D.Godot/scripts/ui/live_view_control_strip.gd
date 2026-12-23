@@ -28,6 +28,24 @@ const PANEL_ROWS := [
 # (through W) on the right. A plane a mode does not offer leaves its cell
 # empty, so the planes both modes share keep their place.
 const PLANE_GRID := [["XZ", "XW"], ["YZ", "ZW"], ["XY", "YW"]]
+# Explore has the height for one operation per row, at most two buttons each,
+# so every rotation a mode offers stays on screen under its own name. Rows a
+# mode does not offer are left out; the rest keep this order.
+const EXPLORE_ROWS := [
+	{"id": "frame", "title": "", "operations": ["Reset", "Fit"]},
+	{"id": "zoom", "title": "Zoom", "operations": ["Zoom"]},
+	{"id": "orbit", "title": "Orbit", "operations": ["Yaw"]},
+	{"id": "tilt", "title": "Tilt", "operations": ["Pitch"]},
+	{"id": "slice", "title": "Slice", "operations": ["Slice"]},
+	{"id": "xz", "title": "XZ", "operations": ["XZ"]},
+	{"id": "xw", "title": "XW", "operations": ["XW"]},
+	{"id": "zw", "title": "ZW", "operations": ["ZW"]},
+	{"id": "xy", "title": "XY", "operations": ["XY"]},
+	{"id": "yz", "title": "YZ", "operations": ["YZ"]},
+	{"id": "yw", "title": "YW", "operations": ["YW"]},
+]
+# The mouse gesture that does the same as an operation's buttons.
+const OPERATION_GESTURES := {"Yaw": "camera_orbit", "Pitch": "camera_orbit", "Zoom": "camera_zoom", "Fit": "camera_pan", "Reset": "camera_pan"}
 # Commands drawn as a direction instead of a word.
 const COMMAND_GLYPHS := {
 	"zoom_out": "−", "zoom_in": "+",
@@ -48,7 +66,7 @@ var _content: VBoxContainer
 var _title: Label
 var _toggle: Button
 var _body: VBoxContainer
-var _plane_labels := {}
+var _plane_rows := {}
 var _collapsible := false
 var _expanded := true
 # Collapsed, the panel still reports its open size and draws only its header
@@ -111,7 +129,7 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	var rows: Array = []
 	for row in authority.view_actions(context, dimension):
 		var bindings: Array = (row.actions as Array).map(func(action): return str(authority.display_key(action)))
-		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings})
+		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action)))})
 	# Provenance is part of the cached identity: an injected fixture that happens
 	# to yield identical rows must not keep reporting contract provenance.
 	var pointer: Array = authority.pointer_items(context, dimension)
@@ -128,8 +146,8 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	return true
 
 
-# Collapsible panels show the View toggle as their header; others keep the
-# plain title and always show their controls (the Designer's authoring deck).
+# Collapsible panels show the View toggle as their header; others always show
+# their controls, under a plain title unless Explore's View tab names them.
 func set_collapsible(enabled: bool) -> void:
 	if enabled == _collapsible:
 		return
@@ -154,7 +172,7 @@ func is_expanded() -> bool:
 func _apply_disclosure() -> void:
 	_toggle.visible = _collapsible
 	_toggle.text = "View ▾" if _expanded else "View ▸"
-	_title.visible = not _collapsible
+	_title.visible = not _collapsible and not _practice
 	_body.visible = not _collapsible or _expanded
 	# A hidden body's size changes reach no container: re-report on every
 	# disclosure pass, which the owner runs after styling the panel.
@@ -224,10 +242,9 @@ func deterministic_snapshot() -> Dictionary:
 
 # A brief tint on the plane a view turn just used, as the piece legend does.
 func flash_plane(plane: String) -> bool:
-	var label := _plane_labels.get(plane) as Label
-	if label == null or not label.is_inside_tree():
+	var row := _plane_rows.get(plane) as CanvasItem
+	if row == null or not row.is_inside_tree():
 		return false
-	var row := label.get_parent() as CanvasItem
 	row.set_meta("legend_flash_count", int(row.get_meta("legend_flash_count", 0)) + 1)
 	var flash := "cockpit.legend_flash."
 	row.modulate = Color(GraphicalLanguageConfigScript.number(flash + "tint_r"), GraphicalLanguageConfigScript.number(flash + "tint_g"), GraphicalLanguageConfigScript.number(flash + "tint_b"))
@@ -239,7 +256,7 @@ func _rebuild() -> void:
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
-	_plane_labels.clear()
+	_plane_rows.clear()
 	var by_operation := {}
 	for row in _rows:
 		by_operation[row.operation] = row
@@ -249,7 +266,7 @@ func _rebuild() -> void:
 	titled.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	titled.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
 	titled.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
-	for panel_row in PANEL_ROWS:
+	for panel_row in EXPLORE_ROWS if _practice else PANEL_ROWS:
 		var content := _plane_grid(by_operation) if panel_row.id == "planes" else _button_row(panel_row.operations, by_operation)
 		if content == null:
 			continue
@@ -262,24 +279,27 @@ func _rebuild() -> void:
 		title.text = str(panel_row.title)
 		title.theme_type_variation = "SecondaryLabel"
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if _practice and by_operation[panel_row.operations[0]].role == "view_exact":
+			if _plane_rows.is_empty():
+				_add_divider(titled)
+			_mark_plane(title, panel_row.title, content)
 		titled.add_child(title)
 		titled.add_child(content)
 	if titled.get_child_count() > 0:
 		_body.add_child(titled)
 	else:
 		titled.free()
-	# Mouse gestures: listed under the controls in Explore, whose panel has
-	# the room; in Play they are in the header's tooltip and in Help.
+	# Mouse gestures: one per line under Explore's controls. The 4D panel gives
+	# that room to its rotations, so there each control's tooltip names its
+	# gesture; in Play they are in the header's tooltip. Help always lists them.
 	var gestures: Array = _pointer.map(func(item: Array): return "%s: %s" % [item[0], item[1]])
 	_toggle.tooltip_text = "\n".join(["Show or hide the camera view controls"] + gestures)
-	if _practice:
-		for gesture in gestures:
-			var hint := Label.new()
-			hint.name = "ViewPointerHint"
-			hint.text = gesture
-			hint.theme_type_variation = "DimLabel"
-			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			_body.add_child(hint)
+	if _practice and _plane_rows.is_empty():
+		var hint := Label.new()
+		hint.name = "ViewPointerHint"
+		hint.text = LiveInputContractScript.pointer_line("\n")
+		hint.theme_type_variation = "DimLabel"
+		_body.add_child(hint)
 	_apply_disclosure()
 
 
@@ -307,7 +327,7 @@ func _plane_grid(by_operation: Dictionary) -> Control:
 	for planes in PLANE_GRID:
 		if not planes.any(func(plane): return by_operation.has(plane)):
 			continue
-		for plane in planes:
+		for plane: String in planes:
 			var cell := HBoxContainer.new()
 			cell.name = "ViewPlane__%s" % plane
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -320,11 +340,8 @@ func _plane_grid(by_operation: Dictionary) -> Control:
 			label.name = "ViewPlaneName__%s" % plane
 			label.text = plane
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			# Turns through W re-slice the board: they carry the W-layer colour.
-			if plane.contains("W"):
-				label.theme_type_variation = "WLayerLabel"
+			_mark_plane(label, plane, cell)
 			cell.add_child(label)
-			_plane_labels[plane] = label
 			_add_buttons(cell, by_operation[plane])
 	if grid.get_child_count() == 0:
 		grid.free()
@@ -332,22 +349,46 @@ func _plane_grid(by_operation: Dictionary) -> Control:
 	return grid
 
 
+# One line across both columns, between the camera rows and the exact turns.
+func _add_divider(grid: GridContainer) -> void:
+	for column in grid.columns:
+		var line := HSeparator.new()
+		line.name = "ViewDivider__%d" % column
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if column < grid.columns - 1:
+			var style := ThemeDB.get_default_theme().get_stylebox("separator", "HSeparator").duplicate() as StyleBoxLine
+			style.grow_end = grid.get_theme_constant("h_separation")
+			line.add_theme_stylebox_override("separator", style)
+		grid.add_child(line)
+
+
+# Names a plane's row and the item its flash tints. Turns through W re-slice
+# the board: they carry the W-layer colour.
+func _mark_plane(label: Label, plane: String, row: CanvasItem) -> void:
+	if plane.contains("W"):
+		label.theme_type_variation = "WLayerLabel"
+	_plane_rows[plane] = row
+
+
 func _add_buttons(parent: Container, row: Dictionary) -> void:
 	for index in row.commands.size():
 		var command := str(row.commands[index])
 		var binding := str(row.bindings[index])
-		var key := binding.replace("Shift+", "⇧").replace("Alt+", "⌥")
 		var parts: Array = []
 		if row.role == "view_framing" and not COMMAND_GLYPHS.has(command):
 			parts.append(str(row.operation))
 		if COMMAND_GLYPHS.has(command):
 			parts.append(COMMAND_GLYPHS[command])
+		if _practice and row.role == "view_exact":
+			parts.append("−" if index == 0 else "+")
 		if not command in UNLABELLED_KEYS:
-			parts.append(key)
+			parts.append(str(row["keys"][index]))
 		var button := Button.new()
 		button.name = "ViewCommand__%s" % command
 		button.text = " ".join(parts)
 		button.tooltip_text = "%s · %s" % [_describe(row, index), binding]
+		if _practice and _mode == "live_4d" and OPERATION_GESTURES.has(row.operation):
+			button.tooltip_text += "\n" + str(LiveInputContractScript.CAMERA_CONTROL_SPECS[OPERATION_GESTURES[row.operation]].gesture)
 		button.focus_mode = Control.FOCUS_NONE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.set_meta("view_command", command)

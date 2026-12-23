@@ -111,6 +111,12 @@ selection and manipulation. VIEW is one shared helper/control component inside
 the View page: its keycaps are clickable and print the current bindings for
 Fit, Reset and Zoom in every dimension, Look in 3D and 4D, and all six
 exact planes and slice inspection in 4D. K1 selects the available actions.
+The View tab names the panel, so it has no second View header, and the
+navigation bar alone switches dimension or returns to Play. Each row holds one
+operation and at most two buttons, and every rotation the mode offers stays on
+screen: in 4D all six planes. 2D and 3D end with the mouse gestures; 4D gives
+that room to its rotations and names the gestures in tooltips. Buttons write
+Option (Alt) as the platform does; tooltips and Help spell out the whole chord.
 Each key or click records one history action and refreshes the practice snapshot. Its semantic
 action descriptors also drive keyboard dispatch, so the printed help and
 buttons cannot choose different commands. The lower object helper remains

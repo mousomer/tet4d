@@ -22,6 +22,9 @@ class InjectedAuthority:
 	func display_key(action: String) -> String:
 		return view_key if action == LiveInputContractScript.view_actions("live", 4)[0].actions[0] else LiveInputContractScript.display_key(action)
 
+	func compact_key(action: String) -> String:
+		return display_key(action)
+
 	func pointer_items(context: String, dimension: int) -> Array:
 		return LiveInputContractScript.pointer_items(context, dimension)
 
@@ -30,8 +33,52 @@ func run() -> Array:
 	var failures: Array = []
 	failures.append_array(_check_semantic_rows_and_density())
 	failures.append_array(_check_binding_authority_injection())
+	failures.append_array(_check_platform_keys_and_gestures())
 	failures.append_array(await _check_production_deck())
 	failures.append_array(await _check_styled_rebuild_stays_in_host())
+	return failures
+
+
+# Compact buttons name modifiers the way the platform does, while tooltips and
+# Help spell them out. Explore keeps every rotation on screen, one operation
+# per row; gestures close its 2D and 3D panels and are 4D's tooltips.
+func _check_platform_keys_and_gestures() -> Array:
+	var failures: Array = []
+	var platform := LiveInputContractScript.glyph_platform
+	for entry in [["macOS", "− ⌥1"], ["Windows", "− Alt+1"], ["Linux", "− Alt+1"]]:
+		LiveInputContractScript.glyph_platform = entry[0]
+		var strip = LiveViewControlStripScript.new()
+		strip.configure("live_4d", true)
+		var button: Button = strip.controls().filter(func(control): return control.get_meta("view_command") == "basis_xy_neg")[0]
+		if button.text != entry[1] or not button.tooltip_text.ends_with("Alt+1"):
+			failures.append("%s view turn must read %s with an Alt+1 tooltip, got %s / %s" % [entry[0], entry[1], button.text, button.tooltip_text])
+		for operation in ["XZ", "XW", "ZW", "XY", "YZ", "YW"]:
+			var turns: Array = strip.controls().filter(func(control): return str(control.get_meta("view_command")).begins_with("basis_%s_" % operation.to_lower()))
+			if turns.size() != 2 or turns.any(func(control): return control.get_parent() != turns[0].get_parent()):
+				failures.append("4D Explore must show both %s turns on their own row" % operation)
+		for row in strip.find_children("ViewRow__*", "HBoxContainer", true, false):
+			if row.get_child_count() > 2:
+				failures.append("Explore row %s must hold at most two buttons" % row.name)
+		var titled: Node = strip.find_child("ViewTitledRows", true, false)
+		var dividers: Array = titled.find_children("*", "HSeparator", false, false)
+		if dividers.size() != 2 or dividers[0].get_index() < titled.get_node("ViewRow__slice").get_index() or dividers[1].get_index() > titled.get_node("ViewRowTitle__xz").get_index():
+			failures.append("4D Explore must divide its camera rows from its plane rows once")
+		var yaw: Button = strip.controls().filter(func(control): return control.get_meta("view_command") == "look_yaw_left")[0]
+		if not yaw.tooltip_text.ends_with("Drag orbit"):
+			failures.append("4D Orbit tooltip must name its gesture, got %s" % yaw.tooltip_text)
+		strip.free()
+	LiveInputContractScript.glyph_platform = platform
+	for mode in ["live_2d", "live_3d", "live_4d"]:
+		for practice in [false, true]:
+			var strip = LiveViewControlStripScript.new()
+			strip.configure(mode, practice)
+			var hints: Array = strip.find_children("ViewPointerHint", "Label", true, false).map(func(label): return label.text)
+			if hints != (["Drag orbit\nRight-drag pan\nWheel zoom"] if practice and mode != "live_4d" else []):
+				failures.append("%s practice=%s must list gestures only in 2D and 3D Explore, got %s" % [mode, practice, hints])
+			for gesture in ["Left Drag", "Right Drag", "Wheel"]:
+				if not strip._toggle.tooltip_text.contains(gesture):
+					failures.append("%s practice=%s View tooltip must name %s" % [mode, practice, gesture])
+			strip.free()
 	return failures
 
 

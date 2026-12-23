@@ -7,6 +7,11 @@ rules for the clickable VIEW panel, keyboard routes and Help. The agreement
 test exercises the 58 context-specific commands by key and click, including
 history counts. Look changes the 3D camera or 4D slice orientation.
 
+## Controls K2 presentation · 22 December 2026
+
+Explore VIEW and guide texts only; no binding or Play layout changes. Next is
+K3 (keyboard), then K4 (2D camera).
+
 ## PR #283 binding checks · 22 December 2026
 
 Compared with pre-K1 `26e7a03`, all 118 retained action definitions, 72 Play

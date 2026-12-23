@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Model = preload("res://scripts/ui/onboarding/live_onboarding_model.gd")
+const Contract = preload("res://scripts/input/live_input_contract.gd")
 
 func run() -> Array:
 	var failures: Array = []
@@ -68,4 +69,46 @@ func run() -> Array:
 	if not model.consume_basis_state({"key": "1,2,3,4", "slots": [1, 2, 3, 4], "slice_axis": "+W"}): failures.append("another exact basis turn should complete placement inspection")
 	model.dismiss()
 	if model.is_visible(): failures.append("dismissal should hide guidance for the current launch")
+	failures.append_array(_check_taught_keys())
+	return failures
+
+
+# What the guides say with the default keys, word for word, and that a rebound
+# key is the one taught.
+func _check_taught_keys() -> Array:
+	var failures: Array = []
+	var saved := {}
+	for action in Contract.ACTION_SPECS:
+		if InputMap.has_action(action):
+			saved[action] = InputMap.action_get_events(action)
+			InputMap.erase_action(action)
+	var expected := {
+		"live_2d/move": "Move with A/D or Left/Right.",
+		"live_2d/rotate": "Rotate clockwise with T, W or Up, and counter-clockwise with R, S or Down. T and R are the same XY keys as in 3D and 4D.",
+		"live_2d/drop": "Hold Shift for Soft Drop. Space locks the piece immediately.",
+		"live_2d/system": "P pauses. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.",
+		"live_3d/move": "Movement uses X and Z; falling is separate. Move along X with A/D or Left/Right and along Z with W/S or Up/Down. Try all four directions.",
+		"live_3d/rotate": "Rotate in the XY, XZ, and YZ planes, both ways: R/T turn XY, F/G turn XZ, V/B turn YZ.",
+		"live_3d/drop": "Hold Shift for Soft Drop, press C to put the piece in HOLD, and Space to lock it immediately.",
+		"live_3d/camera": "Camera movement changes only the view, not the piece. Orbit, pan, and zoom the view once each. Double-click fits the board again; 0 restores the canonical view.",
+		"live_3d/system": "P pauses and resumes. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.",
+		"live_4d/find_coordinate": "The marked coordinate is fixed in 4D. Use Q/E to navigate the current signed slice axis and follow its layer frame.",
+	}
+	for mode in Model.MODE_STEPS:
+		for step: Dictionary in Model.MODE_STEPS[mode]:
+			var name := "%s/%s" % [mode, step.id]
+			var text := Model._with_keys(step.body)
+			if text != expected.get(name, step.body):
+				failures.append("%s guide must teach: %s; got: %s" % [name, expected.get(name, step.body), text])
+	var rebound := InputEventKey.new()
+	rebound.keycode = KEY_J
+	InputMap.add_action("live_hold")
+	InputMap.action_add_event("live_hold", rebound)
+	if not Model._with_keys(Model.MODE_STEPS.live_3d[2].body).contains("press J to put"):
+		failures.append("the 3D guide must teach a rebound Hold key")
+	InputMap.erase_action("live_hold")
+	for action in saved:
+		InputMap.add_action(action)
+		for event in saved[action]:
+			InputMap.action_add_event(action, event)
 	return failures

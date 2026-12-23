@@ -410,6 +410,7 @@ disabled control emits no activation.
    in 4D. Live 3D I/K and O/L turn the outer camera and +/− zoom. Live 4D
    Look turns the local slice orientation. In the default layout VIEW reserves
    its open height so disclosure preserves the header, previews and stats.
+   Explore shows the same panel under its View tab, without that disclosure.
    The concept B rail continues to fit open modules dynamically.
    K1 owns the bindings and available operations in each board context.
    VIEW pairs and orders them for Help, key dispatch and buttons. A key or

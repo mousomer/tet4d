@@ -34,13 +34,8 @@ func configure(dimension: int) -> void:
 	_title = _label("Explorer · %dD" % dimension)
 	_title.theme_type_variation = "AccentLabel"
 	add_child(_title)
-	var modes := HBoxContainer.new()
-	add_child(modes)
-	_button(modes, "2D", "dimension_2")
-	_button(modes, "3D", "dimension_3")
-	_button(modes, "4D", "dimension_4")
+	# The navigation bar above the board switches dimension and returns to Play.
 	var session: Dictionary = profile.session
-	_button(modes, session.play.label, session.play.command)
 	_tabs = TabContainer.new()
 	# The outer cockpit fits measured minimums. A ScrollContainer's zero
 	# minimum would otherwise collapse both pages to invisible contents.
@@ -49,6 +44,13 @@ func configure(dimension: int) -> void:
 	# Every page's tab stays in view: the tabs' full width is the panel's
 	# minimum, so a narrow column scales down instead of hiding a page.
 	_tabs.clip_tabs = false
+	# Each page draws its own frame; the tabs' grey backing only showed as an
+	# empty strip below a short page. Its margins stay, so nothing moves.
+	var backing := ThemeDB.get_default_theme().get_stylebox("panel", "TabContainer")
+	var clear := StyleBoxEmpty.new()
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		clear.set_content_margin(side, backing.get_margin(side))
+	_tabs.add_theme_stylebox_override("panel", clear)
 	add_child(_tabs)
 	view_controls_host = _page("View")
 	var object_page := _page("Piece")

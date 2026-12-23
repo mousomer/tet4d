@@ -577,7 +577,7 @@ func _check_unified_view_controls(tree: SceneTree, app, hud, dimension: int) -> 
 				var action: String = metadata[prefix + "action"]
 				var buttons: Array = panel.find_children("*", "Button", true, false)
 				var button = buttons.filter(func(candidate): return candidate.get_meta("view_command", "") == command)[0]
-				_check(button.get_meta("binding_action") == action and button.text == str(metadata[prefix + "binding"]).replace("Shift+", "⇧").replace("Alt+", "⌥"), "%s keycap displays its authoritative keyboard binding" % command)
+				_check(button.get_meta("binding_action") == action and button.text == ("− " if prefix == "negative_" else "+ ") + InputContract.compact_key(action), "%s keycap displays its authoritative keyboard binding" % command)
 				button.pressed.emit()
 				var clicked: Array = app._live_4d_basis.slots()
 				app._practice_action("view_reset")
@@ -598,7 +598,7 @@ func _check_unified_view_controls(tree: SceneTree, app, hud, dimension: int) -> 
 		hud._refresh_configured_control_reference()
 		var buttons: Array = panel.find_children("*", "Button", true, false)
 		var keycap = buttons.filter(func(button): return button.get_meta("binding_action", "") == action)[0]
-		_check(keycap.text == "F9", "rebinding updates the unified helper keycap")
+		_check(keycap.text == "− F9", "rebinding updates the unified helper keycap")
 		app._practice_action("view_reset")
 		rebound.pressed = true
 		app._unhandled_input(rebound)
@@ -607,7 +607,7 @@ func _check_unified_view_controls(tree: SceneTree, app, hud, dimension: int) -> 
 		hud._refresh_configured_control_reference()
 		buttons = panel.find_children("*", "Button", true, false)
 		keycap = buttons.filter(func(button): return button.get_meta("binding_action", "") == action)[0]
-		_check(keycap.text == "Unbound", "clearing a shortcut does not print or resurrect its default")
+		_check(keycap.text == "− Unbound", "clearing a shortcut does not print or resurrect its default")
 		app._practice_action("view_reset")
 		app._unhandled_input(rebound)
 		_check(app._live_4d_basis.is_identity(), "cleared shortcut stops dispatching")
@@ -638,11 +638,9 @@ func _check_unified_view_controls(tree: SceneTree, app, hud, dimension: int) -> 
 func _check_2d_access(tree: SceneTree, app, hud) -> void:
 	var panel = hud._explorer_cockpit.panel
 	var buttons: Array = panel.find_children("*", "Button", true, false)
-	var two_d: Array = buttons.filter(func(button): return button.get_meta("practice_action", "") == "dimension_2")
-	_check(two_d.size() == 1, "Explorer visibly offers 2D")
-	if two_d.size() != 1:
-		return
-	two_d[0].pressed.emit()
+	var two_d: Button = hud._cockpit_dimensions[0]
+	_check(two_d.text == "2D" and two_d.is_visible_in_tree(), "Explorer visibly offers 2D")
+	two_d.pressed.emit()
 	await tree.process_frame
 	await tree.process_frame
 	_check(app._practice != null and app._practice.dimension() == 2 and app._mode == "live_2d", "2D button opens real flat practice")

@@ -182,7 +182,7 @@ var _cockpit_mode_title: Label
 var _cockpit_stat_dividers: Array[ColorRect] = []
 # The game's View panel remembers whether it is open separately for Play
 # (closed by default) and Explore (open by default).
-var _view_expanded := {"play": false, "explore": true}
+var _play_view_expanded := false
 var _viewport_inner: MarginContainer
 var _viewer_nav: VBoxContainer
 var _viewer_nav_label: Label
@@ -2860,7 +2860,7 @@ func _build_layout() -> void:
 	_live_view_control_strip = LiveViewControlStripScript.new()
 	_live_view_control_strip.requested.connect(func(command: String) -> void: view_requested.emit(command))
 	_live_view_control_strip.expanded_changed.connect(func(expanded: bool) -> void:
-		_view_expanded[_view_disclosure_context()] = expanded)
+		_play_view_expanded = expanded)
 	_right_column.add_child(_live_view_control_strip)
 	_basis_panel = _build_basis_panel()
 	_basis_panel.visible = false
@@ -3352,21 +3352,17 @@ func _update_cockpit_navigation() -> void:
 		_cockpit_dimensions[index].set_pressed_no_signal(_active_live_mode == "live_%dd" % (index + 2))
 
 
-# The game shows the View toggle in the view panel's header in every mode,
-# Play and Explore.
+# Play shows the View toggle in the view panel's header. Explore's View tab
+# already names and selects the panel, so there it has no second header.
 func _refresh_view_disclosure() -> void:
 	if _live_view_control_strip == null:
 		return
-	var collapsible := not _active_live_mode.is_empty()
+	var collapsible: bool = not _active_live_mode.is_empty() and not _explorer_cockpit.active
 	# The side rail fits its modules as they open and close (owner decision
 	# 2026-12-01); the default layout keeps its column still.
 	_live_view_control_strip.keep_open_size = not _uses_side_rail()
 	_live_view_control_strip.set_collapsible(collapsible)
-	_live_view_control_strip.set_expanded(bool(_view_expanded[_view_disclosure_context()]) if collapsible else true)
-
-
-func _view_disclosure_context() -> String:
-	return "explore" if _explorer_cockpit != null and _explorer_cockpit.active else "play"
+	_live_view_control_strip.set_expanded(_play_view_expanded if collapsible else true)
 
 
 func _build_main_menu_screen(screen: Control) -> void:
