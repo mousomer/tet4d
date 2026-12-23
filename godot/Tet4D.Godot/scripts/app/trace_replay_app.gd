@@ -594,7 +594,7 @@ func _handle_explorer_input(event: InputEvent) -> bool:
 
 func _dispatch_explorer_intent(spec: Dictionary) -> void:
 	var command: String = spec.command
-	if spec.kind == "rotate":
+	if spec.kind == "rotate" and _inspection.is_empty():
 		_flash_legend_plane(command.get_slice("_", 1), false)
 	# Keys, panel buttons and glyphs all pass here, so a 2D turn keeps its board
 	# direction on every route.
@@ -833,8 +833,15 @@ func _move_view(command: String, seconds: float) -> void:
 	elif command.begins_with("pan_"):
 		_pan_view(command, CameraTuningScript.number("hold.pan_viewport_per_s") * seconds)
 	elif command.begins_with("zoom_"):
-		_camera_rig.zoom(CameraTuningScript.number("hold.zoom_steps_per_s") * seconds * (1.0 if command == "zoom_out" else -1.0))
-		_refresh_camera_status()
+		_zoom_view(CameraTuningScript.number("hold.zoom_steps_per_s") * seconds * (1.0 if command == "zoom_out" else -1.0))
+
+
+# History travel is what the view really moved: nothing at a pitch or zoom limit.
+func _zoom_view(steps: float) -> void:
+	var before := float(_camera_rig.presentation_snapshot().zoom_multiplier)
+	_camera_rig.zoom(steps)
+	_history.travel("zoom", log(float(_camera_rig.presentation_snapshot().zoom_multiplier) / before))
+	_refresh_camera_status()
 
 
 static func _look_direction(command: String) -> float:
@@ -915,8 +922,7 @@ func _execute_view_command(command: String) -> bool:
 		"zoom_out", "zoom_in":
 			_history.action("camera_" + command)
 			if _camera_rig != null:
-				_camera_rig.zoom(1.0 if command == "zoom_out" else -1.0)
-				_refresh_camera_status()
+				_zoom_view(1.0 if command == "zoom_out" else -1.0)
 		"slice_neg", "slice_pos":
 			_history.action(command)
 			_step_practice_slice(-1 if command == "slice_neg" else 1)
@@ -944,6 +950,7 @@ func _nudge_view_look(yaw: bool, direction: float) -> void:
 
 func _turn_view_look(yaw: bool, step: float) -> void:
 	var dimension: int = _practice.dimension() if _practice != null else _live_dimension(_mode)
+	var before := _view_look_angle(yaw, dimension)
 	if dimension == 4:
 		if yaw:
 			_nudge_live_4d_local_yaw(step)
@@ -955,6 +962,15 @@ func _turn_view_look(yaw: bool, step: float) -> void:
 		else:
 			_camera_rig.nudge_pitch(step)
 		_refresh_camera_status()
+	_history.travel("orbit", rad_to_deg(wrapf(_view_look_angle(yaw, dimension) - before, -PI, PI)))
+
+
+func _view_look_angle(yaw: bool, dimension: int) -> float:
+	if dimension == 4:
+		return _live_4d_local_orientation.local_yaw if yaw else _live_4d_local_orientation.local_pitch
+	if _camera_rig == null:
+		return 0.0
+	return float(_camera_rig.presentation_snapshot()["target_yaw" if yaw else "target_pitch"])
 
 
 func _apply_live_4d_orientation_drag(delta: Vector2) -> void:
@@ -1645,16 +1661,20 @@ func _practice_action(action: String) -> void:
 		return
 	if _practice == null:
 		return
-	if action.begins_with("piece_"):
+	if LiveInputContractScript.BOARD_OPERATIONS.get(action, {}).get("kind", "") in ["view", "basis"]:
+		if _execute_view_command(action):
+			_refresh_practice_snapshot()
+		return
+	elif not _inspection.is_empty() and action != "play":
+		# Inspecting only looks: releasing the key restores the view, so nothing
+		# else may have changed meanwhile.
+		return
+	elif action.begins_with("piece_"):
 		_history.action("replace")
 	elif action.begins_with("board_"):
 		_history.action("resize")
 	elif action.begins_with("topology_"):
 		_history.action("topology")
-	elif LiveInputContractScript.BOARD_OPERATIONS.get(action, {}).get("kind", "") in ["view", "basis"]:
-		if _execute_view_command(action):
-			_refresh_practice_snapshot()
-		return
 	else:
 		_history.action(action)
 	if action.begins_with("topology_"):
@@ -1949,6 +1969,7 @@ func _start_new_random_game() -> void:
 	# policy. Checked native configuration owns seed selection from frozen setup.
 	if _active_live_setup.is_empty():
 		return
+	_end_inspection()
 	_start_configured_live_game(_active_live_setup.duplicate(true), true)
 
 
@@ -2389,6 +2410,8 @@ func _reset_live(mode_name: String) -> void:
 	if _waiting_to_start:
 		return
 	_note_guide_action("restart")
+	# The new game keeps the player's view, not the one held for inspection.
+	_end_inspection()
 	var live: LiveModeState = _live_modes[mode_name]
 	live.last_rotation_label = "none"
 	live.last_rotation_status = "none"

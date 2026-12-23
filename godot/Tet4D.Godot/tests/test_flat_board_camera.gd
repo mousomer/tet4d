@@ -37,6 +37,8 @@ func run() -> Array:
 		_check_status(app, hud, name)
 	await _check_exact_turns(tree, app, hud)
 	_check_explore_inspection(app, hud)
+	_check_restart_while_inspecting(app, hud)
+	_check_look_history(app, hud)
 	_check_other_views_keep_their_limits(app, hud)
 	_check_saved_views()
 	scene.queue_free()
@@ -251,6 +253,7 @@ func _check_exact_turns(tree: SceneTree, app, hud) -> void:
 				for press in 4:
 					app._execute_view_command("basis_%s_%s" % [plane.to_lower(), direction])
 					_check_shown_axes(app, dimension, "Explore %dD %s %s turn %d" % [dimension, plane, direction, press + 1])
+					_check_movement_keys(app, dimension, "Explore %dD %s %s turn %d" % [dimension, plane, direction, press + 1])
 				_check(rig._camera.global_basis.is_equal_approx(flat) and rig.board_basis().is_identity(), "Explore %dD four %s %s turns must return" % [dimension, plane, direction])
 				_check(app._current_snapshot.active_cells == cells, "Explore %dD view turns must not move the object" % dimension)
 		app._execute_view_command("basis_xy_pos")
@@ -280,12 +283,95 @@ func _check_explore_inspection(app, hud) -> void:
 		var state := func() -> Array: return [app._camera_rig.capture_inspection_pose(), app._camera_rig.board_basis().slots(), app._live_4d_basis.slots(), app._live_4d_local_orientation.snapshot()]
 		var before: Array = state.call()
 		_send(app, KEY_QUOTELEFT)
+		var cells: Array = app._practice.cells.duplicate(true)
+		for code in [KEY_A, KEY_D, KEY_Z, KEY_X, KEY_W, KEY_S, KEY_R, KEY_T, KEY_ENTER, KEY_DELETE, KEY_BACKSPACE]:
+			_send(app, code)
+			_send(app, code, {"pressed": false})
+		for command in ["replace", "target", "board_x_neg", "piece_1"]:
+			hud.practice_requested.emit(command)
+		_check(app._practice.cells == cells, "Explore %dD must not change the object while inspecting" % dimension)
 		app._execute_view_command("basis_xz_pos")
 		_check(state.call() == before, "Explore %dD must not turn planes while inspecting" % dimension)
 		app._execute_view_command("look_yaw_left")
 		_check(state.call() != before, "Explore %dD must look around while inspecting" % dimension)
 		_send(app, KEY_QUOTELEFT, {"pressed": false})
 		_check(state.call() == before, "Explore %dD releasing Backtick must restore the view" % dimension)
+
+
+# Every movement key pair keeps a board axis of its own and moves the object
+# the way the screen shows: A/D sideways, Z/X up and down, W/S in depth.
+func _check_movement_keys(app, dimension: int, label: String) -> void:
+	var view: Basis = app._camera_rig._camera.global_basis.inverse()
+	var world := [Vector3.RIGHT, Vector3.DOWN, Vector3.BACK]
+	var keys := {KEY_A: Vector3.LEFT, KEY_D: Vector3.RIGHT, KEY_Z: Vector3.UP, KEY_X: Vector3.DOWN}
+	if dimension == 3:
+		keys.merge({KEY_W: Vector3.FORWARD, KEY_S: Vector3.BACK})
+	var used := {}
+	for code in keys:
+		app._practice.retry()
+		var before: Array = app._practice.cells.duplicate(true)
+		_send(app, code)
+		_send(app, code, {"pressed": false})
+		var moved := Vector3.ZERO
+		for axis in dimension:
+			var step := int(app._practice.cells[0][axis]) - int(before[0][axis])
+			moved += view * world[axis] * step
+			if step != 0:
+				used[axis] = true
+		_check(moved.dot(keys[code]) > 0.5, "%s: %s must move the object %s on screen, moved %s" % [label, OS.get_keycode_string(code), keys[code], moved])
+	_check(used.size() == dimension, "%s: the movement keys must reach every axis, reached %s" % [label, used.keys()])
+	app._practice.retry()
+	app._refresh_practice_snapshot()
+
+
+# Restarting ends inspection on the player's own view, whichever the seed policy.
+func _check_restart_while_inspecting(app, hud) -> void:
+	for policy in ["fixed_seed", "true_random"]:
+		for restart in [app._reset_live.bind("live_2d"), app._start_new_random_game]:
+			_enter(app, hud, 2, false)
+			app._active_live_setup["random_mode"] = policy
+			app._execute_view_command("look_yaw_left")
+			var pose: Dictionary = app._camera_rig.capture_inspection_pose()
+			_send(app, KEY_QUOTELEFT)
+			app._execute_view_command("quarter_pitch_up")
+			app._execute_view_command("zoom_in")
+			restart.call()
+			_check(app._inspection.is_empty() and app._camera_rig.capture_inspection_pose() == pose, "%s: a restart while inspecting must keep the player's own view" % policy)
+			_send(app, KEY_QUOTELEFT, {"pressed": false})
+			_check(app._camera_rig.capture_inspection_pose() == pose, "%s: Backtick released after a restart must change nothing" % policy)
+
+
+class TravelProbe:
+	var doc := {}
+	var actions := 0
+	var totals := {}
+	func action(_name: String, _ok := true, _terminal := false, _automatic := false) -> void:
+		actions += 1
+	func travel(method: String, amount: float) -> void:
+		totals[method] = totals.get(method, 0.0) + absf(amount)
+
+
+# A hold is one action whose travel grows with the view, and stops at a limit.
+func _check_look_history(app, hud) -> void:
+	for dimension in [2, 3, 4]:
+		_enter(app, hud, dimension, false)
+		var recorder = app._history
+		for keys in [KEY_O, KEY_I, KEY_EQUAL]:
+			var method := "zoom" if keys == KEY_EQUAL else "orbit"
+			app._execute_view_command("view_reset")
+			var probe := TravelProbe.new()
+			app._history = probe
+			_send(app, keys)
+			var tap: float = probe.totals.get(method, 0.0)
+			app._process_held_view_keys(CameraTuning.number("hold.delay_s") + 0.25)
+			_check(tap > 0.0 and probe.totals[method] > tap and probe.actions == 1, "%dD holding %s must record more %s than a tap, as one action: %s then %s, %d actions" % [dimension, OS.get_keycode_string(keys), method, tap, probe.totals, probe.actions])
+			if keys == KEY_I and dimension == 3:
+				for frame in 600: app._process_held_view_keys(FRAME)
+				var limit: float = probe.totals.orbit
+				app._process_held_view_keys(1.0)
+				_check(probe.totals.orbit == limit, "3D pitch must record no travel at its limit")
+			_send(app, keys, {"pressed": false})
+			app._history = recorder
 
 
 # 3D and 4D keep their pitch limit and have no 90° steps, faces or status.
