@@ -45,7 +45,7 @@ func live_interaction_owns_input() -> bool:
 
 
 func overlay_contains_global_point(point: Vector2) -> bool:
-	return _panel_host != null and _panel_host.contains_point(point)
+	return super(point) or (_panel_host != null and _panel_host.contains_point(point))
 
 
 func configure_design_laboratory(callbacks: Dictionary) -> bool:

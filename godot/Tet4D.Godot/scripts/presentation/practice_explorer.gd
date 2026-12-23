@@ -3,6 +3,7 @@ extends RefCounted
 # Detached native-query results. This adapter never implements geometry or
 # topology rules and never advances the configured gameplay session.
 const AXES := "xyzw"
+const Contract = preload("res://scripts/input/live_input_contract.gd")
 var _bridge
 var _template: Dictionary = {}
 var _initial: Array = []
@@ -261,6 +262,9 @@ func command(command_name: String) -> bool:
 		revision += 1
 		feedback = "Undid last object action. View unchanged."
 		return true
+	if command_name in ["hard_drop", "hold"]:
+		feedback = "%s unavailable in Explore. %s replaces the piece." % [Contract.BOARD_OPERATIONS[command_name].label, Contract.display_key("explorer_replace_piece")]
+		return false
 	var parts := command_name.split("_")
 	if parts.size() != 3 or parts[2] not in ["neg", "pos"]:
 		feedback = "Practice has no gravity, drop, lock or hold. Use deliberate moves."

@@ -114,7 +114,14 @@ func _check_real_input() -> void:
 	await tree.process_frame
 
 
+# Names game_history_v6.schema.json accepts; the hosted database checks them too.
 func _history_name(command: String) -> String:
+	if command in ["view_front", "view_back"]:
+		return "camera_orbit"
+	if command.begins_with("pan_"):
+		return "camera_pan"
+	if command.begins_with("quarter_"):
+		return "camera_" + command.trim_prefix("quarter_")
 	if command.begins_with("basis_"):
 		return command.replace("basis_", "camera_turn_")
 	if command.begins_with("slice_"):
@@ -168,6 +175,12 @@ func _click_each(app, hud, context: String, dimension: int) -> void:
 		_check(button.is_visible_in_tree() and button.get_meta("binding_action") == spec.action, "%s %s must be visible and bound to %s" % [label, spec.command, spec.action])
 		if not spec.command in strip.UNLABELLED_KEYS:
 			var key := Contract.compact_key(spec.action)
+			var row: Node = button.get_parent()
+			var title := row.get_parent().get_node_or_null(str(row.name).replace("ViewRow__", "ViewRowTitle__")) as Label
+			# A row may name its keys' shared modifier once, in its title.
+			var modifier := Contract.key_modifiers(spec.action)
+			if title != null and not modifier.is_empty() and title.text.ends_with(" " + modifier.trim_suffix("+")):
+				key = key.trim_prefix(modifier)
 			_check(button.text.contains(key), "%s %s must show its key %s, got %s" % [label, spec.command, key, button.text])
 		app.view_commands.clear()
 		app._history.names.clear()

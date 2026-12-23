@@ -24,6 +24,15 @@ const REQUIRED_NUMBERS := [
 	"orbit.sensitivity",
 	"orbit.interpolation_rate",
 	"zoom.sensitivity",
+	"pan.key_step_viewport",
+	"hold.delay_s",
+	"hold.yaw_deg_per_s",
+	"hold.pitch_deg_per_s",
+	"hold.pan_viewport_per_s",
+	"hold.zoom_steps_per_s",
+	"orientation_status.flat_deg",
+	"orientation_status.vertical_threshold",
+	"orientation_status.depth_threshold",
 	"distance.min",
 	"distance.initial",
 	"distance.max",
@@ -68,6 +77,15 @@ const POSITIVE_NUMBERS := [
 	"orbit.sensitivity",
 	"orbit.interpolation_rate",
 	"zoom.sensitivity",
+	"pan.key_step_viewport",
+	"hold.delay_s",
+	"hold.yaw_deg_per_s",
+	"hold.pitch_deg_per_s",
+	"hold.pan_viewport_per_s",
+	"hold.zoom_steps_per_s",
+	"orientation_status.flat_deg",
+	"orientation_status.vertical_threshold",
+	"orientation_status.depth_threshold",
 	"distance.min",
 	"distance.per_extent",
 	"orthographic.min_size",
@@ -156,6 +174,9 @@ static func validate(data = null) -> Array:
 	# The orbit must stop short of the poles, where yaw stops meaning anything.
 	if values.has("orbit.outer_pitch_limit_rad") and values["orbit.outer_pitch_limit_rad"] >= PI * 0.5:
 		failures.append("orbit.outer_pitch_limit_rad must stay below the vertical poles")
+	for path in ["orientation_status.vertical_threshold", "orientation_status.depth_threshold"]:
+		if values.has(path) and values[path] >= 1.0:
+			failures.append("%s must stay below a unit direction's length" % path)
 	if values.has("orientation_gizmo.pick_radius_ratio") and values["orientation_gizmo.pick_radius_ratio"] > 1.0:
 		failures.append("orientation_gizmo.pick_radius_ratio must be a fraction of the indicator span")
 	return failures

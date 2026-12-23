@@ -3,25 +3,25 @@
 		[
 			"+",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"+",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -39,12 +39,42 @@
 		[
 			"=",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"A",
 			"move_x_neg",
+			"repeat",
+			""
+		],
+		[
+			"Alt+0",
+			"view_front",
+			"edge",
+			""
+		],
+		[
+			"Alt+1",
+			"basis_xy_neg",
+			"edge",
+			""
+		],
+		[
+			"Alt+2",
+			"basis_xy_pos",
+			"edge",
+			""
+		],
+		[
+			"Alt+9",
+			"view_back",
+			"edge",
+			""
+		],
+		[
+			"Alt+Down",
+			"pan_down",
 			"repeat",
 			""
 		],
@@ -55,8 +85,62 @@
 			""
 		],
 		[
+			"Alt+I",
+			"quarter_pitch_up",
+			"edge",
+			""
+		],
+		[
+			"Alt+K",
+			"quarter_pitch_down",
+			"edge",
+			""
+		],
+		[
+			"Alt+L",
+			"quarter_yaw_right",
+			"edge",
+			""
+		],
+		[
+			"Alt+Left",
+			"pan_left",
+			"repeat",
+			""
+		],
+		[
+			"Alt+O",
+			"quarter_yaw_left",
+			"edge",
+			""
+		],
+		[
+			"Alt+Right",
+			"pan_right",
+			"repeat",
+			""
+		],
+		[
+			"Alt+Up",
+			"pan_up",
+			"repeat",
+			""
+		],
+		[
 			"Backspace",
 			"retry",
+			"edge",
+			""
+		],
+		[
+			"Backtick",
+			"inspect",
+			"hold",
+			""
+		],
+		[
+			"C",
+			"hold",
 			"edge",
 			""
 		],
@@ -68,13 +152,25 @@
 		],
 		[
 			"Down",
-			"move_y_pos",
-			"repeat",
+			"rotate_xy_neg",
+			"edge",
+			""
+		],
+		[
+			"Enter",
+			"replace",
+			"edge",
 			""
 		],
 		[
 			"Escape",
 			"main_menu",
+			"edge",
+			""
+		],
+		[
+			"F1",
+			"help",
 			"edge",
 			""
 		],
@@ -85,14 +181,32 @@
 			""
 		],
 		[
-			"H",
-			"help",
-			"edge",
+			"I",
+			"look_pitch_up",
+			"repeat",
+			""
+		],
+		[
+			"K",
+			"look_pitch_down",
+			"repeat",
+			""
+		],
+		[
+			"L",
+			"look_yaw_right",
+			"repeat",
 			""
 		],
 		[
 			"Left",
 			"move_x_neg",
+			"repeat",
+			""
+		],
+		[
+			"O",
+			"look_yaw_left",
 			"repeat",
 			""
 		],
@@ -110,13 +224,13 @@
 		],
 		[
 			"S",
-			"move_y_pos",
-			"repeat",
+			"rotate_xy_neg",
+			"edge",
 			""
 		],
 		[
 			"Space",
-			"replace",
+			"hard_drop",
 			"edge",
 			""
 		],
@@ -134,14 +248,14 @@
 		],
 		[
 			"Up",
-			"move_y_neg",
-			"repeat",
+			"rotate_xy_pos",
+			"edge",
 			""
 		],
 		[
 			"W",
-			"move_y_neg",
-			"repeat",
+			"rotate_xy_pos",
+			"edge",
 			""
 		],
 		[
@@ -161,30 +275,42 @@
 		[
 			"+",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"+",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"0",
 			"view_reset",
+			"edge",
+			""
+		],
+		[
+			"1",
+			"basis_xz_neg",
+			"edge",
+			""
+		],
+		[
+			"2",
+			"basis_xz_pos",
 			"edge",
 			""
 		],
@@ -197,7 +323,7 @@
 		[
 			"=",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -207,9 +333,57 @@
 			""
 		],
 		[
+			"Alt+1",
+			"basis_xy_neg",
+			"edge",
+			""
+		],
+		[
+			"Alt+2",
+			"basis_xy_pos",
+			"edge",
+			""
+		],
+		[
+			"Alt+3",
+			"basis_yz_neg",
+			"edge",
+			""
+		],
+		[
+			"Alt+4",
+			"basis_yz_pos",
+			"edge",
+			""
+		],
+		[
+			"Alt+Down",
+			"pan_down",
+			"repeat",
+			""
+		],
+		[
 			"Alt+Enter",
 			"fullscreen",
 			"edge",
+			""
+		],
+		[
+			"Alt+Left",
+			"pan_left",
+			"repeat",
+			""
+		],
+		[
+			"Alt+Right",
+			"pan_right",
+			"repeat",
+			""
+		],
+		[
+			"Alt+Up",
+			"pan_up",
+			"repeat",
 			""
 		],
 		[
@@ -225,14 +399,14 @@
 			""
 		],
 		[
-			"C",
+			"Backtick",
+			"inspect",
 			"hold",
-			"edge",
 			""
 		],
 		[
-			"Ctrl",
-			"soft_drop",
+			"C",
+			"hold",
 			"edge",
 			""
 		],
@@ -249,6 +423,12 @@
 			""
 		],
 		[
+			"Enter",
+			"replace",
+			"edge",
+			""
+		],
+		[
 			"Escape",
 			"main_menu",
 			"edge",
@@ -257,6 +437,12 @@
 		[
 			"F",
 			"rotate_xz_neg",
+			"edge",
+			""
+		],
+		[
+			"F1",
+			"help",
 			"edge",
 			""
 		],
@@ -273,27 +459,21 @@
 			""
 		],
 		[
-			"H",
-			"help",
-			"edge",
-			""
-		],
-		[
 			"I",
 			"look_pitch_up",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"K",
 			"look_pitch_down",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"L",
 			"look_yaw_right",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -305,7 +485,7 @@
 		[
 			"O",
 			"look_yaw_left",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -327,14 +507,8 @@
 			""
 		],
 		[
-			"Shift",
-			"soft_drop",
-			"edge",
-			""
-		],
-		[
 			"Space",
-			"replace",
+			"hard_drop",
 			"edge",
 			""
 		],
@@ -371,13 +545,13 @@
 		[
 			"X",
 			"move_y_pos",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"Z",
 			"move_y_neg",
-			"edge",
+			"repeat",
 			""
 		]
 	],
@@ -385,25 +559,25 @@
 		[
 			"+",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"+",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -457,7 +631,7 @@
 		[
 			"=",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -521,14 +695,14 @@
 			""
 		],
 		[
-			"C",
+			"Backtick",
+			"inspect",
 			"hold",
-			"edge",
 			""
 		],
 		[
-			"Ctrl",
-			"soft_drop",
+			"C",
+			"hold",
 			"edge",
 			""
 		],
@@ -551,6 +725,12 @@
 			""
 		],
 		[
+			"Enter",
+			"replace",
+			"edge",
+			""
+		],
+		[
 			"Escape",
 			"main_menu",
 			"edge",
@@ -559,6 +739,12 @@
 		[
 			"F",
 			"rotate_xz_neg",
+			"edge",
+			""
+		],
+		[
+			"F1",
+			"help",
 			"edge",
 			""
 		],
@@ -583,7 +769,7 @@
 		[
 			"I",
 			"look_pitch_up",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -595,13 +781,13 @@
 		[
 			"K",
 			"look_pitch_down",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"L",
 			"look_yaw_right",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -625,7 +811,7 @@
 		[
 			"O",
 			"look_yaw_left",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -653,14 +839,8 @@
 			""
 		],
 		[
-			"Shift",
-			"soft_drop",
-			"edge",
-			""
-		],
-		[
 			"Space",
-			"replace",
+			"hard_drop",
 			"edge",
 			""
 		],
@@ -703,7 +883,7 @@
 		[
 			"X",
 			"move_y_pos",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -715,7 +895,7 @@
 		[
 			"Z",
 			"move_y_neg",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -732,6 +912,24 @@
 		]
 	],
 	"P2": [
+		[
+			"+",
+			"zoom_in",
+			"repeat",
+			""
+		],
+		[
+			"-",
+			"zoom_out",
+			"repeat",
+			""
+		],
+		[
+			"-",
+			"zoom_out",
+			"repeat",
+			""
+		],
 		[
 			"0",
 			"view_reset",
@@ -757,8 +955,32 @@
 			""
 		],
 		[
+			"=",
+			"zoom_in",
+			"repeat",
+			""
+		],
+		[
 			"A",
 			"move_x_neg",
+			"repeat",
+			""
+		],
+		[
+			"Alt+0",
+			"view_front",
+			"edge",
+			""
+		],
+		[
+			"Alt+9",
+			"view_back",
+			"edge",
+			""
+		],
+		[
+			"Alt+Down",
+			"pan_down",
 			"repeat",
 			""
 		],
@@ -769,9 +991,57 @@
 			""
 		],
 		[
+			"Alt+I",
+			"quarter_pitch_up",
+			"edge",
+			""
+		],
+		[
+			"Alt+K",
+			"quarter_pitch_down",
+			"edge",
+			""
+		],
+		[
+			"Alt+L",
+			"quarter_yaw_right",
+			"edge",
+			""
+		],
+		[
+			"Alt+Left",
+			"pan_left",
+			"repeat",
+			""
+		],
+		[
+			"Alt+O",
+			"quarter_yaw_left",
+			"edge",
+			""
+		],
+		[
+			"Alt+Right",
+			"pan_right",
+			"repeat",
+			""
+		],
+		[
+			"Alt+Up",
+			"pan_up",
+			"repeat",
+			""
+		],
+		[
 			"Backspace",
 			"restart",
 			"edge",
+			""
+		],
+		[
+			"Backtick",
+			"inspect",
+			"hold",
 			""
 		],
 		[
@@ -811,15 +1081,33 @@
 			""
 		],
 		[
+			"F1",
+			"help",
+			"edge",
+			""
+		],
+		[
 			"F11",
 			"fullscreen",
 			"edge",
 			""
 		],
 		[
-			"H",
-			"help",
-			"edge",
+			"I",
+			"look_pitch_up",
+			"repeat",
+			""
+		],
+		[
+			"K",
+			"look_pitch_down",
+			"repeat",
+			""
+		],
+		[
+			"L",
+			"look_yaw_right",
+			"repeat",
 			""
 		],
 		[
@@ -831,6 +1119,12 @@
 		[
 			"Left",
 			"move_x_neg",
+			"repeat",
+			""
+		],
+		[
+			"O",
+			"look_yaw_left",
 			"repeat",
 			""
 		],
@@ -941,25 +1235,19 @@
 		[
 			"+",
 			"zoom_in",
-			"edge",
-			""
-		],
-		[
-			"+",
-			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -989,7 +1277,7 @@
 		[
 			"=",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -1065,6 +1353,12 @@
 			""
 		],
 		[
+			"F1",
+			"help",
+			"edge",
+			""
+		],
+		[
 			"F11",
 			"fullscreen",
 			"edge",
@@ -1077,27 +1371,21 @@
 			""
 		],
 		[
-			"H",
-			"help",
-			"edge",
-			""
-		],
-		[
 			"I",
 			"look_pitch_up",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"K",
 			"look_pitch_down",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"L",
 			"look_yaw_right",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -1109,7 +1397,7 @@
 		[
 			"O",
 			"look_yaw_left",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -1201,25 +1489,19 @@
 		[
 			"+",
 			"zoom_in",
-			"edge",
-			""
-		],
-		[
-			"+",
-			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"-",
 			"zoom_out",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -1285,7 +1567,7 @@
 		[
 			"=",
 			"zoom_in",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -1367,6 +1649,12 @@
 			""
 		],
 		[
+			"F1",
+			"help",
+			"edge",
+			""
+		],
+		[
 			"F11",
 			"fullscreen",
 			"edge",
@@ -1387,7 +1675,7 @@
 		[
 			"I",
 			"look_pitch_up",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -1399,13 +1687,13 @@
 		[
 			"K",
 			"look_pitch_down",
-			"edge",
+			"repeat",
 			""
 		],
 		[
 			"L",
 			"look_yaw_right",
-			"edge",
+			"repeat",
 			""
 		],
 		[
@@ -1429,7 +1717,7 @@
 		[
 			"O",
 			"look_yaw_left",
-			"edge",
+			"repeat",
 			""
 		],
 		[

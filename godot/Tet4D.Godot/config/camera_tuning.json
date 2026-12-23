@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Camera tuning for the Godot game and Designer: view angles, orbit, zoom, framing, 4D steps, the orientation indicator and preferred-view persistence. Code reads every number through CameraTuning (scripts/presentation/camera_tuning.gd); none is hard-coded. Keys ending in _deg are degrees, _rad radians; distances and sizes are world units.",
+  "description": "Camera tuning for the Godot game and Designer: view angles, orbit, zoom, framing, 4D steps, the orientation indicator and preferred-view persistence. Code reads every number through CameraTuning (scripts/presentation/camera_tuning.gd); none is hard-coded. Keys ending in _deg are degrees, _rad radians, _s seconds, _viewport shares of the board viewport height; orientation_status thresholds are components of a unit direction; distances and sizes are world units.",
   "views": {
     "replay": {"yaw_deg": 32, "pitch_deg": -26},
     "iso": {"yaw_deg": 32, "pitch_deg": 26},
@@ -15,6 +15,21 @@
   },
   "zoom": {
     "sensitivity": 1.1
+  },
+  "pan": {
+    "key_step_viewport": 0.05
+  },
+  "hold": {
+    "delay_s": 0.25,
+    "yaw_deg_per_s": 75,
+    "pitch_deg_per_s": 60,
+    "pan_viewport_per_s": 0.6,
+    "zoom_steps_per_s": 8
+  },
+  "orientation_status": {
+    "flat_deg": 0.5,
+    "vertical_threshold": 0.1,
+    "depth_threshold": 0.05
   },
   "distance": {
     "min": 8.0,

@@ -11,6 +11,8 @@ Follow the [manifest](plans/post_010_delivery_manifest.json) and
 Update both when dependencies or evidence change.
 
 - [x] Controls K2: Explore VIEW layout, 2D gestures, platform key labels and guide texts from the K1 table. K3 changes the keys; K4 adds the 2D camera keys.
+- [x] Controls K4: free 2D camera, 90° steps, Front/Back, pan keys, held view keys, inspection everywhere, exact view turns in Explore 2D/3D.
+- [ ] Controls after K4: Play 3D XZ turns, 90° steps and pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
 - [ ] P0 Integrate #269, then #270. Verify child bases and remaining diffs.
@@ -274,7 +276,7 @@ documentation/priority decision, not approval to deploy a study or backend.
   duplicate. The lower object helper remains; Piece controls are secondary.
   Rejected-action feedback uses a bounded scrolling slot so action text cannot restart HUD
   fitting; frame-by-frame geometry/scale regressions cover both dimensions.
-  Native-catalog piece selection and Replace piece (Space; P alias) preserve view and game
+  Native-catalog piece selection and Replace piece (Enter) preserve view and game
   queue; Retry restores the selected replacement.
 - [x] Compact Settings and presentation Designer preference menus: use the
   scoped compact typography/padding, smaller Designer list and popup fonts,

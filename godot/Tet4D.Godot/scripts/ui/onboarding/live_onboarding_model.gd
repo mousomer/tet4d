@@ -14,8 +14,8 @@ const LiveInputContractScript = preload("res://scripts/input/live_input_contract
 #   {pair:a|b}   opposite actions, key for key: "A/D or Left/Right"
 const MODE_STEPS := {
 	"live_2d": [
-		{"id": "move", "title": "Move the piece", "body": "Move with {pair:live_move_left|live_move_right}.", "accepted_commands": ["move_left", "move_right"]},
-		{"id": "rotate", "title": "Rotate", "body": "Rotate clockwise with {any:live_rotate_cw}, and counter-clockwise with {any:live_rotate_ccw}. {key:live_rotate_cw} and {key:live_rotate_ccw} are the same XY keys as in 3D and 4D.", "accepted_commands": ["rotate_cw", "rotate_ccw"]},
+		{"id": "move", "title": "Move the piece", "body": "Move with {pair:live_move_left|live_move_right}. They follow the view horizontally.", "accepted_commands": ["move_left", "move_right"]},
+		{"id": "rotate", "title": "Rotate", "body": "Rotate clockwise with {any:live_rotate_cw}, and counter-clockwise with {any:live_rotate_ccw}. {key:live_rotate_cw} and {key:live_rotate_ccw} are the same XY keys as in 3D and 4D. " + LiveInputContractScript.FLAT_TURN_NOTE, "accepted_commands": ["rotate_cw", "rotate_ccw"]},
 		{"id": "drop", "title": "Drop", "body": "Hold {key:live_soft_drop} for Soft Drop. {key:live_hard_drop} locks the piece immediately.", "accepted_commands": ["soft_drop", "hard_drop"]},
 		{"id": "system", "title": "System controls", "body": "{key:live_pause} pauses. {key:live_reset} restarts. Esc returns to the Main Menu. Use one to finish the guide.", "accepted_commands": [], "accepted_actions": ["pause", "restart", "main_menu"]},
 	],

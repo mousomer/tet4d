@@ -4,6 +4,9 @@ const Replacement = preload("res://scripts/persistence/persistent_file_replaceme
 const LocalOrientation = preload("res://scripts/presentation/slice_local_orientation.gd")
 const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
 const VERSION := 1
+# The 2D view turns freely, so its version 2 stores pitch over the whole
+# revolution. Version 1 records keep the pitch range they were saved under.
+const FREE_VIEW_VERSION := 2
 
 var directory := "user://"
 
@@ -32,15 +35,21 @@ static func matches_camera_schema(data: Variant, dimension: int) -> bool:
 	for key in ["version", "dimension", "yaw", "pitch"]:
 		if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(data[key]):
 			return false
-	if data.version != VERSION or data.dimension != dimension or absf(data.yaw) > PI:
+	var free: bool = dimension == 2 and data.version == FREE_VIEW_VERSION
+	if (data.version != VERSION and not free) or data.dimension != dimension or absf(data.yaw) > PI:
 		return false
 	if dimension == 4:
 		return data.pitch >= LocalOrientation.NORMAL_GAMEPLAY_MIN_PITCH_RAD and data.pitch <= LocalOrientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
+	if free:
+		return absf(data.pitch) <= PI
 	return absf(data.pitch) <= CameraConfig.outer_pitch_limit_rad()
 
 
 func save(dimension: int, yaw: float, pitch: float, replace: bool) -> bool:
 	var data := {"version": VERSION, "dimension": dimension, "yaw": wrapf(yaw, -PI, PI), "pitch": pitch}
+	if dimension == 2:
+		data["version"] = FREE_VIEW_VERSION
+		data["pitch"] = wrapf(pitch, -PI, PI)
 	if not matches_camera_schema(data, dimension):
 		return false
 	# read() rejects files over the byte budget, so never write one: check before

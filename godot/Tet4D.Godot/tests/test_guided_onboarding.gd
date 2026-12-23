@@ -83,8 +83,8 @@ func _check_taught_keys() -> Array:
 			saved[action] = InputMap.action_get_events(action)
 			InputMap.erase_action(action)
 	var expected := {
-		"live_2d/move": "Move with A/D or Left/Right.",
-		"live_2d/rotate": "Rotate clockwise with T, W or Up, and counter-clockwise with R, S or Down. T and R are the same XY keys as in 3D and 4D.",
+		"live_2d/move": "Move with A/D or Left/Right. They follow the view horizontally.",
+		"live_2d/rotate": "Rotate clockwise with T, W or Up, and counter-clockwise with R, S or Down. T and R are the same XY keys as in 3D and 4D. XY turns stay fixed to the board and look reversed from behind.",
 		"live_2d/drop": "Hold Shift for Soft Drop. Space locks the piece immediately.",
 		"live_2d/system": "P pauses. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.",
 		"live_3d/move": "Movement uses X and Z; falling is separate. Move along X with A/D or Left/Right and along Z with W/S or Up/Down. Try all four directions.",
