@@ -157,6 +157,7 @@ var _explorer_repeat_state: Dictionary = {}
 # View keys held down: physical key -> {command, elapsed}.
 var _held_view_keys := {}
 var _view_status := ""
+var _tilt_log := preload("res://scripts/app/play_tilt_log.gd").new()
 var _explorer_window_focused := true
 # Movement keys pressed together with Alt or Cmd: their plain hold must not
 # move the piece, whichever key is released first.
@@ -246,6 +247,7 @@ func _deferred_ready() -> void:
 	_wire_hud()
 	_hud.configure_product_ui()
 	_build_world_in_game_viewport()
+	LiveInputContractScript.play_tilt_trial = not _is_designer_product() and LiveInputContractScript.PLAY_TILT_TRIAL_ARGUMENT in OS.get_cmdline_user_args()
 	if not _is_designer_product() and "--p4-prototype" in OS.get_cmdline_user_args():
 		_install_p4_inspector()
 	_configure_product_tools()
@@ -352,6 +354,7 @@ func _process(delta: float) -> void:
 		_publish_legend_screen_directions()
 	_process_held_view_keys(delta)
 	_publish_view_status()
+	_watch_tilt_trial(delta)
 	if _practice != null:
 		_process_explorer_input_repeat(delta)
 		return
@@ -695,7 +698,9 @@ func _handle_camera_input(event: InputEvent) -> void:
 		if _mouse_orbiting:
 			if _camera_rig != null:
 				var sensitivity := float(_camera_rig.presentation_snapshot().get("sensitivity_factor",1.0))
-				_history.travel("orbit",rad_to_deg(event.relative.length()*_camera_rig.orbit_sensitivity*sensitivity))
+				var turned := rad_to_deg(event.relative.length()*_camera_rig.orbit_sensitivity*sensitivity)
+				_history.travel("orbit",turned)
+				_tilt_log.drag(turned)
 			if _mode == MODE_LIVE_4D:
 				_apply_live_4d_orientation_drag(event.relative)
 			elif _camera_rig != null:
@@ -826,6 +831,7 @@ func _process_held_view_keys(delta: float) -> void:
 		var seconds := maxf(state.elapsed - delay, 0.0) - before
 		if seconds > 0.0:
 			_move_view(state.command, seconds)
+			_tilt_log.hold(state.command, seconds)
 
 
 # Continuous form of a view step. The step itself is _execute_view_command's.
@@ -857,12 +863,30 @@ func _pan_view(command: String, share: float) -> void:
 	_refresh_camera_status()
 
 
-# The board corner says how a turned board is seen: in 2D, and in Explore 3D and
-# 4D, where it can also be seen upside down.
+# Explore turns without limits; so does Play 3D and 4D in the tilt trial.
+func _turns_freely() -> bool:
+	return _practice != null or _in_tilt_trial()
+
+
+func _in_tilt_trial() -> bool:
+	return LiveInputContractScript.play_tilt_trial and _practice == null and _mode in [MODE_LIVE_3D, MODE_LIVE_4D]
+
+
+func _watch_tilt_trial(delta: float) -> void:
+	if not _in_tilt_trial() or _renderer == null:
+		return
+	if _live_snapshot_game_over():
+		_tilt_log.finish("game_over")
+	elif _is_live_viewer_active() and not _waiting_to_start and not _live_mode_paused():
+		_tilt_log.watch(_live_dimension(_mode), _shown_board_step("move_y_pos").y > CameraTuningScript.number("orientation_status.vertical_threshold"), delta)
+
+
+# The board corner says how a turned board is seen: in 2D, and in a free 3D or
+# 4D view, which can also be upside down.
 func _publish_view_status() -> void:
 	if _hud == null:
 		return
-	var solid := _practice != null and _mode in [MODE_LIVE_3D, MODE_LIVE_4D]
+	var solid := _turns_freely() and _mode in [MODE_LIVE_3D, MODE_LIVE_4D]
 	var text := ""
 	if _camera_rig != null and _is_live_viewer_active():
 		if solid:
@@ -925,6 +949,7 @@ func _execute_view_command(command: String) -> bool:
 	var rows := LiveInputContractScript.view_actions(context, dimension)
 	if not rows.any(func(row): return command in row.commands):
 		return false
+	_tilt_log.count("view", command)
 	# Fit/Reset record via _note_guide_action and turns via _apply_live_4d_basis_turn.
 	match command:
 		"view_fit":
@@ -1089,14 +1114,14 @@ func _nudge_live_4d_local_pitch(delta_radians: float) -> void:
 	)
 
 
-# Explore turns past the poles; Play keeps its pitch limits, and leaving Explore
-# always comes back through here.
+# A free view turns past the poles; Play keeps its pitch limits, and leaving
+# Explore always comes back through here.
 func _apply_view_freedom() -> void:
-	var explore := _practice != null
+	var free := _turns_freely()
 	if _camera_rig != null:
-		_camera_rig.set_unrestricted_orbit(_mode == MODE_LIVE_2D or (explore and _mode == MODE_LIVE_3D))
-	_live_4d_local_orientation.tilt_axis_yaw = CameraRigScript.live_4d_tilt_axis_yaw() if explore else 0.0
-	if not explore:
+		_camera_rig.set_unrestricted_orbit(_mode == MODE_LIVE_2D or (free and _mode == MODE_LIVE_3D))
+	_live_4d_local_orientation.tilt_axis_yaw = CameraRigScript.live_4d_tilt_axis_yaw() if free else 0.0
+	if not free:
 		_live_4d_local_orientation.set_normal_gameplay_angles(_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch)
 
 
@@ -1105,7 +1130,7 @@ func _apply_view_freedom() -> void:
 # consumers on the same orientation without invoking a native transition.
 func _set_live_4d_local_orientation(yaw_radians: float, pitch_radians: float) -> bool:
 	var before := _live_4d_local_orientation.snapshot()
-	if _practice != null:
+	if _turns_freely():
 		_live_4d_local_orientation.set_explore_angles(yaw_radians, pitch_radians)
 	else:
 		_live_4d_local_orientation.set_normal_gameplay_angles(yaw_radians, pitch_radians)
@@ -1159,6 +1184,7 @@ func _history_tick() -> void:
 
 
 func _finish_history(reason: String) -> void:
+	_tilt_log.finish(reason)
 	if _history != null and not _history.doc.is_empty():
 		_history_tick()
 		_history.finish(reason)
@@ -1192,7 +1218,7 @@ func _wire_hud() -> void:
 			var angles := PackedFloat64Array([pose.target_yaw, pose.target_pitch])
 			if _mode == MODE_LIVE_4D:
 				angles = PackedFloat64Array([_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch])
-			_hud.set_preferred_context(_live_dimension(_mode), angles, _practice != null)
+			_hud.set_preferred_context(_live_dimension(_mode), angles, _practice != null, _in_tilt_trial())
 		_reset_live_repeat_state()
 		_mouse_orbiting = false
 		_mouse_panning = false
@@ -1467,7 +1493,7 @@ func _establish_canonical_view_and_fit(mode_name: String) -> void:
 		_restore_live_4d_presentation_defaults()
 		_refresh_live_4d_presentation(true)
 	_camera_rig.establish_canonical_projection()
-	_camera_rig.set_unrestricted_orbit(mode_name == MODE_LIVE_2D or (mode_name == MODE_LIVE_3D and _practice != null))
+	_apply_view_freedom()
 	_camera_rig.set_board_basis(SliceBasis4DScript.free_inspection())
 	match mode_name:
 		MODE_LIVE_2D:
@@ -1501,7 +1527,7 @@ func _establish_canonical_view_and_fit(mode_name: String) -> void:
 func _recall_preferred_view(record: Dictionary) -> void:
 	if not _hud.visiting_game_settings() or not _is_live_mode():
 		return
-	if not preload("res://scripts/persistence/preferred_view_store.gd").matches_camera_schema(record, _live_dimension(_mode), _practice != null):
+	if not preload("res://scripts/persistence/preferred_view_store.gd").matches_camera_schema(record, _live_dimension(_mode), _turns_freely()):
 		return
 	_hud.close_game_settings()
 	if _mode == MODE_LIVE_4D:
@@ -2221,6 +2247,8 @@ func _live_command(mode_name: String, command: String, origin: String = "direct"
 	var token: Dictionary = _live_feedback_router.begin_attempt(command, origin, intent)
 	var result: String = _live_bridge.live_apply_command(_live_dimension(mode_name), command)
 	var receipt: Dictionary = _live_feedback_receipt(mode_name)
+	if command != "tick":
+		_tilt_log.count("piece" if receipt.get("outcome") == "accepted" else "rejected", command)
 	_update_live_drop_timing(command, result)
 	_refresh_live_snapshot(mode_name)
 	if _history != null and not _history.doc.is_empty():
@@ -2382,12 +2410,12 @@ func _publish_legend_screen_directions() -> void:
 	_hud.set_legend_screen_directions(directions, depths)
 
 
-# Explore: the movement keys whose step now runs along the line of sight, as +1
-# toward the viewer or -1 away. They have no arrow to draw. Play's bounded views
-# never get there.
+# A free view: the movement keys whose step now runs along the line of sight, as
+# +1 toward the viewer or -1 away. They have no arrow to draw. Play's bounded
+# views never get there.
 func _legend_screen_depths(dimension: int) -> Dictionary:
 	var result := {}
-	if _practice == null or _camera_rig == null or _renderer == null:
+	if not _turns_freely() or _camera_rig == null or _renderer == null:
 		return result
 	var mapping = _control_frame_mapping(dimension)
 	for intent in ["move_x_neg", "move_x_pos", "move_y_neg", "move_y_pos", "move_z_neg", "move_z_pos", "move_w_neg", "move_w_pos"].slice(0, dimension * 2):
@@ -2413,13 +2441,13 @@ func _shown_board_step(command: String) -> Vector3:
 
 # The board's middle cell and its neighbour along an axis; empty past the edge.
 # Slices may wrap into rows, where a step from the middle one can jump back to
-# the start of the next: Explore measures them between the first two. A board
+# the start of the next: a free view measures them between the first two. A board
 # one slice wide has no such step either way.
 func _board_step_cells(shape: Array, axis: int, direction: int) -> Array:
 	if axis < 0 or axis >= shape.size():
 		return []
 	var origin: Array = shape.map(func(extent): return floori(float(extent) * 0.5))
-	if _practice != null and shape.size() == 4 and axis == _practice_hidden_axis():
+	if _turns_freely() and shape.size() == 4 and axis == _practice_hidden_axis():
 		origin[axis] = 0 if direction > 0 else mini(1, int(shape[axis]) - 1)
 	var neighbour := origin.duplicate()
 	neighbour[axis] = int(neighbour[axis]) + direction

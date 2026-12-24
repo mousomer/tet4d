@@ -3646,9 +3646,9 @@ func _build_advanced_viewer_card(_layout: VBoxContainer) -> Button:
 	return null
 
 
-func set_preferred_context(dimension: int, angles: PackedFloat64Array, explore: bool = false) -> void:
+func set_preferred_context(dimension: int, angles: PackedFloat64Array, explore: bool = false, tilt_trial: bool = false) -> void:
 	if visiting_game_settings() and _settings_screen_panel is GameSettingsScript:
-		_settings_screen_panel.set_preferred_context(dimension, angles, explore)
+		_settings_screen_panel.set_preferred_context(dimension, angles, explore, tilt_trial)
 
 
 func visiting_game_settings() -> bool:
