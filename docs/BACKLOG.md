@@ -861,7 +861,9 @@ identifiers; they do not become supported Designer platforms or game packages.
 
 - Clean-machine Windows and iPadOS runtime acceptance remain real-platform
   evidence, not claims inferred from macOS or package structure.
-- The hosted CI platform lane exists for macOS only. `platform_windows`,
+- [ ] Restore the hosted macOS package lane, paused on 24 December 2026 because
+  GitHub assigned no arm64 runners ([steps](architecture/godot_ci_execution.md#macos-package-lane)).
+- No hosted CI platform lane is active. `platform_macos`, `platform_windows`,
   `platform_linux`, `platform_android`, and `platform_ipados` are declared
   manual in `config/project/codex_ci_lanes.json`: a change to those packaging
   paths reports outstanding platform evidence instead of borrowing another

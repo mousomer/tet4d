@@ -153,7 +153,14 @@ def _automated_requirements(
         raise PathClassificationError(
             "manual_requirements references unknown requirements: " + ", ".join(unknown)
         )
-    return tuple(item for item in requirement_order if item not in manual)
+    # An abstract requirement with only manual members has no hosted evidence, so
+    # an unknown path must not name it without an expansion.
+    unhosted = {
+        requirement
+        for requirement, members in _abstract_requirements(payload, requirement_order)
+        if manual.issuperset(members)
+    }
+    return tuple(item for item in requirement_order if item not in manual | unhosted)
 
 
 def _abstract_requirements(
