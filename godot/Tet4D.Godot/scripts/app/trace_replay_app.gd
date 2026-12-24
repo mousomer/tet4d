@@ -144,6 +144,7 @@ var _live_4d_local_orientation = SliceLocalOrientationScript.new()
 # Camera-relative translation is the default in 2D/3D/4D; absolute is an explicit setup preference.
 var _translation_frame := ControlFrameMappingScript.FRAME_RELATIVE
 var _rotation_frame := ControlFrameMappingScript.FRAME_RELATIVE
+var _explore_frame_store = preload("res://scripts/persistence/explore_frame_store.gd").new()
 var _published_legend_directions := {}
 var _published_legend_depths := {}
 var _control_frame_presentation_key := ""
@@ -1200,7 +1201,8 @@ func _wire_hud() -> void:
 		_sync_live_feedback_suspension()
 	)
 	_hud.control_frames_changed.connect(func() -> void:
-		if _mode in [MODE_LIVE_3D, MODE_LIVE_4D]:
+		# Play's setting never reaches an open Explore board.
+		if _practice == null and _mode in [MODE_LIVE_3D, MODE_LIVE_4D]:
 			_sync_control_frames_from_setup(_mode)
 			_refresh_control_frame_presentation()
 	)
@@ -1217,6 +1219,7 @@ func _wire_hud() -> void:
 	_hud.change_setup_requested.connect(_change_live_setup)
 	_hud.new_random_game_requested.connect(_start_new_random_game)
 	_hud.viewer_requested.connect(_return_to_viewer_from_navigation)
+	_hud.explore_frame_requested.connect(_choose_explore_frame)
 	_hud.practice_requested.connect(func(action: String) -> void: _dispatch_explorer_intent({"command": action, "kind": "rotate" if action.begins_with("rotate_") else "move", "relative": action.begins_with("move_") or action.begins_with("rotate_")}))
 	_hud.basis_turn_requested.connect(_apply_live_4d_basis_turn)
 
@@ -1715,11 +1718,11 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	_hud.offer_controls_notice("explore_2d_keys" if dimension == 2 else "explore_replace_key")
 	_practice = candidate
 	_apply_view_freedom()
+	# Explore has its own movement choice; its turns always follow the view.
+	_translation_frame = _explore_frame_store.read()
+	_rotation_frame = ControlFrameMappingScript.FRAME_RELATIVE
 	_history_start("explorer")
 	_sync_live_feedback_suspension()
-	# Explorer keys, buttons and glyphs use shared camera-relative frames in every dimension.
-	_translation_frame = ControlFrameMappingScript.FRAME_RELATIVE
-	_rotation_frame = ControlFrameMappingScript.FRAME_RELATIVE
 	if dimension == 4:
 		_live_4d_basis = SliceBasis4DScript.free_inspection()
 		_renderer.set_live_4d_basis(_live_4d_basis, false)
@@ -1729,6 +1732,19 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	_fit_view()
 	if remember_view:
 		_remember_launch_view("explore")
+
+
+func _choose_explore_frame(frame: String) -> void:
+	if _practice == null:
+		return
+	_translation_frame = ControlFrameMappingScript.normalize_frame(frame)
+	if not _explore_frame_store.save(_translation_frame):
+		push_warning("Explore's movement choice could not be saved")
+	# A key held across the change must not carry on in another direction.
+	_explorer_repeat_state.clear()
+	_refresh_control_frame_presentation()
+	_publish_legend_screen_directions()
+	_publish_view_status()
 
 
 func _practice_hidden_axis() -> int:

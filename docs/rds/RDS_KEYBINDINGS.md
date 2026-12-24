@@ -307,6 +307,12 @@ dimension and in the Explorer.
    the status is one line along the top, because the slices fill the sides.
 14. Settings opened from Explore saves and recalls Explore's own preferred view
    (`preferred_view_explore_<n>d.json`, version 2). Play never reads it.
+15. Explore's movement keys follow the view or the board (unified controls K6a).
+   View is the default. Board keeps `A`/`D`, `Z`/`X`, `W`/`S` and `Q`/`E` on the
+   board's own X, Y, Z and W, however it is turned; piece turns still follow the
+   view. The choice is made with the View and Board buttons beside MOVE and has
+   no key of its own. It is saved for every Explore dimension once made, apart
+   from Play's translation setting, and a missing or damaged record means View.
 
 ## 5. Load, Change, Save Workflow
 
@@ -565,7 +571,8 @@ not become ordinary gameplay drop or traversal actions.
 3. Explorer Mode help/control panels must show the bound `move_up` / `move_down` keys whenever exploration controls are active.
 
 Explorer keyboard movement defaults to the shared camera-relative control frame
-in 2D/3D/4D; absolute board-axis movement is an explicit setup preference.
+in 2D/3D/4D (View); absolute board-axis movement (Board) is chosen beside the
+MOVE title (§4.5 item 15).
 2D Explorer horizontal keyboard movement consumes that configured frame. From the rear view, relative Left/Right remain
 screen-left/screen-right; native cellwise transport still receives board-axis
 commands. Y keeps its existing gravity-axis convention.

@@ -81,6 +81,7 @@ signal main_menu_requested()
 signal basis_turn_requested(plane: String, direction: int)
 signal presentation_profile_changed(profile)
 signal practice_requested(action: String)
+signal explore_frame_requested(frame: String)
 # A VIEW panel control was pressed: run the VIEW command its key runs.
 signal view_requested(command: String)
 
@@ -2905,6 +2906,7 @@ func _build_layout() -> void:
 	_piece_control_strip.rebuilt.connect(func() -> void:
 		_style_applier.apply_to_tree(_piece_control_strip, _style_manager)
 	)
+	_piece_control_strip.frame_requested.connect(func(frame: String) -> void: explore_frame_requested.emit(frame))
 	_piece_control_strip.visible = false
 	_right_column.add_child(_piece_control_strip)
 	_live_view_control_strip = LiveViewControlStripScript.new()
@@ -4024,7 +4026,9 @@ func _full_control_hint_groups(mode: String) -> Array:
 	match mode:
 		"live_2d", "live_3d", "live_4d", "explore_2d", "explore_3d", "explore_4d":
 			var basis := _live_4d_basis_snapshot if mode == "live_4d" else {}
-			return LiveInputContractScript.full_help_groups(mode, basis, _control_frame_snapshot)
+			# Explore's Help shows the choice in force only while Explore is open.
+			var frame := _control_frame_snapshot if mode.begins_with("live_") or _explorer_cockpit.active else {}
+			return LiveInputContractScript.full_help_groups(mode, basis, frame)
 		_:
 			return replay_control_hint_groups()
 

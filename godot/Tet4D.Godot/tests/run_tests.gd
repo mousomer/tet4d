@@ -20,6 +20,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_camera_tuning.gd",
 	"res://tests/test_flat_board_camera.gd",
 	"res://tests/test_explore_pitch.gd",
+	"res://tests/test_explore_frame.gd",
 	"res://tests/test_shell_theme_palettes.gd",
 	"res://tests/test_shell_style_manager.gd",
 	"res://tests/test_shell_settings_registry.gd",

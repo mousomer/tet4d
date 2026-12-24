@@ -623,7 +623,7 @@ static func control_hint_groups(mode: String, basis_snapshot: Dictionary = {}, c
 static func full_help_groups(mode: String, basis: Dictionary, frame: Dictionary) -> Array:
 	var explore := mode.begins_with("explore_")
 	var dimension := int(mode.get_slice("_", 1).trim_suffix("d"))
-	var groups := explorer_help_groups(dimension) if explore else control_hint_groups(mode, basis, frame)
+	var groups := explorer_help_groups(dimension, frame) if explore else control_hint_groups(mode, basis, frame)
 	for group in groups:
 		var rows: Array = group.items
 		match group.group:
@@ -697,6 +697,9 @@ static func rotation_follows_view(dimension: int) -> bool:
 const FLAT_TURN_NOTE := "XY turns stay fixed to the board and look reversed from behind."
 
 
+const EXPLORE_FRAME_NOTE := "Choose beside MOVE: View keys follow the screen, Board keys keep to the board's own axes."
+
+
 static func flat_frame_note(relative: bool) -> String:
 	return "A/D follow the view horizontally. " + FLAT_TURN_NOTE if relative else "A/D follow board X. XY turns stay fixed to the board."
 
@@ -737,9 +740,12 @@ static func explorer_profile(dimension: int, basis_snapshot: Dictionary = {}, co
 
 # Help's Explore card: the practice piece keys, then every VIEW helper group,
 # so Help names the same keys (all six 4D view planes) as the Explorer panel.
-static func explorer_help_groups(dimension: int) -> Array:
-	var profile := explorer_profile(dimension)
+static func explorer_help_groups(dimension: int, frame: Dictionary = {}) -> Array:
+	# View is what Help describes unless Board is in force.
+	var board := str(frame.get("translation_frame", "relative")) == "absolute"
+	var profile := explorer_profile(dimension, {}, frame if board else {})
 	var groups: Array = profile.piece_groups.duplicate(true)
+	groups[0]["note"] += " " + EXPLORE_FRAME_NOTE
 	var titles := {"view_exact": "View rotation · all six planes" if dimension == 4 else "View rotation · exact 90° turns", "view_orient": "Look", "view_framing": "Framing", "view_slice": "Slice", "view_pointer": "Pointer"}
 	for raw_group in profile.view_groups:
 		var group: Dictionary = raw_group.duplicate(true)
@@ -784,7 +790,7 @@ static func _explorer_piece_groups(mode: String, axes: Array, planes: Array, ses
 		var row: Array = [_pair(plane.negative_action, plane.positive_action, " / " if mode == "live_4d" else "/"), text]
 		if mode == "live_4d": row.append({"operation": str(plane.label).to_upper()})
 		rotation_rows.append(row)
-	var movement_note := flat_frame_note(relative) if flat else (("Controls follow the current view; Forward recedes and Back approaches until the board is upside down, where they swap." if mode == "live_3d" else "Controls follow the current view.") if relative else ("Canonical X/Z axes." if mode == "live_3d" else "Canonical X/Z/W axes."))
+	var movement_note := flat_frame_note(relative) if flat else (("Controls follow the current view; Forward recedes and Back approaches until the board is upside down, where they swap." if mode == "live_3d" else "Controls follow the current view.") if relative else "Keys keep to the board's own axes, however it is turned.")
 	var rotation_note := (("Planes follow the current view." if rotation_relative else "Canonical XYZ planes.") if mode == "live_3d" else ("Left: CCW · Right: CW" if legacy else ("Left: CCW · Right: CW · Planes follow the current view." if rotation_relative else "Left: CCW · Right: CW · Canonical XY/XZ/YZ/XW/YW/ZW planes.")))
 	groups.append({"group": "Piece movement", "cockpit_role": "translate", "note": movement_note, "items": move_rows})
 	groups.append({"group": "Piece rotation", "cockpit_role": "rotate", "items": rotation_rows})

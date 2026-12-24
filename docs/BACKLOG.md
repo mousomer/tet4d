@@ -14,6 +14,7 @@ Update both when dependencies or evidence change.
 - [x] Explore 3D/4D Piece and Space pages use the free helper-column height before they scroll; `test_explorer_page_height.gd` covers both reference windows.
 - [x] Controls K4: free 2D camera, 90° steps, Front/Back, pan keys, held view keys, inspection everywhere, exact view turns in Explore 2D/3D.
 - [x] Controls K5: free pitch, 90° steps, Plan/Bottom, measured depth cues and saved views in Explore 3D/4D.
+- [x] Controls K6a: View/Board movement choice in Explore, saved apart from Play.
 - [ ] Controls after K5: Play 3D XZ turns, 90° steps and pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.

@@ -3,6 +3,8 @@ extends PanelContainer
 class_name LivePieceControlStrip
 
 signal rebuilt
+# Explore only: the player chose whether movement keys follow view or board.
+signal frame_requested(frame: String)
 
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 const PassiveControlComponentsScript = preload("res://scripts/ui/passive_control_components.gd")
@@ -22,6 +24,11 @@ const LAYOUT_COMPACT := "compact"
 # mixes, and its glyph lights those directions. The letters stay as a tag.
 const ROTATION_WORDS := {"XY": "Spin", "XZ": "Turn", "YZ": "Tip", "XW": "Side↔W", "YW": "Up↔W", "ZW": "Depth↔W"}
 const MOVE_INTENTS := {"horizontal": ["move_x_neg", "move_x_pos"], "depth": ["move_z_neg", "move_z_pos"], "screen_vertical": ["move_y_neg", "move_y_pos"], "slice": ["move_w_neg", "move_w_pos"]}
+# Explore's movement choice, as [frame, word, what it does].
+const FRAME_CHOICES := [
+	["relative", "View", "Movement keys follow the screen"],
+	["absolute", "Board", "Movement keys keep to the board's own axes, however it is turned"],
+]
 # Rail sections follow what the player is trying to do, not one header per
 # contract role: a single-row HOLD section would spend a header on one key.
 const RAIL_SECTIONS := [
@@ -48,6 +55,8 @@ var _slice_keys_reversed := false
 var _detached_layout := false
 var _requested_layout := LAYOUT_DECK
 var _practice := false
+var _frame := "relative"
+var _frame_buttons := {}
 
 
 func _init() -> void:
@@ -99,7 +108,7 @@ func configure(mode: String, basis_snapshot: Dictionary = {}, control_frame: Dic
 	var source := "LiveInputContract" if authority == LiveInputContractScript else "injected_fixture"
 	# Provenance is part of the cached identity: an injected fixture that happens
 	# to yield identical groups must not keep reporting contract provenance.
-	var next_signature := JSON.stringify([mode, density, source, layout, groups])
+	var next_signature := JSON.stringify([mode, density, source, layout, groups, practice, control_frame.get("translation_frame", "relative")])
 	if next_signature == _signature:
 		return false
 	# Spatial legends draw canonical-axis changes through existing glyphs.
@@ -110,10 +119,11 @@ func configure(mode: String, basis_snapshot: Dictionary = {}, control_frame: Dic
 		for item in group.get("items", []):
 			items.append([item[0], _item_metadata(item).get("cockpit_direction", "") if str(group.get("cockpit_role", "")) == "translate" else item[1]])
 		rendered_groups.append([group.get("cockpit_role", ""), items])
-	var next_render_signature := JSON.stringify([mode, density, source, layout, practice, rendered_groups if legend and (mode in ["live_3d", "live_4d"] or practice) else groups])
+	var next_render_signature := JSON.stringify([mode, density, source, layout, practice, control_frame.get("translation_frame", "relative") if practice else "", rendered_groups if legend and (mode in ["live_3d", "live_4d"] or practice) else groups])
 	var needs_rebuild := next_render_signature != _render_signature
 	_mode = mode
 	_practice = practice
+	_frame = str(control_frame.get("translation_frame", "relative"))
 	_density = density
 	_set_layout(layout)
 	_groups = groups.duplicate(true)
@@ -210,6 +220,7 @@ func _rebuild() -> void:
 		_groups_box.remove_child(child)
 		child.queue_free()
 	_glyphs.clear()
+	_frame_buttons.clear()
 	_resort_host.call_deferred()
 	if _layout == LAYOUT_COMPACT:
 		var spatial := _mode in ["live_3d", "live_4d"]
@@ -415,6 +426,8 @@ func _build_spatial_legend(rows_by_role: Dictionary) -> void:
 	var cap_width := float(ShellDesignTokensScript.FONT_CONTROL_HINT) * 1.4 + 4.0
 	_slice_keys_reversed = _slice_positive_points_left()
 	var move := PassiveControlComponentsScript.section("MOVE", "move", _density)
+	if _practice:
+		_add_frame_choice(move)
 	# Compass beside a column of the slice hop and the drops: no section grows
 	# past three rows, which is what lets the 4D deck stay one unscrolled row.
 	# In the rail the column wraps under the compass when the rail is narrow.
@@ -433,6 +446,7 @@ func _build_spatial_legend(rows_by_role: Dictionary) -> void:
 	move.add_child(move_body)
 	var compass_keys: Array = []
 	var slice_labels: Array = []
+	var slice_semantic := {}
 	for semantic in rows_by_role.get("translate", []):
 		var direction := str((semantic["semantic"] as Dictionary).get("cockpit_direction", ""))
 		var labels := PassiveControlComponentsScript.binding_labels(str(semantic["binding"]))
@@ -440,6 +454,7 @@ func _build_spatial_legend(rows_by_role: Dictionary) -> void:
 			continue
 		if direction == "slice":
 			slice_labels = labels
+			slice_semantic = semantic
 			continue
 		compass_keys.append({"intent": MOVE_INTENTS[direction][0], "key": labels[0]})
 		compass_keys.append({"intent": MOVE_INTENTS[direction][1], "key": labels[1]})
@@ -456,7 +471,12 @@ func _build_spatial_legend(rows_by_role: Dictionary) -> void:
 	move_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	move_column.add_theme_constant_override("separation", 2)
 	move_body.add_child(move_column)
-	if slice_labels.size() == 2:
+	if slice_labels.size() == 2 and _practice and _frame == "absolute":
+		# Board keeps these keys on W, which an exact turn can take off the slices.
+		var w_row := _legend_row(slice_semantic.merged({"operation": "W axis"}, true), cap_width * 2.0)
+		move_column.add_child(w_row)
+		_add_inline_movement_arrows(w_row, {"cockpit_direction": "slice"})
+	elif slice_labels.size() == 2:
 		move_column.add_child(_slice_row(slice_labels))
 	for semantic in rows_by_role.get("translate", []):
 		if str((semantic["semantic"] as Dictionary).get("cockpit_direction", "")) == "vertical":
@@ -511,6 +531,40 @@ func _build_spatial_legend(rows_by_role: Dictionary) -> void:
 		_groups_box.add_child(game)
 	for glyph in _glyphs:
 		(glyph as ControlLegendGlyph).set_directions(_screen_directions, _screen_depths)
+
+
+# View or Board beside the MOVE title. Choosing rebuilds the legend, so the
+# keyboard focus is handed to the new button.
+func _add_frame_choice(move: VBoxContainer) -> void:
+	var title := move.get_node("ControlSectionTitle") as Label
+	var header := HBoxContainer.new()
+	header.name = "LegendMoveHeader"
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.reparent(header, false)
+	move.add_child(header)
+	for choice in FRAME_CHOICES:
+		var frame := str(choice[0])
+		var button := Button.new()
+		button.name = "MoveFrame__%s" % choice[1]
+		button.text = str(choice[1])
+		button.tooltip_text = str(choice[2])
+		button.toggle_mode = true
+		button.button_pressed = frame == _frame
+		button.pressed.connect(_choose_frame.bind(frame))
+		header.add_child(button)
+		_frame_buttons[frame] = button
+
+
+func _choose_frame(frame: String) -> void:
+	var focused := (_frame_buttons[frame] as Button).has_focus(true)
+	if frame == _frame:
+		(_frame_buttons[frame] as Button).set_pressed_no_signal(true)
+		return
+	frame_requested.emit(frame)
+	if focused and _frame_buttons.has(frame):
+		(_frame_buttons[frame] as Button).grab_focus()
 
 
 # The slice row is laid out across the screen, so W moves are drawn as the
