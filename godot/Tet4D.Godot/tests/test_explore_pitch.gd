@@ -276,7 +276,7 @@ func _check_play_stays_bounded(app, hud) -> void:
 			if dimension == 3:
 				_check(absf(app._camera_rig._target_pitch) == CameraConfig.outer_pitch_limit_rad(), "Play 3D pitch must stop at its limit")
 			else:
-				var limit: float = Orientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD if direction == "up" else Orientation.NORMAL_GAMEPLAY_MIN_PITCH_RAD
+				var limit: float = Orientation.NORMAL_GAMEPLAY_MIN_PITCH_RAD if direction == "up" else Orientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
 				_check(app._live_4d_local_orientation.local_pitch == limit, "Play 4D pitch %s must stop at its limit" % direction)
 		app._publish_view_status()
 		_check(not hud._view_status.visible and app._legend_screen_depths(dimension).is_empty(), "Play %dD must look as before" % dimension)

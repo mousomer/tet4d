@@ -418,14 +418,14 @@ func run() -> Array:
 		app._input(camera_event)
 		if str(app._live_bridge.live_state_hash(4)) != camera_hash_before:
 			failures.append("Live 4D orientation keys should not mutate gameplay state")
-		if app._live_4d_local_orientation.local_yaw >= local_yaw_before:
+		if app._live_4d_local_orientation.local_yaw <= local_yaw_before:
 			failures.append("Live 4D O key should adjust shared L yaw left")
 		var local_yaw_after_o: float = app._live_4d_local_orientation.local_yaw
 		var yaw_right_event := InputEventKey.new()
 		yaw_right_event.keycode = KEY_L
 		yaw_right_event.pressed = true
 		app._input(yaw_right_event)
-		if app._live_4d_local_orientation.local_yaw <= local_yaw_after_o:
+		if app._live_4d_local_orientation.local_yaw >= local_yaw_after_o:
 			failures.append("Live 4D L key should adjust shared L yaw right")
 		if not is_equal_approx(app._camera_rig._current_yaw, outer_yaw_before):
 			failures.append("Live 4D keyboard yaw must not rotate the outer rig")
@@ -688,8 +688,8 @@ func run() -> Array:
 			failures.append("Live 4D preset orientation must leave bounds and fit reference coherent")
 		if app._live_bridge.live_snapshot_json(4) != preset_native_snapshot or str(app._live_bridge.live_state_hash(4)) != preset_hash:
 			failures.append("Live 4D presentation presets must not mutate canonical gameplay state")
-		if not app._apply_live_4d_view_action(CameraPresetScript.TOP) or not is_equal_approx(app._live_4d_local_orientation.local_pitch, float(CameraPresetScript.definition(CameraPresetScript.TOP).get("pitch", 0.0))):
-			failures.append("Live 4D Top preset should retain its established +60-degree shared-L action inside the expanded range")
+		if not app._apply_live_4d_view_action(CameraPresetScript.TOP) or not is_equal_approx(app._live_4d_local_orientation.local_pitch, deg_to_rad(-40.0)):
+			failures.append("Live 4D Top preset should tip shared L to -40 degrees, which looks down on the board")
 		if not is_equal_approx(float(app._camera_rig.presentation_snapshot().get("zoom_multiplier", 0.0)), 1.0):
 			failures.append("Live 4D view action should restore fitted framing without action-owned zoom")
 		app._set_live_4d_local_orientation(0.0, 0.0)
@@ -748,7 +748,7 @@ func run() -> Array:
 		endgame_motion.position = viewport_center + Vector2(10.0, 0.0)
 		endgame_motion.relative = Vector2(10.0, 0.0)
 		app._input(endgame_motion)
-		if app._live_4d_local_orientation.local_yaw <= endgame_local_yaw_before:
+		if app._live_4d_local_orientation.local_yaw >= endgame_local_yaw_before:
 			failures.append("Live 4D left drag should continue to orient shared L after game over")
 		if not is_equal_approx(app._camera_rig._target_yaw, endgame_outer_yaw_before):
 			failures.append("Live 4D post-game left drag must not rotate outer framing")

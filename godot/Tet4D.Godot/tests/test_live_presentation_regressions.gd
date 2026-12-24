@@ -118,16 +118,19 @@ func _assert_screen_space_drag_and_fit(failures: Array) -> void:
 	var left_delta := _drag_probe_delta(app, Vector2(-8.0, 0.0))
 	var up_delta := _drag_probe_delta(app, Vector2(0.0, -8.0))
 	var down_delta := _drag_probe_delta(app, Vector2(0.0, 8.0))
-	if right_delta.x <= 0.5 or left_delta.x >= -0.5:
-		failures.append("Live-4D right/left drag must move the canonical depth probe right/left on screen")
-	if up_delta.y <= 0.5 or down_delta.y >= -0.5:
+	# The probe is on the board's far side: as in 3D, it goes left while the front
+	# follows the pointer right, and rises on screen as the view rises
+	# (test_tilt_direction measures both).
+	if right_delta.x >= -0.5 or left_delta.x <= 0.5:
+		failures.append("Live-4D right/left drag must turn the board's front right/left on screen")
+	if up_delta.y >= -0.5 or down_delta.y <= 0.5:
 		failures.append("Live-4D up/down drag must match the Live-3D apparent vertical convention")
 	app._camera_rig.set_presentation_preferences(1.0, true, 0.0)
 	var inverted_right := _drag_probe_delta(app, Vector2(8.0, 0.0))
 	var inverted_up := _drag_probe_delta(app, Vector2(0.0, -8.0))
-	if inverted_right.x <= 0.5 or absf(inverted_right.x - right_delta.x) > 0.1:
+	if inverted_right.x >= -0.5 or absf(inverted_right.x - right_delta.x) > 0.1:
 		failures.append("invert-Y must not alter horizontal Live-4D drag")
-	if inverted_up.y >= -0.5:
+	if inverted_up.y <= 0.5:
 		failures.append("invert-Y must reverse vertical Live-4D drag only")
 	app._set_live_4d_local_orientation(0.0, 0.0)
 	app._fit_view()
