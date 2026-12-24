@@ -111,7 +111,7 @@ var _invert_y := false
 var _interpolation_scale := 1.0
 var _horizontal_reflection_active := false
 # The 2D board and Explore 3D turn freely in yaw and pitch, through both poles.
-# Play 3D keeps the bounded pitch. 4D turns its slices, not this camera.
+# Play 3D keeps the bounded pitch, except in the tilt trial. 4D turns its slices, not this camera.
 var _unrestricted_orbit := false
 var _yaw_quarters := QuarterTurnAngleScript.new()
 var _pitch_quarters := QuarterTurnAngleScript.new()

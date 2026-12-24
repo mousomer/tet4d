@@ -138,6 +138,8 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	var source := "LiveInputContract" if authority == LiveInputContractScript else "injected_fixture"
 	var rows: Array = []
 	for row in authority.view_actions(context, dimension):
+		if row.get("keys_only", false):
+			continue
 		var bindings: Array = (row.actions as Array).map(func(action): return str(authority.display_key(action)))
 		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action))), "modifier": str(authority.key_modifiers(row.actions[0]))})
 	# Provenance is part of the cached identity: an injected fixture that happens
