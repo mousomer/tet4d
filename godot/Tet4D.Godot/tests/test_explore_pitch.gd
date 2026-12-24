@@ -37,6 +37,8 @@ func run() -> Array:
 		_check_object_untouched(app, dimension)
 	app._start_practice(4)
 	_check_slices_stay_apart(app)
+	_check_single_slice_has_no_step(app)
+	_check_any_angle_returns_exactly()
 	_check_play_stays_bounded(app, hud)
 	_check_saved_views(app, hud)
 	scene.queue_free()
@@ -222,6 +224,31 @@ func _check_slices_stay_apart(app) -> void:
 				for other in boxes:
 					_check(not box.intersects(other), "slices must stay apart at yaw %d pitch %d" % [yaw, pitch])
 				boxes.append(box)
+
+
+# A board one slice wide has no neighbouring slice, so neither key gets a cue.
+func _check_single_slice_has_no_step(app) -> void:
+	_run(app, ["view_reset"])
+	var shape: Array = app._renderer.presented_board_shape().duplicate()
+	var axis: int = app._practice_hidden_axis()
+	for direction in [1, -1]:
+		_check(not app._board_step_cells(shape, axis, direction).is_empty(), "a step %+d between slices must be measured" % direction)
+	shape[axis] = 1
+	for direction in [1, -1]:
+		_check(app._board_step_cells(shape, axis, direction).is_empty(), "one slice must have no step %+d" % direction)
+
+
+# Turns cross the half-revolution seam from angles that are no quarter turn.
+func _check_any_angle_returns_exactly() -> void:
+	for start in [0.1, -0.1, 1.0, 3.0, -3.0]:
+		for yaw in [true, false]:
+			for direction in [1, -1]:
+				var orientation = Orientation.new()
+				orientation.set_explore_angles(start, start)
+				for press in 4:
+					var angles: Array = orientation.quarter_turned(yaw, direction)
+					orientation.set_explore_angles(angles[0], angles[1])
+				_check(orientation.local_yaw == start and orientation.local_pitch == start, "four turns from %s must return exactly" % start)
 
 
 func _check_play_stays_bounded(app, hud) -> void:

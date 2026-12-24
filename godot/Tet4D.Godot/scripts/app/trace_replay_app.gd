@@ -2395,13 +2395,14 @@ func _shown_board_step(command: String) -> Vector3:
 
 # The board's middle cell and its neighbour along an axis; empty past the edge.
 # Slices may wrap into rows, where a step from the middle one can jump back to
-# the start of the next: Explore measures them between the first two.
+# the start of the next: Explore measures them between the first two. A board
+# one slice wide has no such step either way.
 func _board_step_cells(shape: Array, axis: int, direction: int) -> Array:
 	if axis < 0 or axis >= shape.size():
 		return []
 	var origin: Array = shape.map(func(extent): return floori(float(extent) * 0.5))
 	if _practice != null and shape.size() == 4 and axis == _practice_hidden_axis():
-		origin[axis] = 0 if direction > 0 else 1
+		origin[axis] = 0 if direction > 0 else mini(1, int(shape[axis]) - 1)
 	var neighbour := origin.duplicate()
 	neighbour[axis] = int(neighbour[axis]) + direction
 	# Samples an in-board point for the legend arrow, never movement legality.
