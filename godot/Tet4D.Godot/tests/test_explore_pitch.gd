@@ -12,6 +12,7 @@ const ViewStore = preload("res://scripts/persistence/preferred_view_store.gd")
 const STEPS := {KEY_A: "move_x_neg", KEY_D: "move_x_pos", KEY_W: "move_z_neg", KEY_S: "move_z_pos", KEY_Z: "move_y_neg", KEY_X: "move_y_pos"}
 
 var _failures: Array = []
+var _turned_aside := "quarter_yaw_left"
 
 
 func run() -> Array:
@@ -97,7 +98,7 @@ func _check_plan_and_bottom(app, dimension: int) -> void:
 	for below in [false, true]:
 		var name: String = "view_bottom" if below else "view_plan"
 		var seen: Array = []
-		for before in [["view_reset"], ["view_reset", "quarter_yaw_left", "look_pitch_up", "zoom_in"], ["view_reset", "quarter_pitch_up", "quarter_pitch_up"]]:
+		for before in [["view_reset"], ["view_reset", _turned_aside, "look_pitch_up", "zoom_in"], ["view_reset", "quarter_pitch_up", "quarter_pitch_up"]]:
 			_run(app, before)
 			var focus: Vector3 = app._camera_rig._target_focus
 			var zoom: float = app._camera_rig._zoom_multiplier

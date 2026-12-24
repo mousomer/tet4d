@@ -15,6 +15,8 @@ Update both when dependencies or evidence change.
 - [x] Controls K4: free 2D camera, 90° steps, Front/Back, pan keys, held view keys, inspection everywhere, exact view turns in Explore 2D/3D.
 - [x] Controls K5: free pitch, 90° steps, Plan/Bottom, measured depth cues and saved views in Explore 3D/4D.
 - [x] Controls K6a: View/Board movement choice in Explore, saved apart from Play.
+- [ ] Controls K6b: unlimited tilt in Play 3D/4D is built as a trial, off unless launched with `--play-tilt-trial`. The owner's timed trials ([sheet](plans/play_tilt_trial_sheet.md)) decide whether it ships; until then it stays off.
+- [ ] Play 4D Top shows the board from below (measured: 34.5° under), and `I`/`K` tilt opposite to Play 3D. It is part of the locked Play view, so ask the owner before changing it.
 - [ ] Controls after K5: Play 3D XZ turns, 90° steps and pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.

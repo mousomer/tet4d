@@ -194,8 +194,9 @@ func _build_panel() -> void:
 	select_section(section)
 
 
-func set_preferred_context(dimension: int, angles: PackedFloat64Array, explore: bool = false) -> void:
+func set_preferred_context(dimension: int, angles: PackedFloat64Array, explore: bool = false, tilt_trial: bool = false) -> void:
 	preferred_store.explore = explore
+	preferred_store.tilt_trial = tilt_trial
 	_dimension = dimension
 	_angles = angles
 	_preferred_group.show()
@@ -207,7 +208,7 @@ func _refresh_preferred(message := "") -> void:
 	var exists: bool = preferred_store.exists(_dimension)
 	var available: bool = not preferred_store.read(_dimension).is_empty()
 	var status := "Saved" if available else ("Unreadable" if exists else "No saved view")
-	_preferred_status.text = "%s%dD preferred view · %s" % ["Explore " if preferred_store.explore else "", _dimension, status if message.is_empty() else message]
+	_preferred_status.text = "%s%dD preferred view · %s" % ["Explore " if preferred_store.explore else ("Tilt trial " if preferred_store.tilt_trial else ""), _dimension, status if message.is_empty() else message]
 	_save_view.text = "Replace preferred view" if exists else "Save current view"
 	_clear_view.text = "Clear preferred view"
 	_recall_view.visible = available

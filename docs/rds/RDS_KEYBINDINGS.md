@@ -313,6 +313,12 @@ dimension and in the Explorer.
    view. The choice is made with the View and Board buttons beside MOVE and has
    no key of its own. It is saved for every Explore dimension once made, apart
    from Play's translation setting, and a missing or damaged record means View.
+16. The Play tilt trial (unified controls K6b) is off unless the Game is launched
+   with `--play-tilt-trial`; nothing saves it. While on, Play 3D and 4D pitch has
+   no limit, `Alt+I`/`K` turn 90° and `Alt+0`/`9` are Plan and Bottom, with the
+   cues of item 13. The VIEW panel is unchanged; Help lists the keys. Its views
+   are saved apart (`preferred_view_tilt_trial_<n>d.json`, version 2), and each
+   upside-down spell is logged to `play_tilt_trial.jsonl`.
 
 ## 5. Load, Change, Save Workflow
 

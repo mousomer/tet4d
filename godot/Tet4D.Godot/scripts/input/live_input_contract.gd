@@ -311,6 +311,14 @@ const VIEW_ACTIONS := [
 	{"operation": "Slice", "role": "view_slice", "commands": ["slice_neg", "slice_pos"]},
 ]
 const VIEW_CONTEXTS := ["live", "explore"]
+
+# The unlimited-tilt trial in Play 3D and 4D (unified controls K6b). Off unless
+# the Game is launched with this argument; nothing saves it. While on, Play also
+# answers the existing 90-degree pitch, Plan and Bottom keys.
+const PLAY_TILT_TRIAL_ARGUMENT := "--play-tilt-trial"
+const PLAY_TILT_TRIAL_CONTEXTS := ["P3", "P4"]
+const PLAY_TILT_TRIAL_ACTIONS := ["live_2d_quarter_pitch_up", "live_2d_quarter_pitch_down", "explorer_view_plan", "explorer_view_bottom"]
+static var play_tilt_trial := false
 const VIEW_ROLE_ORDER := ["view_exact", "view_orient", "view_framing", "view_slice"]
 
 
@@ -321,8 +329,9 @@ static var _view_rows_by_board := {}
 static func view_actions(context: String, dimension: int) -> Array:
 	assert(context in VIEW_CONTEXTS)
 	var board := board_context("live_%dd" % dimension, context == "explore")
-	if _view_rows_by_board.has(board):
-		return _view_rows_by_board[board].duplicate(true)
+	var cached := [board, play_tilt_trial]
+	if _view_rows_by_board.has(cached):
+		return _view_rows_by_board[cached].duplicate(true)
 	var adapters := {}
 	for action in board_actions(board):
 		adapters[action_operation(action)] = action
@@ -335,8 +344,10 @@ static func view_actions(context: String, dimension: int) -> Array:
 		if actions.size() == row.commands.size():
 			var resolved: Dictionary = row.duplicate(true)
 			resolved["actions"] = actions
+			if _tilt_trial_covers(board) and actions[0] in PLAY_TILT_TRIAL_ACTIONS:
+				resolved["keys_only"] = true # The locked cockpit keeps its buttons.
 			result.append(resolved)
-	_view_rows_by_board[board] = result
+	_view_rows_by_board[cached] = result
 	return result.duplicate(true)
 
 
@@ -430,7 +441,11 @@ static func action_operation(action_name: String) -> String:
 
 
 static func is_board_action_available(action_name: String, context: String) -> bool:
-	return context in _board_spec(action_name).get("board_contexts", [])
+	return context in _board_spec(action_name).get("board_contexts", []) or (_tilt_trial_covers(context) and action_name in PLAY_TILT_TRIAL_ACTIONS)
+
+
+static func _tilt_trial_covers(context: String) -> bool:
+	return play_tilt_trial and context in PLAY_TILT_TRIAL_CONTEXTS
 
 
 # Legacy action names that dispatch in a board context, in registry order.
@@ -440,6 +455,8 @@ static func board_actions(context: String) -> Array:
 		for action_name in table:
 			if context in table[action_name].get("board_contexts", []):
 				result.append(str(action_name))
+	if _tilt_trial_covers(context):
+		result.append_array(PLAY_TILT_TRIAL_ACTIONS)
 	return result
 
 
@@ -906,7 +923,7 @@ static func _live_3d_groups(control_frame: Dictionary = {}) -> Array:
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_3d_pause"), "Pause"], [_display_key("live_3d_reset"), "Restart Game"]]},
 		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Play 4D"], ["Esc", "Main Menu"]]},
-	]
+	] + _tilt_trial_groups(3)
 
 
 static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}) -> Array:
@@ -945,7 +962,16 @@ static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dict
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_4d_pause"), "Pause"], [_display_key("live_4d_reset"), "Restart Game"]]},
 		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Play 2D"], ["Esc", "Main Menu"]]},
-	]
+	] + _tilt_trial_groups(4)
+
+
+# Help-only (no cockpit role): the locked cockpit has no buttons for these.
+static func _tilt_trial_groups(dimension: int) -> Array:
+	if not play_tilt_trial:
+		return []
+	var labels := {"Pitch 90°": "Pitch up / down by exactly 90°", "Plan": "Plan view, straight down", "Bottom": "Bottom view, straight up"}
+	var rows := view_actions("live", dimension).filter(func(row): return labels.has(row.operation))
+	return [{"group": "Tilt trial", "note": "Pitch has no limit. Reset View returns to the opening view.", "items": rows.map(func(row): return _view_item(row, labels[row.operation], "", " / "))}]
 
 
 # The Y-plane view turns exist only in Explore 4D: the VIEW rows bound there
