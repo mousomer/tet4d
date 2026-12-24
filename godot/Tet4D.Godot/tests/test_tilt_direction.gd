@@ -33,7 +33,7 @@ func run() -> Array:
 			if explore:
 				_check(_elevation(app, ["quarter_pitch_down"]) < 0.0, "%s Alt+K must go under the board" % label)
 			_check_sideways(app, dimension, explore, label)
-			_check_movement_keys(app, dimension, label)
+			_check_key_screen_directions(app, dimension, label)
 			_check(_dragged_elevation(app, -20.0) > opening, "%s dragging up must raise the view" % label)
 			_check(_dragged_elevation(app, 20.0) < opening, "%s dragging down must lower the view" % label)
 			var heights := {"iso": 20.0, "opposite_iso": 20.0, "top": opening + 30.0}
@@ -84,7 +84,7 @@ func _check_sideways(app, dimension: int, explore: bool, label: String) -> void:
 
 
 # All the way round both ways, D still goes right on screen and W away.
-func _check_movement_keys(app, dimension: int, label: String) -> void:
+func _check_key_screen_directions(app, dimension: int, label: String) -> void:
 	for command in ["look_yaw_left", "look_yaw_right"]:
 		app._reset_view()
 		for press in 72:
