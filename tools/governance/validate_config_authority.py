@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-SOURCE_ROOTS = ("tet4d", "src", "tools", "godot", "native", "tests")
+SOURCE_ROOTS = ("tet4d", "src", "tools", "godot", "native", "tests", "pieces")
 SOURCE_EXTS = {
     ".py",
     ".gd",

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "random_cells": {
+    "color_cycle": 7,
+    "dimensions": {
+      "2": {
+        "cell_count": 4,
+        "bag_size": 7,
+        "min_cell_attempts": 0,
+        "cell_attempts_per_cell": 80,
+        "bag_attempts_per_piece": 120
+      },
+      "3": {
+        "cell_count": 5,
+        "bag_size": 7,
+        "min_cell_attempts": 50,
+        "cell_attempts_per_cell": 120,
+        "bag_attempts_per_piece": 160
+      },
+      "4": {
+        "cell_count": 5,
+        "bag_size": 7,
+        "min_cell_attempts": 50,
+        "cell_attempts_per_cell": 120,
+        "bag_attempts_per_piece": 160
+      }
+    }
+  }
+}

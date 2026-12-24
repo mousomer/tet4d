@@ -10,22 +10,12 @@
   "bundle_version": 1,
   "config": {
     "bundle_path": "config/tet4d_config_bundle.json",
-    "combined_digest": "388fea3616b2d39d2259269f2147f440879a0ab438a51a54f4eb1a10d5b99250",
+    "combined_digest": "01c3cb4bd2783e0dca099375cdc9a587c83620b59a0f245af6cf74163f9394c8",
     "files": [
       {
         "category": "audio_defaults",
         "path": "config/audio/sfx.json",
         "sha256": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093"
-      },
-      {
-        "category": "gameplay_defaults",
-        "path": "config/gameplay/debug_blocks.json",
-        "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
-      },
-      {
-        "category": "gameplay_defaults",
-        "path": "config/gameplay/piece_sets_nd.json",
-        "sha256": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242"
       },
       {
         "category": "gameplay_defaults",
@@ -105,7 +95,7 @@
       {
         "category": "project_governance",
         "path": "config/project/codex_ci_lanes.json",
-        "sha256": "caf9c7c1162a2b3149619028d28ad5234ffd24e3cef1d0665eab95840b023695"
+        "sha256": "c1ccc06bfd2a04f026a52fe5392c16571a64cd6e1ac47758cbb4db949c57bffb"
       },
       {
         "category": "project_governance",
@@ -145,12 +135,12 @@
       {
         "category": "project_governance",
         "path": "config/project/policy/manifests/secret_scan.json",
-        "sha256": "719c0d7f5792df85d3d7a773a90703c1bd9c46b88c101aa072fe5ed3f9c3414c"
+        "sha256": "9a3f2b487dd3bf56484a9133b22434c46438c40ed0f6e812574073dcea300472"
       },
       {
         "category": "project_governance",
         "path": "config/project/policy_pack.json",
-        "sha256": "e9482a9a210062ae861bd22dc7776081a795124cf994e281ad9beadc0939064c"
+        "sha256": "3a5fe8b8f54398dafb9e6d9e079aff39ded4c5ae61ea1ed54d5030c9386e7a60"
       },
       {
         "category": "topology_defaults",
@@ -181,6 +171,21 @@
         "category": "ui_defaults",
         "path": "config/ui/theme.json",
         "sha256": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216"
+      },
+      {
+        "category": "piece_module",
+        "path": "pieces/config/debug_blocks.json",
+        "sha256": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c"
+      },
+      {
+        "category": "piece_module",
+        "path": "pieces/config/generators.json",
+        "sha256": "04c550302be7887f6ec93b50aa7b0cda95af105167bf0572dad88e6a64e89ab3"
+      },
+      {
+        "category": "piece_module",
+        "path": "pieces/config/piece_sets.json",
+        "sha256": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242"
       }
     ]
   },
@@ -189,31 +194,31 @@
       {
         "purpose": "Current migration and handoff state.",
         "role": "restart_handoff",
-        "sha256": "5458b48671eafe80fee7616ddf0aaf0ae49d496fcb943804116ca1323c044e29",
+        "sha256": "287ae4d534612a1b5b655b5c17ed355d7f2c46f9fb554679af78a46ecd84dda4",
         "source_path": "CURRENT_STATE.md"
       },
       {
         "purpose": "Active migration follow-up tracker.",
         "role": "backlog",
-        "sha256": "4f2742fa768d262fa7c69947e0d92d8e8f05b1abee92c2bcc96c0c332aab9f4a",
+        "sha256": "69551fba1040b562b8215477a2e07e79901636ebee7dc766944eb1a045fa4a88",
         "source_path": "docs/BACKLOG.md"
       },
       {
         "purpose": "Generated package layout and source-of-truth inventory.",
         "role": "project_structure",
-        "sha256": "0a79b0cf071de9f1135579189eefa0c1d7257819ec15d82f9b98b2966a92b2a3",
+        "sha256": "bb3f0b7002b8fef08d7b40bd47637c20f2a740a084c50146f3e13c6561fa06f4",
         "source_path": "docs/PROJECT_STRUCTURE.md"
       },
       {
         "purpose": "Shared topology/gameplay/endgame product requirements.",
         "role": "product_requirements",
-        "sha256": "dccbe85baab8379f7367753eff91da62428c81592eb5b8e9cd67b730684c2784",
+        "sha256": "5e4b15399b6c5afa6aa9d3b9a3bbfe19af54ce835169a2c7e0a6239f0824e8f0",
         "source_path": "docs/rds/RDS_TETRIS_GENERAL.md"
       },
       {
         "purpose": "Menu/config authority for launcher, settings, and keybindings.",
         "role": "menu_requirements",
-        "sha256": "8d8dc11e1ff4f462cae0b323e76b09c3237e1b38755b0d2066a8f5330317a50b",
+        "sha256": "8bf08a7ea679ff56edc80d104d1a24ff5f17ef400a1f9f9f7fbc155ccf9d42e4",
         "source_path": "docs/rds/RDS_MENU_STRUCTURE.md"
       },
       {
@@ -307,6 +312,11 @@
         "purpose": "explorer topology transport fixtures v1.schema JSON schema",
         "sha256": "1f4b88213d8ef59bbf6c61f8399239f48ea21028cfc5bdf4f7bd80fa53abb17b",
         "source_path": "config/schema/explorer_topology_transport_fixtures_v1.schema.json"
+      },
+      {
+        "purpose": "game history v6.schema JSON schema",
+        "sha256": "1fd3934d550d4ffedaa0fb14761cfffc746daf492b87279656e3ab340e14f37d",
+        "source_path": "config/schema/game_history_v6.schema.json"
       },
       {
         "purpose": "help action map.schema JSON schema",

@@ -2939,6 +2939,7 @@ func _build_layout() -> void:
 	_live_4d_view_module = _live_cockpit.view_controls
 	_piece_state_module = _live_cockpit.piece_state
 	_explorer_cockpit.requested.connect(func(action: String) -> void: practice_requested.emit(action))
+	_explorer_cockpit.column_fill_changed.connect(_live_cockpit.set_side_column_fill)
 
 	var bottom_panel := PanelContainer.new()
 	_bottom_panel = bottom_panel

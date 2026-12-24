@@ -127,6 +127,7 @@ var _fit_states: Dictionary = {}
 var _placement := PLACEMENT_BELOW
 var _requested_placement := PLACEMENT_BELOW
 var _full_width_deck := false
+var _side_column_fill_requested := false
 
 # External manipulation temporarily owns the controls. Resume the same
 # responsive policy as soon as the controls return to their original slots.
@@ -309,6 +310,21 @@ func _relocate(next_placement: String) -> void:
 		# rail instead of spreading out as the window grows.
 		row.size_flags_vertical = Control.SIZE_FILL if side else Control.SIZE_EXPAND_FILL
 	deck_row_host.size_flags_vertical = Control.SIZE_FILL if side else Control.SIZE_EXPAND_FILL
+	_apply_side_column_fill()
+
+
+# A scrolling panel in the split column has no minimum to ask for room with, so
+# the column stretches it over the free height instead. Only sizes change, never
+# minimums, so the helper fit is unaffected. Play leaves this off.
+func set_side_column_fill(enabled: bool) -> void:
+	_side_column_fill_requested = enabled
+	_apply_side_column_fill()
+
+
+func _apply_side_column_fill() -> void:
+	var flags := Control.SIZE_EXPAND_FILL if _side_column_fill_requested and _placement == PLACEMENT_SPLIT else Control.SIZE_FILL
+	side_fit.size_flags_vertical = flags
+	piece_state.size_flags_vertical = flags
 
 
 func deck_placement() -> String:

@@ -146,6 +146,9 @@ through every rendered frame. Only rejected-action feedback is shown in a
 bounded, font-relative scrolling readout. Successful actions do not add diagnostic status prose.
 Changing text must not change the cockpit's intrinsic height. Window size,
 font/UI scale, density and dimension changes may recalculate layout.
+In 3D and 4D the Piece and Space pages scroll, so they take all the free height
+of the split helper column first. View, every 2D page and Play keep the heights
+their content asks for.
 
 Replace piece (Enter) cycles through the configured native production catalogue;
 the piece selector also permits direct choice. Native catalogue entries supply

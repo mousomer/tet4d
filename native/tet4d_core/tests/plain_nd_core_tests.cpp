@@ -693,7 +693,7 @@ void test_4d_spawn_blocked_stepper() {
 void test_trace_exports() {
     const std::vector<std::string> cases = tet4d::core::list_plain_nd_parity_cases();
     require(cases.size() == 10, "plain ND parity should include Stage 49 configurable cases");
-    for (const std::string& expected : {
+    for (const std::string expected : {
              "gameplay_plain_3d_short",
              "gameplay_plain_4d_short",
              "gameplay_plain_3d_rotation_short",

@@ -4,7 +4,7 @@ Role: spec
 Status: active
 Source of truth: this file for proposed spatial-learning study design and participant data requirements; programme priority and gates remain with `docs/plans/professional_godot_game_programme.md`
 Supersedes: none
-Last updated: 2026-11-18
+Last updated: 2026-12-23
 Programme authority: `docs/plans/professional_godot_game_programme.md`
 Active execution/debt: `docs/BACKLOG.md`
 
@@ -25,6 +25,15 @@ This plan is subordinate to the existing product, topology, packaging and
 architecture owners. It does not authorise new accounts, server operations,
 participant collection, RDS changes, topology activation, or code migration.
 
+The [research proposal](tet4d_research_proposal.md) develops this objective into a controlled comparison.
+The approved E3 defaults support testing **within-family** transfer to unseen
+point problems. A coordinate rule alone can yield perfect accuracy. Claims
+about unfamiliar objects and representations require independent evidence.
+The proposed visual task remains optional for the first experiment. Its
+absence limits interpretation without blocking coordinate testing once all
+applicable gates pass. Research design, thresholds and budgets in the proposal
+remain subject to calibration and review.
+
 ## 2. Repository baseline and scope
 
 Already available or accepted:
@@ -40,7 +49,8 @@ Already available or accepted:
 
 Not established by those features:
 
-- A complete, beginner-accepted **Godot** free-practice Explorer.
+- Novice acceptance of the implemented bounded Godot Explorer MVP under
+  the frozen study configuration. Public topology options remain separate.
 - A validated measure of 4D spatial transfer and an approved study protocol.
 - Participant identity/authentication, hosted progress storage and a reliable
   consent-aware research event pipeline.

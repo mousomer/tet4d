@@ -1,26 +1,26 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-23",
   "scope": "Planning snapshot only. Recheck live bases, checks and child diffs before integration.",
   "backlog": "docs/BACKLOG.md",
   "delivery_plan": "docs/plans/audits/designer_session_closeout.md",
   "acceptance_plan": "docs/plans/game_designer_acceptance.md",
   "pull_requests": [
     {"number": 268, "head": "codex/td-a-baseline", "base": "master", "after": [], "state": "merged", "remaining": "Confirm retention evidence and activity before retirement."},
-    {"number": 269, "head": "codex/td-foundation", "base": "master", "after": [268], "state": "clean", "remaining": "Review and merge the foundation."},
-    {"number": 270, "head": "codex/game-first", "base": "codex/td-foundation", "after": [269], "state": "clean", "remaining": "Check the new base, Game independence and seeded parity before merging."},
-    {"number": 271, "head": "codex/designer-composition", "base": "codex/game-first", "after": [270], "state": "ci_pending", "remaining": "Confirm the fresh run on the reconciled head (run 49425461266 failed on an unassigned macOS runner), then integrate after 270."},
-    {"number": 272, "head": "codex/audio-lifecycle", "base": "master", "after": [], "state": "draft_behind", "remaining": "Refresh independently, review shutdown evidence and track hardware acceptance."}
+    {"number": 269, "head": "codex/td-foundation", "base": "master", "after": [268], "state": "merged", "remaining": "Check retention eligibility."},
+    {"number": 270, "head": "codex/game-first", "base": "codex/td-foundation", "after": [269], "state": "merged", "remaining": "Check retention eligibility."},
+    {"number": 271, "head": "codex/designer-composition", "base": "codex/game-first", "after": [270], "state": "merged", "remaining": "Owner acceptance of the Faint floor and integrated product."},
+    {"number": 272, "head": "codex/audio-lifecycle", "base": "master", "after": [], "state": "superseded_by_288", "remaining": "Recheck hardware and Godot upgrades; evidence is on master."}
   ],
   "work": [
-    {"id": "delivery", "priority": "P0", "state": "open", "plan": "docs/plans/audits/designer_session_closeout.md"},
-    {"id": "faint", "priority": "P0", "state": "integration_pending", "plan": "docs/plans/game_designer_acceptance.md"},
+    {"id": "delivery", "priority": "P0", "state": "merged", "plan": "docs/plans/audits/designer_session_closeout.md"},
+    {"id": "faint", "priority": "P0", "state": "acceptance_pending", "plan": "docs/plans/game_designer_acceptance.md"},
     {"id": "retirement", "priority": "P0", "state": "partial", "plan": "docs/plans/cleanup_master_plan.md"},
     {"id": "game-designer", "priority": "P1", "state": "acceptance_pending", "plan": "docs/plans/game_designer_acceptance.md"},
     {"id": "cockpit-c", "priority": "P1", "state": "review_pending", "plan": "docs/plans/gameplay_focused_cockpit_c.md"},
     {"id": "audio-av9", "priority": "P1", "state": "acceptance_pending", "plan": "docs/plans/game_designer_acceptance.md"},
     {"id": "numeric-ownership", "priority": "P1", "state": "shared_adoption_unverified", "plan": "docs/plans/harness_numeric_ownership_handoff.md"},
-    {"id": "static-piece-catalog", "priority": "P2", "state": "planned", "plan": "docs/plans/professional_godot_game_programme.md"},
+    {"id": "static-piece-catalog", "priority": "P2", "state": "partial_pr0_extracted", "plan": "docs/plans/professional_godot_game_programme.md"},
     {"id": "residual-debt", "priority": "P2", "state": "open", "plan": "docs/plans/audits/designer_session_closeout.md"}
   ]
 }

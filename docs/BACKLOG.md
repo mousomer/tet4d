@@ -11,18 +11,18 @@ Follow the [manifest](plans/post_010_delivery_manifest.json) and
 Update both when dependencies or evidence change.
 
 - [x] Controls K2: Explore VIEW layout, 2D gestures, platform key labels and guide texts from the K1 table. K3 changes the keys; K4 adds the 2D camera keys.
+- [x] Explore 3D/4D Piece and Space pages use the free helper-column height before they scroll; `test_explorer_page_height.gd` covers both reference windows.
 - [x] Controls K4: free 2D camera, 90° steps, Front/Back, pan keys, held view keys, inspection everywhere, exact view turns in Explore 2D/3D.
 - [x] Controls K5: free pitch, 90° steps, Plan/Bottom, measured depth cues and saved views in Explore 3D/4D.
 - [ ] Controls after K5: Play 3D XZ turns, 90° steps and pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
-- [ ] P0 Integrate #269, then #270. Verify child bases and remaining diffs.
+- [x] P0 Integrate #269, #270 and #271.
 - [x] P0 Diagnose #271 failed gates (unassigned macOS runner, not code) and
   reconcile Claude's Faint candidate with the numeric policy (c3f36a10, 0c0b48fa).
-- [ ] P0 Confirm #271's fresh CI run and integrate it after #270.
 - [ ] P0 Review sidecars and retire eligible branches and worktrees under
   the [cleanup plan](plans/cleanup_master_plan.md).
-- [ ] P1 Refresh and review independent audio draft #272.
+- [x] P1 Incorporate independent audio evidence #272 in #288; device follow-up remains under AV9 acceptance.
 - [ ] P1 Record [Game and Designer acceptance](plans/game_designer_acceptance.md)
   including Mac controls, camera, settings, presets, audio and baseline sheets.
 - [ ] P1 Obtain Claude's [Concept C review](plans/gameplay_focused_cockpit_c.md).
@@ -57,10 +57,13 @@ and planner timing pending a product decision.
 
 ## Post-0.10.0 technical debt
 
-- [ ] Unify static piece configuration (mathematical data, native catalog and
-  Godot setup capability consumers): remove duplicated editable definitions and
-  avoid Python-specific schema coupling without changing gameplay. Schedule after P0
-  and before new piece families; use the [programme](plans/professional_godot_game_programme.md#configuration-independence-and-static-piece-catalog-debt)
+- [x] Extract the independent piece module (PR 0, #276): move ND shape data,
+  debug recipes and catalogue ownership into `pieces/` (AT-0001); retain runtime parity fixtures.
+- [ ] Complete static piece configuration unification (PR 1): externalize the
+  remaining duplicated classic 2D shapes, debug spans and set metadata, and
+  make Godot setup discover supported sets from the runtime capability owner.
+  Preserve gameplay and language-independent data before new piece families;
+  follow the [programme](plans/professional_godot_game_programme.md#configuration-independence-and-static-piece-catalog-debt)
   and [binding governance](governance/CONFIG_AND_GENERATED_DATA.md#constants).
   Retire obsolete adapters only after their actual compatibility obligations end.
 - [ ] Continue [Game-first Designer separation](architecture/live_presentation_designer.md).
@@ -303,7 +306,10 @@ documentation/priority decision, not approval to deploy a study or backend.
   comparison/control, retention, reproducible items and scoring before
   designing participant events. Build the smallest assessment task slice.
   Review the [draft measurement contract](plans/assessment_measurement_contract.md)
-  and synthetic scoring fixtures before deriving the P4 storage contract.
+  and synthetic scoring fixtures alongside the existing P4 storage contract.
+  Use the [research proposal](plans/tet4d_research_proposal.md) for calibration
+  and power planning. Decide before registration whether to validate visual
+  transfer separately. Keep the coordinate study independent of that extension.
   E3 defaults and record boundaries approved. Calibration thresholds remain
   provisional. Review the [E4 logical assessment storage contract](plans/e4_assessment_storage_contract.md)
   and synthetic conformance for the local assessment slice. The approved

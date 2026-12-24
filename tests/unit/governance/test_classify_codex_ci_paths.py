@@ -436,6 +436,54 @@ def test_docs_json_rule_does_not_widen_to_other_paths(path: str) -> None:
     assert result.requires_full_repository_gate is True
 
 
+@pytest.mark.parametrize(
+    ("path", "lanes"),
+    [
+        (
+            "docs/design/screenshots/graphical_language_p3/concept-a-2d.png",
+            {"documentation_governance"},
+        ),
+        (
+            "docs/design/evidence/av0/rendered_samples.json.gz",
+            {"documentation_governance"},
+        ),
+        (
+            "migration/exported_bundle/manifest.json",
+            {"python", "godot", "deterministic_parity", "integration"},
+        ),
+    ],
+)
+def test_recurring_records_select_only_the_lanes_that_read_them(
+    path: str, lanes: set[str]
+) -> None:
+    from tools.governance.select_codex_ci_lanes import load_lane_config, select_lanes
+
+    resolution = classify_paths([path], config=_repository_config())
+    selected = select_lanes(
+        resolution.to_dict(),
+        config=load_lane_config(json.loads(DEFAULT_LANE_CONFIG_PATH.read_text())),
+    )
+
+    assert resolution.requires_full_repository_gate is False
+    assert set(selected.selected_lanes) == {"baseline"} | lanes
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".governance/fleet.json",
+        ".githooks/pre-push",
+        "tools/workspace_governance/hooks/no_polling.sh",
+        "tools/governance/reuse_ci_evidence.py",
+        "tests/unit/governance/test_reuse_ci_evidence.py",
+    ],
+)
+def test_verifier_infrastructure_keeps_the_full_gate(path: str) -> None:
+    result = classify_paths([path], config=_repository_config())
+    assert result.requires_full_repository_gate is True
+    assert result.unmatched_paths == ()
+
+
 def test_repository_unknown_path_still_forces_the_full_gate() -> None:
     result = classify_paths(["assets/unrouted_binary.dat"], config=_repository_config())
 

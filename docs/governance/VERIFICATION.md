@@ -123,7 +123,7 @@ submodules; failed, interrupted, unreadable or changed inputs do not qualify.
 Every push refreshes branch notes and destination handoff. Reuse runs
 `verify.sh --publication`: governance, sanitation, secret, static and architecture
 checks stay fresh; only pytest/stability/compile/benchmark reuse the full result.
-Legacy verifiers and custom state roots run fully; protected-branch CI remains required.
+Legacy verifiers and custom state roots run fully; protected-branch CI remains required (identical-tree reuse: `docs/architecture/godot_ci_execution.md`).
 
 ### Git cleanup
 

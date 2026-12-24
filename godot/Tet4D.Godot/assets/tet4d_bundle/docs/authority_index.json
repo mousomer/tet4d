@@ -4,31 +4,31 @@
     {
       "purpose": "Current migration and handoff state.",
       "role": "restart_handoff",
-      "sha256": "5458b48671eafe80fee7616ddf0aaf0ae49d496fcb943804116ca1323c044e29",
+      "sha256": "287ae4d534612a1b5b655b5c17ed355d7f2c46f9fb554679af78a46ecd84dda4",
       "source_path": "CURRENT_STATE.md"
     },
     {
       "purpose": "Active migration follow-up tracker.",
       "role": "backlog",
-      "sha256": "4f2742fa768d262fa7c69947e0d92d8e8f05b1abee92c2bcc96c0c332aab9f4a",
+      "sha256": "69551fba1040b562b8215477a2e07e79901636ebee7dc766944eb1a045fa4a88",
       "source_path": "docs/BACKLOG.md"
     },
     {
       "purpose": "Generated package layout and source-of-truth inventory.",
       "role": "project_structure",
-      "sha256": "0a79b0cf071de9f1135579189eefa0c1d7257819ec15d82f9b98b2966a92b2a3",
+      "sha256": "bb3f0b7002b8fef08d7b40bd47637c20f2a740a084c50146f3e13c6561fa06f4",
       "source_path": "docs/PROJECT_STRUCTURE.md"
     },
     {
       "purpose": "Shared topology/gameplay/endgame product requirements.",
       "role": "product_requirements",
-      "sha256": "dccbe85baab8379f7367753eff91da62428c81592eb5b8e9cd67b730684c2784",
+      "sha256": "5e4b15399b6c5afa6aa9d3b9a3bbfe19af54ce835169a2c7e0a6239f0824e8f0",
       "source_path": "docs/rds/RDS_TETRIS_GENERAL.md"
     },
     {
       "purpose": "Menu/config authority for launcher, settings, and keybindings.",
       "role": "menu_requirements",
-      "sha256": "8d8dc11e1ff4f462cae0b323e76b09c3237e1b38755b0d2066a8f5330317a50b",
+      "sha256": "8bf08a7ea679ff56edc80d104d1a24ff5f17ef400a1f9f9f7fbc155ccf9d42e4",
       "source_path": "docs/rds/RDS_MENU_STRUCTURE.md"
     },
     {

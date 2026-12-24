@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 import unittest
+from itertools import product
 from unittest import mock
 
 from tet4d.ai.playbot import (
@@ -13,7 +14,11 @@ from tet4d.ai.playbot import (
 )
 from tet4d.ai.playbot.controller import _rotation_sequence_nd
 from tet4d.ai.playbot.lookahead_common import choose_best_with_followup
-from tet4d.ai.playbot.planner_nd_core import greedy_key_4d, simulate_lock_board
+from tet4d.ai.playbot.planner_nd_core import (
+    greedy_key_4d,
+    hole_count,
+    simulate_lock_board,
+)
 from tet4d.ai.playbot.planner_nd_search import enumerate_orientations
 from tet4d.ai.playbot.types import (
     BotMode,
@@ -75,6 +80,44 @@ class TestPlaybot(unittest.TestCase):
             )
             if target != start:
                 self.assertTrue(sequence)
+
+    def test_cached_orientation_graph_preserves_order_and_pose_key(self) -> None:
+        for ndim, gravity in ((3, 1), (3, 2), (4, 1)):
+            start = ((0,) * ndim, (1,) + (0,) * (ndim - 1))
+            shifted = tuple(tuple(value + 1 for value in block) for block in start)
+            cold = enumerate_orientations.__wrapped__(start, ndim, gravity)
+            self.assertEqual(enumerate_orientations(start, ndim, gravity), cold)
+            self.assertEqual(enumerate_orientations(start, ndim, gravity), cold)
+            self.assertEqual(
+                enumerate_orientations(shifted, ndim, gravity),
+                enumerate_orientations.__wrapped__(shifted, ndim, gravity),
+            )
+            self.assertEqual(enumerate_orientations(shifted, ndim, gravity)[0], shifted)
+
+    def test_sparse_hole_count_matches_exhaustive_column_scan(self) -> None:
+        rng = random.Random(217)
+        for dims in ((3, 5, 2), (3, 4, 2, 3)):
+            coords = list(product(*(range(size) for size in dims)))
+            for gravity in range(len(dims)):
+                for probability in (0.0, 0.1, 0.5, 1.0):
+                    for _ in range(5):
+                        cells = {
+                            coord: 1 for coord in coords if rng.random() < probability
+                        }
+                        # Independent oracle: each empty cell below any occupied
+                        # cell sharing its lateral coordinates is exactly one hole.
+                        expected = sum(
+                            coord not in cells
+                            and any(
+                                coord[:gravity] + (level,) + coord[gravity + 1 :]
+                                in cells
+                                for level in range(coord[gravity])
+                            )
+                            for coord in coords
+                        )
+                        self.assertEqual(
+                            hole_count(cells, dims=dims, gravity_axis=gravity), expected
+                        )
 
     def test_grid_mode_cycle(self) -> None:
         self.assertEqual(cycle_grid_mode(GridMode.OFF), GridMode.BOTTOM_BOUNDARY)

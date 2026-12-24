@@ -429,14 +429,6 @@ PieceShape2D trace_t_shape_2d() {
     return {"TRACE_2D", {{-1, 0}, {0, 0}, {1, 0}, {0, 1}}, 8};
 }
 
-PieceShape2D classic_i_shape_2d() {
-    return {"I", {{-1, 0}, {0, 0}, {1, 0}, {2, 0}}, 1};
-}
-
-PieceShape2D classic_s_shape_2d() {
-    return {"S", {{0, 0}, {1, 0}, {-1, 1}, {0, 1}}, 4};
-}
-
 GameState2D make_builtin_plain_2d_initial_state() {
     GameState2D state(6, 6);
     state.active_piece = ActivePiece2D{trace_domino_shape_2d(), {2, 3}, 0};

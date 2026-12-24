@@ -26,15 +26,15 @@ The Python game may later retire; the data's identity and schema must not depend
 on it. Python reference/replay/research consumers continue only as required by
 explicit authority and compatibility decisions.
 
-Start with the static piece catalog. `config/gameplay/piece_sets_nd.json` already
-owns inherited ND definitions; `pieces2d.py` and native `plain_piece_catalog.cpp`
-contain handwritten data, while Godot `game_setup_spec.gd` lists supported sets.
-Inventory actual consumers and choose a minimal language-independent schema;
-retain the existing schema if suitable. Externalize classic 2D and remove native
-static-definition duplication using the existing deterministic generation pattern
-(`tools/codegen/generate_debug_blocks.py`), or an equivalent justified adapter.
-Read supported-set identity from the actual runtime capability owner; keep UI
-labels/presentation separate. Do not add a second editable catalog.
+PR 0 (#276) extracts `tet4d_pieces` and moves the inherited ND data to
+`pieces/config/piece_sets.json`, debug recipes and generator parameters into the
+same independent module. The narrow, explicit AT-0001 transfer covers catalogue
+ownership; Python and C++ adapters retain their existing observable behaviour.
+PR 1 must externalize the remaining classic 2D tables and debug spans, and move
+set metadata/defaults to language-independent data. Use the existing
+`pieces/tools/generate.py` deterministic generation pattern. Godot
+`game_setup_spec.gd` must consume supported-set identity from the runtime
+capability owner; keep UI presentation separate. Do not add a second editable catalogue.
 
 Acceptance: preserve the currently supported set IDs, membership, order, local
 coordinates (including otherwise unusual shapes), colour IDs, embedding, seed

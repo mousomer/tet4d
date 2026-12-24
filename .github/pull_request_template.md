@@ -2,7 +2,7 @@
 
 ## Objective
 
-<!-- State one semantic objective. -->
+<!-- State one coherent delivery objective. For a multi-stage delivery list each stage and its acceptance evidence; identify explicitly authorized consolidation. -->
 
 ## Branch reason
 
@@ -80,7 +80,8 @@ Unresolved limitations:
 
 ## Governance and repository hygiene
 
-- [ ] One semantic objective; no silent continuation into deferred work.
+- [ ] One coherent delivery; stage objectives and evidence are reviewable; no silent continuation into deferred work.
+- [ ] Existing branches/PRs were considered before creating another; squash is preferred unless a documented ancestry requirement applies.
 - [ ] Python semantic authority is preserved unless a completed
       authority-transfer protocol record applies.
 - [ ] Godot/GDScript remains presentation/adapter code where applicable.
