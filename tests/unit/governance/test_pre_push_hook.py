@@ -314,8 +314,17 @@ def test_up_to_date_real_push_does_not_run_verification(checkout):
         command(root, env, "git", "config", "core.hooksPath", ".githooks").returncode
         == 0
     )
+    # Apple Git may add SDK paths to hook subprocesses. Seed the manual
+    # run with those same inputs so this case tests receipt reuse.
+    probe = command(root, env, "git", "-c", "alias.fixture-env=!env", "fixture-env")
+    assert probe.returncode == 0, probe.stderr
+    manual_env = env.copy()
+    for line in probe.stdout.splitlines():
+        key, _, value = line.partition("=")
+        if key in {"CPATH", "SDKROOT", "LIBRARY_PATH", "MANPATH"}:
+            manual_env[key] = value
     manual = command(
-        root, env | {"PYTHON_BIN": sys.executable}, "bash", "scripts/verify.sh"
+        root, manual_env | {"PYTHON_BIN": sys.executable}, "bash", "scripts/verify.sh"
     )
     assert manual.returncode == 0, manual.stderr
     first = command(root, env, "git", "push", str(remote), "work")
