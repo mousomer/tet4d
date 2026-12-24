@@ -4,6 +4,8 @@ const FORM_SIZE := Vector2(498,350)
 const DIALOG_SIZE := Vector2i(550,680)
 const VIEWPORT_RATIO := 0.92
 const DETAIL_SIZE := Vector2(400,96)
+const ACCOUNTS_UNAVAILABLE := "Accounts are unavailable in this build. Guest play and local history still work."
+const GUEST_ACCOUNT_HINT := "Guest games are not saved. Create or select a player profile above before signing in to save history."
 var store
 var recorder
 var auth
@@ -16,6 +18,9 @@ var proof := LineEdit.new()
 var credentials := VBoxContainer.new()
 var authorized := HBoxContainer.new()
 var login_button: Button
+var scroll := ScrollContainer.new()
+var account_heading := Label.new()
+var account_hint := Label.new()
 var previous_files := ConfirmationDialog.new()
 var records := OptionButton.new()
 var detail := RichTextLabel.new()
@@ -45,7 +50,6 @@ func _init(model, activity, session, queue) -> void:
 	title = "Player profiles"
 	exclusive = true
 	ok_button_text = "Done"
-	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = FORM_SIZE
 	add_child(scroll)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -117,6 +121,22 @@ func open() -> void:
 	popup_centered_clamped(DIALOG_SIZE,VIEWPORT_RATIO)
 
 
+# The main menu's sign-in entry opens the same dialog at its account section.
+func open_account() -> void:
+	open()
+	# The form has no final size, so nothing to scroll to, until it is laid out.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not visible: return
+	if login_button != null and credentials.visible:
+		email.grab_focus()
+	scroll.scroll_vertical = int(account_heading.position.y)
+
+
+func account_summary() -> String:
+	return ACCOUNTS_UNAVAILABLE if auth.key == "" else "Optional account for syncing your history"
+
+
 func install_sync() -> void:
 	auth.updated.connect(update_status)
 	recorder.failed.connect(update_status)
@@ -143,6 +163,12 @@ func install_sync() -> void:
 	forget.text = "Forget pending profile deletions"
 	box.add_child(forget)
 	forget.pressed.connect(func(): abandon.popup_centered())
+	account_heading.text = "Account"
+	box.add_child(account_heading)
+	account_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	account_hint.custom_minimum_size.x = DETAIL_SIZE.x
+	account_hint.text = ACCOUNTS_UNAVAILABLE if auth.key == "" else GUEST_ACCOUNT_HINT
+	box.add_child(account_hint)
 	if auth.key == "":
 		for unused in [email,password,sync_toggle,previous_files,proof,authorized,credentials]:
 			add_child(unused)
@@ -226,6 +252,7 @@ func update_status() -> void:
 		authorized.visible = not credentials.visible
 		login_button.text = "Sign in and link" if store.active != "" and store.current().owner == "" else "Sign in"
 		sync_toggle.visible = store.active != ""
+		account_hint.visible = store.active == "" and credentials.visible
 
 	sync_toggle.disabled = not auth.bound() and not store.current().get("sync",false)
 	sync_toggle.set_pressed_no_signal(store.current().get("sync",false))

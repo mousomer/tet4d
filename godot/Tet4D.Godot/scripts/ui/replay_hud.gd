@@ -68,6 +68,7 @@ signal preferred_view_requested(record: Dictionary)
 signal control_frames_changed()
 var profile_dialog
 var _profile_card: Button
+var _account_card: Button
 
 signal quit_requested()
 signal viewer_requested()
@@ -140,6 +141,8 @@ Known limitations:
 - Keybinding editing is not available yet."""
 const ADVANCED_MENU_DESCRIPTION_DESIGNER := "Replay traces and inspect development diagnostics"
 const ADVANCED_MENU_DESCRIPTION_GAME := "Inspect development diagnostics"
+const ACCOUNT_CARD_SIGNED_OUT := "Sign in / Create account"
+const ACCOUNT_CARD_SIGNED_IN := "Account"
 
 var _bundle_status_label: Label
 var _summary_label: Label
@@ -470,6 +473,20 @@ func bind_profiles(store, recorder, account, queue) -> void:
 	add_child(profile_dialog)
 	_profile_card.visible = true
 	_profile_card.pressed.connect(profile_dialog.open)
+	_account_card.visible = true
+	_account_card.pressed.connect(profile_dialog.open_account)
+	if not account.updated.is_connected(_update_account_card):
+		account.updated.connect(_update_account_card)
+	_update_account_card()
+
+
+# One entry for both states: it offers sign-in until a session exists, then
+# leads to the signed-in controls.
+func _update_account_card() -> void:
+	var signed_in: bool = profile_dialog.auth.token != ""
+	var label := ACCOUNT_CARD_SIGNED_IN if signed_in else ACCOUNT_CARD_SIGNED_OUT
+	_account_card.text = "%s        I" % label
+	_account_card.tooltip_text = "%s - %s" % [label, "Signed in · sync and sign out" if signed_in else profile_dialog.account_summary()]
 
 
 func _ready() -> void:
@@ -1197,6 +1214,9 @@ func handle_main_menu_shortcut(event: InputEvent) -> bool:
 		KEY_P:
 			if profile_dialog == null: return false
 			profile_dialog.open()
+		KEY_I:
+			if profile_dialog == null: return false
+			profile_dialog.open_account()
 		KEY_E:
 			practice_requested.emit("dimension_4")
 		KEY_2:
@@ -3433,9 +3453,11 @@ func _build_main_menu_screen(screen: Control) -> void:
 	_main_menu_scroll = panel.get_parent().get_parent().get_parent() as ScrollContainer
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", ShellDesignTokensScript.SPACE_6)
-	margin.add_theme_constant_override("margin_top", ShellDesignTokensScript.SPACE_2)
+	# The panel already pads the list. Extra vertical margin here would push the
+	# Game's longer list past a 1280x720 window at the readable text floor.
+	margin.add_theme_constant_override("margin_top", 0)
 	margin.add_theme_constant_override("margin_right", ShellDesignTokensScript.SPACE_6)
-	margin.add_theme_constant_override("margin_bottom", ShellDesignTokensScript.SPACE_2)
+	margin.add_theme_constant_override("margin_bottom", 0)
 	panel.add_child(margin)
 	var layout := VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -3507,6 +3529,10 @@ func _build_main_menu_screen(screen: Control) -> void:
 	_profile_card = profiles
 	profiles.visible = false
 	layout.add_child(profiles)
+	var account := _make_command_card(ACCOUNT_CARD_SIGNED_OUT, "Optional account for syncing your history", "I")
+	_account_card = account
+	account.visible = false
+	layout.add_child(account)
 	var settings_button := _make_command_card("Settings", "Display, replay, diagnostics, and shell options", "S")
 	settings_button.pressed.connect(func() -> void:
 		show_screen(SCREEN_SETTINGS)
@@ -3523,7 +3549,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 	layout.add_child(quit_button)
 	_main_menu_focus_order = [live_button, live_2d_button, live_3d_button, live_4d_button, change_setup_button]
 	_main_menu_focus_order.append_array(product_buttons)
-	_main_menu_focus_order.append_array([explorer_button, controls_button, about_button, profiles, settings_button, advanced_button, quit_button])
+	_main_menu_focus_order.append_array([explorer_button, controls_button, about_button, profiles, account, settings_button, advanced_button, quit_button])
 	# Keep the primary list readable without needing a tiny whole-menu scale.
 	# Every command retains its full description in the existing tooltip.
 	for command in _main_menu_focus_order:

@@ -38,6 +38,8 @@ func run() -> Array:
 		var hud := preload("res://scripts/ui/replay_hud.gd").new()
 		hud._profile_card = Button.new()
 		hud.add_child(hud._profile_card)
+		hud._account_card = Button.new()
+		hud.add_child(hud._account_card)
 		hud.bind_profiles(store,recorder,auth,sync)
 		hud.free()
 		if not auth.bound() or sync.status() != "Pending": failures.append("presentation lifetime")
