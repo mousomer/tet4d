@@ -78,7 +78,7 @@ func run() -> Array:
 			_action(app, "reset")
 			_set_yaw(app, 4, deg_to_rad(44.0))
 			_check_row(app, 4, FOUR_D[0].rows[0], "4D L=44 quantizes to zero")
-			_action(app, "live_4d_camera_yaw_right")
+			_action(app, "live_4d_camera_yaw_left")
 			_check_row(app, 4, FOUR_D[0].rows[1], "4D keyboard L=49 quantizes to 90")
 			app._camera_rig.nudge_yaw(PI / 2.0)
 			_check_row(app, 4, FOUR_D[0].rows[1], "4D outer V yaw excluded")
@@ -136,9 +136,9 @@ func _set_yaw(app, dimension: int, yaw: float) -> void:
 	var cells := _cells(app)
 	var rig = app._camera_rig
 	var before: float = rig.control_frame_yaw() if dimension == 3 else app._live_4d_local_orientation.local_yaw
-	# Actual left-drag path: outer orbit is active, slice-local L is passive.
+	# Actual left-drag path: the same drag turns 3D and 4D the same way.
 	var scale: float = rig.orbit_sensitivity * rig.presentation_snapshot().get("sensitivity_factor", 1.0)
-	_drag(app, MOUSE_BUTTON_LEFT, Vector2((yaw - before) / scale * (-1.0 if dimension == 3 else 1.0), 0))
+	_drag(app, MOUSE_BUTTON_LEFT, Vector2((before - yaw) / scale, 0))
 	# Advance camera interpolation by an explicit delta, never wall-clock time.
 	rig._process(10.0)
 	var actual: float = rig.control_frame_yaw() if dimension == 3 else app._live_4d_local_orientation.local_yaw

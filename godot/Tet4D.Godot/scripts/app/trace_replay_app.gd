@@ -1008,11 +1008,10 @@ func _quarter_turn_view(yaw: bool, direction: int) -> void:
 	if _camera_rig == null:
 		return
 	if _mode == MODE_LIVE_4D:
-		var step := direction
-		if yaw:
-			step = signi(CameraRigScript.passive_local_yaw_delta_for_camera_yaw(direction))
-		elif bool(_camera_rig.presentation_snapshot().get("invert_y", false)):
-			step = -direction
+		var turn: float = CameraRigScript.passive_local_yaw_delta_for_camera_yaw(direction) if yaw else CameraRigScript.passive_local_pitch_delta_for_camera_pitch(direction)
+		var step := signi(turn)
+		if not yaw and bool(_camera_rig.presentation_snapshot().get("invert_y", false)):
+			step = -step
 		var angles: Array = _live_4d_local_orientation.quarter_turned(yaw, step)
 		_set_live_4d_local_orientation(angles[0], angles[1])
 		return
@@ -1112,7 +1111,7 @@ func _nudge_live_4d_local_pitch(delta_radians: float) -> void:
 		vertical_direction = -1.0 if bool(preferences.get("invert_y", false)) else 1.0
 	_set_live_4d_local_orientation(
 		_live_4d_local_orientation.local_yaw,
-		_live_4d_local_orientation.local_pitch + delta_radians * sensitivity_factor * vertical_direction
+		_live_4d_local_orientation.local_pitch + CameraRigScript.passive_local_pitch_delta_for_camera_pitch(delta_radians * sensitivity_factor * vertical_direction)
 	)
 
 
@@ -1437,10 +1436,12 @@ func _apply_live_4d_view_action(id: String) -> bool:
 	if _mode != MODE_LIVE_4D or _camera_rig == null or not CameraPresetScript.is_known(id):
 		return false
 	var preset := CameraPresetScript.definition(id)
-	_set_live_4d_local_orientation(
-		float(preset.get("yaw", _live_4d_local_orientation.local_yaw)),
-		float(preset.get("pitch", _live_4d_local_orientation.local_pitch))
-	)
+	var pitch := float(preset.get("pitch", _live_4d_local_orientation.local_pitch))
+	if not is_zero_approx(pitch):
+		# Iso, Opposite Iso and Top are heights above the board; the slices tip the
+		# other way to show them. Front, Side and Back keep the opening height.
+		pitch = CameraRigScript.live_4d_angles(Vector2(0.0, pitch)).y
+	_set_live_4d_local_orientation(float(preset.get("yaw", _live_4d_local_orientation.local_yaw)), pitch)
 	_camera_rig.restore_fitted_framing()
 	return true
 

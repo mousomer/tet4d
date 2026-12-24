@@ -224,11 +224,11 @@ func _assert_shared_orbit_input_contract(failures: Array) -> void:
 	var camera_delta := CameraRigScript.camera_orbit_delta(Vector2(12.0, -7.0), 0.01, 1.5, false)
 	_assert_vector2(failures, camera_delta, Vector2(-0.18, 0.105), "shared camera pointer delta")
 	var local_delta := CameraRigScript.passive_local_orientation_delta_for_camera_orbit(camera_delta)
-	_assert_vector2(failures, local_delta, Vector2(0.18, 0.105), "passive Live-4D pointer adapter")
+	_assert_vector2(failures, local_delta, Vector2(-0.18, -0.105), "passive Live-4D pointer adapter")
 	var inverted_delta := CameraRigScript.camera_orbit_delta(Vector2(12.0, -7.0), 0.01, 1.5, true)
 	if not is_equal_approx(inverted_delta.x, camera_delta.x) or not is_equal_approx(inverted_delta.y, -camera_delta.y):
 		failures.append("invert-Y must reverse only the canonical camera vertical pointer delta")
-	if not is_equal_approx(CameraRigScript.passive_local_yaw_delta_for_camera_yaw(0.25), -0.25):
+	if not is_equal_approx(CameraRigScript.passive_local_yaw_delta_for_camera_yaw(0.25), 0.25):
 		failures.append("Live-4D keyboard yaw must adapt the shared camera direction exactly once")
 
 

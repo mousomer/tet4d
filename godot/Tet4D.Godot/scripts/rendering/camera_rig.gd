@@ -328,11 +328,18 @@ static func camera_orbit_delta(
 # `L` is a passive object-space transform. It consumes the canonical camera
 # delta through this sole adapter instead of choosing independent input signs.
 static func passive_local_orientation_delta_for_camera_orbit(camera_delta: Vector2) -> Vector2:
-	return Vector2(-camera_delta.x, camera_delta.y)
+	return Vector2(passive_local_yaw_delta_for_camera_yaw(camera_delta.x), passive_local_pitch_delta_for_camera_pitch(camera_delta.y))
 
 
+# Turning the slices instead of the camera reverses yaw, and the 4D mount's
+# horizontal reflection reverses it again, so the two signs agree.
 static func passive_local_yaw_delta_for_camera_yaw(camera_yaw_delta: float) -> float:
-	return -camera_yaw_delta
+	return camera_yaw_delta
+
+
+# The reflection leaves up and down alone, so pitch stays reversed.
+static func passive_local_pitch_delta_for_camera_pitch(camera_pitch_delta: float) -> float:
+	return -camera_pitch_delta
 
 
 # In the fixed Live-4D fitted mount, world-X has a screen-row component. This

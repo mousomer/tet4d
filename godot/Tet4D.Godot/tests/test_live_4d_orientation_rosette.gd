@@ -198,7 +198,9 @@ func _check_indicator(failures: Array, app, dimension: int) -> void:
 		var pose: Dictionary = rig.presentation_snapshot()
 		var yaw: float = app._live_4d_local_orientation.local_yaw if dimension == 4 else pose.target_yaw
 		var pitch: float = app._live_4d_local_orientation.local_pitch if dimension == 4 else pose.target_pitch
-		if not is_equal_approx(yaw, preset.yaw) or not is_equal_approx(pitch, preset.pitch):
+		# 4D tips the slices, not the camera, so its Top is the opposite tilt.
+		var wanted: float = deg_to_rad(-40.0) if dimension == 4 and expected[axis] == "top" else preset.pitch
+		if not is_equal_approx(yaw, preset.yaw) or not is_equal_approx(pitch, wanted):
 			failures.append("Wrong view for %dD %s" % [dimension, axis])
 		if app._live_4d_basis.slots() != basis or app._hud.game_viewport_global_rect() != rect:
 			failures.append("Indicator changed basis or viewport")

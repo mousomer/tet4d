@@ -356,12 +356,12 @@ all framing-only helpers always preserve reflection-active state.
 
 | Action ID / label | Absolute yaw target | Absolute pitch target |
 | --- | --- | --- |
-| `iso` / Iso | 32° (`views.iso.yaw_deg`) | 26° (`views.iso.pitch_deg`) |
+| `iso` / Iso | 32° (`views.iso.yaw_deg`) | 26° (`views.iso.pitch_deg`) above the board; Live 4D converts it to slice pitch −6° |
 | `front` / Front | `0.0` | `0.0` |
 | `side` / Side | `PI / 2` | `0.0` |
 | `back` / Back | `PI` | `0.0` |
-| `top` / Top | `0.0` | 60° (`views.top.pitch_deg`), equal to `NORMAL_GAMEPLAY_MAX_PITCH_RAD` today |
-| `opposite_iso` / Opposite Iso | −148° (`views.opposite_iso.yaw_deg`) | 26° (`views.opposite_iso.pitch_deg`) |
+| `top` / Top | `0.0` | 60° (`views.top.pitch_deg`) above the board; Live 4D converts it to slice pitch −40° (`CameraRig.live_4d_angles`), equal to `NORMAL_GAMEPLAY_MIN_PITCH_RAD` today |
+| `opposite_iso` / Opposite Iso | −148° (`views.opposite_iso.yaw_deg`) | 26° (`views.opposite_iso.pitch_deg`) above the board; Live 4D converts it to slice pitch −6° |
 
 The UI behaves as an action surface, not proof that one option remains
 selected. Subsequent manual changes do not create a new identity.

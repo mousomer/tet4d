@@ -226,13 +226,13 @@ These fixed bindings apply only to normal Godot Live-4D gameplay:
 4. Exact 90-degree presentation basis: `1/2` XZ, `3/4` XW, `5/6` ZW, and
    `0` Reset View. Reset View restores `B + L + V/P`; it is not Restart Game.
 5. Shared slice orientation `L`: `O/L` yaw and `I/K` pitch, plus left drag.
-   `O` decreases `L.local_yaw` and `L` increases it; `I` increases
-   `L.local_pitch` and `K` decreases it. Neither pair turns the outer camera
+   `O` increases `L.local_yaw` and `L` decreases it; `I` decreases
+   `L.local_pitch` and `K` increases it (§4.5 item 17). Neither pair turns the outer camera
    rig. Both shells render 4D content through the same world frame and compose
    orientation identically as active `+yaw` about `+Y` then `+pitch` about
-   `+X`, so a key must move the angle in the same direction in each shell:
-   the Pygame 4D camera bindings place `yaw_pos` on `L`, `yaw_neg` on `O`,
-   `pitch_pos` on `I`, and `pitch_neg` on `K` for exactly that reason.
+   `+X`. The Pygame 4D camera bindings place `yaw_pos` on `L`, `yaw_neg` on `O`,
+   `pitch_pos` on `I`, and `pitch_neg` on `K`; Godot's keys now move both
+   angles the other way, so that 4D turns on screen as Godot 3D does.
 6. Framing `V/P`: `-/=/+` and wheel zoom, right-drag pan, and double-click or
    the visible Fit View button. Fit View completes any pending requested outer
    orbit, then fits without changing orientation targets, `B`, or `L`; `F/G`
@@ -319,6 +319,11 @@ dimension and in the Explorer.
    cues of item 13. The VIEW panel is unchanged; Help lists the keys. Its views
    are saved apart (`preferred_view_tilt_trial_<n>d.json`, version 2), and each
    upside-down spell is logged to `play_tilt_trial.jsonl`.
+17. `I` raises the view and `K` lowers it on every 3D and 4D board, in Play and
+   Explore; dragging up or down and `Alt+I`/`K` follow them. `O` turns the
+   board's front left and `L` right; it follows a sideways drag. 4D turns the slices, not the camera, so
+   its stored pitch moves the other way. Top, Iso and
+   Opposite Iso look down on the board in both.
 
 ## 5. Load, Change, Save Workflow
 

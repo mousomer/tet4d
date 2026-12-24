@@ -716,8 +716,8 @@ class TestKeybindingProfiles(unittest.TestCase):
         self.assertEqual(keybindings.CAMERA_KEYS_4D["view_zw_pos"], (pygame.K_6,))
         self.assertEqual(keybindings.CAMERA_KEYS_4D["yaw_neg"], (pygame.K_o,))
         self.assertEqual(keybindings.CAMERA_KEYS_4D["yaw_pos"], (pygame.K_l,))
-        # I raises pitch and K lowers it, matching the Godot Live-4D shell.
-        # See TestCrossShellOrientationParity for the shared-convention proof.
+        # I raises the pitch angle and K lowers it. Godot's 4D look keys move both
+        # angles the other way; see TestCrossShellOrientationParity.
         self.assertEqual(keybindings.CAMERA_KEYS_4D["pitch_neg"], (pygame.K_k,))
         self.assertEqual(keybindings.CAMERA_KEYS_4D["pitch_pos"], (pygame.K_i,))
         self.assertEqual(keybindings.CAMERA_KEYS_3D["zoom_out"], (pygame.K_7,))
@@ -1125,7 +1125,7 @@ class TestShippedProfileKeyCollisions(unittest.TestCase):
 
 
 class TestCrossShellOrientationParity(unittest.TestCase):
-    """Same physical key must rotate content the same way in both shells.
+    """Both shells share one 4D rotation convention; their look keys differ.
 
     Both shells render 4D content through the same world frame (the Godot
     mapper reproduces `projection3d.raw_to_world` exactly) and compose
@@ -1136,31 +1136,32 @@ class TestCrossShellOrientationParity(unittest.TestCase):
       Godot:  `SliceLocalOrientation.passive_render_basis()`
               = Basis(RIGHT, local_pitch) * Basis(UP, local_yaw)
 
-    So a key that raises the rotation angle in one shell must raise it in the
-    other. These are the Godot Live-4D bindings this parity is asserted
+    The look keys differ on purpose: Godot's 4D boards turn on screen as its 3D
+    boards do, which moves both slice angles the other way (owner decision,
+    2026-12-24; `test_tilt_direction.gd` measures it). These are the Godot Live-4D bindings this parity is asserted
     against, from the `VIEW_ACTIONS` rows in `scripts/input/live_input_contract.gd`
     and `_nudge_view_look` in `scripts/app/trace_replay_app.gd`:
 
-      O -> lowers local_yaw     L -> raises local_yaw
-      I -> raises local_pitch   K -> lowers local_pitch
+      O -> raises local_yaw     L -> lowers local_yaw
+      I -> lowers local_pitch   K -> raises local_pitch
     """
 
     GODOT_LIVE_4D_ORIENTATION_KEYS: ClassVar[dict[str, int]] = {
-        "yaw_neg": pygame.K_o,
-        "yaw_pos": pygame.K_l,
-        "pitch_neg": pygame.K_k,
-        "pitch_pos": pygame.K_i,
+        "yaw_neg": pygame.K_l,
+        "yaw_pos": pygame.K_o,
+        "pitch_neg": pygame.K_i,
+        "pitch_pos": pygame.K_k,
     }
 
-    def test_pygame_4d_orientation_keys_match_godot_rotation_directions(self) -> None:
-        for action, expected_key in self.GODOT_LIVE_4D_ORIENTATION_KEYS.items():
-            with self.subTest(action=action):
-                self.assertEqual(
-                    keybindings.CAMERA_KEYS_4D.get(action),
-                    (expected_key,),
-                    f"{action} must sit on the key Godot uses for the same "
-                    f"rotation direction",
-                )
+    def test_pygame_4d_look_keys_are_the_reverse_of_godots(self) -> None:
+        godot = self.GODOT_LIVE_4D_ORIENTATION_KEYS
+        for axis in ("yaw", "pitch"):
+            for pygame_way, godot_way in (("neg", "pos"), ("pos", "neg")):
+                with self.subTest(axis=axis, way=pygame_way):
+                    self.assertEqual(
+                        keybindings.CAMERA_KEYS_4D[f"{axis}_{pygame_way}"],
+                        (godot[f"{axis}_{godot_way}"],),
+                    )
 
     def test_both_shells_share_the_same_rotation_convention(self) -> None:
         """Guards the premise the key parity rests on.
