@@ -26,6 +26,7 @@ const CameraPresetScript = preload("res://scripts/presentation/camera_preset.gd"
 const Tet4DCoreBridgeScript = preload("res://scripts/native/tet4d_core_bridge.gd")
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 const SliceBasis4DScript = preload("res://scripts/presentation/slice_basis_4d.gd")
+const ViewOrientationStatusScript = preload("res://scripts/presentation/view_orientation_status.gd")
 const SliceLocalOrientationScript = preload("res://scripts/presentation/slice_local_orientation.gd")
 const ControlFrameMappingScript = preload("res://scripts/presentation/control_frame_mapping.gd")
 const GhostPieceModelScript = preload("res://scripts/presentation/ghost_piece_model.gd")
@@ -144,6 +145,7 @@ var _live_4d_local_orientation = SliceLocalOrientationScript.new()
 var _translation_frame := ControlFrameMappingScript.FRAME_RELATIVE
 var _rotation_frame := ControlFrameMappingScript.FRAME_RELATIVE
 var _published_legend_directions := {}
+var _published_legend_depths := {}
 var _control_frame_presentation_key := ""
 var _live_tick_accumulator := 0.0
 var _live_gravity_interval_seconds := DEFAULT_LIVE_GRAVITY_INTERVAL_SECONDS
@@ -153,7 +155,7 @@ var _practice_neighbors := false
 var _explorer_repeat_state: Dictionary = {}
 # View keys held down: physical key -> {command, elapsed}.
 var _held_view_keys := {}
-var _flat_view_status := ""
+var _view_status := ""
 var _explorer_window_focused := true
 # Movement keys pressed together with Alt or Cmd: their plain hold must not
 # move the piece, whichever key is released first.
@@ -348,7 +350,7 @@ func _process(delta: float) -> void:
 	if _mode in [MODE_LIVE_2D, MODE_LIVE_3D, MODE_LIVE_4D]:
 		_publish_legend_screen_directions()
 	_process_held_view_keys(delta)
-	_publish_flat_view_status()
+	_publish_view_status()
 	if _practice != null:
 		_process_explorer_input_repeat(delta)
 		return
@@ -854,15 +856,46 @@ func _pan_view(command: String, share: float) -> void:
 	_refresh_camera_status()
 
 
-# The board corner says how a turned 2D board is seen; 3D and 4D have the axis
-# arrows there.
-func _publish_flat_view_status() -> void:
+# The board corner says how a turned board is seen: in 2D, and in Explore 3D and
+# 4D, where it can also be seen upside down.
+func _publish_view_status() -> void:
 	if _hud == null:
 		return
-	var text: String = _camera_rig.flat_view_status() if _camera_rig != null and _mode == MODE_LIVE_2D and _is_live_viewer_active() else ""
-	if text != _flat_view_status:
-		_flat_view_status = text
-		_hud.set_flat_view_status(text)
+	var solid := _practice != null and _mode in [MODE_LIVE_3D, MODE_LIVE_4D]
+	var text := ""
+	if _camera_rig != null and _is_live_viewer_active():
+		if solid:
+			text = _solid_view_status()
+		elif _mode == MODE_LIVE_2D:
+			text = _camera_rig.flat_view_status()
+	if text != _view_status:
+		_view_status = text
+		_hud.set_view_status(text, CameraRigScript.indicator_top_share() if solid else 0.0, _mode == MODE_LIVE_4D)
+
+
+# Empty in the opening view, whose axis arrows already say it all.
+func _solid_view_status() -> String:
+	var opening := Vector2(CameraRigScript.LIVE_3D_DISPLAY_YAW_RAD, CameraRigScript.LIVE_3D_DISPLAY_PITCH_RAD)
+	var pose: Dictionary = _camera_rig.presentation_snapshot()
+	var angles := Vector2(pose.current_yaw, pose.current_pitch)
+	var basis = _camera_rig.board_basis()
+	if _mode == MODE_LIVE_4D:
+		opening = CameraRigScript.live_4d_angles(Vector2.ZERO)
+		angles = CameraRigScript.live_4d_angles(Vector2(_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch))
+		basis = _live_4d_basis
+	var still := CameraTuningScript.angle("orientation_status.flat_deg")
+	if basis.is_identity() and absf(angle_difference(angles.x, opening.x)) < still and absf(angle_difference(angles.y, opening.y)) < still:
+		return ""
+	var dimension := _live_dimension(_mode)
+	var forward := str(_control_frame_mapping(dimension).translation_command("move_z_neg", _translation_frame))
+	return ViewOrientationStatusScript.describe_solid(
+		_shown_board_step("move_y_pos"),
+		dimension == 4 and absi(int(basis.slots()[3])) == SliceBasis4DScript.AXIS_Y + 1,
+		_shown_board_step(forward),
+		LiveInputContractScript.display_key("explorer_move_z_neg"),
+		angles.x,
+		angles.y
+	)
 
 
 # Play accepts the typed zoom characters on layouts where = or - sit on
@@ -907,14 +940,15 @@ func _execute_view_command(command: String) -> bool:
 			# and the hosted database already accept.
 			_history.action("camera_" + command.trim_prefix("quarter_"))
 			_history.travel("orbit", 90.0)
-			if _camera_rig != null:
-				_camera_rig.quarter_turn(command.begins_with("quarter_yaw"), int(_look_direction(command)))
-				_refresh_camera_status()
+			_quarter_turn_view(command.begins_with("quarter_yaw"), int(_look_direction(command)))
 		"view_front", "view_back":
 			_history.action("camera_orbit")
 			if _camera_rig != null:
 				_camera_rig.show_board_face(command == "view_back")
 				_refresh_camera_status()
+		"view_plan", "view_bottom":
+			_history.action("camera_orbit")
+			_show_board_pole(command == "view_bottom")
 		"pan_left", "pan_right", "pan_up", "pan_down":
 			_history.action("camera_pan")
 			if _camera_rig != null:
@@ -939,6 +973,34 @@ func _on_view_requested(command: String) -> void:
 		_practice_action(command)
 	else:
 		_execute_view_command(command)
+
+
+# 90 degrees the way of the matching small step, in every dimension.
+func _quarter_turn_view(yaw: bool, direction: int) -> void:
+	if _camera_rig == null:
+		return
+	if _mode == MODE_LIVE_4D:
+		var step := direction
+		if yaw:
+			step = signi(CameraRigScript.passive_local_yaw_delta_for_camera_yaw(direction))
+		elif bool(_camera_rig.presentation_snapshot().get("invert_y", false)):
+			step = -direction
+		var angles: Array = _live_4d_local_orientation.quarter_turned(yaw, step)
+		_set_live_4d_local_orientation(angles[0], angles[1])
+		return
+	_camera_rig.quarter_turn(yaw, direction)
+	_refresh_camera_status()
+
+
+func _show_board_pole(below: bool) -> void:
+	if _camera_rig == null:
+		return
+	if _mode == MODE_LIVE_4D:
+		var angles: Vector2 = CameraRigScript.live_4d_angles(Vector2(0.0, -PI * 0.5 if below else PI * 0.5))
+		_set_live_4d_local_orientation(angles.x, angles.y)
+		return
+	_camera_rig.show_pole(below)
+	_refresh_camera_status()
 
 
 # One look step. 4D turns the local slice orientation: it is passive relative
@@ -1026,12 +1088,26 @@ func _nudge_live_4d_local_pitch(delta_radians: float) -> void:
 	)
 
 
-# Sole normal-game semantic boundary for mutable shared L. It keeps renderer
+# Explore turns past the poles; Play keeps its pitch limits, and leaving Explore
+# always comes back through here.
+func _apply_view_freedom() -> void:
+	var explore := _practice != null
+	if _camera_rig != null:
+		_camera_rig.set_unrestricted_orbit(_mode == MODE_LIVE_2D or (explore and _mode == MODE_LIVE_3D))
+	_live_4d_local_orientation.tilt_axis_yaw = CameraRigScript.live_4d_tilt_axis_yaw() if explore else 0.0
+	if not explore:
+		_live_4d_local_orientation.set_normal_gameplay_angles(_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch)
+
+
+# Sole semantic boundary for mutable shared L. It keeps renderer
 # geometry, oriented bounds, the renderer fit reference, and resolver/HUD
 # consumers on the same orientation without invoking a native transition.
 func _set_live_4d_local_orientation(yaw_radians: float, pitch_radians: float) -> bool:
 	var before := _live_4d_local_orientation.snapshot()
-	_live_4d_local_orientation.set_normal_gameplay_angles(yaw_radians, pitch_radians)
+	if _practice != null:
+		_live_4d_local_orientation.set_explore_angles(yaw_radians, pitch_radians)
+	else:
+		_live_4d_local_orientation.set_normal_gameplay_angles(yaw_radians, pitch_radians)
 	var after := _live_4d_local_orientation.snapshot()
 	if before == after:
 		return false
@@ -1110,12 +1186,12 @@ func _wire_hud() -> void:
 	_hud.settings_visit_changed.connect(func() -> void:
 		_cancel_indicator()
 		_end_inspection()
-		if _hud.visiting_game_settings() and _is_live_mode() and _practice == null:
+		if _hud.visiting_game_settings() and _is_live_mode():
 			var pose: Dictionary = _camera_rig.presentation_snapshot()
 			var angles := PackedFloat64Array([pose.target_yaw, pose.target_pitch])
 			if _mode == MODE_LIVE_4D:
 				angles = PackedFloat64Array([_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch])
-			_hud.set_preferred_context(_live_dimension(_mode), angles)
+			_hud.set_preferred_context(_live_dimension(_mode), angles, _practice != null)
 		_reset_live_repeat_state()
 		_mouse_orbiting = false
 		_mouse_panning = false
@@ -1388,7 +1464,7 @@ func _establish_canonical_view_and_fit(mode_name: String) -> void:
 		_restore_live_4d_presentation_defaults()
 		_refresh_live_4d_presentation(true)
 	_camera_rig.establish_canonical_projection()
-	_camera_rig.set_unrestricted_orbit(mode_name == MODE_LIVE_2D)
+	_camera_rig.set_unrestricted_orbit(mode_name == MODE_LIVE_2D or (mode_name == MODE_LIVE_3D and _practice != null))
 	_camera_rig.set_board_basis(SliceBasis4DScript.free_inspection())
 	match mode_name:
 		MODE_LIVE_2D:
@@ -1420,9 +1496,9 @@ func _establish_canonical_view_and_fit(mode_name: String) -> void:
 
 
 func _recall_preferred_view(record: Dictionary) -> void:
-	if not _hud.visiting_game_settings() or not _is_live_mode() or _practice != null:
+	if not _hud.visiting_game_settings() or not _is_live_mode():
 		return
-	if not preload("res://scripts/persistence/preferred_view_store.gd").matches_camera_schema(record, _live_dimension(_mode)):
+	if not preload("res://scripts/persistence/preferred_view_store.gd").matches_camera_schema(record, _live_dimension(_mode), _practice != null):
 		return
 	_hud.close_game_settings()
 	if _mode == MODE_LIVE_4D:
@@ -1615,6 +1691,7 @@ func _release_presentation_layout_guard_after_settle(revision: int) -> void:
 
 func _clear_practice() -> void:
 	_practice = null
+	_apply_view_freedom()
 	_practice_neighbors = false
 	_practice_slice = -1
 	if _hud != null:
@@ -1637,6 +1714,7 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	_live_feedback_router.cancel("explorer_entry")
 	_hud.offer_controls_notice("explore_2d_keys" if dimension == 2 else "explore_replace_key")
 	_practice = candidate
+	_apply_view_freedom()
 	_history_start("explorer")
 	_sync_live_feedback_suspension()
 	# Explorer keys, buttons and glyphs use shared camera-relative frames in every dimension.
@@ -2276,11 +2354,61 @@ func _control_frame_mapping(dimension: int):
 func _publish_legend_screen_directions() -> void:
 	if _hud == null or not _hud.has_method("set_legend_screen_directions"):
 		return
-	var directions := _legend_screen_directions(_renderer.presented_board_shape().size())
-	if _legend_directions_close(directions, _published_legend_directions):
+	var dimension: int = _renderer.presented_board_shape().size()
+	var directions := _legend_screen_directions(dimension)
+	var depths := _legend_screen_depths(dimension)
+	if depths == _published_legend_depths and _legend_directions_close(directions, _published_legend_directions):
 		return
 	_published_legend_directions = directions
-	_hud.set_legend_screen_directions(directions)
+	_published_legend_depths = depths
+	_hud.set_legend_screen_directions(directions, depths)
+
+
+# Explore: the movement keys whose step now runs along the line of sight, as +1
+# toward the viewer or -1 away. They have no arrow to draw. Play's bounded views
+# never get there.
+func _legend_screen_depths(dimension: int) -> Dictionary:
+	var result := {}
+	if _practice == null or _camera_rig == null or _renderer == null:
+		return result
+	var mapping = _control_frame_mapping(dimension)
+	for intent in ["move_x_neg", "move_x_pos", "move_y_neg", "move_y_pos", "move_z_neg", "move_z_pos"].slice(0, mini(dimension, 3) * 2):
+		var command := str(mapping.translation_command(intent, _translation_frame))
+		var step := _shown_board_step(command)
+		if step != Vector3.ZERO and ViewOrientationStatusScript.points_along_sight(step):
+			result[intent] = signi(roundi(step.z))
+	return result
+
+
+# Where a one-cell board move goes as drawn, in camera space: x right, y up, z
+# toward the viewer. Zero when the board has no room to show it.
+func _shown_board_step(command: String) -> Vector3:
+	if _renderer == null or not _renderer.has_method("cell_global_position"):
+		return Vector3.ZERO
+	var cells := _board_step_cells(_renderer.presented_board_shape(), "xyzw".find(command.get_slice("_", 1)), 1 if command.ends_with("_pos") else -1)
+	if cells.is_empty():
+		return Vector3.ZERO
+	var from: Vector3 = _camera_rig.camera_space_point(_renderer.cell_global_position(cells[0]))
+	var to: Vector3 = _camera_rig.camera_space_point(_renderer.cell_global_position(cells[1]))
+	return (to - from).normalized()
+
+
+# The board's middle cell and its neighbour along an axis; empty past the edge.
+# Slices may wrap into rows, where a step from the middle one can jump back to
+# the start of the next: Explore measures them between the first two.
+func _board_step_cells(shape: Array, axis: int, direction: int) -> Array:
+	if axis < 0 or axis >= shape.size():
+		return []
+	var origin: Array = shape.map(func(extent): return floori(float(extent) * 0.5))
+	if _practice != null and shape.size() == 4 and axis == _practice_hidden_axis():
+		origin[axis] = 0 if direction > 0 else 1
+	var neighbour := origin.duplicate()
+	neighbour[axis] = int(neighbour[axis]) + direction
+	# Samples an in-board point for the legend arrow, never movement legality.
+	# tet4d-semantic-boundary: allow display-only
+	if int(neighbour[axis]) < 0 or int(neighbour[axis]) >= int(shape[axis]):
+		return []
+	return [origin, neighbour]
 
 
 func _legend_screen_directions(dimension: int) -> Dictionary:
@@ -2290,35 +2418,27 @@ func _legend_screen_directions(dimension: int) -> Dictionary:
 	var shape: Array = _renderer.presented_board_shape()
 	if shape.size() != dimension:
 		return result
-	var origin: Array = []
-	for extent in shape:
-		origin.append(floori(float(extent) * 0.5))
 	var mapping = _control_frame_mapping(dimension)
 	var intents := ["move_x_neg", "move_x_pos", "move_y_neg", "move_y_pos", "move_z_neg", "move_z_pos", "move_w_neg", "move_w_pos"].slice(0, dimension * 2)
 	# Measure the command each key dispatches, exactly as input routing does.
 	for intent in intents:
 		var command := str(mapping.translation_command(intent, _translation_frame))
-		result[intent] = _board_axis_screen_direction(shape, origin, "xyzw".find(command.get_slice("_", 1)), 1 if command.ends_with("_pos") else -1)
+		result[intent] = _board_axis_screen_direction(shape, "xyzw".find(command.get_slice("_", 1)), 1 if command.ends_with("_pos") else -1)
 	var relative := LiveInputContractScript.rotation_follows_view(dimension) and ControlFrameMappingScript.normalize_frame(_rotation_frame) == ControlFrameMappingScript.FRAME_RELATIVE
 	for local_index in range(dimension):
 		var label := "xyzw"[local_index]
 		var mapped: Dictionary = mapping.axis_for_local(label) if relative else {"axis": local_index, "sign": 1}
 		# Preserve the same signed axes used by rotation_command; glyph Up opposes +Y.
-		result[label] = _board_axis_screen_direction(shape, origin, int(mapped.axis), int(mapped.sign) * (-1 if label == "y" else 1))
+		result[label] = _board_axis_screen_direction(shape, int(mapped.axis), int(mapped.sign) * (-1 if label == "y" else 1))
 	return result
 
 
-func _board_axis_screen_direction(shape: Array, origin: Array, axis: int, direction: int) -> Vector2:
-	if axis < 0 or axis >= origin.size():
+func _board_axis_screen_direction(shape: Array, axis: int, direction: int) -> Vector2:
+	var cells := _board_step_cells(shape, axis, direction)
+	if cells.is_empty():
 		return Vector2.ZERO
-	var neighbour := origin.duplicate()
-	neighbour[axis] = int(neighbour[axis]) + direction
-	# Samples an in-board point for the legend arrow, never movement legality.
-	# tet4d-semantic-boundary: allow display-only
-	if int(neighbour[axis]) < 0 or int(neighbour[axis]) >= int(shape[axis]):
-		return Vector2.ZERO
-	var from := _camera_rig.project_world_point(_renderer.cell_global_position(origin))
-	var to := _camera_rig.project_world_point(_renderer.cell_global_position(neighbour))
+	var from := _camera_rig.project_world_point(_renderer.cell_global_position(cells[0]))
+	var to := _camera_rig.project_world_point(_renderer.cell_global_position(cells[1]))
 	var delta := to - from
 	return delta.normalized() if delta.length() > 0.5 else Vector2.ZERO
 

@@ -7,8 +7,7 @@ class_name SliceLocalOrientation
 # strict all-yaw pitch interval is approximately (-42.480, +86.240) degrees.
 # The asymmetric product range expands Top to +80 degrees and retains the round
 # -40-degree lower limit, staying strictly inside the all-yaw safe interval.
-# Explorer/free-inspection
-# code may continue to use the unconstrained set_angles() primitive.
+# Only Play is bounded: Explore turns freely through set_explore_angles().
 const NORMAL_GAMEPLAY_MIN_PITCH_RAD := -PI * 2.0 / 9.0  # -40 degrees.
 const NORMAL_GAMEPLAY_MAX_PITCH_RAD := PI * 4.0 / 9.0  # +80 degrees.
 
@@ -17,6 +16,13 @@ const NORMAL_GAMEPLAY_MAX_PITCH_RAD := PI * 4.0 / 9.0  # +80 degrees.
 # layout anchors, CameraRig framing, and deterministic gameplay identity.
 var local_yaw := 0.0
 var local_pitch := 0.0
+# The yaw of the level axis pitch turns about. Play keeps displayed-local
+# Right (0). Explore uses the outer camera's own right axis, so a tilt goes
+# straight up or down the screen and can reach a true view from above or below.
+var tilt_axis_yaw := 0.0
+const QuarterTurnAngleScript = preload("res://scripts/presentation/quarter_turn_angle.gd")
+var _yaw_quarters := QuarterTurnAngleScript.new()
+var _pitch_quarters := QuarterTurnAngleScript.new()
 
 
 func _init(yaw_radians: float = 0.0, pitch_radians: float = 0.0) -> void:
@@ -38,6 +44,21 @@ func set_normal_gameplay_angles(yaw_radians: float, pitch_radians: float) -> voi
 	)
 
 
+# Explore goes through both poles: angles stay within one revolution, never
+# within a limit.
+func set_explore_angles(yaw_radians: float, pitch_radians: float) -> void:
+	local_yaw = wrapf(yaw_radians, -PI, PI)
+	local_pitch = wrapf(pitch_radians, -PI, PI)
+
+
+# [yaw, pitch] exactly 90 degrees on. Four turns return exactly, which a
+# Vector2's 32-bit parts would not.
+func quarter_turned(yaw: bool, direction: int) -> Array:
+	if yaw:
+		return [_yaw_quarters.turned(local_yaw, direction), local_pitch]
+	return [local_yaw, _pitch_quarters.turned(local_pitch, direction)]
+
+
 func active_yaw_basis() -> Basis:
 	# F(theta): continuous active orientation of the semantic displayed local
 	# frame, expressed in pre-L coordinates.
@@ -51,9 +72,9 @@ func passive_yaw_basis() -> Basis:
 
 
 func pitch_basis() -> Basis:
-	# Pitch is a visual tilt about displayed local Right. It remains separate
+	# Pitch is a visual tilt about the level tilt axis. It remains separate
 	# from the yaw-only command frame.
-	return Basis(Vector3.RIGHT, local_pitch)
+	return Basis(Vector3.RIGHT.rotated(Vector3.UP, tilt_axis_yaw), local_pitch)
 
 
 func passive_render_basis() -> Basis:

@@ -4,15 +4,19 @@ const Replacement = preload("res://scripts/persistence/persistent_file_replaceme
 const LocalOrientation = preload("res://scripts/presentation/slice_local_orientation.gd")
 const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
 const VERSION := 1
-# The 2D view turns freely, so its version 2 stores pitch over the whole
-# revolution. Version 1 records keep the pitch range they were saved under.
+# A view that turns freely, 2D's and every Explore view, stores pitch over the
+# whole revolution as version 2. Version 1 records keep the pitch range they
+# were saved under.
 const FREE_VIEW_VERSION := 2
 
 var directory := "user://"
+# Explore keeps its own records: an upside-down view must never open in Play,
+# whose 3D and 4D pitch is bounded.
+var explore := false
 
 
 func path(dimension: int) -> String:
-	return directory.path_join("preferred_view_%dd.json" % dimension)
+	return directory.path_join("preferred_view_%s%dd.json" % ["explore_" if explore else "", dimension])
 
 
 func exists(dimension: int) -> bool:
@@ -26,31 +30,33 @@ func read(dimension: int) -> Dictionary:
 	if file == null or file.get_length() > CameraConfig.preferred_view_max_bytes():
 		return {}
 	var data = JSON.parse_string(file.get_as_text())
-	return data if matches_camera_schema(data, dimension) else {}
+	return data if matches_camera_schema(data, dimension, explore) else {}
 
 
-static func matches_camera_schema(data: Variant, dimension: int) -> bool:
+static func matches_camera_schema(data: Variant, dimension: int, for_explore: bool = false) -> bool:
 	if dimension not in [2, 3, 4] or not data is Dictionary or data.size() != 4:
 		return false
 	for key in ["version", "dimension", "yaw", "pitch"]:
 		if typeof(data.get(key)) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(data[key]):
 			return false
-	var free: bool = dimension == 2 and data.version == FREE_VIEW_VERSION
-	if (data.version != VERSION and not free) or data.dimension != dimension or absf(data.yaw) > PI:
+	var free: bool = (dimension == 2 or for_explore) and data.version == FREE_VIEW_VERSION
+	if not free and (data.version != VERSION or for_explore):
 		return false
-	if dimension == 4:
-		return data.pitch >= LocalOrientation.NORMAL_GAMEPLAY_MIN_PITCH_RAD and data.pitch <= LocalOrientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
+	if data.dimension != dimension or absf(data.yaw) > PI:
+		return false
 	if free:
 		return absf(data.pitch) <= PI
+	if dimension == 4:
+		return data.pitch >= LocalOrientation.NORMAL_GAMEPLAY_MIN_PITCH_RAD and data.pitch <= LocalOrientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
 	return absf(data.pitch) <= CameraConfig.outer_pitch_limit_rad()
 
 
 func save(dimension: int, yaw: float, pitch: float, replace: bool) -> bool:
 	var data := {"version": VERSION, "dimension": dimension, "yaw": wrapf(yaw, -PI, PI), "pitch": pitch}
-	if dimension == 2:
+	if dimension == 2 or explore:
 		data["version"] = FREE_VIEW_VERSION
 		data["pitch"] = wrapf(pitch, -PI, PI)
-	if not matches_camera_schema(data, dimension):
+	if not matches_camera_schema(data, dimension, explore):
 		return false
 	# read() rejects files over the byte budget, so never write one: check before
 	# replacement leaves the previous file and creates no temporary file.

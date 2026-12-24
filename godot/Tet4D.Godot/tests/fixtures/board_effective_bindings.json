@@ -333,6 +333,12 @@
 			""
 		],
 		[
+			"Alt+0",
+			"view_plan",
+			"edge",
+			""
+		],
+		[
 			"Alt+1",
 			"basis_xy_neg",
 			"edge",
@@ -357,6 +363,12 @@
 			""
 		],
 		[
+			"Alt+9",
+			"view_bottom",
+			"edge",
+			""
+		],
+		[
 			"Alt+Down",
 			"pan_down",
 			"repeat",
@@ -369,9 +381,33 @@
 			""
 		],
 		[
+			"Alt+I",
+			"quarter_pitch_up",
+			"edge",
+			""
+		],
+		[
+			"Alt+K",
+			"quarter_pitch_down",
+			"edge",
+			""
+		],
+		[
+			"Alt+L",
+			"quarter_yaw_right",
+			"edge",
+			""
+		],
+		[
 			"Alt+Left",
 			"pan_left",
 			"repeat",
+			""
+		],
+		[
+			"Alt+O",
+			"quarter_yaw_left",
+			"edge",
 			""
 		],
 		[
@@ -641,6 +677,12 @@
 			""
 		],
 		[
+			"Alt+0",
+			"view_plan",
+			"edge",
+			""
+		],
+		[
 			"Alt+1",
 			"basis_xy_neg",
 			"edge",
@@ -677,8 +719,38 @@
 			""
 		],
 		[
+			"Alt+9",
+			"view_bottom",
+			"edge",
+			""
+		],
+		[
 			"Alt+Enter",
 			"fullscreen",
+			"edge",
+			""
+		],
+		[
+			"Alt+I",
+			"quarter_pitch_up",
+			"edge",
+			""
+		],
+		[
+			"Alt+K",
+			"quarter_pitch_down",
+			"edge",
+			""
+		],
+		[
+			"Alt+L",
+			"quarter_yaw_right",
+			"edge",
+			""
+		],
+		[
+			"Alt+O",
+			"quarter_yaw_left",
 			"edge",
 			""
 		],

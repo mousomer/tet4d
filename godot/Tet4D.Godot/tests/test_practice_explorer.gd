@@ -135,14 +135,13 @@ func run() -> Array:
 		app._publish_legend_screen_directions()
 		var helper_directions: Dictionary = app._legend_screen_directions(dimension)
 		var helper_shape: Array = app._renderer.presented_board_shape()
-		var helper_origin: Array = helper_shape.map(func(extent): return floori(float(extent) * 0.5))
 		for axis in "xyzw".substr(0, dimension):
 			var mapped_axis: Dictionary = app._control_frame_mapping(dimension).axis_for_local(axis)
-			_check(helper_directions[axis] == app._board_axis_screen_direction(helper_shape, helper_origin, mapped_axis.axis, mapped_axis.sign * (-1 if axis == "y" else 1)), "%dD ROTATE helper preserves mapped %s axis/sign" % [dimension, axis])
+			_check(helper_directions[axis] == app._board_axis_screen_direction(helper_shape, mapped_axis.axis, mapped_axis.sign * (-1 if axis == "y" else 1)), "%dD ROTATE helper preserves mapped %s axis/sign" % [dimension, axis])
 		for intent in helper_directions:
 			if not intent.begins_with("move_"): continue
 			var mapped_move: String = app._control_frame_mapping(dimension).translation_command(intent, "relative")
-			_check(helper_directions[intent] == app._board_axis_screen_direction(helper_shape, helper_origin, "xyzw".find(mapped_move.get_slice("_", 1)), 1 if mapped_move.ends_with("pos") else -1), "%dD MOVE helper matches dispatched %s" % [dimension, intent])
+			_check(helper_directions[intent] == app._board_axis_screen_direction(helper_shape, "xyzw".find(mapped_move.get_slice("_", 1)), 1 if mapped_move.ends_with("pos") else -1), "%dD MOVE helper matches dispatched %s" % [dimension, intent])
 		_check(hud._piece_control_strip._glyphs.all(func(glyph): return app._legend_directions_close(glyph.directions(), helper_directions)), "%dD every piece glyph consumes shared projected directions" % dimension)
 		var remapped := false
 		for plane in InputContract.explorer_profile(dimension).rotation_planes:
@@ -967,8 +966,8 @@ func _check_board_resize_and_sphere(tree: SceneTree, app, hud) -> void:
 	app._publish_legend_screen_directions()
 	var directions_after: Dictionary = strip.deterministic_snapshot().screen_directions
 	_check(directions_before.move_x_pos.dot(directions_after.move_x_pos) > 0.99, "2D camera-relative MOVE arrow retains its screen direction after a half-turn")
-	_check(directions_after.x.dot(app._board_axis_screen_direction(model.board_shape(), [2, 2], 0, 1)) > 0.99, "2D ROTATE helper keeps the board's X sign from behind")
-	_check(directions_after.move_x_pos.dot(app._board_axis_screen_direction(model.board_shape(), [2, 2], 0, -1)) > 0.99, "2D MOVE projects the same camera-relative command as input")
+	_check(directions_after.x.dot(app._board_axis_screen_direction(model.board_shape(), 0, 1)) > 0.99, "2D ROTATE helper keeps the board's X sign from behind")
+	_check(directions_after.move_x_pos.dot(app._board_axis_screen_direction(model.board_shape(), 0, -1)) > 0.99, "2D MOVE projects the same camera-relative command as input")
 	for action in ["explorer_move_x_pos", "explorer_move_x_neg", "explorer_move_y_pos", "explorer_move_y_neg"]:
 		model.retry()
 		var before: Array = model.cells.duplicate(true)
