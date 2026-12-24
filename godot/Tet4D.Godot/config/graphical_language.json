@@ -8,6 +8,13 @@
       "span_factor": 0.32,
       "line_width": 2.0
     },
+    "depth_mark": {
+      "radius": 8.0,
+      "line_width": 2.0,
+      "dot_radius": 2.5,
+      "segments": 32,
+      "compass_reach": 0.7
+    },
     "compass_arrow_length": 34.0,
     "plane_glyph_size": 30.0,
     "inline_plane_glyph_size": 21.0,

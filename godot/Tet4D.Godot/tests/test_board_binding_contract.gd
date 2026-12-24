@@ -95,9 +95,10 @@ func _expected_keys(context: String) -> Dictionary:
 	# K4: inspection, look and zoom work alike on every board.
 	keys.merge({"inspect": ["Backtick"], "zoom_in": ["+", "="], "zoom_out": ["-"],
 		"look_yaw_left": ["O"], "look_yaw_right": ["L"], "look_pitch_up": ["I"], "look_pitch_down": ["K"]})
-	if flat:
-		keys.merge({"quarter_yaw_left": ["Alt+O"], "quarter_yaw_right": ["Alt+L"], "quarter_pitch_up": ["Alt+I"],
-			"quarter_pitch_down": ["Alt+K"], "view_front": ["Alt+0"], "view_back": ["Alt+9"]})
+	# K4 and K5: 90-degree steps and opposite views, except in bounded Play 3D/4D.
+	if flat or explore:
+		keys.merge({"quarter_yaw_left": ["Alt+O"], "quarter_yaw_right": ["Alt+L"], "quarter_pitch_up": ["Alt+I"], "quarter_pitch_down": ["Alt+K"]})
+		keys.merge({"view_front": ["Alt+0"], "view_back": ["Alt+9"]} if flat else {"view_plan": ["Alt+0"], "view_bottom": ["Alt+9"]})
 	if flat or (explore and not four):
 		keys.merge({"pan_left": ["Alt+Left"], "pan_right": ["Alt+Right"], "pan_up": ["Alt+Up"], "pan_down": ["Alt+Down"]})
 	if explore:

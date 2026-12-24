@@ -42,6 +42,7 @@ var _margin: MarginContainer
 var _layout := LAYOUT_DECK
 var _source := "LiveInputContract"
 var _screen_directions := {}
+var _screen_depths := {}
 var _glyphs: Array = []
 var _slice_keys_reversed := false
 var _detached_layout := false
@@ -290,7 +291,7 @@ func _add_inline_movement_arrows(row: HBoxContainer, metadata: Dictionary) -> vo
 		keys.add_child(direction_row)
 		cap.reparent(direction_row, false)
 		direction_row.add_child(glyph)
-		glyph.set_directions(_screen_directions)
+		glyph.set_directions(_screen_directions, _screen_depths)
 		_glyphs.append(glyph)
 	if metadata.get("cockpit_direction") != "slice":
 		row.get_node("LegendOperation").hide()
@@ -313,8 +314,9 @@ func flash_plane(plane: String) -> bool:
 	return ControlLegendGlyphScript.flash_matching(_glyphs, plane)
 
 
-func set_screen_directions(directions: Dictionary) -> void:
+func set_screen_directions(directions: Dictionary, depths: Dictionary = {}) -> void:
 	_screen_directions = directions.duplicate()
+	_screen_depths = depths.duplicate()
 	if _is_spatial() and _slice_keys_reversed != _slice_positive_points_left():
 		_slice_keys_reversed = _slice_positive_points_left()
 		# Swap the two displayed caps rather than rebuilding the whole legend.
@@ -325,7 +327,7 @@ func set_screen_directions(directions: Dictionary) -> void:
 			left.text = right.text
 			right.text = previous
 	for glyph in _glyphs:
-		(glyph as ControlLegendGlyph).set_directions(_screen_directions)
+		(glyph as ControlLegendGlyph).set_directions(_screen_directions, _screen_depths)
 
 
 # Explorer uses one legend structure in every dimension; ordinary Live 2D Play
@@ -460,7 +462,11 @@ func _build_spatial_legend(rows_by_role: Dictionary) -> void:
 		if str((semantic["semantic"] as Dictionary).get("cockpit_direction", "")) == "vertical":
 			var vertical: Dictionary = semantic.duplicate(true)
 			vertical["operation"] = "Up / Down"
-			move_column.add_child(_legend_row(vertical, cap_width * 2.0))
+			var vertical_row := _legend_row(vertical, cap_width * 2.0)
+			move_column.add_child(vertical_row)
+			if _practice:
+				# Explore turns the board upside down, where fixed words would lie.
+				_add_inline_movement_arrows(vertical_row, {"cockpit_direction": "screen_vertical"})
 	for semantic in rows_by_role.get("drop", []):
 		move_column.add_child(_legend_row(semantic, 0.0 if game_rail else cap_width * 2.0))
 	_groups_box.add_child(move)
@@ -504,7 +510,7 @@ func _build_spatial_legend(rows_by_role: Dictionary) -> void:
 				game.add_child(_legend_row(semantic, cap_width * 2.0))
 		_groups_box.add_child(game)
 	for glyph in _glyphs:
-		(glyph as ControlLegendGlyph).set_directions(_screen_directions)
+		(glyph as ControlLegendGlyph).set_directions(_screen_directions, _screen_depths)
 
 
 # The slice row is laid out across the screen, so W moves are drawn as the
@@ -569,7 +575,7 @@ func _rotation_row(semantic: Dictionary, key_column: float) -> HBoxContainer:
 	glyph.name = "LegendPlaneGlyph__%s" % plane
 	row.add_child(glyph)
 	row.move_child(glyph, 1)
-	glyph.set_directions(_screen_directions)
+	glyph.set_directions(_screen_directions, _screen_depths)
 	_glyphs.append(glyph)
 	return row
 

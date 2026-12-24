@@ -224,7 +224,7 @@ var _game_area: PanelContainer
 var _game_viewport_container: TextureRect
 var _game_over_banner: PanelContainer
 var _controls_notice: ControlsNoticeScript
-var _flat_view_status: Label
+var _view_status: Label
 var _seen_notices = SeenNoticesStoreScript.new()
 # Automated headless runs opt in, so their Esc presses reach the board.
 var controls_notices_enabled := DisplayServer.get_name() != "headless"
@@ -437,9 +437,9 @@ func set_board_content_aspect(aspect: float) -> void:
 
 # Measured screen directions of each movement key and rotation axis; the 3D/4D
 # legend draws them so it shows where a key moves the piece, not an axis name.
-func set_legend_screen_directions(directions: Dictionary) -> void:
+func set_legend_screen_directions(directions: Dictionary, depths: Dictionary = {}) -> void:
 	if _piece_control_strip != null:
-		_piece_control_strip.set_screen_directions(directions)
+		_piece_control_strip.set_screen_directions(directions, depths)
 
 
 func flash_legend_plane(plane: String, view: bool) -> void:
@@ -1035,10 +1035,17 @@ func hide_controls_notice() -> void:
 		_controls_notice.hide_notice()
 
 
-# How a turned 2D board is seen, in the board's corner; empty hides it.
-func set_flat_view_status(text: String) -> void:
-	_flat_view_status.text = text
-	_flat_view_status.visible = not text.is_empty()
+# How a turned board is seen; empty hides it. A single board leaves its corner
+# free: foot is the share of its height the axis arrows take there. A row of 4D
+# slices fills the sides but not the top, so across writes one line there.
+func set_view_status(text: String, foot: float = 0.0, across: bool = false) -> void:
+	_view_status.text = " · ".join(text.split("\n")) if across else text
+	_view_status.visible = not text.is_empty()
+	_view_status.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT if across else Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, ShellDesignTokensScript.SPACE_2)
+	_view_status.grow_vertical = Control.GROW_DIRECTION_END if across else Control.GROW_DIRECTION_BEGIN
+	if not across:
+		_view_status.set_anchor(SIDE_TOP, 1.0 - foot, true)
+		_view_status.set_anchor(SIDE_BOTTOM, 1.0 - foot, true)
 
 
 func dismiss_controls_notice() -> bool:
@@ -2755,14 +2762,14 @@ func _build_layout() -> void:
 	_game_viewport_container.attach(_game_viewport)
 	_game_over_banner = LiveGameOverBannerScript.new()
 	_game_viewport_container.add_child(_game_over_banner)
-	_flat_view_status = Label.new()
-	_flat_view_status.name = "FlatViewStatus"
-	_flat_view_status.visible = false
-	_flat_view_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flat_view_status.add_theme_font_size_override("font_size", ShellDesignTokensScript.FONT_CHROME_BODY)
-	_flat_view_status.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, ShellDesignTokensScript.SPACE_2)
-	_flat_view_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_game_viewport_container.add_child(_flat_view_status)
+	_view_status = Label.new()
+	_view_status.name = "ViewStatus"
+	_view_status.visible = false
+	_view_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view_status.add_theme_font_size_override("font_size", ShellDesignTokensScript.FONT_CHROME_BODY)
+	_view_status.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, ShellDesignTokensScript.SPACE_2)
+	_view_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_game_viewport_container.add_child(_view_status)
 	_controls_notice = ControlsNoticeScript.new()
 	_controls_notice.dismissed.connect(_seen_notices.remember)
 	_game_viewport_container.add_child(_controls_notice)
@@ -3611,9 +3618,9 @@ func _build_advanced_viewer_card(_layout: VBoxContainer) -> Button:
 	return null
 
 
-func set_preferred_context(dimension: int, angles: PackedFloat64Array) -> void:
+func set_preferred_context(dimension: int, angles: PackedFloat64Array, explore: bool = false) -> void:
 	if visiting_game_settings() and _settings_screen_panel is GameSettingsScript:
-		_settings_screen_panel.set_preferred_context(dimension, angles)
+		_settings_screen_panel.set_preferred_context(dimension, angles, explore)
 
 
 func visiting_game_settings() -> bool:

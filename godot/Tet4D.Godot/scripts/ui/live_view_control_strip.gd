@@ -37,7 +37,7 @@ const PLANE_GRID := [["XZ", "XW"], ["YZ", "ZW"], ["XY", "YW"]]
 # mode does not offer are left out; the rest keep this order.
 const EXPLORE_ROWS := [
 	{"id": "frame", "title": "", "operations": ["Reset", "Fit"]},
-	{"id": "face", "title": "", "operations": ["Front", "Back"]},
+	{"id": "face", "title": "", "operations": ["Front", "Back", "Plan", "Bottom"]},
 	{"id": "zoom", "title": "Zoom", "operations": ["Zoom"]},
 	{"id": "orbit", "title": "Orbit", "operations": ["Yaw"]},
 	{"id": "orbit_90", "title": "90°", "operations": ["Yaw 90°"]},
@@ -410,6 +410,8 @@ func _describe(row: Dictionary, index: int) -> String:
 		return "Pan %s" % command.get_slice("_", 1)
 	if command in ["view_front", "view_back"]:
 		return "%s of the board, face-on. Keeps pan and zoom" % row.operation
+	if command in ["view_plan", "view_bottom"]:
+		return "Straight %s. Keeps pan and zoom" % ("down on the board" if command == "view_plan" else "up at the board from below")
 	match str(row.role):
 		"view_exact":
 			return "Rotate view %s %s90°%s" % [row.operation, "−" if index == 0 else "+", " (re-slice)" if str(row.operation).contains("W") else ""]

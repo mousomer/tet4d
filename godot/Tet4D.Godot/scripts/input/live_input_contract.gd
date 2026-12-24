@@ -60,12 +60,14 @@ const ACTION_SPECS := {
 	"explorer_rotate_zw_pos": {"id": "rotate_zw_pos", "board_contexts": ["E4"], "keys": [KEY_M], "display_key": KEY_M, "context": "explorer"},
 	"explorer_fit_view": {"id": "view_fit", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_9], "display_key": KEY_9, "context": "explorer"},
 	"explorer_replace_piece": {"id": "replace", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_ENTER], "display_key": KEY_ENTER, "context": "explorer", "exact": true},
-	"explorer_quarter_yaw_left": {"id": "quarter_yaw_left", "board_contexts": ["E2"], "keys": [KEY_O], "alt": true, "display_key": KEY_O, "exact": true, "context": "explorer"},
-	"explorer_quarter_yaw_right": {"id": "quarter_yaw_right", "board_contexts": ["E2"], "keys": [KEY_L], "alt": true, "display_key": KEY_L, "exact": true, "context": "explorer"},
-	"explorer_quarter_pitch_up": {"id": "quarter_pitch_up", "board_contexts": ["E2"], "keys": [KEY_I], "alt": true, "display_key": KEY_I, "exact": true, "context": "explorer"},
-	"explorer_quarter_pitch_down": {"id": "quarter_pitch_down", "board_contexts": ["E2"], "keys": [KEY_K], "alt": true, "display_key": KEY_K, "exact": true, "context": "explorer"},
+	"explorer_quarter_yaw_left": {"id": "quarter_yaw_left", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_O], "alt": true, "display_key": KEY_O, "exact": true, "context": "explorer"},
+	"explorer_quarter_yaw_right": {"id": "quarter_yaw_right", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_L], "alt": true, "display_key": KEY_L, "exact": true, "context": "explorer"},
+	"explorer_quarter_pitch_up": {"id": "quarter_pitch_up", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_I], "alt": true, "display_key": KEY_I, "exact": true, "context": "explorer"},
+	"explorer_quarter_pitch_down": {"id": "quarter_pitch_down", "board_contexts": ["E2", "E3", "E4"], "keys": [KEY_K], "alt": true, "display_key": KEY_K, "exact": true, "context": "explorer"},
 	"explorer_view_front": {"id": "view_front", "board_contexts": ["E2"], "keys": [KEY_0], "alt": true, "display_key": KEY_0, "exact": true, "context": "explorer"},
 	"explorer_view_back": {"id": "view_back", "board_contexts": ["E2"], "keys": [KEY_9], "alt": true, "display_key": KEY_9, "exact": true, "context": "explorer"},
+	"explorer_view_plan": {"id": "view_plan", "board_contexts": ["E3", "E4"], "keys": [KEY_0], "alt": true, "display_key": KEY_0, "exact": true, "context": "explorer"},
+	"explorer_view_bottom": {"id": "view_bottom", "board_contexts": ["E3", "E4"], "keys": [KEY_9], "alt": true, "display_key": KEY_9, "exact": true, "context": "explorer"},
 	"explorer_pan_left": {"id": "pan_left", "board_contexts": ["E2", "E3"], "keys": [KEY_LEFT], "alt": true, "display_key": KEY_LEFT, "exact": true, "context": "explorer"},
 	"explorer_pan_right": {"id": "pan_right", "board_contexts": ["E2", "E3"], "keys": [KEY_RIGHT], "alt": true, "display_key": KEY_RIGHT, "exact": true, "context": "explorer"},
 	"explorer_pan_up": {"id": "pan_up", "board_contexts": ["E2", "E3"], "keys": [KEY_UP], "alt": true, "display_key": KEY_UP, "exact": true, "context": "explorer"},
@@ -227,6 +229,8 @@ const BOARD_OPERATIONS := {
 	"quarter_pitch_down": {"kind": "view", "label": "Pitch down 90°", "direction": -1, "repeat": "edge"},
 	"view_front": {"kind": "view", "label": "Front view", "direction": 0, "repeat": "edge"},
 	"view_back": {"kind": "view", "label": "Back view", "direction": 0, "repeat": "edge"},
+	"view_plan": {"kind": "view", "label": "Plan view", "direction": 0, "repeat": "edge"},
+	"view_bottom": {"kind": "view", "label": "Bottom view", "direction": 0, "repeat": "edge"},
 	"pan_left": {"kind": "view", "label": "Pan left", "direction": -1, "repeat": "repeat"},
 	"pan_right": {"kind": "view", "label": "Pan right", "direction": 1, "repeat": "repeat"},
 	"pan_up": {"kind": "view", "label": "Pan up", "direction": 1, "repeat": "repeat"},
@@ -297,6 +301,8 @@ const VIEW_ACTIONS := [
 	{"operation": "Pitch 90°", "role": "view_orient", "commands": ["quarter_pitch_up", "quarter_pitch_down"]},
 	{"operation": "Front", "role": "view_orient", "commands": ["view_front"]},
 	{"operation": "Back", "role": "view_orient", "commands": ["view_back"]},
+	{"operation": "Plan", "role": "view_orient", "commands": ["view_plan"]},
+	{"operation": "Bottom", "role": "view_orient", "commands": ["view_bottom"]},
 	{"operation": "Zoom", "role": "view_framing", "commands": ["zoom_out", "zoom_in"]},
 	{"operation": "Pan ↔", "role": "view_framing", "commands": ["pan_left", "pan_right"]},
 	{"operation": "Pan ↕", "role": "view_framing", "commands": ["pan_up", "pan_down"]},
@@ -778,11 +784,12 @@ static func _explorer_piece_groups(mode: String, axes: Array, planes: Array, ses
 		var row: Array = [_pair(plane.negative_action, plane.positive_action, " / " if mode == "live_4d" else "/"), text]
 		if mode == "live_4d": row.append({"operation": str(plane.label).to_upper()})
 		rotation_rows.append(row)
-	var movement_note := flat_frame_note(relative) if flat else (("Controls follow the current view; Forward recedes and Back approaches." if mode == "live_3d" else "Controls follow the current view.") if relative else ("Canonical X/Z axes." if mode == "live_3d" else "Canonical X/Z/W axes."))
+	var movement_note := flat_frame_note(relative) if flat else (("Controls follow the current view; Forward recedes and Back approaches until the board is upside down, where they swap." if mode == "live_3d" else "Controls follow the current view.") if relative else ("Canonical X/Z axes." if mode == "live_3d" else "Canonical X/Z/W axes."))
 	var rotation_note := (("Planes follow the current view." if rotation_relative else "Canonical XYZ planes.") if mode == "live_3d" else ("Left: CCW · Right: CW" if legacy else ("Left: CCW · Right: CW · Planes follow the current view." if rotation_relative else "Left: CCW · Right: CW · Canonical XY/XZ/YZ/XW/YW/ZW planes.")))
 	groups.append({"group": "Piece movement", "cockpit_role": "translate", "note": movement_note, "items": move_rows})
 	groups.append({"group": "Piece rotation", "cockpit_role": "rotate", "items": rotation_rows})
 	if not flat:
+		groups[0]["note"] += " A crossed circle means away from you, a dotted one toward you."
 		groups[-1]["note"] = rotation_note
 	groups.append({"group": "Practice", "cockpit_role": "session", "items": [[_display_key(session.replace.action), session.replace.label], [_display_key(session.retry.action), session.retry.label]]})
 	return groups

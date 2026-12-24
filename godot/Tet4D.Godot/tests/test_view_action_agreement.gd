@@ -116,7 +116,7 @@ func _check_real_input() -> void:
 
 # Names game_history_v6.schema.json accepts; the hosted database checks them too.
 func _history_name(command: String) -> String:
-	if command in ["view_front", "view_back"]:
+	if command in ["view_front", "view_back", "view_plan", "view_bottom"]:
 		return "camera_orbit"
 	if command.begins_with("pan_"):
 		return "camera_pan"

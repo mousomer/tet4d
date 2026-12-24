@@ -49,6 +49,7 @@ const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const CameraPresetScript = preload("res://scripts/presentation/camera_preset.gd")
 const ControlFrameMappingScript = preload("res://scripts/presentation/control_frame_mapping.gd")
 const SliceBasis4DScript = preload("res://scripts/presentation/slice_basis_4d.gd")
+const ViewOrientationStatusScript = preload("res://scripts/presentation/view_orientation_status.gd")
 const QuarterTurnAngleScript = preload("res://scripts/presentation/quarter_turn_angle.gd")
 static var ORIENTATION_GIZMO_SCREEN_SCALE: float = CameraTuningScript.number("orientation_gizmo.screen_scale")
 static var ORIENTATION_GIZMO_EDGE_OFFSET: float = CameraTuningScript.number("orientation_gizmo.edge_offset")
@@ -107,8 +108,8 @@ var _sensitivity_factor := 1.0
 var _invert_y := false
 var _interpolation_scale := 1.0
 var _horizontal_reflection_active := false
-# The 2D board turns freely in yaw and pitch, through both poles. Every other
-# view keeps the bounded pitch.
+# The 2D board and Explore 3D turn freely in yaw and pitch, through both poles.
+# Play 3D keeps the bounded pitch. 4D turns its slices, not this camera.
 var _unrestricted_orbit := false
 var _yaw_quarters := QuarterTurnAngleScript.new()
 var _pitch_quarters := QuarterTurnAngleScript.new()
@@ -363,6 +364,9 @@ func nudge_pitch(delta_radians: float) -> void:
 
 func set_unrestricted_orbit(enabled: bool) -> void:
 	_unrestricted_orbit = enabled
+	if not enabled:
+		_target_pitch = _allowed_pitch(_target_pitch)
+		_current_pitch = _allowed_pitch(_current_pitch)
 
 
 func _allowed_pitch(pitch: float) -> float:
@@ -398,6 +402,25 @@ func quarter_turn(yaw: bool, direction: int) -> void:
 func show_board_face(back: bool) -> void:
 	_turn_to(PI if back else 0.0, 0.0)
 	_mark_manual_view("manual")
+
+
+# Straight down on the board (Plan) or straight up at it (Bottom), always at
+# the same yaw: Right stays right. Pan, zoom and exact turns stay.
+func show_pole(below: bool) -> void:
+	_turn_to(0.0, -PI * 0.5 if below else PI * 0.5)
+	_mark_manual_view("manual")
+
+
+# 4D turns the slices in front of a fixed camera. These are the same view given
+# as slice angles and as the camera angles 3D uses, so that yaw 0 pitch 90 is
+# Plan in both. The conversion is its own inverse.
+static func live_4d_angles(angles: Vector2) -> Vector2:
+	return Vector2(live_4d_tilt_axis_yaw() - angles.x, LIVE_4D_DISPLAY_PITCH_RAD - angles.y)
+
+
+# The fitted 4D camera's level right axis, seen through its reflection.
+static func live_4d_tilt_axis_yaw() -> float:
+	return LIVE_4D_DISPLAY_YAW_RAD - PI
 
 
 # Animates to the angles by the shorter way round.
@@ -835,25 +858,20 @@ func flat_view_status() -> String:
 		return ""
 	var to_view := _view_basis(_current_yaw, _current_pitch, _current_roll).inverse()
 	var down := to_view * Vector3.DOWN
-	var vertical := CameraTuningScript.number("orientation_status.vertical_threshold")
-	var parts: Array[String] = []
-	if (to_view * Vector3.BACK).z < -vertical:
+	var parts: Array = []
+	if (to_view * Vector3.BACK).z < -CameraTuningScript.number("orientation_status.vertical_threshold"):
 		parts.append("Back view")
-	if absf(down.y) > vertical:
-		parts.append("Upright" if down.y < 0.0 else "Inverted")
-	if Vector2(down.x, down.y).length() < CameraTuningScript.number("orientation_status.depth_threshold"):
-		parts.append("Down toward you" if down.z > 0.0 else "Down away from you")
-	else:
-		parts.append("Down %s" % ["→", "↗", "↑", "↖", "←", "↙", "↓", "↘"][posmod(roundi(Vector2(down.x, down.y).angle() / (PI * 0.25)), 8)])
-	parts.append("Yaw %d°" % _status_degrees(yaw))
-	parts.append("Pitch %d°" % _status_degrees(pitch))
+	var upright := ViewOrientationStatusScript.upright_line(down)
+	if not upright.is_empty():
+		parts.append(upright)
+	parts.append(ViewOrientationStatusScript.down_line(down))
+	parts.append_array(ViewOrientationStatusScript.angle_lines(yaw, pitch))
 	return "\n".join(parts)
 
 
-# Half a turn reads 180, never -180.
-static func _status_degrees(angle: float) -> int:
-	var degrees := roundi(rad_to_deg(angle))
-	return 180 if degrees == -180 else degrees
+# The axis indicator's top edge as a share of the view's height from its foot.
+static func indicator_top_share() -> float:
+	return 0.5 - ORIENTATION_GIZMO_EDGE_OFFSET + ORIENTATION_GIZMO_SCREEN_SCALE * (GIZMO_LABEL_OFFSET + GIZMO_HEAD_LENGTH)
 
 
 func _update_camera() -> void:

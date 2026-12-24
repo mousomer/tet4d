@@ -230,8 +230,8 @@ func _check_status(app, hud, name: String) -> void:
 		app._execute_view_command("view_reset")
 		app._execute_view_command(command)
 		rig._snap_orientation_to_targets()
-		app._publish_flat_view_status()
-		_check(hud._flat_view_status.text == expected[command] and hud._flat_view_status.visible == not expected[command].is_empty(), "%s %s must say %s, said %s" % [name, command, expected[command].c_escape(), hud._flat_view_status.text.c_escape()])
+		app._publish_view_status()
+		_check(hud._view_status.text == expected[command] and hud._view_status.visible == not expected[command].is_empty(), "%s %s must say %s, said %s" % [name, command, expected[command].c_escape(), hud._view_status.text.c_escape()])
 	app._execute_view_command("view_reset")
 	for press in 2: app._execute_view_command("quarter_pitch_up")
 	rig._snap_orientation_to_targets()
@@ -415,8 +415,8 @@ func _check_other_views_keep_their_limits(app, hud) -> void:
 	var yaw: float = app._camera_rig._target_yaw
 	app._execute_view_command("quarter_yaw_left")
 	_check(app._camera_rig._target_yaw == yaw, "3D has no 90° yaw step")
-	app._publish_flat_view_status()
-	_check(not hud._flat_view_status.visible, "3D must not show the 2D status")
+	app._publish_view_status()
+	_check(not hud._view_status.visible, "3D must not show the 2D status")
 
 
 func _check_saved_views() -> void:

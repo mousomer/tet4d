@@ -295,6 +295,18 @@ dimension and in the Explorer.
    After a turn, A/D, Z/X and W/S follow the axes as shown, one axis each.
    Play 3D exact turns, Play 3D/4D 90° steps and pan keys, and Explore 4D pan
    keys are not implemented.
+12. Explore 3D and 4D pitch has no limit (unified controls K5): the board goes
+   over the top and upside down, as in 2D. `Alt+O`/`L`/`I`/`K` turn 90° there
+   too, `Alt+0` is Plan (straight down) and `Alt+9` Bottom (straight up), always
+   at the same yaw. Explore 4D tilts about the screen's own right axis so both
+   are exact. Play 3D and 4D keep their pitch limits.
+13. Pitch never changes what a movement key does. The cues are measured from the
+   drawn board instead: legend arrows follow the real move, a crossed circle
+   marks a move straight away from the viewer and a dotted one toward them, and the status names Upright,
+   Inverted, Plan or Bottom, where down points, and when `W` comes closer. In 4D
+   the status is one line along the top, because the slices fill the sides.
+14. Settings opened from Explore saves and recalls Explore's own preferred view
+   (`preferred_view_explore_<n>d.json`, version 2). Play never reads it.
 
 ## 5. Load, Change, Save Workflow
 

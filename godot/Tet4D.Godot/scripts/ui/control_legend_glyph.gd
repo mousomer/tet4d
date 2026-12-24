@@ -9,6 +9,8 @@ class_name ControlLegendGlyph
 #
 # "compass": an arrow per movement key pointing where that key moves the piece,
 #   with the keycap at the arrow's tip.
+#   A move along the line of sight has no direction to point: Explore marks it
+#   with a cross (away) or a dot (toward the viewer) instead.
 # "plane": a small tripod of the on-screen right / up / away directions plus a
 #   slice-row marker for W, with the two directions a rotation mixes lit.
 
@@ -27,6 +29,7 @@ var movement_intent := ""
 # Plane: lowercase local axes the rotation mixes, e.g. ["x", "w"].
 var plane_axes: Array = []
 var _directions: Dictionary = {}
+var _depths: Dictionary = {}
 var _keycaps := {}
 var _color_source: Label
 
@@ -77,14 +80,36 @@ func _init() -> void:
 
 
 # directions: intent or local axis -> normalized screen Vector2 (y down).
-func set_directions(directions: Dictionary) -> void:
+# depths: intent -> +1 toward the viewer or -1 away, for moves without one.
+func set_directions(directions: Dictionary, depths: Dictionary = {}) -> void:
 	_directions = directions.duplicate()
+	_depths = depths.duplicate()
 	_place_keycaps()
 	queue_redraw()
 
 
 func directions() -> Dictionary:
 	return _directions.duplicate()
+
+
+func depths() -> Dictionary:
+	return _depths.duplicate()
+
+
+# Where a key's cap sits. A depth pair takes the line across the other pair,
+# away above toward.
+func _cap_direction(intent: String) -> Vector2:
+	if not _depths.has(intent):
+		return _directions.get(intent, Vector2.ZERO)
+	var across := Vector2.UP
+	for other in _keycaps:
+		var direction: Vector2 = _directions.get(other, Vector2.ZERO)
+		if not _depths.has(other) and direction != Vector2.ZERO:
+			across = direction.orthogonal()
+			break
+	if across.y > 0.0:
+		across = -across
+	return across * -signf(_depths[intent])
 
 
 func _notification(what: int) -> void:
@@ -98,7 +123,7 @@ func _place_keycaps() -> void:
 	var center := size * 0.5
 	for intent in _keycaps:
 		var cap: Label = _keycaps[intent]
-		var direction: Vector2 = _directions.get(intent, Vector2.ZERO)
+		var direction := _cap_direction(intent)
 		cap.visible = direction != Vector2.ZERO
 		var cap_size := cap.get_combined_minimum_size()
 		cap.size = cap_size
@@ -114,6 +139,9 @@ func _lit_color() -> Color:
 func _draw() -> void:
 	var lit := _lit_color()
 	if kind == KIND_INLINE_ARROW:
+		if _depths.has(movement_intent):
+			_depth_mark(size * 0.5, _depths[movement_intent], lit)
+			return
 		var direction: Vector2 = _directions.get(movement_intent, Vector2.ZERO)
 		if direction != Vector2.ZERO:
 			var center := size * 0.5
@@ -124,8 +152,10 @@ func _draw() -> void:
 		var center := size * 0.5
 		draw_circle(center, GraphicalLanguageConfigScript.number("cockpit.compass.hub_radius"), lit)
 		for intent in _keycaps:
-			var direction: Vector2 = _directions.get(intent, Vector2.ZERO)
-			if direction != Vector2.ZERO:
+			var direction := _cap_direction(intent)
+			if _depths.has(intent):
+				_depth_mark(center + direction * _glyph_extent * GraphicalLanguageConfigScript.number("cockpit.depth_mark.compass_reach"), _depths[intent], lit)
+			elif direction != Vector2.ZERO:
 				_arrow(center, center + direction * _glyph_extent, lit, GraphicalLanguageConfigScript.number("cockpit.compass.line_width"))
 		return
 	var dim := Color(lit, GraphicalLanguageConfigScript.number("cockpit.plane_glyph_line.dim_alpha"))
@@ -177,6 +207,20 @@ static func flash_matching(glyphs: Array, plane: String) -> bool:
 		tween.tween_property(row, "modulate", Color.WHITE, GraphicalLanguageConfigScript.number("cockpit.legend_flash.seconds"))
 		return true
 	return false
+
+
+# The usual ends of an arrow seen from behind and from in front.
+func _depth_mark(center: Vector2, depth: int, color: Color) -> void:
+	var mark := "cockpit.depth_mark."
+	var radius := GraphicalLanguageConfigScript.number(mark + "radius")
+	var width := GraphicalLanguageConfigScript.number(mark + "line_width")
+	draw_arc(center, radius, 0.0, TAU, GraphicalLanguageConfigScript.integer(mark + "segments"), color, width, true)
+	if depth > 0:
+		draw_circle(center, GraphicalLanguageConfigScript.number(mark + "dot_radius"), color)
+		return
+	var arm := Vector2.ONE.normalized() * radius
+	draw_line(center - arm, center + arm, color, width, true)
+	draw_line(center - arm.orthogonal(), center + arm.orthogonal(), color, width, true)
 
 
 func _arrow(from: Vector2, to: Vector2, color: Color, width: float) -> void:

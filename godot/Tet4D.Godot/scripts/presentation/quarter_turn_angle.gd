@@ -10,9 +10,9 @@ var _count := 0
 
 
 # The angle one step from `angle`. An angle moved by anything else since the
-# last step becomes the new start.
+# last step becomes the new start; a whole revolution is no move.
 func turned(angle: float, direction: int) -> float:
-	if angle != _value():
+	if wrapf(angle, -PI, PI) != wrapf(_value(), -PI, PI):
 		_start = angle
 		_count = 0
 	_count = posmod(_count + signi(direction), 4)
