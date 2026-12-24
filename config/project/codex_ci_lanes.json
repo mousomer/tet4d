@@ -10,7 +10,6 @@
     "deterministic_parity",
     "integration",
     "packaging",
-    "platform_macos",
     "release_acceptance"
   ],
   "always_run_lanes": [
@@ -46,9 +45,7 @@
       "packaging"
     ],
     "platform": [],
-    "platform_macos": [
-      "platform_macos"
-    ],
+    "platform_macos": [],
     "platform_windows": [],
     "platform_linux": [],
     "platform_android": [],
@@ -59,6 +56,7 @@
   },
   "manual_requirements": [
     "human_visual",
+    "platform_macos",
     "platform_windows",
     "platform_linux",
     "platform_android",
@@ -84,17 +82,9 @@
       "android": "platform_android",
       "ipados": "platform_ipados"
     },
-    "hosted_lanes": {
-      "platform_macos": {
-        "lane": "platform_macos",
-        "platform_id": "macos",
-        "workflow_job": "platform-macos",
-        "packaging_consumer": "godot_game_macos",
-        "canonical_command": "macos_release_export",
-        "build_entrypoint": "packaging/godot/build_macos.sh"
-      }
-    },
+    "hosted_lanes": {},
     "unhosted_platform_requirements": [
+      "platform_macos",
       "platform_windows",
       "platform_linux",
       "platform_android",
@@ -110,7 +100,6 @@
     "deterministic_parity",
     "integration",
     "packaging",
-    "platform_macos",
     "release_acceptance"
   ],
   "evidence_reuse": {

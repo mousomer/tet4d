@@ -47,3 +47,16 @@ Unhosted and human acceptance requirements stay pending.
 A default-branch push that reuses the Godot lane still runs
 `seed-native-cache`, because pull requests can restore native build caches saved
 on the default branch but not each other's.
+
+## macOS package lane
+
+Paused by the owner on 24 December 2026: GitHub repeatedly assigned no macOS
+arm64 runner, so the lane blocked changes without testing them. CI does not
+build or launch the macOS Universal package while it is paused, including on
+full-gate runs. `platform_macos` is a manual requirement: changes to macOS
+packaging paths report it as outstanding, and a green CI run is not macOS
+evidence. Before a macOS release, run `packaging/godot/build_macos.sh` on an
+Apple Silicon Mac. `release-packaging.yml` still builds its macOS packages.
+
+The `platform-macos` job stays defined in `ci.yml` but is never selected. To
+restore it, revert the commit that added this section.

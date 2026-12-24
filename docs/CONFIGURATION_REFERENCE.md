@@ -1931,7 +1931,7 @@ Parameters:
 - `evidence_reuse.max_age_hours`: `24` (`int`)
 - `full_repository_gate_lanes[]`: array[`string`]; examples: `"baseline"`, `"documentation_governance"`, `"python"`
 - `lane_order[]`: array[`string`]; examples: `"baseline"`, `"documentation_governance"`, `"python"`
-- `manual_requirements[]`: array[`string`]; examples: `"human_visual"`, `"platform_windows"`, `"platform_linux"`
+- `manual_requirements[]`: array[`string`]; examples: `"human_visual"`, `"platform_macos"`, `"platform_windows"`
 - `path_classification.cross_layer_requirements[]`: array[`string`]; examples: `"python"`, `"godot"`, `"native"`
 - `path_classification.cross_layer_verification_requirement`: `"integration"` (`string`)
 - `path_classification.rules[]`: array[`object`]
@@ -1943,19 +1943,13 @@ Parameters:
 - `path_classification.unknown_path_policy`: `"full_repository_gate"` (`string`)
 - `platform_evidence.abstract_requirement`: `"platform"` (`string`)
 - `platform_evidence.description`: `"Platform verification carries explicit platform identity. The abstra...` (`string`)
-- `platform_evidence.hosted_lanes.platform_macos.build_entrypoint`: `"packaging/godot/build_macos.sh"` (`string`)
-- `platform_evidence.hosted_lanes.platform_macos.canonical_command`: `"macos_release_export"` (`string`)
-- `platform_evidence.hosted_lanes.platform_macos.lane`: `"platform_macos"` (`string`)
-- `platform_evidence.hosted_lanes.platform_macos.packaging_consumer`: `"godot_game_macos"` (`string`)
-- `platform_evidence.hosted_lanes.platform_macos.platform_id`: `"macos"` (`string`)
-- `platform_evidence.hosted_lanes.platform_macos.workflow_job`: `"platform-macos"` (`string`)
 - `platform_evidence.platform_requirement_ids.android`: `"platform_android"` (`string`)
 - `platform_evidence.platform_requirement_ids.ipados`: `"platform_ipados"` (`string`)
 - `platform_evidence.platform_requirement_ids.linux`: `"platform_linux"` (`string`)
 - `platform_evidence.platform_requirement_ids.macos`: `"platform_macos"` (`string`)
 - `platform_evidence.platform_requirement_ids.windows`: `"platform_windows"` (`string`)
 - `platform_evidence.schema_version`: `1` (`int`)
-- `platform_evidence.unhosted_platform_requirements[]`: array[`string`]; examples: `"platform_windows"`, `"platform_linux"`, `"platform_android"`
+- `platform_evidence.unhosted_platform_requirements[]`: array[`string`]; examples: `"platform_macos"`, `"platform_windows"`, `"platform_linux"`
 - `requirement_to_lanes.deterministic[]`: array[`string`]; examples: `"deterministic_parity"`
 - `requirement_to_lanes.documentation[]`: array[`string`]; examples: `"documentation_governance"`
 - `requirement_to_lanes.godot[]`: array[`string`]; examples: `"godot"`
@@ -1969,7 +1963,7 @@ Parameters:
 - `requirement_to_lanes.platform_android[]`: array[`empty`]
 - `requirement_to_lanes.platform_ipados[]`: array[`empty`]
 - `requirement_to_lanes.platform_linux[]`: array[`empty`]
-- `requirement_to_lanes.platform_macos[]`: array[`string`]; examples: `"platform_macos"`
+- `requirement_to_lanes.platform_macos[]`: array[`empty`]
 - `requirement_to_lanes.platform_windows[]`: array[`empty`]
 - `requirement_to_lanes.python[]`: array[`string`]; examples: `"python"`
 - `requirement_to_lanes.release_acceptance[]`: array[`string`]; examples: `"release_acceptance"`

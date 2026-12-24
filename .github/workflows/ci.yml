@@ -36,6 +36,8 @@ jobs:
     permissions:
       contents: read
       actions: read
+    # The macOS lane is paused, so its output is absent and defaults to false. See
+    # docs/architecture/godot_ci_execution.md, "macOS package lane".
     outputs:
       lane_documentation_governance: ${{ steps.reuse.outputs.lane_documentation_governance }}
       lane_python: ${{ steps.reuse.outputs.lane_python }}
@@ -44,7 +46,7 @@ jobs:
       lane_deterministic_parity: ${{ steps.reuse.outputs.lane_deterministic_parity }}
       lane_integration: ${{ steps.reuse.outputs.lane_integration }}
       lane_packaging: ${{ steps.reuse.outputs.lane_packaging }}
-      lane_platform_macos: ${{ steps.reuse.outputs.lane_platform_macos }}
+      lane_platform_macos: ${{ steps.reuse.outputs.lane_platform_macos || 'false' }}
       lane_release_acceptance: ${{ steps.reuse.outputs.lane_release_acceptance }}
       selected_lanes: ${{ steps.reuse.outputs.selected_lanes }}
       platform_requirements: ${{ steps.reuse.outputs.platform_requirements }}
