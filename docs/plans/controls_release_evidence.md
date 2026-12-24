@@ -25,12 +25,23 @@ This records evidence only. It does not publish a release.
 | Repository | `CODEX_MODE=1 ./scripts/verify.sh` | Pass |
 | Guides | All 14 steps, injected keys and mouse | Pass at three window sizes |
 | Rendered boards and Help | Six boards, at the same three sizes | Captured; no script errors |
-| macOS package | `./packaging/godot/build_macos.sh` | **Not run** |
+| macOS package | `./packaging/godot/build_macos.sh` | Pass: universal build, two clean starts |
+| Packaged game | Launched in a window on all six boards | Boards draw, no errors |
 
 The guide windows were 960×540, 1280×720 and 1440×900 points on a Retina
 display. A 1920×1080-point window does not fit this display, so it is untested.
 Captures were inspected at 1280×720 (four boards) and 1440×900 (three guide
 steps and Play 4D); Help was inspected only in a 720×450-point window.
+
+## macOS package
+
+- Built from `1936dc942d10f527cb82445fcb81113e6ef09ce1`, including the native
+  changes of #301, with the checksum-verified Godot 4.7.2 export templates.
+- `Tet4D-0.10.0-macos-universal.zip`, SHA-256
+  `8c5df7e9a61f030a38b51be28cd3ed93334dd2daee14de965a144f3db9fe9bcd`.
+- Signed ad hoc and not notarized, so another Mac will warn when opening it.
+- Run on Apple silicon only. The Intel half is present but was not run, and no
+  keys were pressed in the packaged game.
 
 ## Removed key copies
 
@@ -44,8 +55,6 @@ separate contexts that the controls plan leaves for later work.
 
 ## Not verified
 
-- **macOS package.** Needs the Godot 4.7.2 export templates. `master` has not
-  packaged the native changes of #301: #304 selected only the Godot CI lane.
 - **Windows and Linux.** Not run, including AltGr with Ctrl soft drop.
 - **Real keyboards.** Keys here were injected. Not tried on hardware: Ctrl+arrows
   with Spaces, Option+I dead keys, Fn+F1, F11 and non-US layouts.
