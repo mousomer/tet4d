@@ -3,7 +3,8 @@ extends RefCounted
 # Owner-accepted layouts (2026-10-25), locked against drift:
 # - Main Menu: one list of options in the original order and grouping, with
 #   Play 2D/3D/4D always selectable; it keeps its font sizes and scales as a
-#   whole to fit the window rather than reflowing into columns.
+#   whole to fit the window rather than reflowing into columns. The Game adds
+#   Player profiles and, owner-approved 2026-12-24, a sign-in entry after it.
 # - Both products share the Game A/B layouts and camera constraints.
 # - Stable cockpit, owner-approved 2026-12-20 (VIEW design D, variant A): in
 #   the default layout, opening or closing VIEW never moves or rescales NEXT,
@@ -22,6 +23,8 @@ const RAIL_FLOOR := Vector2i(1024, 768)
 # rail, which may scale to fit it. Every other layout keeps the full scale.
 const FULL_SCALE := 0.99
 const CONCEPT_B_4D_RAIL_SCALE := 0.93
+const GAME_ONLY_CARDS := ["CommandCard__Player_profiles", "CommandCard__Sign_in___Create_account"]
+const DESIGNER_ONLY_CARDS := ["CommandCard__Design_Laboratory"]
 const MENU_ORDER := [
 	"CommandCard__Play",
 	"CommandCard__Play_2D",
@@ -32,6 +35,8 @@ const MENU_ORDER := [
 	"CommandCard__Explorer",
 	"CommandCard__How_to_Play",
 	"CommandCard__About_Tet4D",
+	"CommandCard__Player_profiles",
+	"CommandCard__Sign_in___Create_account",
 	"CommandCard__Settings",
 	"CommandCard__Advanced___Diagnostics",
 	"CommandCard__Quit",
@@ -59,7 +64,7 @@ func run() -> Array:
 		tree.root.size = size
 		tree.root.content_scale_size = size
 		await _frames(tree, 10)
-		failures.append_array(await _check_menu(tree, hud, size))
+		failures.append_array(await _check_menu(tree, hud, size, GAME_ONLY_CARDS))
 	instance.queue_free()
 	await tree.process_frame
 	var geometry := {}
@@ -85,6 +90,12 @@ func _check_p3_game(tree: SceneTree, product: String, geometry: Dictionary) -> A
 	hud._settings_store._storage_path = settings_directory.get_current_dir().path_join("settings.json")
 	hud._set_onboarding_visible(false)
 	hud._apply_ui_scale("standard")
+	if product == "game":
+		for size in SIZES:
+			tree.root.size = size
+			tree.root.content_scale_size = size
+			await _frames(tree, 10)
+			failures.append_array(await _check_menu(tree, hud, size, DESIGNER_ONLY_CARDS))
 	var nav_tops := {}
 	for size in SIZES + [RAIL_FLOOR, SMALL_4D]:
 		tree.root.size = size
@@ -263,7 +274,7 @@ func _check_view_toggle_is_stable(tree: SceneTree, hud, name: String) -> Array:
 	return failures
 
 
-func _check_menu(tree: SceneTree, hud, size: Vector2i) -> Array:
+func _check_menu(tree: SceneTree, hud, size: Vector2i, absent: Array) -> Array:
 	var failures: Array = []
 	hud.show_screen("main_menu")
 	await _frames(tree, 10)
@@ -276,9 +287,9 @@ func _check_menu(tree: SceneTree, hud, size: Vector2i) -> Array:
 		if (node as Control).visible:
 			cards.append(str(node.name))
 			parents[node.get_parent()] = true
-	var expected := MENU_ORDER.filter(func(name: String) -> bool: return cards.has(name))
-	if cards != expected or not cards.has("CommandCard__Play_2D") or cards.size() < MENU_ORDER.size() - 1:
-		failures.append("%s must list %s, got %s" % [label, MENU_ORDER, cards])
+	var expected := MENU_ORDER.filter(func(name: String) -> bool: return not absent.has(name))
+	if cards != expected:
+		failures.append("%s must list %s, got %s" % [label, expected, cards])
 	if parents.size() != 1:
 		failures.append("%s commands must share one list container, found %d" % [label, parents.size()])
 	var play := hud._main_menu_screen.find_child("CommandCard__Play", true, false) as Control

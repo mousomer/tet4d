@@ -32,6 +32,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_activity_recorder.gd",
 	"res://tests/test_history_sync.gd",
 	"res://tests/test_account_session.gd",
+	"res://tests/test_account_entry.gd",
 	"res://tests/test_history_game.gd",
 	"res://tests/test_history_explore.gd",
 	"res://tests/test_presentation_profile_library.gd",

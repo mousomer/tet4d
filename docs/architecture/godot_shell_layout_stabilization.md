@@ -226,7 +226,8 @@ window the deck therefore keeps NEXT/HOLD and MOVE on screen.
 
 The live cockpit and the Main Menu are owner-accepted (2026-10-25) and locked
 by `tests/test_locked_shell_layouts.gd`: the menu stays one list with Play
-2D/3D/4D and scales as a whole; the 2D/3D rail shows every helper without a
+2D/3D/4D and scales as a whole (the Game lists Player profiles and, since
+2026-12-24, Sign in / Create account under SYSTEM); the 2D/3D rail shows every helper without a
 scrollbar at 1440×900 and 1280×720, with whole NEXT/HOLD names and the 3D MOVE
 compass beside its drop keys; Live 4D keeps its split without helper
 scrollbars there, and in a small window its deck leads with NEXT/HOLD on
