@@ -20,7 +20,10 @@ then a packaged client check against the designated development project.
 Run the game scene with
 `godot --path godot/Tet4D.Godot res://scenes/game_bootstrap.tscn`.
 On the main menu press P or select Player profiles. Enter a display name
-and choose Create. Names are local labels. Guest has no recording folder.
+and choose Create. The Sign in / Create account entry, or I, opens the same
+dialog at its account section. A build without an account service keeps the
+entry and says accounts are unavailable. Under Guest the section asks for a
+profile first, because guest games are not saved. Names are local labels. Guest has no recording folder.
 The recording checkbox discards the open buffer when switched off. Switching
 players finalizes the previous player's activity. The game setup store stays
 at version 5. The Designer scene does not record games.
@@ -39,7 +42,7 @@ evidence marks a window incomplete. Only aggregates leave the recorder.
 
 Set TET4D_DEV_PUBLISHABLE_KEY in the process environment to the publishable
 key of project lkuyquydxbrqndmvxvsc. The endpoint is fixed to this project.
-The development packager may provide the public key in the signed app resources. Without either source the account controls are hidden. Use synthetic accounts
+The development packager may provide the public key in the signed app resources. Without either source the account fields are replaced by an unavailable notice. Use synthetic accounts
 only. Sign in, then opt into upload and choose whether to include old files.
 Future-only keeps an existing cumulative UTC day local. A later sign-in
 must match the bound account. An offline deletion stays pending until the
