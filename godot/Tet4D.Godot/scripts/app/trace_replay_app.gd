@@ -793,7 +793,7 @@ func _handle_live_view_input(event: InputEvent) -> bool:
 	for spec in LiveInputContractScript.view_input_actions("live", _live_dimension(_mode)):
 		if spec.command == "zoom_in" and _event_is_shifted_main_row(event):
 			continue
-		if _event_action_pressed_once(event, [spec.action], spec.exact) or _event_is_typed_zoom(event, spec.command):
+		if _event_action_pressed_once(event, [spec.action], spec.exact) or _event_is_typed_zoom(event, spec):
 			if spec.held:
 				_hold_view_key(event, spec.command)
 			return _execute_view_command(spec.command)
@@ -927,15 +927,11 @@ func _solid_view_status() -> String:
 
 # Play accepts the typed zoom characters on layouts where = or - sit on
 # other physical keys. Zoom in is never "+" on the main row: Shift is soft drop.
-func _event_is_typed_zoom(event: InputEvent, command: String) -> bool:
-	if _event_has_chord(event):
+func _event_is_typed_zoom(event: InputEvent, spec: Dictionary) -> bool:
+	var typed: String = {"zoom_in": "=", "zoom_out": "-"}.get(spec.command, "")
+	if typed.is_empty() or _event_has_chord(event):
 		return false
-	match command:
-		"zoom_in":
-			return _event_key_pressed_once(event, [KEY_EQUAL, KEY_KP_ADD], ["="])
-		"zoom_out":
-			return _event_key_pressed_once(event, [KEY_MINUS, KEY_KP_SUBTRACT], ["-"])
-	return false
+	return _event_key_pressed_once(event, LiveInputContractScript.ACTION_SPECS[spec.action]["keys"], [typed])
 
 
 func _event_is_shifted_main_row(event: InputEvent) -> bool:

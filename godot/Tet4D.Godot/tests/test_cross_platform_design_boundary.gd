@@ -124,6 +124,15 @@ func _test_physical_key_fallback() -> Array:
 	var bound := PhysicalKeyFallbackScript.bound_keycodes(LiveInputContractScript.action_specs())
 	if not bound.has(KEY_A) or not bound.has(KEY_ESCAPE) or not bound.has(KEY_Q):
 		failures.append("the bound-keycode set should cover both the live contract and the shell keys")
+	# The set is read from the contract, so no key it registers can be missed
+	# and then dispatch twice through the positional fallback.
+	for specs: Dictionary in [LiveInputContractScript.ACTION_SPECS, LiveInputContractScript.SHELL_ACTION_SPECS]:
+		for action in specs:
+			if bool(specs[action].get("builtin", false)):
+				continue
+			for keycode in specs[action].get("keys", []):
+				if not bound.has(int(keycode)):
+					failures.append("%s is registered for %s but the positional fallback could claim it" % [OS.get_keycode_string(keycode), action])
 	# A desktop US-layout keyboard reports identical logical and physical
 	# keycodes, so the fallback never engages and Windows behaviour is unchanged.
 	if PhysicalKeyFallbackScript.synthesize(_key_event(KEY_A, KEY_A), bound) != null:
