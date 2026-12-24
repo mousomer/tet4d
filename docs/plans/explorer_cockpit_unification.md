@@ -46,6 +46,13 @@ board coordinates. Absolute-frame preferences still select canonical movement.
 Reuse the existing descriptor, dispatcher, repeat path and mapper; no new
 projection, movement or animation implementation is introduced.
 
+## Page selection across dimensions (2026-12-24)
+
+Changing dimension keeps the chosen page. The November branch opened Space
+on entry to 2D because View had little there; K4 gave 2D its own view
+controls, and the jump hid them there and in 3D/4D afterwards. Space stays
+one click away.
+
 ## Goal
 
 One Explorer cockpit for 2D, 3D and 4D: one structure, one key vocabulary,

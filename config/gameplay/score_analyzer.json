@@ -5,6 +5,12 @@
     "near_complete_threshold": 0.8,
     "top_zone_layers": 3
   },
+  "hud_trend": {
+    "holes": 1.2,
+    "near_complete": 1.0,
+    "top_risk": 0.8,
+    "deadband": 0.015
+  },
   "logging": {
     "enabled": false,
     "events_file": "state/analytics/score_events.jsonl",

@@ -30,6 +30,7 @@ from tet4d.engine.gameplay.game2d import GameState
 from tet4d.engine.gameplay.game_nd import GameStateND
 from tet4d.engine.gameplay.pieces_nd import ActivePieceND
 from tet4d.engine.runtime.runtime_config import (
+    playbot_action_interval,
     playbot_default_hard_drop_after_soft_drops,
 )
 
@@ -185,8 +186,11 @@ class PlayBotController:
     def action_interval_from_speed(gravity_interval_ms: int, speed_level: int) -> int:
         level = max(1, min(10, int(speed_level)))
         # 1 = slower than gravity, 10 = much faster than gravity.
-        factor = 1.25 - 0.10 * level
-        return max(20, int(gravity_interval_ms * max(0.25, factor)))
+        policy = playbot_action_interval()
+        factor = max(
+            policy.factor_floor, policy.factor_base - policy.factor_step * level
+        )
+        return max(policy.minimum_ms, int(gravity_interval_ms * factor))
 
     def configure_speed(self, gravity_interval_ms: int, speed_level: int) -> None:
         self.speed_level = max(1, min(10, int(speed_level)))

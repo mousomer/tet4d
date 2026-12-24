@@ -1,0 +1,18 @@
+{
+  "active_cell": {
+    "normal": 0.18,
+    "diagnostic": 0.24
+  },
+  "live_board_fill": {
+    "normal": 0.0,
+    "diagnostic": 0.015
+  },
+  "live_3d_locked": {
+    "normal": 0.0,
+    "diagnostic": 0.015
+  },
+  "unknown": {
+    "normal": 0.08,
+    "diagnostic": 0.14
+  }
+}

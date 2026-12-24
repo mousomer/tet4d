@@ -195,7 +195,15 @@ class EndgameModelEvent:
     other_particle_id: int | None = None
 
 
-def _stable_seed_mix(accumulator: int, value: int) -> int:
+# FNV-style integer mixing. These fixed salts and the nonzero fallback are
+# part of deterministic cell selection, independent of presentation tuning.
+_CELL_SELECTION_BASIS = 1_469_598_103
+_AXIS_SALT = 431
+_COLOR_SALT = 977
+_LAYER_SALT = 1597
+
+
+def stable_seed_mix(accumulator: int, value: int) -> int:
     mixed = ((int(accumulator) ^ int(value)) * 16_777_619) & 0xFFFFFFFF
     return mixed or 1
 
@@ -217,21 +225,17 @@ def _cell_layer(cell: object) -> int | None:
         return None
     accumulator = 2_166_136_261
     for character in str(group):
-        accumulator = _stable_seed_mix(accumulator, ord(character))
+        accumulator = stable_seed_mix(accumulator, ord(character))
     return int(accumulator)
 
 
+def _cell_key(cell: object) -> tuple[tuple[int, ...], int, int]:
+    layer = _cell_layer(cell)
+    return _cell_coord(cell), _cell_color(cell), -1 if layer is None else layer
+
+
 def canonical_endgame_cell_order(cells: tuple[_CellT, ...]) -> tuple[_CellT, ...]:
-    return tuple(
-        sorted(
-            cells,
-            key=lambda cell: (
-                _cell_coord(cell),
-                _cell_color(cell),
-                -1 if _cell_layer(cell) is None else int(_cell_layer(cell)),
-            ),
-        )
-    )
+    return tuple(sorted(cells, key=_cell_key))
 
 
 def endgame_live_cell_count(
@@ -249,17 +253,16 @@ def endgame_live_cell_count(
     return min(available, max(1, int(target_count)))
 
 
-def _cell_selection_score(cell: object, *, seed: int) -> int:
-    accumulator = _stable_seed_mix(1_469_598_103, int(seed))
-    for axis in _cell_coord(cell):
-        accumulator = _stable_seed_mix(accumulator, int(axis) + 431)
-    accumulator = _stable_seed_mix(accumulator, _cell_color(cell) + 977)
-    layer = _cell_layer(cell)
-    accumulator = _stable_seed_mix(
-        accumulator,
-        int(-1 if layer is None else layer) + 1597,
+def cell_selection_score(
+    coord: tuple[int, ...], color_id: int, layer: int | None, seed: int
+) -> int:
+    accumulator = stable_seed_mix(_CELL_SELECTION_BASIS, seed)
+    for axis in coord:
+        accumulator = stable_seed_mix(accumulator, int(axis) + _AXIS_SALT)
+    accumulator = stable_seed_mix(accumulator, int(color_id) + _COLOR_SALT)
+    return stable_seed_mix(
+        accumulator, int(-1 if layer is None else layer) + _LAYER_SALT
     )
-    return accumulator
 
 
 def select_endgame_live_cells(
@@ -278,7 +281,8 @@ def select_endgame_live_cells(
     if target_count >= len(canonical_cells):
         return canonical_cells
     ranked_cells = [
-        (cell, _cell_selection_score(cell, seed=int(seed))) for cell in canonical_cells
+        (cell, cell_selection_score(*_cell_key(cell), seed=int(seed)))
+        for cell in canonical_cells
     ]
     ranked_cells.sort(
         key=lambda item: (item[1], _cell_coord(item[0]), _cell_color(item[0]))

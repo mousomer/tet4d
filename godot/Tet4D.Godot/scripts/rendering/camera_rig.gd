@@ -4,6 +4,8 @@ class_name CameraRig
 
 signal presented_orientation_changed
 
+const MIN_ZOOM_DIVISOR := 0.001
+
 # Camera tuning lives in config/camera_tuning.json. These names keep the
 # existing call sites and are read once, when the script loads.
 const CameraTuningScript = preload("res://scripts/presentation/camera_tuning.gd")
@@ -658,14 +660,14 @@ func zoom(step: float) -> void:
 	var multiplier: float = pow(zoom_sensitivity, step)
 	if _camera != null and _camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
 		var orthographic_multiplier: float = clampf(
-			_camera.size * multiplier / maxf(_base_orthographic_size, 0.001),
-			MIN_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, 0.001),
-			MAX_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, 0.001)
+			_camera.size * multiplier / maxf(_base_orthographic_size, MIN_ZOOM_DIVISOR),
+			MIN_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, MIN_ZOOM_DIVISOR),
+			MAX_ORTHOGRAPHIC_SIZE / maxf(_base_orthographic_size, MIN_ZOOM_DIVISOR)
 		)
 		_zoom_multiplier = orthographic_multiplier
 		_camera.size = clampf(_base_orthographic_size * _zoom_multiplier, MIN_ORTHOGRAPHIC_SIZE, MAX_ORTHOGRAPHIC_SIZE)
 	else:
-		_zoom_multiplier = clampf(_zoom_multiplier * multiplier, min_distance / maxf(_base_distance, 0.001), max_distance / maxf(_base_distance, 0.001))
+		_zoom_multiplier = clampf(_zoom_multiplier * multiplier, min_distance / maxf(_base_distance, MIN_ZOOM_DIVISOR), max_distance / maxf(_base_distance, MIN_ZOOM_DIVISOR))
 		_target_distance = clampf(_base_distance * _zoom_multiplier, min_distance, max_distance)
 	_mark_manual_view("manual")
 

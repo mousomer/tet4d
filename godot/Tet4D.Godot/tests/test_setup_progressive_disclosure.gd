@@ -632,12 +632,6 @@ func _send_key(keycode: Key) -> void:
 	Input.parse_input_event(released)
 
 
-func _is_within_scroll(scroll: ScrollContainer, control: Control) -> bool:
-	var viewport_rect := Rect2(scroll.global_position, scroll.size)
-	var control_rect := control.get_global_rect()
-	return viewport_rect.intersects(control_rect)
-
-
 func _check_progression_recovery(failures: Array) -> void:
 	for mode in GameSetupSpecScript.modes():
 		var harness := await _make_panel(mode)

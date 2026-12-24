@@ -291,18 +291,7 @@ int GameState2D::lock_current_piece() {
     transition_geometry.lock_completed = true;
     const int cleared = board.clear_full_lines(&transition_geometry);
     lines += cleared;
-    int clear_score = 0;
-    if (cleared == 1) {
-        clear_score = 40;
-    } else if (cleared == 2) {
-        clear_score = 100 + 80;
-    } else if (cleared == 3) {
-        clear_score = 300 + 240;
-    } else if (cleared == 4) {
-        clear_score = 1200 + 600;
-    } else if (cleared > 4) {
-        clear_score = 1200 + (cleared - 4) * 400 + 900;
-    }
+    const auto clear_score = plain_2d_clear_points(cleared);
     score =
         award_clear_cleanup(score, static_cast<std::int64_t>(lock_piece_points) + clear_score,
                             board_clear_bonus, cleared, board.cells().empty(), transition_geometry);

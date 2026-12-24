@@ -1,17 +1,76 @@
 from __future__ import annotations
 
+import math
 import re
 from collections import OrderedDict
 from dataclasses import dataclass
 
 import pygame
 
+from tet4d.engine.runtime.menu_field_spec import FieldSpec
 from tet4d.engine.runtime.project_config import (
     project_constant_color,
     project_constant_int,
 )
 
 Color3 = tuple[int, int, int]
+
+
+MENU_FLASH_FRAMES = project_constant_int(
+    ("menu_adjustment", "flash_frames"), 12, min_value=1
+)
+
+
+def menu_flash_color(frames: int) -> tuple[int, int, int, int]:
+    """Setup highlight starts at alpha 42 and gains six per remaining frame, capped at 120."""
+    return (112, 236, 255, min(120, 42 + (frames * 6)))
+
+
+def menu_flash_strength(frames: int) -> float:
+    return max(0.0, min(1.0, frames / MENU_FLASH_FRAMES))
+
+
+def rotate_point(
+    point: tuple[float, float, float], rotation_deg: tuple[float, float, float]
+) -> tuple[float, float, float]:
+    x, y, z = point
+    rx, ry, rz = (
+        math.radians(rotation_deg[0]),
+        math.radians(rotation_deg[1]),
+        math.radians(rotation_deg[2]),
+    )
+
+    cos_x, sin_x = math.cos(rx), math.sin(rx)
+    y, z = ((y * cos_x) - (z * sin_x), (y * sin_x) + (z * cos_x))
+
+    cos_y, sin_y = math.cos(ry), math.sin(ry)
+    x, z = ((x * cos_y) + (z * sin_y), (-x * sin_y) + (z * cos_y))
+
+    cos_z, sin_z = math.cos(rz), math.sin(rz)
+    x, y = ((x * cos_z) - (y * sin_z), (x * sin_z) + (y * cos_z))
+    return (x, y, z)
+
+
+def menu_row_height(
+    font: pygame.font.Font,
+    *,
+    field: FieldSpec,
+    value_text: str,
+    total_width: int,
+) -> int:
+    if field.uses_slider():
+        return compute_slider_row_layout(
+            font,
+            label=field.label,
+            value=value_text,
+            total_width=total_width,
+        ).row_height
+    return wrapped_label_value_layout(
+        font,
+        label=field.label,
+        value=value_text,
+        total_width=total_width,
+    )[2]
 
 
 def button_bg() -> Color3:

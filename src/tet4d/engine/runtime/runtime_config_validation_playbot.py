@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from math import isfinite
 from typing import Any
 
 from .settings_schema import (
@@ -365,17 +366,59 @@ def _validate_learning_mode(raw_learning: object) -> dict[str, Any]:
 
 
 def _validate_dry_run(raw_dry_run: object) -> dict[str, int]:
-    dry_run_obj = require_object(raw_dry_run, path="playbot.dry_run")
+    prefix = "playbot.dry_run"
+    obj = require_object(raw_dry_run, path=prefix)
+    result = {
+        key: require_int(obj.get(key), path=f"{prefix}.{key}", min_value=1)
+        for key in ("fallback_minimum_ms", "fallback_multiplier", "default_pieces")
+    }
+    result["default_seed"] = require_int(
+        obj.get("default_seed"), path=f"{prefix}.default_seed"
+    )
+    return result
+
+
+def _positive_number(obj: dict[str, Any], key: str, prefix: str) -> float:
+    path = f"{prefix}.{key}"
+    value = require_number(obj.get(key), path=path)
+    if not isfinite(value) or value <= 0:
+        raise RuntimeError(f"{path} must be finite and positive")
+    return value
+
+
+def _validate_evaluation(raw: object) -> dict[str, Any]:
+    obj = require_object(raw, path="playbot.evaluation")
+    result: dict[str, Any] = {
+        "terminal_penalty": _positive_number(
+            obj, "terminal_penalty", "playbot.evaluation"
+        )
+    }
+    for kind in ("2d", "nd"):
+        prefix = f"playbot.evaluation.{kind}"
+        weights = require_object(obj.get(kind), path=prefix)
+        result[kind] = {
+            "clear": require_int(
+                weights.get("clear"), path=f"{prefix}.clear", min_value=1
+            ),
+            **{
+                key: _positive_number(weights, key, prefix)
+                for key in ("height", "holes", "roughness", "peak")
+            },
+        }
+    return result
+
+
+def _validate_action_interval(raw: object) -> dict[str, float]:
+    prefix = "playbot.action_interval"
+    obj = require_object(raw, path=prefix)
     return {
-        "default_pieces": require_int(
-            dry_run_obj.get("default_pieces"),
-            path="playbot.dry_run.default_pieces",
-            min_value=1,
+        "minimum_ms": require_int(
+            obj.get("minimum_ms"), path=f"{prefix}.minimum_ms", min_value=1
         ),
-        "default_seed": require_int(
-            dry_run_obj.get("default_seed"),
-            path="playbot.dry_run.default_seed",
-        ),
+        **{
+            key: _positive_number(obj, key, prefix)
+            for key in ("factor_base", "factor_step", "factor_floor")
+        },
     }
 
 
@@ -394,6 +437,8 @@ def validate_playbot_policy_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "version": payload["version"],
+        "evaluation": _validate_evaluation(payload.get("evaluation")),
+        "action_interval": _validate_action_interval(payload.get("action_interval")),
         "budget_ms": budgets,
         "board_size_scaling": board_size_scaling,
         "clamp": clamp,

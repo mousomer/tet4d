@@ -62,9 +62,16 @@ def _default_config() -> dict[str, Any]:
 def _score_analyzer_config() -> dict[str, Any]:
     config = _default_config()
     loaded = _load_json_object_or_default(_CONFIG_PATH, config)
-    merged = dict(config)
-    for key, value in loaded.items():
-        merged[key] = value
+    merged = {**config, **loaded}
+    # Preserve the legacy HUD when a user supplies an older or partial policy.
+    defaults = {"holes": 1.2, "near_complete": 1.0, "top_risk": 0.8, "deadband": 0.015}
+    policy = merged.get("hud_trend")
+    if isinstance(policy, dict):
+        for key in defaults:
+            value = policy.get(key)
+            if type(value) in (float, int) and 0 <= value < float("inf"):
+                defaults[key] = float(value)
+    merged["hud_trend"] = defaults
     return merged
 
 
@@ -392,10 +399,16 @@ def hud_analysis_lines(event: dict[str, object] | None) -> tuple[str, ...]:
         holes_delta = float(raw_delta.get("holes_count_norm", 0.0))
         near_delta = float(raw_delta.get("near_complete_planes_norm", 0.0))
         top_delta = float(raw_delta.get("top_zone_risk_norm", 0.0))
-        trend_score = (-holes_delta * 1.2) + (near_delta * 1.0) + (-top_delta * 0.8)
-        if trend_score > 0.015:
+        weights = _score_analyzer_config()["hud_trend"]
+        trend_score = (
+            -holes_delta * weights["holes"]
+            + near_delta * weights["near_complete"]
+            - top_delta * weights["top_risk"]
+        )
+        deadband = weights["deadband"]
+        if trend_score > deadband:
             trend = "up"
-        elif trend_score < -0.015:
+        elif trend_score < -deadband:
             trend = "down"
 
     return (

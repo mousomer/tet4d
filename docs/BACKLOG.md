@@ -26,6 +26,7 @@ Update both when dependencies or evidence change.
 - [ ] P0 Review sidecars and retire eligible branches and worktrees under
   the [cleanup plan](plans/cleanup_master_plan.md).
 - [x] P1 Incorporate independent audio evidence #272 in #288; device follow-up remains under AV9 acceptance.
+- [x] Reviewed #276 against AT-0001. Generator budgets stay in the piece module.
 - [ ] P1 Record [Game and Designer acceptance](plans/game_designer_acceptance.md)
   including Mac controls, camera, settings, presets, audio and baseline sheets.
 - [ ] P1 Obtain Claude's [Concept C review](plans/gameplay_focused_cockpit_c.md).
@@ -40,6 +41,20 @@ Update both when dependencies or evidence change.
 - [x] Locked-opacity invalid-config cases derive from the registry spec and
   test range and order separately (b4cddd5b).
 - [x] Preferred-view saves enforce the byte budget the reader applies (3339b912).
+
+## Reference cleanup follow-up
+
+[Remaining production cleanup](plans/cleanup_master_plan.md#remaining-production-cleanup) is planned. Reconcile the 813 historical matches against current symbols before stage 1.
+
+Keep regression inputs and expected constants in `test/configuration/`. Retain native compile-time checks and independent test expectations.
+
+Keep Playbot policy positions compatible and menu row identities independent of user-supplied copy. Preserve separate piece budgets and trail controls.
+
+Topology Lab uses runtime binding snapshots directly. HUD weights are validated on load and endgame ranking uses the canonical cell key.
+Shared selectors, probe frame validation, bot evaluation and native clear tiers
+now have common implementations. Menu copy and replay emission use existing configuration owners. Retain the public compatibility arguments.
+Review remaining layout and palette literals with the visual owners before
+changing defaults. Keep the separately maintained governance pack upstream.
 
 ## Bot planning budget
 
@@ -157,11 +172,9 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
 - P3 Settings: cover saved-theme reselection through the real dropdown after
   Apply Live changes the presentation.
 
-- P4 experimental build, pending owner playtest: test whether exact slice
-  identification during live 4D Play works in the tesseract and 3D
-  projection views, including occluded and overlapping cells. Keep W
-  slices as the default and evaluate each candidate independently against
-  the pass and stop rules in `docs/plans/graphical_language_adoption.md`.
+- [x] Reconcile P4 with K1. Retain W slices, board-first sizing and the
+  shared VIEW controls. Explorer keeps the chosen page across dimensions.
+- [ ] Playtest Space visibility and compact VIEW controls on physical devices.
 
 - P3 review: recover board height, lock standard-window legend visibility,
   highlight Start and retain full-size Ready and seeded midgame evidence for

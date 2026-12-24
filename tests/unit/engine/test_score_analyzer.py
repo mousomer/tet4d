@@ -9,6 +9,8 @@ from pathlib import Path
 from unittest import mock
 from uuid import uuid4
 
+import tet4d_cases as cases
+
 from tet4d.engine.runtime import score_analyzer
 from tet4d.engine.runtime.project_config import (
     PROJECT_ROOT,
@@ -81,6 +83,14 @@ class TestScoreAnalyzer(unittest.TestCase):
         self.assertLessEqual(float(event["placement_quality_score"]), 1.0)
         ok_event, msg_event = validate_score_analysis_event(event)
         self.assertTrue(ok_event, msg_event)
+
+    def test_trend_deadband_is_inclusive(self) -> None:
+        for delta, direction in cases.TREND_CASES:
+            event = {
+                **cases.TREND_EVENT,
+                "delta": {"near_complete_planes_norm": delta},
+            }
+            self.assertEqual(hud_analysis_lines(event)[-1], f"Trend: {direction}")
 
     def test_hud_lines(self) -> None:
         lines = hud_analysis_lines(

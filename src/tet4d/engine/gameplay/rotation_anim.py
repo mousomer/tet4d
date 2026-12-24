@@ -429,28 +429,6 @@ class PieceRotationAnimator2D:
             rotation_pivot=rotation_pivot,
         )
 
-    def _start_translation_tween(
-        self,
-        *,
-        curr_rel: tuple[CoordF, ...],
-        curr_pos: Coord2F,
-    ) -> None:
-        self._tween = _build_tween(
-            (
-                self._tween.interpolated_rel()
-                if self._tween is not None
-                else self._prev_rel
-            ),
-            curr_rel,
-            start_pos=(
-                self._tween.interpolated_pos()
-                if self._tween is not None
-                else self._prev_pos
-            ),
-            end_pos=curr_pos,
-            duration_ms=self.translation_duration_ms,
-        )
-
     def _shift_active_tween(self, curr_pos: Coord2F) -> None:
         if self._tween is None:
             return
@@ -508,7 +486,7 @@ class PieceRotationAnimator2D:
         if shape_changed:
             self._tween = None
         elif (rel_changed or pos_changed) and should_animate_translation:
-            self._start_translation_tween(curr_rel=curr_rel, curr_pos=curr_pos)
+            _start_translation_tween(self, curr_rel=curr_rel, curr_pos=curr_pos)
         elif rel_changed:
             if should_animate_rotation:
                 self._start_rotation_tween(
@@ -580,28 +558,6 @@ class PieceRotationAnimatorND:
         self._prev_pos = ()
         self._prev_visible = False
 
-    def _start_translation_tween(
-        self,
-        *,
-        curr_rel: tuple[CoordF, ...],
-        curr_pos: CoordF,
-    ) -> None:
-        self._tween = _build_tween(
-            (
-                self._tween.interpolated_rel()
-                if self._tween is not None
-                else self._prev_rel
-            ),
-            curr_rel,
-            start_pos=(
-                self._tween.interpolated_pos()
-                if self._tween is not None
-                else self._prev_pos
-            ),
-            end_pos=curr_pos,
-            duration_ms=self.translation_duration_ms,
-        )
-
     def _rel_blocks(self, piece: ActivePieceND) -> tuple[CoordF, ...]:
         return tuple(
             tuple(float(value) for value in block) for block in piece.rel_blocks
@@ -650,7 +606,7 @@ class PieceRotationAnimatorND:
             and self._prev_visible
             and float(self.translation_duration_ms) > 0.0
         ):
-            self._start_translation_tween(curr_rel=curr_rel, curr_pos=curr_pos)
+            _start_translation_tween(self, curr_rel=curr_rel, curr_pos=curr_pos)
         elif rel_changed:
             if curr_visible and self._prev_visible and float(self.duration_ms) > 0.0:
                 start_rel = (
@@ -737,3 +693,26 @@ class PieceRotationAnimatorND:
             color_id=int(piece.shape.color_id),
             animation_active=True,
         )
+
+
+def _start_translation_tween(
+    animator: PieceRotationAnimator2D | PieceRotationAnimatorND,
+    *,
+    curr_rel: tuple[CoordF, ...],
+    curr_pos: CoordF,
+) -> None:
+    animator._tween = _build_tween(
+        (
+            animator._tween.interpolated_rel()
+            if animator._tween is not None
+            else animator._prev_rel
+        ),
+        curr_rel,
+        start_pos=(
+            animator._tween.interpolated_pos()
+            if animator._tween is not None
+            else animator._prev_pos
+        ),
+        end_pos=curr_pos,
+        duration_ms=animator.translation_duration_ms,
+    )

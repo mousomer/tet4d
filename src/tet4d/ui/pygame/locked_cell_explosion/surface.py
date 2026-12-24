@@ -16,7 +16,14 @@ from tet4d.engine.gameplay.game2d import GameConfig, GameState
 from tet4d.engine.gameplay.game_nd import GameConfigND, GameStateND
 from tet4d.engine.gameplay.pieces2d import get_piece_bag_2d
 from tet4d.engine.gameplay.pieces_nd import get_piece_shapes_nd
-from tet4d.engine.runtime.menu_config import explorer_default_board_dims
+from tet4d.engine.runtime.menu_config import (
+    explorer_default_board_dims,
+    ui_copy_section,
+)
+from tet4d.engine.runtime.menu_field_spec import (
+    EXPLOSION_EFFECT_ROWS,
+    EXPLOSION_SETUP_ROWS,
+)
 from tet4d.engine.topology_explorer import BoundaryRef
 from tet4d.engine.topology_explorer.presets import (
     explorer_preset_sections_for_dimension,
@@ -136,38 +143,15 @@ _W_MOVEMENT_ANIMATION_LABELS = {
 }
 _SHELL_PREVIEW_TIME_SCALES = (0.25, 0.5, 1.0, 2.0)
 
+_ROW_LABELS = ui_copy_section("explosion_rows")
+# The launcher contract includes all axes but excludes the live split control.
 _ALL_ROW_KEYS = (
-    "dimension",
-    "view_mode",
-    "topology",
-    "snapshot_source",
-    "piece_set",
-    "piece_shape",
+    *EXPLOSION_SETUP_ROWS,
     "cell_x",
     "cell_y",
     "cell_z",
     "cell_w",
-    "boundary_response",
-    "particle_collisions",
-    "mass_mode",
-    "base_mass",
-    "random_mass_min",
-    "random_mass_max",
-    "collision_elasticity",
-    "diagnostics_mode",
-    "grid_mode",
-    "shadow_mode",
-    "w_movement_animation",
-    "trace_enabled",
-    "trace_retention",
-    "shell_preview_enabled",
-    "shell_preview_time_scale",
-    "speed_preset",
-    "sound_enabled",
-    "seed",
-    "save",
-    "restart",
-    "back",
+    *(key for key in EXPLOSION_EFFECT_ROWS if key != "endgame_live_cell_fraction"),
 )
 _STATIC_ROW_VALUE_TEXT = {
     "save": "Enter",
@@ -405,68 +389,17 @@ def _dynamic_row_keys(
                 f"cell_{axis.lower()}" for axis in _AXIS_LABELS[: int(state.dimension)]
             )
     rows.extend(
-        (
-            "boundary_response",
-            "particle_collisions",
-            "mass_mode",
-            "base_mass",
-            "random_mass_min",
-            "random_mass_max",
-            "collision_elasticity",
-            "diagnostics_mode",
-            "grid_mode",
-            "shadow_mode",
-            *(("w_movement_animation",) if int(state.dimension) == 4 else ()),
-            "trace_enabled",
-            "trace_retention",
-            "shell_preview_enabled",
-            "shell_preview_time_scale",
-            "endgame_live_cell_fraction",
-            "speed_preset",
-            "sound_enabled",
-            "seed",
-            "save",
-            "restart",
-            "back",
-        )
+        key
+        for key in EXPLOSION_EFFECT_ROWS
+        if key != "w_movement_animation" or int(state.dimension) == 4
     )
     return tuple(rows)
 
 
 def _row_label_text(row_key: str) -> str:
-    labels = {
-        "dimension": "Dimension",
-        "view_mode": "View Mode",
-        "topology": "Topology Preset",
-        "snapshot_source": "Initial Snapshot",
-        "piece_set": "Piece Set",
-        "piece_shape": "Piece Shape",
-        "boundary_response": "Boundary Response",
-        "particle_collisions": "Particle Collisions",
-        "mass_mode": "Mass Mode",
-        "base_mass": "Base Mass",
-        "random_mass_min": "Random Mass Min",
-        "random_mass_max": "Random Mass Max",
-        "collision_elasticity": "Collision Elasticity",
-        "diagnostics_mode": "Diagnostics",
-        "grid_mode": "Grid",
-        "shadow_mode": "Shadow",
-        "w_movement_animation": "W Movement",
-        "trace_enabled": "Trace",
-        "trace_retention": "Trace Retention",
-        "shell_preview_enabled": "Endgame Shell Preview",
-        "shell_preview_time_scale": "Shell Preview Time Scale",
-        "endgame_live_cell_fraction": "Endgame Live Fraction",
-        "speed_preset": "Speed Preset",
-        "sound_enabled": "Sound",
-        "seed": "Seed",
-        "save": "Save Defaults",
-        "restart": "Restart Simulation",
-        "back": "Back",
-    }
     if row_key.startswith("cell_"):
         return f"Cell {row_key.split('_', 1)[1].upper()}"
-    return labels[row_key]
+    return _ROW_LABELS[row_key]
 
 
 def _preset_for_state(
@@ -3191,7 +3124,7 @@ def _handle_slider_pointer_event(
         layout=layout,
         fonts=fonts,
     )
-    if _release_slider_drag(state, event):
+    if _release_slider_drag(event):
         state.slider_drag_row_key = None
         return False
     if event.type not in {pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION}:
@@ -3223,7 +3156,7 @@ def _handle_slider_pointer_event(
     return True
 
 
-def _release_slider_drag(state: StandaloneExplosionSurfaceState, event) -> bool:
+def _release_slider_drag(event) -> bool:
     return event.type == pygame.MOUSEBUTTONUP and getattr(event, "button", None) == 1
 
 

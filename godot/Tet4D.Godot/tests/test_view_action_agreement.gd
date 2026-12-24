@@ -184,7 +184,16 @@ func _click_each(app, hud, context: String, dimension: int) -> void:
 			_check(button.text.contains(key), "%s %s must show its key %s, got %s" % [label, spec.command, key, button.text])
 		app.view_commands.clear()
 		app._history.names.clear()
+		var check_look: bool = context == "live" and dimension == 4 and spec.command.begins_with("look_")
+		var yaw: bool = spec.command.begins_with("look_yaw")
+		var orientation = app._live_4d_local_orientation
+		var before := 0.0
+		if check_look:
+			before = orientation.local_yaw if yaw else orientation.local_pitch
 		_click(app, button)
+		if check_look:
+			var after: float = orientation.local_yaw if yaw else orientation.local_pitch
+			_check(not is_equal_approx(before, after), "%s must rotate the 4D view" % spec.command)
 		_check(app._history.names == [_history_name(spec.command)], "%s %dD %s history: %s" % [context, dimension, spec.command, app._history.names])
 		_check(app.view_commands == [spec.command], "%s clicking %s must run it once, ran %s" % [label, spec.command, app.view_commands])
 	app._history = real_history

@@ -11,6 +11,7 @@ from tet4d.engine.runtime.leaderboard import (
     leaderboard_top_entries,
     record_leaderboard_entry,
 )
+from tet4d.engine.runtime.menu_config import ui_copy_section
 from tet4d.engine.runtime.menu_settings_state import get_analytics_settings
 from tet4d.engine.runtime.project_config import project_constant_int
 from tet4d.engine.runtime.settings_schema import sanitize_text
@@ -131,21 +132,21 @@ def _entry_cells(rank: int, entry: dict[str, object]) -> tuple[str, ...]:
     )
 
 
-def _table_columns() -> tuple[tuple[str, int, str], ...]:
-    return (
-        ("Rank", 72, "center"),
-        ("Player", 190, "left"),
-        ("Score", 120, "right"),
-        ("Lines", 100, "right"),
-        ("Dim", 72, "center"),
-        ("Level", 120, "center"),
-        ("Time", 100, "center"),
-        ("Date", 130, "center"),
-    )
+_HEADERS = ui_copy_section("leaderboard_columns")
+_TABLE_COLUMNS = (
+    (_HEADERS["rank"], 72, "center"),
+    (_HEADERS["player"], 190, "left"),
+    (_HEADERS["score"], 120, "right"),
+    (_HEADERS["lines"], 100, "right"),
+    (_HEADERS["dimension"], 72, "center"),
+    (_HEADERS["level"], 120, "center"),
+    (_HEADERS["time"], 100, "center"),
+    (_HEADERS["date"], 130, "center"),
+)
 
 
 def _scaled_column_widths(total_width: int) -> tuple[int, ...]:
-    columns = _table_columns()
+    columns = _TABLE_COLUMNS
     base_total = sum(int(column[1]) for column in columns)
     usable = max(160, int(total_width))
     if usable >= base_total:
@@ -293,7 +294,7 @@ def _draw_leaderboard(
     )
     header_h = fonts.hint_font.get_height() + 10
     widths = _scaled_column_widths(table_rect.width)
-    columns = _table_columns()
+    columns = _TABLE_COLUMNS
 
     pygame.draw.rect(screen, (18, 24, 42), table_rect, border_radius=8)
     pygame.draw.rect(screen, (98, 116, 160), table_rect, 1, border_radius=8)

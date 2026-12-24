@@ -13,6 +13,7 @@ from tet4d.ai.playbot.types import (
     adaptive_deadline_safety_ms,
     clamp_planning_budget_ms,
     default_planning_budget_ms,
+    evaluate_board_features,
     planning_lookahead_depth,
     planning_lookahead_top_k,
 )
@@ -109,16 +110,9 @@ def _evaluate_2d_board(
     aggregate_height = sum(heights)
     bumpiness = sum(abs(heights[i] - heights[i + 1]) for i in range(max(0, width - 1)))
     max_height = max(heights) if heights else 0
-    score = (
-        cleared * 10000
-        - aggregate_height * 4.0
-        - holes * 26.0
-        - bumpiness * 2.0
-        - max_height * 8.0
+    return evaluate_board_features(
+        "2d", cleared, aggregate_height, holes, bumpiness, max_height, game_over
     )
-    if game_over:
-        score -= 1e9
-    return score
 
 
 def _simulate_lock_board(

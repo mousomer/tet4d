@@ -99,3 +99,37 @@ class FieldSpec:
         if self.semantic_type == "int":
             return round(clamped)
         return clamped
+
+
+EXPLOSION_SETUP_ROWS = (
+    "dimension",
+    "view_mode",
+    "topology",
+    "snapshot_source",
+    "piece_set",
+    "piece_shape",
+)
+EXPLOSION_EFFECT_ROWS = (
+    "boundary_response",
+    "particle_collisions",
+    "mass_mode",
+    "base_mass",
+    "random_mass_min",
+    "random_mass_max",
+    "collision_elasticity",
+    "diagnostics_mode",
+    "grid_mode",
+    "shadow_mode",
+    "w_movement_animation",
+    "trace_enabled",
+    "trace_retention",
+    "shell_preview_enabled",
+    "shell_preview_time_scale",
+    "endgame_live_cell_fraction",
+    "speed_preset",
+    "sound_enabled",
+    "seed",
+    "save",
+    "restart",
+    "back",
+)

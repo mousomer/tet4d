@@ -2362,10 +2362,6 @@ def _native_project_cpp_files() -> list[Path]:
     return sorted(files)
 
 
-def _has_native_project_cpp_files() -> bool:
-    return bool(_native_project_cpp_files())
-
-
 def _governance_required_paths() -> tuple[str, ...]:
     paths = list(GOVERNANCE_ROUTING_REQUIRED_PATHS)
     if _is_real_native_tree():

@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import pygame
 
+from tet4d.engine.runtime.project_config import (
+    project_constant_float,
+    project_constant_int,
+)
 from tet4d.engine.topology_explorer import BoundaryRef
 from tet4d.ui.pygame.render.gfx_game import color_for_cell
 from tet4d.ui.pygame.topology_lab.arrow_overlay import draw_glue_arrows
@@ -9,6 +13,25 @@ from tet4d.ui.pygame.topology_lab.common import (
     TopologyLabHitTarget,
     axis_color,
     boundary_fill_color,
+)
+
+TRAIL_FADE_MS = project_constant_float(
+    ("topology_lab", "trail_fade_ms"), 620.0, min_value=1
+)
+TRAIL_ALPHA_FLOOR = project_constant_float(
+    ("topology_lab", "trail_alpha_floor"), 0.12, min_value=0
+)
+TRAIL_ALPHA_SPAN = project_constant_float(
+    ("topology_lab", "trail_alpha_span"), 0.76, min_value=0
+)
+TRAIL_WIDTH_FLOOR = project_constant_float(
+    ("topology_lab", "trail_width_floor"), 0.22, min_value=0
+)
+TRAIL_WIDTH_SPAN = project_constant_float(
+    ("topology_lab", "trail_width_span"), 0.88, min_value=0
+)
+PROBE_TRAIL_POINTS = project_constant_int(
+    ("topology_lab", "probe_trail_points"), 10, min_value=1
 )
 
 
@@ -89,7 +112,7 @@ def _probe_centers(
     probe_path: tuple[tuple[int, ...], ...] | list[tuple[int, ...]] | None,
 ) -> list[tuple[int, int]]:
     centers: list[tuple[int, int]] = []
-    for coord in (probe_path or ())[-10:]:
+    for coord in (probe_path or ())[-PROBE_TRAIL_POINTS:]:
         if len(coord) < 2:
             continue
         x = int(coord[0])
@@ -212,9 +235,13 @@ def _trail_sample_style(
     sample_elapsed_ms: float,
     current_elapsed_ms: float,
 ) -> tuple[float, float]:
-    age_ratio = max(0.0, min(1.0, (current_elapsed_ms - sample_elapsed_ms) / 620.0))
+    age_ratio = max(
+        0.0, min(1.0, (current_elapsed_ms - sample_elapsed_ms) / TRAIL_FADE_MS)
+    )
     strength = 1.0 - age_ratio
-    return 0.12 + (0.76 * strength), 0.22 + (0.88 * strength)
+    return TRAIL_ALPHA_FLOOR + (TRAIL_ALPHA_SPAN * strength), TRAIL_WIDTH_FLOOR + (
+        TRAIL_WIDTH_SPAN * strength
+    )
 
 
 def _draw_explosion_traces(

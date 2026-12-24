@@ -6,6 +6,9 @@ const ReplayVisuals = preload("res://scripts/ui/replay_visuals.gd")
 const ShellStyleRolesScript = preload("res://scripts/ui/style/shell_style_roles.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 
+const FALLBACK_BOARD := Color(0.04, 0.05, 0.07, 1.0)
+const FALLBACK_GRID := Color(0.35, 0.4, 0.48, 1.0)
+const FALLBACK_TEXT := Color(0.6, 0.65, 0.72, 1.0)
 const LABEL_HEIGHT := 18.0
 const GROUP_GAP := 8.0
 const OUTER_PAD := 6.0
@@ -101,10 +104,10 @@ func _draw() -> void:
 	if _model == null or not _model.is_available():
 		if _show_empty_slot:
 			var slot := Rect2(Vector2.ZERO, size).grow(-OUTER_PAD)
-			draw_rect(slot, _role_color(ShellStyleRolesScript.BACKGROUND_BOARD, Color(0.04, 0.05, 0.07, 1.0)), true)
-			draw_rect(slot, _role_color(ShellStyleRolesScript.GRID_MINOR, Color(0.35, 0.4, 0.48, 1.0)), false, 1.0)
+			draw_rect(slot, _role_color(ShellStyleRolesScript.BACKGROUND_BOARD, FALLBACK_BOARD), true)
+			draw_rect(slot, _role_color(ShellStyleRolesScript.GRID_MINOR, FALLBACK_GRID), false, 1.0)
 			var half_dash := Vector2(GraphicalLanguageConfigScript.number("cockpit.empty_slot.dash_length") * 0.5, 0.0)
-			draw_line(slot.get_center() - half_dash, slot.get_center() + half_dash, _role_color(ShellStyleRolesScript.TEXT_SECONDARY, Color(0.6, 0.65, 0.72, 1.0)), GraphicalLanguageConfigScript.number("cockpit.empty_slot.dash_width"))
+			draw_line(slot.get_center() - half_dash, slot.get_center() + half_dash, _role_color(ShellStyleRolesScript.TEXT_SECONDARY, FALLBACK_TEXT), GraphicalLanguageConfigScript.number("cockpit.empty_slot.dash_width"))
 		return
 	var plan: Dictionary = renderer_plan(size)
 	for group_plan in plan.get("groups", []):
@@ -159,8 +162,8 @@ func renderer_plan(target_size: Vector2) -> Dictionary:
 
 func _draw_group_plan(group: Dictionary, dimension_value: int) -> void:
 	var rect: Rect2 = group.get("rect", Rect2())
-	var border := _role_color(ShellStyleRolesScript.GRID_MINOR, Color(0.35, 0.4, 0.48, 1.0))
-	var background := _role_color(ShellStyleRolesScript.BACKGROUND_BOARD, Color(0.04, 0.05, 0.07, 1.0))
+	var border := _role_color(ShellStyleRolesScript.GRID_MINOR, FALLBACK_GRID)
+	var background := _role_color(ShellStyleRolesScript.BACKGROUND_BOARD, FALLBACK_BOARD)
 	draw_rect(rect, background, true)
 	draw_rect(rect, border, false, 1.0)
 	var label := str(group.get("label", ""))

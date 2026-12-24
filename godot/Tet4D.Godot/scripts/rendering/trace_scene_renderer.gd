@@ -643,7 +643,7 @@ func render_interpolated_snapshot(snapshot: Dictionary, next_snapshot: Dictionar
 	set_isolated_slice(isolated_slice)
 	_refresh_settled_weights(true)
 	if endgame_active(): _draw_endgame()
-	_render_markers_and_particles(snapshot, next_snapshot, alpha, probe_before_material, probe_after_material, event_material)
+	_render_markers_and_particles(next_snapshot, alpha, probe_before_material, probe_after_material, event_material)
 
 
 # Gameplay cells do not carry stable per-cell IDs in the exported traces, so a
@@ -742,7 +742,7 @@ func slice_move_progress() -> float:
 	return -1.0 if _slice_move.is_empty() else clampf(float(_slice_move.elapsed) / _slice_transition_seconds, 0.0, 1.0)
 
 
-func _render_markers_and_particles(snapshot: Dictionary, next_snapshot: Dictionary, alpha: float, probe_before_material: Material, probe_after_material: Material, event_material: Material) -> void:
+func _render_markers_and_particles(next_snapshot: Dictionary, alpha: float, probe_before_material: Material, probe_after_material: Material, event_material: Material) -> void:
 	for marker in _presentation.probe_markers():
 		var marker_node := EventMarkerRendererScript.new()
 		_marker_root.add_child(marker_node)

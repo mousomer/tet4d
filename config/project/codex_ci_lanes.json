@@ -131,7 +131,12 @@
         "id": "ci_and_shared_infrastructure",
         "patterns": [
           ".github/workflows/**",
-          "scripts/**",
+          "scripts/bootstrap_env.sh",
+          "scripts/build_godot_tet4d_core.sh",
+          "scripts/ci_check.sh",
+          "scripts/resolve_bootstrap_python.sh",
+          "scripts/resolve_python_env.sh",
+          "scripts/verify.sh",
           "pyproject.toml",
           "setup.cfg",
           "requirements*.txt",
@@ -161,6 +166,60 @@
           "python"
         ],
         "requires_full_repository_gate": true
+      },
+      {
+        "id": "python_lane_scripts",
+        "patterns": [
+          "scripts/arch_metrics.py",
+          "scripts/check_architecture_boundaries.sh",
+          "scripts/check_architecture_metric_budgets.sh",
+          "scripts/check_architecture_metrics_soft_gate.sh",
+          "scripts/check_engine_core_purity.sh",
+          "scripts/check_git_sanitation.sh",
+          "scripts/check_git_sanitation_repo.sh",
+          "scripts/check_keybinding_contract.sh",
+          "scripts/check_policy_compliance.sh",
+          "scripts/check_policy_compliance_extensions_repo.sh",
+          "scripts/check_policy_compliance_repo.sh",
+          "scripts/check_policy_template_drift.sh",
+          "scripts/check_text_formatting.sh",
+          "scripts/ci_preflight.sh",
+          "scripts/godot_dependencies.py",
+          "scripts/install_git_hooks.sh",
+          "scripts/package_history_macos.sh",
+          "scripts/profile_topology_playground_startup.py",
+          "scripts/update_policy_template_hashes.sh",
+          "scripts/verify-governance.sh",
+          "scripts/verify_focus.sh",
+          "scripts/verify_local.sh"
+        ],
+        "requirements": [
+          "governance_structure",
+          "python"
+        ]
+      },
+      {
+        "id": "godot_lane_scripts",
+        "patterns": [
+          "scripts/test_live_relative_translation.sh",
+          "scripts/verify_godot_4_7.sh"
+        ],
+        "requirements": [
+          "governance_structure",
+          "godot"
+        ]
+      },
+      {
+        "id": "native_test_script",
+        "patterns": [
+          "scripts/test_godot_tet4d_core.sh"
+        ],
+        "requirements": [
+          "python",
+          "godot",
+          "native",
+          "parity_or_conformance"
+        ]
       },
       {
         "id": "governance_documents",
@@ -285,6 +344,7 @@
           "src/**/*.py",
           "tests/*.py",
           "tests/**/*.py",
+          "test/configuration/*.py",
           "tools/**/*.py"
         ],
         "requirements": [
@@ -346,7 +406,8 @@
       {
         "id": "godot",
         "patterns": [
-          "godot/**"
+          "godot/**",
+          "test/configuration/replay_emission.json"
         ],
         "requirements": ["godot"]
       },
@@ -378,7 +439,8 @@
       {
         "id": "native",
         "patterns": [
-          "native/**"
+          "native/**",
+          "test/configuration/*.hpp"
         ],
         "requirements": [
           "native"
