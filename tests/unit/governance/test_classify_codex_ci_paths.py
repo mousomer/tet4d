@@ -491,6 +491,23 @@ def test_repository_unknown_path_still_forces_the_full_gate() -> None:
     assert result.requires_full_repository_gate is True
 
 
+def test_unknown_path_omits_an_abstract_requirement_without_hosted_members() -> None:
+    payload = _payload()
+    manual = payload["manual_requirements"]
+    abstract = payload["abstract_requirements"]
+    assert isinstance(manual, list)
+    assert isinstance(abstract, dict)
+    payload["manual_requirements"] = sorted({*manual, *abstract["platform"]})
+
+    result = classify_paths(
+        ["unknown/new-surface.bin"], config=load_path_classification_config(payload)
+    )
+
+    assert "platform" not in result.verification_requirements
+    assert "packaging" in result.verification_requirements
+    assert result.requires_full_repository_gate is True
+
+
 def test_ipados_packaging_diff_is_proportional_and_platform_specific() -> None:
     result = classify_paths(
         [

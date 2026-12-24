@@ -218,6 +218,26 @@ def test_ipados_packaging_change_reports_manual_platform_evidence() -> None:
     assert not any("build_ipados.sh" in job for job in jobs.values())
 
 
+def test_paused_macos_lane_is_never_selected_and_stays_outstanding() -> None:
+    jobs = _workflow_jobs(CI_WORKFLOW_PATH)
+
+    _classification, packaging = _resolve(("packaging/godot/build_macos.sh",))
+    assert "platform_macos" in packaging.manual_requirements
+    assert "platform_macos" not in packaging.selected_lanes
+
+    _classification, full_gate = _resolve((".github/workflows/ci.yml",))
+    assert full_gate.requires_full_repository_gate is True
+    assert "platform_macos" not in full_gate.selected_lanes
+
+    # The gates reject a blank selection, so the absent lane output must
+    # resolve to an explicit "false" rather than an empty string.
+    assert (
+        "lane_platform_macos: ${{ steps.reuse.outputs.lane_platform_macos || 'false' }}"
+        in jobs["plan"]
+    )
+    assert "needs.plan.outputs.lane_platform_macos == 'true'" in jobs["platform-macos"]
+
+
 def test_ipados_release_job_executes_the_release_export_and_final_link() -> None:
     job_text = _workflow_jobs(RELEASE_WORKFLOW_PATH)[_ipados_consumer()["workflow_job"]]
     build_script = (ROOT / "packaging/godot/build_ipados.sh").read_text(
@@ -240,7 +260,7 @@ def test_ipados_release_job_executes_the_release_export_and_final_link() -> None
 
 def test_macos_package_job_cannot_provide_ipados_evidence() -> None:
     jobs = _workflow_jobs(CI_WORKFLOW_PATH)
-    macos_job = jobs[_hosted_lanes()["platform_macos"]["workflow_job"]]
+    macos_job = jobs["platform-macos"]
 
     # The iPadOS build also runs on a macOS host; a shared runner is not
     # shared evidence.
@@ -252,7 +272,6 @@ def test_substituting_the_macos_lane_does_not_satisfy_ipados_evidence() -> None:
     payload = _lane_payload()
     mapping = payload["requirement_to_lanes"]
     assert isinstance(mapping, dict)
-    macos_lane = _hosted_lanes()["platform_macos"]["lane"]
 
     assert mapping["platform_ipados"] == []
     assert "platform_ipados" not in mapping["platform_macos"]
@@ -260,7 +279,7 @@ def test_substituting_the_macos_lane_does_not_satisfy_ipados_evidence() -> None:
     _classification, selection = _resolve(IPADOS_PACKAGING_DIFF)
     assert "platform_ipados" in selection.verification_requirements
     assert "platform_macos" not in selection.verification_requirements
-    assert macos_lane not in selection.selected_lanes
+    assert "platform_macos" not in selection.selected_lanes
 
 
 def test_abstract_platform_requirement_alone_is_rejected() -> None:
