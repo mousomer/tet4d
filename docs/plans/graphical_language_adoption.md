@@ -14,7 +14,7 @@ Prepared: 2026-11-24
   hue at higher transparency; overall closer to the images than to the
   current game.
 - 4D keeps the W-slice matrix as its default. Tesseract and projection views
-  are opt-in P4 experiments pending owner playtest, not accepted replacements.
+  remain opt-in for reference after the November playtest.
 - Layout: Concept A is the default (right column and controls footer).
   Concept B is selectable (header stats and side controls). Both use the
   status footer and the separate W-slice matrix. The layout preference is
