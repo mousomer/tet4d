@@ -639,7 +639,10 @@ jobs:
             fi
             selected=$((selected + 1))
             if [[ "$result_value" != "success" ]]; then
-              echo "$label was selected but completed as $result_value" >&2
+              case "$result_value" in
+                failure) echo "VERIFICATION_FAILED: $label completed as failure" >&2 ;;
+                *) echo "EVIDENCE_UNAVAILABLE: $label completed as $result_value" >&2 ;;
+              esac
               exit 1
             fi
           }
@@ -824,7 +827,10 @@ jobs:
               exit 1
             fi
             if [[ "$selected_value" == "true" && "$result_value" != "success" ]]; then
-              echo "$label was selected but completed as $result_value" >&2
+              case "$result_value" in
+                failure) echo "VERIFICATION_FAILED: $label completed as failure" >&2 ;;
+                *) echo "EVIDENCE_UNAVAILABLE: $label completed as $result_value" >&2 ;;
+              esac
               exit 1
             fi
           }
@@ -842,7 +848,7 @@ jobs:
           echo "All selected CI lanes passed."
 
       - name: Describe the evidence for this tree
-        if: needs.plan.outputs.record_evidence == 'true' && github.run_attempt == 1
+        if: needs.plan.outputs.record_evidence == 'true'
         env:
           TREE: ${{ needs.plan.outputs.tree }}
           LANES: ${{ needs.plan.outputs.selected_lanes }}
@@ -854,7 +860,7 @@ jobs:
               run_id: $run_id, run_attempt: $run_attempt}' > evidence.json
 
       - name: Record the evidence for this tree
-        if: needs.plan.outputs.record_evidence == 'true' && github.run_attempt == 1
+        if: needs.plan.outputs.record_evidence == 'true'
         # Recording only speeds up later runs, so it must never fail this one.
         continue-on-error: true
         uses: actions/upload-artifact@v7

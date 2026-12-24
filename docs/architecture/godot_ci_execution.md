@@ -26,15 +26,23 @@ tested. A later run on the identical tree within
 the baseline job. This covers merges of up-to-date pull requests and draft
 transitions, which still rerun the handoff check.
 
-`tools/governance/reuse_ci_evidence.py` accepts only a first-attempt successful
+`tools/governance/reuse_ci_evidence.py` accepts only a successful
 run of this repository's own `ci.yml` (including GitHub's workflow-ref suffix),
 from a same-repository PR or default-branch push. GitHub Git-object lookups must
 confirm both the run head and recorded checkout have the identical tree.
-The artifact must identify the run and attempt, be fresh, and cover every
-selected lane; it is never reissued from reused evidence. A failed, cancelled,
-missing or partial lane, malformed/unavailable provenance, or manual rerun runs
-every selected lane again. A stale PR merge whose head differs from its tested
-tree does not qualify. Unhosted and human acceptance requirements stay pending.
+The artifact must identify the run and its latest successful attempt, be fresh,
+and cover every selected lane; it is never reissued from reused evidence.
+A rerun may record evidence only after the required gate has passed all selected
+lanes. Reuse additionally checks the attempt-scoped GitHub jobs for the successful
+gate and recording steps; a stale artifact from an earlier attempt is
+rejected.
+A manual rerun does not itself reuse evidence. A failed, cancelled, missing or
+partial lane or malformed/unavailable provenance runs every selected lane again.
+The gates report `VERIFICATION_FAILED` for a failed selected lane and
+`EVIDENCE_UNAVAILABLE` for missing, skipped, cancelled or abandoned evidence;
+both block acceptance, without diagnosing a missing runner as a product defect.
+A stale PR merge whose head differs from its tested tree does not qualify.
+Unhosted and human acceptance requirements stay pending.
 
 A default-branch push that reuses the Godot lane still runs
 `seed-native-cache`, because pull requests can restore native build caches saved

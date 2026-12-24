@@ -86,8 +86,8 @@ def _run_rejection(run: dict[str, Any], *, repository: str) -> str | None:
         return "it came from another repository"
     if run.get("status") != "completed" or run.get("conclusion") != "success":
         return "its run did not succeed"
-    if type(run.get("run_attempt")) is not int or run["run_attempt"] != 1:
-        return "its evidence could belong to a different attempt"
+    if type(run.get("run_attempt")) is not int or run["run_attempt"] < 1:
+        return "it has an invalid attempt identity"
     if run.get("event") == "push" and run.get("head_branch") != "master":
         return "it was not a default-branch push"
     return None
@@ -108,6 +108,7 @@ def _record_rejection(
     record: dict[str, Any],
     *,
     run_id: int,
+    run_attempt: int,
     tree: str,
     always_run: tuple[str, ...],
     needed: tuple[str, ...],
@@ -120,10 +121,13 @@ def _record_rejection(
         or record.get("tree") != tree
         or type(record.get("run_id")) is not int
         or record["run_id"] != run_id
-        or type(record.get("run_attempt")) is not int
-        or record["run_attempt"] != 1
     ):
         return "recorded different content or identity"
+    if (
+        type(record.get("run_attempt")) is not int
+        or record["run_attempt"] != run_attempt
+    ):
+        return "recorded a different attempt"
     if not _matching_tree(api_get, repository, record.get("commit"), tree):
         return "checked out a different tree"
     lanes = record.get("lanes")
@@ -136,6 +140,38 @@ def _record_rejection(
         return "recorded malformed lane evidence"
     missing = sorted(set(needed) - set(lanes))
     return "did not cover: " + ", ".join(missing) if missing else None
+
+
+def _attempt_gate_passed(
+    api_get: ApiGet, repository: str, run_id: int, attempt: int, head: str
+) -> bool:
+    """Independently verify that the latest rerun actually issued its own record."""
+    jobs = api_get(
+        f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"
+    ).get("jobs")
+    if not isinstance(jobs, list):
+        return False
+    gates = [job for job in jobs if job.get("name") == "CI required gate"]
+    if len(gates) != 1:
+        return False
+    gate = gates[0]
+    if (
+        gate.get("run_id") != run_id
+        or gate.get("run_attempt") != attempt
+        or gate.get("head_sha") != head
+        or gate.get("status") != "completed"
+        or gate.get("conclusion") != "success"
+    ):
+        return False
+    steps = gate.get("steps")
+    if not isinstance(steps, list):
+        return False
+    passed = {step.get("name") for step in steps if step.get("conclusion") == "success"}
+    return {
+        "Confirm every selected lane passed",
+        "Describe the evidence for this tree",
+        "Record the evidence for this tree",
+    } <= passed
 
 
 def _candidate_decision(
@@ -166,6 +202,7 @@ def _candidate_decision(
     rejection = _record_rejection(
         download(artifact_id),
         run_id=run_id,
+        run_attempt=run["run_attempt"],
         tree=tree,
         always_run=always_run,
         needed=needed,
@@ -174,6 +211,14 @@ def _candidate_decision(
     )
     if rejection is not None:
         return ReuseDecision(None, (), f"run {run_id} {rejection}")
+    # The current successful attempt must have executed the recording gate itself;
+    # a receipt left over from an older attempt is not evidence of this rerun.
+    if run["run_attempt"] > 1 and not _attempt_gate_passed(
+        api_get, repository, run_id, run["run_attempt"], head
+    ):
+        return ReuseDecision(
+            None, (), f"run {run_id} lacks a successful recording gate"
+        )
     return ReuseDecision(run_id, needed, f"run {run_id} passed this tree")
 
 
