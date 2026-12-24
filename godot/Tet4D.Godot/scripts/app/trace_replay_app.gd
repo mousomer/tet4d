@@ -1726,6 +1726,8 @@ func _start_practice(dimension: int, remember_view: bool = true) -> void:
 	if dimension == 4:
 		_live_4d_basis = SliceBasis4DScript.free_inspection()
 		_renderer.set_live_4d_basis(_live_4d_basis, false)
+	# Shown here because a board too small to fit ends the fit below early.
+	_refresh_control_frame_presentation()
 	_clear_ghost_cache()
 	_reset_live_repeat_state()
 	_refresh_practice_snapshot()
@@ -2388,7 +2390,7 @@ func _legend_screen_depths(dimension: int) -> Dictionary:
 	if _practice == null or _camera_rig == null or _renderer == null:
 		return result
 	var mapping = _control_frame_mapping(dimension)
-	for intent in ["move_x_neg", "move_x_pos", "move_y_neg", "move_y_pos", "move_z_neg", "move_z_pos"].slice(0, mini(dimension, 3) * 2):
+	for intent in ["move_x_neg", "move_x_pos", "move_y_neg", "move_y_pos", "move_z_neg", "move_z_pos", "move_w_neg", "move_w_pos"].slice(0, dimension * 2):
 		var command := str(mapping.translation_command(intent, _translation_frame))
 		var step := _shown_board_step(command)
 		if step != Vector3.ZERO and ViewOrientationStatusScript.points_along_sight(step):

@@ -29,6 +29,7 @@ func run() -> Array:
 	await _check_choice(app, hud, tree)
 	for dimension in [2, 3, 4]:
 		_check_board_keys(app, hud, dimension)
+	_check_choice_shown_without_a_fit(app, hud)
 	await _check_keyboard_choice(app, hud, tree)
 	_check_play_is_separate(app, hud)
 	_check_help(app, hud)
@@ -91,9 +92,11 @@ func _check_choice(app, hud, tree: SceneTree) -> void:
 func _check_board_keys(app, hud, dimension: int) -> void:
 	var poses: Array = [[], ["view_back"], ["basis_xy_pos"]] if dimension == 2 else [[], ["quarter_yaw_left"], ["quarter_yaw_left", "quarter_yaw_left"], ["view_plan"], ["quarter_pitch_up", "quarter_pitch_up"], ["basis_xz_pos"], ["basis_yz_pos"]]
 	if dimension == 4:
-		poses.append_array([["basis_xw_pos"], ["basis_yw_neg", "quarter_yaw_left"]])
+		# The later ones bring W onto the slices and then along the line of sight.
+		poses.append_array([["basis_xw_pos"], ["basis_yw_neg", "quarter_yaw_left"], ["basis_yw_neg", "view_plan"], ["basis_zw_pos"], ["basis_xw_pos", "quarter_yaw_left"]])
 	app._start_practice(dimension)
 	var view_differs := false
+	var w_along_sight := false
 	for pose in poses:
 		for frame in ["absolute", "relative"]:
 			app._execute_view_command("view_reset")
@@ -102,6 +105,10 @@ func _check_board_keys(app, hud, dimension: int) -> void:
 			hud.explore_frame_requested.emit(frame)
 			var directions: Dictionary = app._legend_screen_directions(dimension)
 			var depths: Dictionary = app._legend_screen_depths(dimension)
+			if frame == "absolute":
+				w_along_sight = w_along_sight or (depths.has("move_w_neg") and depths.has("move_w_pos"))
+			else:
+				_check(not depths.has("move_w_neg") and not depths.has("move_w_pos"), "%dD %s: View's slice keys never run along the line of sight" % [dimension, pose])
 			for code in KEYS:
 				var intent: String = KEYS[code]
 				var axis := "xyzw".find(intent.get_slice("_", 1))
@@ -131,10 +138,26 @@ func _check_board_keys(app, hud, dimension: int) -> void:
 					_check(false, "%s has no cue" % label)
 	_check(view_differs, "%dD View must differ from Board in a turned view" % dimension)
 	if dimension == 4:
+		_check(w_along_sight, "a view must bring W along the line of sight")
 		hud.explore_frame_requested.emit("absolute")
 		_check(hud._piece_control_strip.find_children("LegendSliceRow", "", true, false).is_empty(), "Board must not promise that W crosses the slices")
 		hud.explore_frame_requested.emit("relative")
 		_check(hud._piece_control_strip.find_children("LegendSliceRow", "", true, false).size() == 1, "View must keep the slice row")
+
+
+# A board too small to fit still shows Explore's choice, not Play's.
+func _check_choice_shown_without_a_fit(app, hud) -> void:
+	for dimension in [2, 3, 4]:
+		app._start_practice(dimension)
+		hud.explore_frame_requested.emit("absolute")
+		app._start_configured_live_game(hud.configured_live_setup("live_%dd" % dimension))
+		hud._game_viewport_container.visible = false
+		app._start_practice(dimension)
+		_check(app._pending_fit_view, "%dD must not have fitted" % dimension)
+		_check(_pressed(hud) == ["Board"], "%dD must show its choice without a fit, got %s" % [dimension, _pressed(hud)])
+		_check(hud._full_control_hint_groups("explore_%dd" % dimension)[0].note.contains(Contract.EXPLORE_FRAME_NOTE) and not hud._full_control_hint_groups("explore_%dd" % dimension)[0].note.contains("follow the current view"), "%dD Help must describe Board without a fit" % dimension)
+		hud._game_viewport_container.visible = true
+		app._fit_view()
 
 
 # With the keyboard: Enter presses the focused choice, keeps focus there, and
