@@ -1,16 +1,12 @@
 # CURRENT_STATE (Restart Handoff)
 
-## Shared VIEW controls · 22 December 2026
+## Controls through K6a · 24 December 2026
 
-K1 merged in #283. The combined #277/#278/#279 change uses its context
-rules for the clickable VIEW panel, keyboard routes and Help. The agreement
-test exercises the context-specific commands by key and click, including
-history counts. Look changes the 3D camera or 4D slice orientation.
-
-## Controls K3 and K4 · 23 December 2026
-
-K3: one-handed 2D rotation in Explore, Enter replaces, F1 Help, Alt chords.
-K4: free 2D camera and Explore 2D/3D view turns (RDS_KEYBINDINGS §4.5). Next: K5.
+K1 and #277–279 unified VIEW keys, buttons and Help. Agreement tests cover
+commands and history counts. K3 added one-handed 2D Explore rotation, Enter
+replacement, F1 Help and Alt chords. K4 added free 2D camera and Explore
+2D/3D view turns (RDS_KEYBINDINGS §4.5). K5 (#298) updated Explore pitch.
+K6a (#300) adds the View or Board movement choice.
 
 ## PR #283 binding checks · 22 December 2026
 
@@ -38,6 +34,9 @@ phase-dependent work. It is not workflow authority, a CI diary, a completed
 stage archive, a task-contract ledger, or a future programme.
 ## Game history checkpoint
 Design history remediation awaits re-review. Schema 6 conformance migration is local only. Hosted sign-in and Keychain restore verified. Hosted synthetic signup rejected. Exact synthetic orphan removed. Both ownership constraints validated. Check storage before test batches. See docs/architecture/game_history_sync.md.
+
+## Recovery checkpoint
+Recovered b3cd6445 with AT-0001 and camera tuning intact. Regression constants live in test/configuration. Explore keeps the chosen page across dimensions.
 
 ## Active Focus
 Gameplay-focused Concept C is with Claude for review. A/B remain unchanged.
@@ -151,7 +150,7 @@ From `python scripts/arch_metrics.py`:
 - `deep_imports.ai_to_engine_non_api.count = 28` (allowed under current rule)
 - `engine_core_purity.violation_count = 0`
 - `migration_debt_signals.pygame_imports_non_test.count = 0`
-- `tech_debt.score = 5.98` (`low`)
+- `tech_debt.score = 5.99` (`low`)
 
 Dominant remaining pressure:
 

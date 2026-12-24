@@ -171,7 +171,7 @@ Completed chronology is recoverable from Git, merged PRs, CI, and
   Apply Live changes the presentation.
 
 - [x] Reconcile P4 with K1. Retain W slices, board-first sizing and the
-  shared VIEW controls. Open Space when entering 2D Explorer from View.
+  shared VIEW controls. Explorer keeps the chosen page across dimensions.
 - [ ] Playtest Space visibility and compact VIEW controls on physical devices.
 
 - P3 review: recover board height, lock standard-window legend visibility,

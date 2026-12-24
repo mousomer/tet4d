@@ -46,12 +46,12 @@ board coordinates. Absolute-frame preferences still select canonical movement.
 Reuse the existing descriptor, dispatcher, repeat path and mapper; no new
 projection, movement or animation implementation is introduced.
 
-## 2D topology entry (2026-12-22)
+## Page selection across dimensions (2026-12-24)
 
-On entry to 2D, a new panel or a panel on View opens Space so the player
-can choose topology immediately. Preserve Piece or Space when already
-selected. A same-dimension refresh must never take over tab selection.
-Keep 3D and 4D selection stable.
+Changing dimension keeps the chosen page. The November branch opened Space
+on entry to 2D because View had little there; K4 gave 2D its own view
+controls, and the jump hid them there and in 3D/4D afterwards. Space stays
+one click away.
 
 ## Goal
 

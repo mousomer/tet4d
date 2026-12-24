@@ -137,8 +137,6 @@ func configure(dimension: int) -> void:
 func _update_dimension_controls(profile: Dictionary) -> void:
 	_title.text = "Explorer · %dD" % _dimension
 	_rotation_title.text = "Rotate object · " + ("view-relative" if Contract.rotation_follows_view(_dimension) else "fixed to the board")
-	if _dimension == 2 and _tabs.current_tab == _tabs.get_node("View").get_index():
-		_tabs.current_tab = _tabs.get_node("Space").get_index()
 	for page in _tabs.get_children():
 		page.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _dimension == 2 or page.name == "View" else ScrollContainer.SCROLL_MODE_AUTO
 	for index in _topologies.item_count:

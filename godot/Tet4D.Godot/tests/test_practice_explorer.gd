@@ -643,21 +643,19 @@ func _check_2d_access(tree: SceneTree, app, hud) -> void:
 	var buttons: Array = panel.find_children("*", "Button", true, false)
 	var two_d: Button = hud._cockpit_dimensions[0]
 	_check(two_d.text == "2D" and two_d.is_visible_in_tree(), "Explorer visibly offers 2D")
-	panel._tabs.current_tab = panel._tabs.get_node("View").get_index()
 	two_d.pressed.emit()
 	await tree.process_frame
 	await tree.process_frame
 	_check(app._practice != null and app._practice.dimension() == 2 and app._mode == "live_2d", "2D button opens real flat practice")
-	_check(panel._topologies.is_visible_in_tree(), "Entering 2D from View reveals the topology selector")
 	var fresh = preload("res://scripts/ui/practice_explorer_panel.gd").new()
 	# ExplorerCockpit mounts the panel before configuring its TabContainer.
 	tree.root.add_child(fresh)
-	fresh.configure(2)
-	_check(fresh._tabs.current_tab == fresh._tabs.get_node("Space").get_index(), "A new 2D panel opens Space")
 	fresh.configure(3)
-	fresh._tabs.current_tab = fresh._tabs.get_node("Piece").get_index()
-	fresh.configure(2)
-	_check(fresh._tabs.current_tab == fresh._tabs.get_node("Piece").get_index(), "Entering 2D preserves Piece selection")
+	for page in ["View", "Piece", "Space"]:
+		fresh._tabs.current_tab = fresh._tabs.get_node(page).get_index()
+		for dimension in [2, 4, 2, 3]:
+			fresh.configure(dimension)
+			_check(fresh._tabs.get_current_tab_control().name == page, "%dD keeps the chosen %s page" % [dimension, page])
 	fresh.free()
 	if app._practice == null or app._practice.dimension() != 2:
 		return
