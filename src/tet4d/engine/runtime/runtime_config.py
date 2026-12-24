@@ -3,7 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from functools import cache, lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from .project_config import (
     playbot_history_file_default_path,
@@ -295,6 +295,33 @@ def playbot_benchmark_history_file() -> Path:
     )
 
 
+class EvaluationWeights(NamedTuple):
+    clear: int
+    height: float
+    holes: float
+    roughness: float
+    peak: float
+    terminal_penalty: float
+
+
+def playbot_evaluation_weights(kind: str) -> EvaluationWeights:
+    policy = _playbot_policy()["evaluation"]
+    return EvaluationWeights(
+        **policy[kind], terminal_penalty=policy["terminal_penalty"]
+    )
+
+
+class ActionInterval(NamedTuple):
+    factor_base: float
+    factor_step: float
+    factor_floor: float
+    minimum_ms: int
+
+
+def playbot_action_interval() -> ActionInterval:
+    return ActionInterval(**_playbot_policy()["action_interval"])
+
+
 def playbot_default_hard_drop_after_soft_drops() -> int:
     return int(_playbot_policy()["controller"]["hard_drop_after_soft_drops"])
 
@@ -307,6 +334,11 @@ def playbot_learning_mode_policy() -> tuple[bool, int, float, float]:
         float(learning["deepen_below_clear_rate"]),
         float(learning["relax_above_clear_rate"]),
     )
+
+
+def playbot_dry_run_fallback_budget(budget_ms: int) -> int:
+    policy = _playbot_policy()["dry_run"]
+    return max(policy["fallback_minimum_ms"], budget_ms * policy["fallback_multiplier"])
 
 
 def playbot_dry_run_defaults() -> tuple[int, int]:

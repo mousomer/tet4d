@@ -33,6 +33,10 @@ from tet4d.engine.runtime.menu_settings_state import (
     save_global_game_seed,
     save_shared_gameplay_settings,
 )
+from tet4d.engine.runtime.project_config import (
+    project_constant_float,
+    project_constant_int,
+)
 from tet4d.engine.runtime.score_analyzer import set_score_analyzer_logging_enabled
 from tet4d.engine.runtime.settings_schema import (
     ENDGAME_SPEED_PERCENT_STEP,
@@ -78,6 +82,7 @@ from tet4d.ui.pygame.runtime_ui.app_runtime import (
     normalize_display_settings,
 )
 from tet4d.ui.pygame.runtime_ui.audio import play_sfx, set_audio_settings
+from tet4d.ui.pygame.ui_utils import MENU_FLASH_FRAMES
 
 from .settings_hub_model import (
     _AUTO_SPEEDUP_DEFAULT,
@@ -86,6 +91,11 @@ from .settings_hub_model import (
     _ENDGAME_PRESET_DEFAULT,
     _ENDGAME_RELIC_SPEED_DEFAULT,
     _ENDGAME_SHATTER_SPEED_DEFAULT,
+    _EXPLOSION_GRID_MODE_VALUES,
+    _EXPLOSION_SHADOW_MODE_VALUES,
+    _EXPLOSION_SNAPSHOT_SOURCE_VALUES,
+    _EXPLOSION_VIEW_MODE_VALUES,
+    _EXPLOSION_W_MOVEMENT_STYLE_VALUES,
     _KICK_LEVEL_DEFAULT,
     _KICK_LEVEL_LABELS,
     _LINES_PER_LEVEL_DEFAULT,
@@ -105,12 +115,20 @@ from .settings_hub_model import (
     _display_defaults,
     _explosion_defaults_for_mode,
     _explosion_mode_and_field,
+    _format_cache_bytes,
     _is_unified_text_mode,
     _mark_unified_dirty,
     _set_unified_status,
     _text_mode_numeric_value,
     _unified_row_key,
     _UnifiedSettingsState,
+)
+
+_VOLUME_STEP = project_constant_float(
+    ("menu_adjustment", "volume_step"), 0.05, min_value=0.0, max_value=1.0
+)
+_WINDOW_STEP_PX = project_constant_int(
+    ("menu_adjustment", "window_step_px"), 40, min_value=1
 )
 
 
@@ -120,7 +138,7 @@ def _sanitize_text(value: str, max_length: int) -> str:
 
 def _flash_row(state: _UnifiedSettingsState, row_key: str) -> None:
     state.flash_row_key = str(row_key)
-    state.flash_frames = 12
+    state.flash_frames = MENU_FLASH_FRAMES
 
 
 def _sync_audio_preview(settings) -> None:
@@ -420,14 +438,15 @@ def _adjust_unified_audio_row(
 ) -> bool:
     if row_key == "audio_master":
         state.audio_settings.master_volume = max(
-            0.0, min(1.0, state.audio_settings.master_volume + delta_sign * 0.05)
+            0.0,
+            min(1.0, state.audio_settings.master_volume + delta_sign * _VOLUME_STEP),
         )
         _sync_audio_preview(state.audio_settings)
         _flash_row(state, row_key)
         return True
     if row_key == "audio_sfx":
         state.audio_settings.sfx_volume = max(
-            0.0, min(1.0, state.audio_settings.sfx_volume + delta_sign * 0.05)
+            0.0, min(1.0, state.audio_settings.sfx_volume + delta_sign * _VOLUME_STEP)
         )
         _sync_audio_preview(state.audio_settings)
         _flash_row(state, row_key)
@@ -454,7 +473,12 @@ def _adjust_unified_display_row(
         width, height = state.display_settings.windowed_size
         state.display_settings = DisplaySettings(
             state.display_settings.fullscreen,
-            (normalize_windowed_size((width + delta_sign * 40, height))[0], height),
+            (
+                normalize_windowed_size((width + delta_sign * _WINDOW_STEP_PX, height))[
+                    0
+                ],
+                height,
+            ),
         )
         _flash_row(state, row_key)
         return True
@@ -462,7 +486,12 @@ def _adjust_unified_display_row(
         width, height = state.display_settings.windowed_size
         state.display_settings = DisplaySettings(
             state.display_settings.fullscreen,
-            (width, normalize_windowed_size((width, height + delta_sign * 40))[1]),
+            (
+                width,
+                normalize_windowed_size((width, height + delta_sign * _WINDOW_STEP_PX))[
+                    1
+                ],
+            ),
         )
         _flash_row(state, row_key)
         return True
@@ -593,6 +622,20 @@ def _explode_piece_shape_options(
     return tuple(str(shape.name) for shape in shapes)
 
 
+_STATIC_EXPLOSION_OPTIONS = {
+    "snapshot_source_id": _EXPLOSION_SNAPSHOT_SOURCE_VALUES,
+    "view_mode": _EXPLOSION_VIEW_MODE_VALUES,
+    "grid_mode": _EXPLOSION_GRID_MODE_VALUES,
+    "shadow_mode": _EXPLOSION_SHADOW_MODE_VALUES,
+    "w_movement_animation_style": _EXPLOSION_W_MOVEMENT_STYLE_VALUES,
+    "boundary_response": EXPLOSION_BOUNDARY_RESPONSES,
+    "particle_collisions": EXPLOSION_PARTICLE_COLLISION_MODES,
+    "mass_mode": EXPLOSION_MASS_MODES,
+    "diagnostics_mode": EXPLOSION_DIAGNOSTICS_MODES,
+    "speed_preset": EXPLOSION_SPEED_PRESETS,
+}
+
+
 def _explosion_cycle_options_for_field(
     state: _UnifiedSettingsState,
     mode_key: str,
@@ -608,14 +651,6 @@ def _explosion_cycle_options_for_field(
             for preset in section.presets
         )
         return ("",) + preset_ids
-
-    def _snapshot_sources() -> tuple[str, ...]:
-        return (
-            "single_piece",
-            "single_cell",
-            "piece_change",
-            "inherited_current_state",
-        )
 
     def _piece_set_ids() -> tuple[str, ...]:
         if dim == 2:
@@ -634,36 +669,13 @@ def _explosion_cycle_options_for_field(
         )
         return ("",) + shape_names
 
-    handlers = {
-        "topology_preset_id": _topology_preset_ids,
-        "snapshot_source_id": _snapshot_sources,
-        "piece_set_id": _piece_set_ids,
-        "piece_shape_name": _piece_shape_names,
-        "view_mode": lambda: ("board_native", "projection_reference"),
-        "boundary_response": lambda: tuple(EXPLOSION_BOUNDARY_RESPONSES),
-        "particle_collisions": lambda: tuple(EXPLOSION_PARTICLE_COLLISION_MODES),
-        "mass_mode": lambda: tuple(EXPLOSION_MASS_MODES),
-        "diagnostics_mode": lambda: tuple(EXPLOSION_DIAGNOSTICS_MODES),
-        "grid_mode": lambda: (
-            "off",
-            "bottom_boundary",
-            "edge",
-            "full",
-            "helper",
-            "all_boundaries",
-        ),
-        "shadow_mode": lambda: (
-            "off",
-            "bottom_boundary",
-            "all_boundaries",
-        ),
-        "speed_preset": lambda: tuple(EXPLOSION_SPEED_PRESETS),
-        "w_movement_animation_style": lambda: ("fade", "box_size"),
-    }
-    handler = handlers.get(field)
-    if handler is None:
-        return ()
-    return tuple(handler())
+    if field == "topology_preset_id":
+        return _topology_preset_ids()
+    if field == "piece_set_id":
+        return _piece_set_ids()
+    if field == "piece_shape_name":
+        return _piece_shape_names()
+    return _STATIC_EXPLOSION_OPTIONS.get(field, ())
 
 
 def _adjust_unified_explosion_row(
@@ -1017,15 +1029,6 @@ def _adjust_animation_duration_value(
         ),
     )
     return True
-
-
-def _format_cache_bytes(total_bytes: int) -> str:
-    size = max(0, int(total_bytes))
-    if size < 1024:
-        return f"{size} B"
-    if size < 1024 * 1024:
-        return f"{size / 1024.0:.1f} KB"
-    return f"{size / (1024.0 * 1024.0):.2f} MB"
 
 
 def _measure_topology_cache(state: _UnifiedSettingsState) -> bool:

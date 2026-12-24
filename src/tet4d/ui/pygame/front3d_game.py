@@ -21,7 +21,6 @@ from tet4d.engine.gameplay.api import (
 )
 from tet4d.engine.gameplay.game_nd import GameConfigND, GameStateND
 from tet4d.engine.gameplay.rotation_anim import PieceRotationAnimatorND
-from tet4d.engine.gameplay.topology import default_edge_rules_for_mode
 from tet4d.engine.runtime.menu_settings_state import (
     DEFAULT_OVERLAY_TRANSPARENCY,
     OVERLAY_TRANSPARENCY_STEP,
@@ -67,6 +66,9 @@ from tet4d.ui.pygame.endgame_animation import (
     SnapshotCell,
     create_snapshot,
 )
+from tet4d.ui.pygame.endgame_animation import (
+    endgame_topology_edge_rules as _endgame_topology_edge_rules_3d,
+)
 from tet4d.ui.pygame.input.camera_mouse import (
     MouseOrbitState,
     apply_mouse_orbit_event,
@@ -82,6 +84,7 @@ from tet4d.ui.pygame.launch.launcher_play import (
 from tet4d.ui.pygame.locked_cell_explosion.defaults_store import (
     mode_explosion_defaults,
 )
+from tet4d.ui.pygame.projection3d import ZOOM_3D_MAX, ZOOM_3D_MIN, ZOOM_3D_STEP
 from tet4d.ui.pygame.runtime_ui.app_runtime import (
     DisplaySettings,
     capture_windowed_display_settings_from_event,
@@ -210,17 +213,6 @@ _TUTORIAL_MIN_VISIBLE_LAYER = project_constant_int(
     min_value=0,
     max_value=10,
 )
-
-
-def _endgame_topology_edge_rules_3d(cfg: GameConfigND):
-    if cfg.explorer_topology_profile is not None:
-        return cfg.topology_edge_rules
-    return default_edge_rules_for_mode(
-        len(cfg.dims),
-        cfg.gravity_axis,
-        mode=cfg.topology_mode,
-        wrap_gravity_axis=True,
-    )
 
 
 def _tutorial_board_dims_3d() -> tuple[int, int, int]:
@@ -376,8 +368,12 @@ def handle_camera_key(
             "yaw_fine_pos": lambda: camera.start_yaw_turn(15.0),
             "pitch_pos": lambda: camera.start_pitch_turn(90.0),
             "pitch_neg": lambda: camera.start_pitch_turn(-90.0),
-            "zoom_in": lambda: setattr(camera, "zoom", min(140.0, camera.zoom + 3.0)),
-            "zoom_out": lambda: setattr(camera, "zoom", max(18.0, camera.zoom - 3.0)),
+            "zoom_in": lambda: setattr(
+                camera, "zoom", min(ZOOM_3D_MAX, camera.zoom + ZOOM_3D_STEP)
+            ),
+            "zoom_out": lambda: setattr(
+                camera, "zoom", max(ZOOM_3D_MIN, camera.zoom - ZOOM_3D_STEP)
+            ),
             "reset": camera.reset,
             "cycle_projection": camera.cycle_projection,
             "overlay_alpha_dec": overlay_alpha_dec_handler,
@@ -705,11 +701,11 @@ class LoopContext3D(PanelDragMixin):
             if not self._tutorial_action_allowed("mouse_zoom"):
                 return
             current_zoom = float(self.camera.zoom)
-            step = 3.0 * abs(wheel)
+            step = ZOOM_3D_STEP * abs(wheel)
             next_zoom = (
-                min(140.0, current_zoom + step)
+                min(ZOOM_3D_MAX, current_zoom + step)
                 if wheel > 0
-                else max(18.0, current_zoom - step)
+                else max(ZOOM_3D_MIN, current_zoom - step)
             )
             if next_zoom == current_zoom:
                 return

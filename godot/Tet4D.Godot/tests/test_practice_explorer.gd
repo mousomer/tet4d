@@ -647,6 +647,16 @@ func _check_2d_access(tree: SceneTree, app, hud) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	_check(app._practice != null and app._practice.dimension() == 2 and app._mode == "live_2d", "2D button opens real flat practice")
+	var fresh = preload("res://scripts/ui/practice_explorer_panel.gd").new()
+	# ExplorerCockpit mounts the panel before configuring its TabContainer.
+	tree.root.add_child(fresh)
+	fresh.configure(3)
+	for page in ["View", "Piece", "Space"]:
+		fresh._tabs.current_tab = fresh._tabs.get_node(page).get_index()
+		for dimension in [2, 4, 2, 3]:
+			fresh.configure(dimension)
+			_check(fresh._tabs.get_current_tab_control().name == page, "%dD keeps the chosen %s page" % [dimension, page])
+	fresh.free()
 	if app._practice == null or app._practice.dimension() != 2:
 		return
 	var model = app._practice

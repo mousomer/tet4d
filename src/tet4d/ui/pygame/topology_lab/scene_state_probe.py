@@ -4,6 +4,8 @@ from dataclasses import replace
 
 from tet4d.engine.runtime.project_config import explorer_topology_preview_dims
 from tet4d.engine.runtime.topology_explorer_preview import (
+    identity_probe_frame,
+    normalize_probe_frame,
     recommended_explorer_probe_coord,
 )
 from tet4d.engine.runtime.topology_playground_state import (
@@ -13,8 +15,6 @@ from tet4d.engine.topology_explorer import ExplorerTopologyProfile
 
 from .scene_state import (
     TopologyPlaygroundState,
-    _identity_probe_frame,
-    _normalize_probe_frame_value,
     uses_general_explorer_editor,
 )
 from .scene_state_canonical import (
@@ -136,12 +136,12 @@ def current_probe_frame(
 ) -> tuple[tuple[int, ...], tuple[int, ...]]:
     runtime_state = canonical_playground_state(state)
     if runtime_state is not None:
-        return _normalize_probe_frame_value(
+        return normalize_probe_frame(
             state.dimension,
             runtime_state.probe_state.frame_permutation,
             runtime_state.probe_state.frame_signs,
         )
-    return _normalize_probe_frame_value(
+    return normalize_probe_frame(
         state.dimension,
         state.probe_frame_permutation,
         state.probe_frame_signs,
@@ -165,7 +165,7 @@ def replace_probe_state(
         None if highlighted_glue_id is None else str(highlighted_glue_id)
     )
     current_permutation, current_signs = current_probe_frame(state)
-    normalized_permutation, normalized_signs = _normalize_probe_frame_value(
+    normalized_permutation, normalized_signs = normalize_probe_frame(
         state.dimension,
         current_permutation if frame_permutation is _UNSET else frame_permutation,
         current_signs if frame_signs is _UNSET else frame_signs,
@@ -272,7 +272,7 @@ def select_projection_coord(
     dims = playground_dims_for_state(state)
     if any(value < 0 or value >= dims[index] for index, value in enumerate(normalized)):
         return None
-    identity_permutation, identity_signs = _identity_probe_frame(state.dimension)
+    identity_permutation, identity_signs = identity_probe_frame(state.dimension)
     replace_probe_state(
         state,
         coord=normalized,
@@ -288,12 +288,10 @@ def select_projection_coord(
 def _normalize_probe_support_state(state: TopologyPlaygroundState) -> None:
     state.probe_show_trace = bool(state.probe_show_trace)
     state.probe_show_neighbors = bool(state.probe_show_neighbors)
-    state.probe_frame_permutation, state.probe_frame_signs = (
-        _normalize_probe_frame_value(
-            state.dimension,
-            state.probe_frame_permutation,
-            state.probe_frame_signs,
-        )
+    state.probe_frame_permutation, state.probe_frame_signs = normalize_probe_frame(
+        state.dimension,
+        state.probe_frame_permutation,
+        state.probe_frame_signs,
     )
 
 
@@ -360,7 +358,7 @@ def ensure_probe_state(state: TopologyPlaygroundState) -> None:
 def reset_probe_state(state: TopologyPlaygroundState) -> None:
     dims = playground_dims_for_state(state)
     probe_coord = tuple(max(0, size // 2) for size in dims)
-    frame_permutation, frame_signs = _identity_probe_frame(state.dimension)
+    frame_permutation, frame_signs = identity_probe_frame(state.dimension)
     replace_probe_state(
         state,
         coord=probe_coord,

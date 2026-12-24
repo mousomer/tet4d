@@ -5,7 +5,9 @@ import pygame
 from tet4d.engine.runtime.api import runtime_binding_groups_for_dimension_runtime
 from tet4d.ui.pygame.input.key_dispatch import match_bound_action
 
-from .common import TopologyLabHitTarget
+from .common import (
+    TopologyLabHitTarget,
+)
 from .controls_panel_rows import _rows_for_state
 from .scene_state import (
     PANE_CONTROLS,
@@ -52,46 +54,20 @@ def set_active_pane_from_target(
     state.active_pane = PANE_SCENE
 
 
-def _binding_groups_for_dimension(
-    dimension: int,
-) -> dict[str, dict[str, tuple[int, ...]]]:
-    return {
-        str(group_name): {
-            str(action): tuple(int(key) for key in keys)
-            for action, keys in dict(binding_map).items()
-        }
-        for group_name, binding_map in runtime_binding_groups_for_dimension_runtime(
-            int(dimension)
-        ).items()
-    }
-
-
-def _explorer_bindings_for_dimension(dimension: int):
-    return _binding_groups_for_dimension(dimension).get("explorer", {})
-
-
-def _gameplay_bindings_for_dimension(dimension: int):
-    return _binding_groups_for_dimension(dimension).get("game", {})
-
-
-def _camera_bindings_for_dimension(dimension: int):
-    return _binding_groups_for_dimension(dimension).get("camera", {})
-
-
-def _explorer_action_to_step_label(action: str) -> str | None:
-    return {
-        "move_x_neg": "x-",
-        "move_x_pos": "x+",
-        "move_up": "y-",
-        "move_down": "y+",
-        "move_z_neg": "z-",
-        "move_z_pos": "z+",
-        "move_w_neg": "w-",
-        "move_w_pos": "w+",
-    }.get(action)
+_STEP_LABELS = {
+    "move_x_neg": "x-",
+    "move_x_pos": "x+",
+    "move_up": "y-",
+    "move_down": "y+",
+    "move_z_neg": "z-",
+    "move_z_pos": "z+",
+    "move_w_neg": "w-",
+    "move_w_pos": "w+",
+}
 
 
 def _bound_explorer_step_label(state: TopologyLabState, key: int) -> str | None:
+    groups = runtime_binding_groups_for_dimension_runtime(state.dimension)
     movement_actions = [
         "move_x_neg",
         "move_x_pos",
@@ -102,18 +78,18 @@ def _bound_explorer_step_label(state: TopologyLabState, key: int) -> str | None:
         movement_actions.extend(("move_w_neg", "move_w_pos"))
     action = match_bound_action(
         key,
-        _gameplay_bindings_for_dimension(state.dimension),
+        groups.get("game", {}),
         tuple(movement_actions),
     )
     if action is None:
         action = match_bound_action(
             key,
-            _explorer_bindings_for_dimension(state.dimension),
+            groups.get("explorer", {}),
             ("move_up", "move_down"),
         )
     if action is None:
         return None
-    return _explorer_action_to_step_label(action)
+    return _STEP_LABELS.get(action)
 
 
 def _bound_sandbox_rotation_action(state: TopologyLabState, key: int) -> str | None:
@@ -140,7 +116,7 @@ def _bound_sandbox_rotation_action(state: TopologyLabState, key: int) -> str | N
         )
     return match_bound_action(
         key,
-        _gameplay_bindings_for_dimension(state.dimension),
+        runtime_binding_groups_for_dimension_runtime(state.dimension).get("game", {}),
         tuple(rotation_actions),
     )
 
@@ -248,8 +224,6 @@ def _handle_sandbox_shortcut(
     apply_sandbox_shortcut_step,
     cycle_sandbox_piece,
     ensure_piece_sandbox,
-    handle_scene_camera_key,
-    play_sfx,
     reset_sandbox_piece,
     rotate_sandbox_piece,
     rotate_sandbox_piece_action,
@@ -343,7 +317,9 @@ def _handle_camera_shortcut(
         or state.active_tool not in _PROBE_MOVEMENT_TOOLS
     ):
         return False
-    camera_bindings = _camera_bindings_for_dimension(state.dimension)
+    camera_bindings = runtime_binding_groups_for_dimension_runtime(state.dimension).get(
+        "camera", {}
+    )
     if (
         not camera_bindings
         or match_bound_action(
@@ -402,8 +378,6 @@ def handle_shortcut_key(
             apply_sandbox_shortcut_step=apply_sandbox_shortcut_step,
             cycle_sandbox_piece=cycle_sandbox_piece,
             ensure_piece_sandbox=ensure_piece_sandbox,
-            handle_scene_camera_key=handle_scene_camera_key,
-            play_sfx=play_sfx,
             reset_sandbox_piece=reset_sandbox_piece,
             rotate_sandbox_piece=rotate_sandbox_piece,
             rotate_sandbox_piece_action=rotate_sandbox_piece_action,

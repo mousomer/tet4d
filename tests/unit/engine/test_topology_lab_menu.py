@@ -12,6 +12,7 @@ from tet4d.engine.gameplay.topology_designer import (
     GAMEPLAY_MODE_NORMAL,
     default_topology_profile_state,
 )
+from tet4d.engine.runtime.api import runtime_binding_groups_for_dimension_runtime
 from tet4d.engine.runtime.keybinding_runtime_state import KEYBINDING_STATE
 from tet4d.engine.runtime.topology_playground_state import (
     PLAYABILITY_STATUS_ANALYZING,
@@ -1822,8 +1823,9 @@ class TestTopologyLabMenu(unittest.TestCase):
     def test_workspace_helper_uses_current_dimension_bindings(self) -> None:
         state = self._explorer_state(4)
         sections = dict(topology_lab_workspace_shell._workspace_helper_sections(state))
-        gameplay = topology_lab_workspace_shell._gameplay_bindings_for_dimension(4)
-        explorer = topology_lab_workspace_shell._explorer_bindings_for_dimension(4)
+        groups = runtime_binding_groups_for_dimension_runtime(4)
+        gameplay = groups["game"]
+        explorer = groups["explorer"]
         self.assertIn(
             (
                 "X",

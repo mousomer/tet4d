@@ -1,5 +1,37 @@
 {
   "version": 1,
+  "topology_lab": {
+    "probe_trail_points": 10,
+    "trail_fade_ms": 620.0,
+    "trail_alpha_floor": 0.12,
+    "trail_alpha_span": 0.76,
+    "trail_width_floor": 0.22,
+    "trail_width_span": 0.88
+  },
+  "menu_adjustment": {
+    "flash_frames": 12,
+    "volume_step": 0.05,
+    "window_step_px": 40
+  },
+  "camera_input": {
+    "zoom_3d_min": 18.0,
+    "zoom_3d_max": 140.0,
+    "zoom_3d_step": 3.0,
+    "zoom_4d_min": 0.45,
+    "zoom_4d_max": 2.6,
+    "zoom_4d_factor": 1.08
+  },
+  "endgame_overlay": {
+    "grid_shadow_alpha": 210,
+    "grid_stroke_alpha": 250,
+    "shell_alpha": 245
+  },
+  "projected_cells": {
+    "outline_alpha_min": 70,
+    "outline_opacity_boost": 0.12,
+    "clear_fill_alpha": 160,
+    "clear_outline_alpha": 220
+  },
   "cache_limits": {
     "gradient_surface_max": 16,
     "text_surface_max": 3072,
@@ -155,6 +187,7 @@
       "side_panel": 360
     },
     "projected_occlusion": {
+      "endpoint_tolerance": 0.01,
       "depth_epsilon": 0.02,
       "point_epsilon_px": 0.75,
       "split_epsilon_px": 0.5

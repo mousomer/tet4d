@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import pygame
+import tet4d_cases as cases
 
 from tet4d.engine.topology_explorer import (
     BoundaryRef,
@@ -377,10 +378,8 @@ class TestTopologyLabScenes(unittest.TestCase):
                 cell_size=40,
                 axes=(0, 1),
                 dimension=3,
-                selected_coord=(1, 1, 0),
                 sandbox_cells=((1, 1, 0),),
                 sandbox_valid=True,
-                slab_radius=0,
             )
 
         self.assertGreaterEqual(draw_rect.call_count, 3)
@@ -415,6 +414,20 @@ class TestTopologyLabScenes(unittest.TestCase):
             cell_size=40,
         )
 
+    def test_probe_trail_keeps_the_last_ten_streamed_centers(self) -> None:
+        surface = pygame.Surface(cases.PROBE_VIEW)
+        with mock.patch.object(projection_scene, "draw_probe_path_glyphs") as draw:
+            projection_scene._draw_probe_path(
+                surface,
+                board_rect=surface.get_rect(),
+                cell_size=cases.PROBE_CELL_SIZE,
+                axes=cases.PROBE_AXES,
+                probe_path=((x, 0, 0) for x in range(cases.PROBE_LENGTH)),
+            )
+        draw.assert_called_once_with(
+            surface, centers=list(cases.PROBE_CENTERS), cell_size=cases.PROBE_CELL_SIZE
+        )
+
     def test_probe_path_reuses_2d_glyph_helper_in_projection_scene(self) -> None:
         surface = pygame.Surface((240, 240))
         board_rect = pygame.Rect(20, 20, 160, 160)
@@ -432,10 +445,7 @@ class TestTopologyLabScenes(unittest.TestCase):
                 board_rect=board_rect,
                 cell_size=40,
                 axes=(0, 1),
-                dimension=3,
-                selected_coord=(1, 1, 0),
-                probe_path=((0, 0, 0), (1, 0, 0), (1, 1, 0)),
-                slab_radius=0,
+                probe_path=iter(((0, 0, 0), (1, 0, 0), (1, 1, 0))),
             )
 
         draw_probe_path_glyphs.assert_called_once_with(

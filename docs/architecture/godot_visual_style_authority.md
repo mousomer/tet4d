@@ -63,6 +63,15 @@ model.
 
 ## Colour Roles
 
+Replay emission levels and diagnostic boosts are owned by the `replay_visuals` section
+of `config/graphical_language.json`. Live locked 3D cells and board fill use
+only a scaled diagnostic boost. Other roles add the boost to their base level.
+
+Replay active cells use the shared active role. The compatibility color ID
+does not select a different material. Slice outline thickness is a fixed
+ratio of grid thickness in both display modes. The axis indicator uses the
+same shaft, arrow and label offsets at creation and on orientation changes.
+
 Future Godot style implementation must use semantic colour roles. Do not
 hard-code visual colours directly into arbitrary UI nodes in future
 implementation stages. Colours should be routed through theme/style tokens.

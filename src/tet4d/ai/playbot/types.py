@@ -5,10 +5,29 @@ from enum import Enum
 from math import prod
 from typing import TypeVar
 
-# from importlib import import_module
-# def _runtime_config():
-#    return import_module("tet4d.engine.runtime.runtime_config")
 from tet4d.engine.runtime import runtime_config as _runtime_config
+
+
+def evaluate_board_features(
+    kind: str,
+    cleared: int,
+    aggregate_height: int,
+    holes: int,
+    roughness: int,
+    max_height: int,
+    game_over: bool,
+) -> float:
+    weights = _runtime_config.playbot_evaluation_weights(kind)
+    score = (
+        cleared * weights.clear
+        - aggregate_height * weights.height
+        - holes * weights.holes
+        - roughness * weights.roughness
+        - max_height * weights.peak
+    )
+    if game_over:
+        score -= weights.terminal_penalty
+    return score
 
 
 def playbot_adaptive_candidate_cap_for_ndim(ndim: int):

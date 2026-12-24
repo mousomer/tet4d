@@ -9,6 +9,10 @@
 
 namespace tet4d::core {
 namespace {
+// Bound profile serialization before transport validation allocates seam records.
+constexpr std::size_t MAX_PROFILE_SEAMS = 64;
+constexpr std::size_t OBJECT_NAMESPACE_HEX_LENGTH = 32;
+
 bool same_profile(const TopologyTransportProfile& a, const TopologyTransportProfile& b) {
     if (std::tie(a.contract_version, a.rank, a.dimensions) !=
             std::tie(b.contract_version, b.rank, b.dimensions) ||
@@ -44,7 +48,7 @@ PieceFailure canonical_profile(const TopologyTransportProfile& source,
                                TopologyTransportProfile& result) {
     if (source.contract_version != generated::CONTRACT_VERSION || source.rank != 2)
         return PieceFailure::unsupported_representation;
-    if (source.seams.size() > 64)
+    if (source.seams.size() > MAX_PROFILE_SEAMS)
         return PieceFailure::resource_limit;
     TransportValue::Array seams;
     for (const auto& seam : source.seams) {
@@ -84,7 +88,7 @@ PieceFailure validate(const ExplorerPiece& source, ExplorerPiece& result) {
     const int domains = source.version == EXPLORER_DOMAIN_VERSION ? 2 : 1;
     if (domains == 2 && !profile.seams.empty())
         return PieceFailure::invalid_profile;
-    if (source.object_namespace.size() != 32 || source.object_ordinal < 0 ||
+    if (source.object_namespace.size() != OBJECT_NAMESPACE_HEX_LENGTH || source.object_ordinal < 0 ||
         source.object_namespace.find_first_not_of("0123456789abcdef") != std::string::npos ||
         source.cells.empty() || source.cells.size() != source.rest_cells.size() ||
         source.cells.size() >

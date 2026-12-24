@@ -5,6 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import tet4d_cases as cases
+
 from tet4d.engine.runtime import runtime_config
 from tet4d.engine.runtime.runtime_config import (
     audio_event_specs,
@@ -27,33 +29,26 @@ from tet4d.engine.runtime.runtime_config import (
 
 class TestRuntimeConfig(unittest.TestCase):
     def test_speed_curve_defaults_match_expected_values(self) -> None:
-        self.assertEqual(speed_curve_for_dimension(2), (1000, 80))
-        self.assertEqual(speed_curve_for_dimension(3), (1350, 110))
-        self.assertEqual(speed_curve_for_dimension(4), (1700, 140))
+        for dimension, expected in cases.SPEED_CURVES.items():
+            self.assertEqual(speed_curve_for_dimension(dimension), expected)
 
     def test_grid_mode_cycle_has_expected_order(self) -> None:
-        self.assertEqual(
-            grid_mode_cycle_names(),
-            ("off", "bottom_boundary", "edge", "full", "helper", "all_boundaries"),
-        )
+        self.assertEqual(grid_mode_cycle_names(), cases.GRID_MODES)
 
     def test_clear_scoring_bonus_defaults_are_loaded(self) -> None:
-        self.assertEqual(clear_scoring_multi_layer_bonus(0), 0)
-        self.assertEqual(clear_scoring_multi_layer_bonus(1), 0)
-        self.assertEqual(clear_scoring_multi_layer_bonus(2), 80)
-        self.assertEqual(clear_scoring_multi_layer_bonus(3), 240)
-        self.assertEqual(clear_scoring_multi_layer_bonus(4), 600)
-        self.assertEqual(clear_scoring_multi_layer_bonus(8), 900)
-        self.assertEqual(clear_scoring_board_clear_bonus(), 1500)
-        self.assertEqual(clear_scoring_layer_size_weighting(), (True, 10))
+        for layers, expected in cases.CLEAR_BONUSES.items():
+            self.assertEqual(clear_scoring_multi_layer_bonus(layers), expected)
+        self.assertEqual(clear_scoring_board_clear_bonus(), cases.BOARD_CLEAR_BONUS)
+        self.assertEqual(clear_scoring_layer_size_weighting(), cases.LAYER_WEIGHTING)
 
     def test_playbot_defaults_are_loaded_from_policy(self) -> None:
-        self.assertEqual(playbot_budget_table_for_ndim(2), (5, 10, 18, 24))
-        self.assertEqual(playbot_budget_table_for_ndim(3), (10, 20, 34, 48))
-        self.assertEqual(playbot_budget_table_for_ndim(4), (16, 32, 50, 72))
-        self.assertEqual(playbot_default_hard_drop_after_soft_drops(), 4)
-        self.assertEqual(playbot_learning_mode_policy(), (True, 8, 0.1, 0.45))
-        self.assertEqual(playbot_dry_run_defaults(), (160, 1337))
+        for dimension, expected in cases.PLAYBOT_BUDGETS.items():
+            self.assertEqual(playbot_budget_table_for_ndim(dimension), expected)
+        self.assertEqual(
+            playbot_default_hard_drop_after_soft_drops(), cases.HARD_DROP_AFTER
+        )
+        self.assertEqual(playbot_learning_mode_policy(), cases.LEARNING_POLICY)
+        self.assertEqual(playbot_dry_run_defaults(), cases.DRY_RUN_DEFAULTS)
         self.assertTrue(playbot_adaptive_fallback_enabled())
 
     def test_playbot_board_size_scaling_policy_is_exposed(self) -> None:
@@ -196,3 +191,38 @@ def test_progression_limits_reject_bad_configured_defaults():
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_playbot_policy_preserves_board_scores_and_cadence():
+    from tet4d.ai.playbot.controller import PlayBotController
+    from tet4d.ai.playbot.types import evaluate_board_features
+
+    for kind, expected in cases.BOARD_SCORES.items():
+        for lost in (False, True):
+            assert evaluate_board_features(
+                kind, **cases.BOARD_FEATURES, game_over=lost
+            ) == (expected - (cases.TERMINAL_PENALTY if lost else 0))
+    for budget, expected in cases.FALLBACK_BUDGETS.items():
+        assert runtime_config.playbot_dry_run_fallback_budget(budget) == expected
+    for level, intervals in enumerate(
+        cases.ACTION_INTERVALS_MS, start=cases.FIRST_SPEED
+    ):
+        for gravity, expected in zip(cases.GRAVITY_MS, intervals, strict=True):
+            assert (
+                PlayBotController.action_interval_from_speed(gravity, level) == expected
+            )
+
+
+def test_playbot_rejects_nonfinite_weights():
+    from copy import deepcopy
+
+    import pytest
+
+    from tet4d.engine.runtime.runtime_config_validation_playbot import (
+        validate_playbot_policy_payload,
+    )
+
+    policy = deepcopy(runtime_config._playbot_policy())
+    policy["evaluation"]["nd"]["holes"] = float("nan")
+    with pytest.raises(RuntimeError, match="evaluation.nd.holes"):
+        validate_playbot_policy_payload(policy)

@@ -4,7 +4,24 @@ from collections.abc import Callable
 
 import pygame
 
+from tet4d.engine.runtime.project_config import (
+    project_constant_float,
+    project_constant_int,
+)
 from tet4d.ui.pygame.projection3d import Face
+
+_MIN_OUTLINE_ALPHA = project_constant_int(
+    ("projected_cells", "outline_alpha_min"), 70, min_value=0, max_value=255
+)
+_OUTLINE_BOOST = project_constant_float(
+    ("projected_cells", "outline_opacity_boost"), 0.12, min_value=0, max_value=1
+)
+_CLEAR_FILL_ALPHA = project_constant_int(
+    ("projected_cells", "clear_fill_alpha"), 160, min_value=0, max_value=255
+)
+_CLEAR_OUTLINE_ALPHA = project_constant_int(
+    ("projected_cells", "clear_outline_alpha"), 220, min_value=0, max_value=255
+)
 
 VisibleCell3D = tuple[tuple[float, float, float], int, bool, bool]
 
@@ -67,6 +84,28 @@ def overlay_opacity_scale(overlay_transparency: float) -> float:
     return 1.0 - clamped
 
 
+def face_alpha(opacity: float) -> tuple[int, int]:
+    return round(255 * opacity), max(
+        _MIN_OUTLINE_ALPHA, round(255 * min(1.0, opacity + _OUTLINE_BOOST))
+    )
+
+
+def draw_clear_faces(
+    surface: pygame.Surface, ghost_faces: list[Face], fade: float, alpha_scale: float
+) -> None:
+    if not ghost_faces:
+        return
+
+    ghost_faces.sort(key=lambda x: x[0], reverse=True)
+    overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
+    fill_alpha = int(_CLEAR_FILL_ALPHA * fade * alpha_scale)
+    outline_alpha = int(_CLEAR_OUTLINE_ALPHA * fade * alpha_scale)
+    for _depth, poly, color, _active in ghost_faces:
+        pygame.draw.polygon(overlay, (*color, fill_alpha), poly)
+        pygame.draw.polygon(overlay, (255, 255, 255, outline_alpha), poly, 2)
+    surface.blit(overlay, (0, 0))
+
+
 def draw_cells(
     surface: pygame.Surface,
     *,
@@ -84,20 +123,21 @@ def draw_cells(
         color_for_cell_fn=color_for_cell_fn,
     )
     if locked_faces:
-        locked_alpha = overlay_opacity_scale(overlay_transparency)
+        locked_fill, locked_outline = face_alpha(
+            overlay_opacity_scale(overlay_transparency)
+        )
         draw_translucent_faces(
             surface,
             locked_faces,
-            fill_alpha=round(255 * locked_alpha),
-            outline_alpha=max(70, round(255 * min(1.0, locked_alpha + 0.12))),
+            fill_alpha=locked_fill,
+            outline_alpha=locked_outline,
         )
     draw_sorted_faces(surface, active_faces)
     if overlay_faces:
+        assist_fill, assist_outline = face_alpha(assist_overlay_opacity_scale)
         draw_translucent_faces(
             surface,
             overlay_faces,
-            fill_alpha=round(255 * assist_overlay_opacity_scale),
-            outline_alpha=max(
-                70, round(255 * min(1.0, assist_overlay_opacity_scale + 0.12))
-            ),
+            fill_alpha=assist_fill,
+            outline_alpha=assist_outline,
         )

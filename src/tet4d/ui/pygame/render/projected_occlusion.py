@@ -11,6 +11,13 @@ from tet4d.ui.pygame.projection3d import (
     ProjectedLinePrimitive,
 )
 
+# Segment parameters run from 0 to 1. Allow 1% overshoot before clipping.
+_ENDPOINT_TOLERANCE = project_constant_float(
+    ("rendering", "projected_occlusion", "endpoint_tolerance"),
+    0.01,
+    min_value=0.0,
+    max_value=1.0,
+)
 _DEPTH_EPSILON = project_constant_float(
     ("rendering", "projected_occlusion", "depth_epsilon"),
     0.02,
@@ -295,11 +302,14 @@ def _segment_intersection_params(
                 )
                 / seg_len_sq,
             )
-            if -0.01 <= value <= 1.01
+            if -_ENDPOINT_TOLERANCE <= value <= 1.0 + _ENDPOINT_TOLERANCE
         )
     seg_t = _cross(offset, edge_vec) / cross
     edge_t = _cross(offset, seg_vec) / cross
-    if -0.01 <= seg_t <= 1.01 and -0.01 <= edge_t <= 1.01:
+    if (
+        -_ENDPOINT_TOLERANCE <= seg_t <= 1.0 + _ENDPOINT_TOLERANCE
+        and -_ENDPOINT_TOLERANCE <= edge_t <= 1.0 + _ENDPOINT_TOLERANCE
+    ):
         return (max(0.0, min(1.0, seg_t)),)
     return ()
 

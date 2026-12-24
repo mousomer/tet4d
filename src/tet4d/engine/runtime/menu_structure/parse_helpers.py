@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..menu_field_spec import EXPLOSION_EFFECT_ROWS, EXPLOSION_SETUP_ROWS
 from ..settings_schema import (
     MODE_KEYS,
     as_non_empty_string,
@@ -10,6 +11,19 @@ from ..settings_schema import (
 )
 
 UI_COPY_SECTION_SPECS: dict[str, dict[str, tuple[str, ...]]] = {
+    "explosion_rows": {"string_fields": EXPLOSION_SETUP_ROWS + EXPLOSION_EFFECT_ROWS},
+    "leaderboard_columns": {
+        "string_fields": (
+            "rank",
+            "player",
+            "score",
+            "lines",
+            "dimension",
+            "level",
+            "time",
+            "date",
+        )
+    },
     "launcher": {
         "string_fields": (
             "info_active_profile_template",

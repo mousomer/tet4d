@@ -250,11 +250,15 @@ Parameters:
 - `version`: `1` (`int`)
 
 ### `config/gameplay/score_analyzer.json`
-Top-level keys: `board`, `enabled`, `logging`, `scores`, `version`
+Top-level keys: `board`, `enabled`, `hud_trend`, `logging`, `scores`, `version`
 Parameters:
 - `board.near_complete_threshold`: `0.8` (`float`)
 - `board.top_zone_layers`: `3` (`int`)
 - `enabled`: `true` (`bool`)
+- `hud_trend.deadband`: `0.015` (`float`)
+- `hud_trend.holes`: `1.2` (`float`)
+- `hud_trend.near_complete`: `1.0` (`float`)
+- `hud_trend.top_risk`: `0.8` (`float`)
 - `logging.enabled`: `false` (`bool`)
 - `logging.events_file`: `"state/analytics/score_events.jsonl"` (`string`)
 - `logging.summary_file`: `"state/analytics/score_summary.json"` (`string`)
@@ -1760,6 +1764,34 @@ Parameters:
 - `ui_copy.bot_options.saved_status`: `"Saved bot options"` (`string`)
 - `ui_copy.bot_options.subtitle`: `"Dimension-specific bot controls in one place"` (`string`)
 - `ui_copy.bot_options.title`: `"Bot Options"` (`string`)
+- `ui_copy.explosion_rows.back`: `"Back"` (`string`)
+- `ui_copy.explosion_rows.base_mass`: `"Base Mass"` (`string`)
+- `ui_copy.explosion_rows.boundary_response`: `"Boundary Response"` (`string`)
+- `ui_copy.explosion_rows.collision_elasticity`: `"Collision Elasticity"` (`string`)
+- `ui_copy.explosion_rows.diagnostics_mode`: `"Diagnostics"` (`string`)
+- `ui_copy.explosion_rows.dimension`: `"Dimension"` (`string`)
+- `ui_copy.explosion_rows.endgame_live_cell_fraction`: `"Endgame Live Fraction"` (`string`)
+- `ui_copy.explosion_rows.grid_mode`: `"Grid"` (`string`)
+- `ui_copy.explosion_rows.mass_mode`: `"Mass Mode"` (`string`)
+- `ui_copy.explosion_rows.particle_collisions`: `"Particle Collisions"` (`string`)
+- `ui_copy.explosion_rows.piece_set`: `"Piece Set"` (`string`)
+- `ui_copy.explosion_rows.piece_shape`: `"Piece Shape"` (`string`)
+- `ui_copy.explosion_rows.random_mass_max`: `"Random Mass Max"` (`string`)
+- `ui_copy.explosion_rows.random_mass_min`: `"Random Mass Min"` (`string`)
+- `ui_copy.explosion_rows.restart`: `"Restart Simulation"` (`string`)
+- `ui_copy.explosion_rows.save`: `"Save Defaults"` (`string`)
+- `ui_copy.explosion_rows.seed`: `"Seed"` (`string`)
+- `ui_copy.explosion_rows.shadow_mode`: `"Shadow"` (`string`)
+- `ui_copy.explosion_rows.shell_preview_enabled`: `"Endgame Shell Preview"` (`string`)
+- `ui_copy.explosion_rows.shell_preview_time_scale`: `"Shell Preview Time Scale"` (`string`)
+- `ui_copy.explosion_rows.snapshot_source`: `"Initial Snapshot"` (`string`)
+- `ui_copy.explosion_rows.sound_enabled`: `"Sound"` (`string`)
+- `ui_copy.explosion_rows.speed_preset`: `"Speed Preset"` (`string`)
+- `ui_copy.explosion_rows.topology`: `"Topology Preset"` (`string`)
+- `ui_copy.explosion_rows.trace_enabled`: `"Trace"` (`string`)
+- `ui_copy.explosion_rows.trace_retention`: `"Trace Retention"` (`string`)
+- `ui_copy.explosion_rows.view_mode`: `"View Mode"` (`string`)
+- `ui_copy.explosion_rows.w_movement_animation`: `"W Movement"` (`string`)
 - `ui_copy.keybindings_menu.capture_template`: `"Press a key for {binding_title} (Esc cancels)"` (`string`)
 - `ui_copy.keybindings_menu.hints[]`: array[`string`]; examples: `"L load   S save   F3 save as   F2 rename   F6 reset (confirm)"`, `"[ ] or -/= or PgUp/PgDn profile prev/next   N new profile   Backspac...`, `"C conflict mode cycle   Enter capture   Tab sections   Backspace bac...`
 - `ui_copy.keybindings_menu.section_hints[]`: array[`string`]; examples: `"Enter open section   Up/Down select section   Backspace back   Esc e...`, `"[ ] or -/= or PgUp/PgDn profile prev/next   N new profile   F2 renam...`
@@ -1775,6 +1807,14 @@ Parameters:
 - `ui_copy.launcher.escape_hint_quit`: `"Esc exit"` (`string`)
 - `ui_copy.launcher.info_active_profile_template`: `"Active key profile: {profile} (switch: [ ] or -/= or PgUp/PgDn)"` (`string`)
 - `ui_copy.launcher.info_continue_mode_template`: `"Continue mode: {mode}"` (`string`)
+- `ui_copy.leaderboard_columns.date`: `"Date"` (`string`)
+- `ui_copy.leaderboard_columns.dimension`: `"Dim"` (`string`)
+- `ui_copy.leaderboard_columns.level`: `"Level"` (`string`)
+- `ui_copy.leaderboard_columns.lines`: `"Lines"` (`string`)
+- `ui_copy.leaderboard_columns.player`: `"Player"` (`string`)
+- `ui_copy.leaderboard_columns.rank`: `"Rank"` (`string`)
+- `ui_copy.leaderboard_columns.score`: `"Score"` (`string`)
+- `ui_copy.leaderboard_columns.time`: `"Time"` (`string`)
 - `ui_copy.settings_hub.hints[]`: array[`string`]; examples: `"Up/Down select   Left/Right adjust   Enter activate"`, `"Enter opens subpages, activates actions, or confirms selectors"`, `"Type digits on width, height, seed, or animation timing rows for dir...`
 - `ui_copy.settings_hub.reset_confirm_f8`: `"Press F8 again to confirm reset defaults"` (`string`)
 - `ui_copy.settings_hub.subtitle_categories_template`: `"Open settings pages from the unified registry: {categories}"` (`string`)
@@ -1787,8 +1827,12 @@ Parameters:
 - `ui_copy.setup_menu.title_template`: `"{dimension}D Setup"` (`string`)
 
 ### `config/playbot/policy.json`
-Top-level keys: `adaptive_fallback`, `auto_algorithm`, `benchmark`, `board_size_scaling`, `budget_ms`, `clamp`, `controller`, `dry_run`, `learning_mode`, `lookahead`, `version`
+Top-level keys: `action_interval`, `adaptive_fallback`, `auto_algorithm`, `benchmark`, `board_size_scaling`, `budget_ms`, `clamp`, `controller`, `dry_run`, `evaluation`, `learning_mode`, `lookahead`, `version`
 Parameters:
+- `action_interval.factor_base`: `1.25` (`float`)
+- `action_interval.factor_floor`: `0.25` (`float`)
+- `action_interval.factor_step`: `0.1` (`float`)
+- `action_interval.minimum_ms`: `20` (`int`)
 - `adaptive_fallback.candidate_cap.2d.max`: `960` (`int`)
 - `adaptive_fallback.candidate_cap.2d.min`: `64` (`int`)
 - `adaptive_fallback.candidate_cap.2d.per_ms`: `26` (`int`)
@@ -1838,6 +1882,19 @@ Parameters:
 - `controller.hard_drop_after_soft_drops`: `4` (`int`)
 - `dry_run.default_pieces`: `160` (`int`)
 - `dry_run.default_seed`: `1337` (`int`)
+- `dry_run.fallback_minimum_ms`: `128` (`int`)
+- `dry_run.fallback_multiplier`: `2` (`int`)
+- `evaluation.2d.clear`: `10000` (`int`)
+- `evaluation.2d.height`: `4.0` (`float`)
+- `evaluation.2d.holes`: `26.0` (`float`)
+- `evaluation.2d.peak`: `8.0` (`float`)
+- `evaluation.2d.roughness`: `2.0` (`float`)
+- `evaluation.nd.clear`: `12000` (`int`)
+- `evaluation.nd.height`: `3.8` (`float`)
+- `evaluation.nd.holes`: `28.0` (`float`)
+- `evaluation.nd.peak`: `8.5` (`float`)
+- `evaluation.nd.roughness`: `1.7` (`float`)
+- `evaluation.terminal_penalty`: `1000000000.0` (`float`)
 - `learning_mode.deepen_below_clear_rate`: `0.1` (`float`)
 - `learning_mode.enabled`: `true` (`bool`)
 - `learning_mode.relax_above_clear_rate`: `0.45` (`float`)
@@ -1878,9 +1935,9 @@ Parameters:
 - `path_classification.cross_layer_requirements[]`: array[`string`]; examples: `"python"`, `"godot"`, `"native"`
 - `path_classification.cross_layer_verification_requirement`: `"integration"` (`string`)
 - `path_classification.rules[]`: array[`object`]
-- `path_classification.rules[].id`: varies (`string`); examples: `"ci_and_shared_infrastructure"`, `"codex_ci_selection_infrastructure"`, `"governance_documents"`
-- `path_classification.rules[].patterns[]`: array[`string`]; examples: `".github/workflows/**"`, `"scripts/**"`, `"pyproject.toml"`
-- `path_classification.rules[].requirements[]`: array[`string`]; examples: `"governance_structure"`, `"python"`, `"documentation"`
+- `path_classification.rules[].id`: varies (`string`); examples: `"ci_and_shared_infrastructure"`, `"codex_ci_selection_infrastructure"`, `"python_lane_scripts"`
+- `path_classification.rules[].patterns[]`: array[`string`]; examples: `".github/workflows/**"`, `"scripts/bootstrap_env.sh"`, `"scripts/build_godot_tet4d_core.sh"`
+- `path_classification.rules[].requirements[]`: array[`string`]; examples: `"governance_structure"`, `"python"`, `"godot"`
 - `path_classification.rules[].requires_full_repository_gate`: varies (`bool`); examples: `true`
 - `path_classification.schema_version`: `1` (`int`)
 - `path_classification.unknown_path_policy`: `"full_repository_gate"` (`string`)
@@ -1920,7 +1977,7 @@ Parameters:
 - `schema_version`: `1` (`int`)
 
 ### `config/project/constants.json`
-Top-level keys: `analytics`, `animation`, `cache_limits`, `layout`, `rendering`, `topology`, `tutorial`, `version`
+Top-level keys: `analytics`, `animation`, `cache_limits`, `camera_input`, `endgame_overlay`, `layout`, `menu_adjustment`, `projected_cells`, `rendering`, `topology`, `topology_lab`, `tutorial`, `version`
 Parameters:
 - `analytics.leaderboard_max_entries`: `10` (`int`)
 - `analytics.leaderboard_name_max_length`: `24` (`int`)
@@ -2039,6 +2096,15 @@ Parameters:
 - `cache_limits.gradient_surface_max`: `16` (`int`)
 - `cache_limits.projection_lattice_max`: `96` (`int`)
 - `cache_limits.text_surface_max`: `3072` (`int`)
+- `camera_input.zoom_3d_max`: `140.0` (`float`)
+- `camera_input.zoom_3d_min`: `18.0` (`float`)
+- `camera_input.zoom_3d_step`: `3.0` (`float`)
+- `camera_input.zoom_4d_factor`: `1.08` (`float`)
+- `camera_input.zoom_4d_max`: `2.6` (`float`)
+- `camera_input.zoom_4d_min`: `0.45` (`float`)
+- `endgame_overlay.grid_shadow_alpha`: `210` (`int`)
+- `endgame_overlay.grid_stroke_alpha`: `250` (`int`)
+- `endgame_overlay.shell_alpha`: `245` (`int`)
 - `layout.help.compact_height_threshold`: `460` (`int`)
 - `layout.help.compact_width_threshold`: `760` (`int`)
 - `layout.help.content_pad_x`: `12` (`int`)
@@ -2067,6 +2133,13 @@ Parameters:
 - `layout.menu_slider.track_width_percent`: `36` (`int`)
 - `layout.menu_slider.value_max_width`: `196` (`int`)
 - `layout.menu_slider.value_min_width`: `96` (`int`)
+- `menu_adjustment.flash_frames`: `12` (`int`)
+- `menu_adjustment.volume_step`: `0.05` (`float`)
+- `menu_adjustment.window_step_px`: `40` (`int`)
+- `projected_cells.clear_fill_alpha`: `160` (`int`)
+- `projected_cells.clear_outline_alpha`: `220` (`int`)
+- `projected_cells.outline_alpha_min`: `70` (`int`)
+- `projected_cells.outline_opacity_boost`: `0.12` (`float`)
 - `rendering.2d.cell_size`: `30` (`int`)
 - `rendering.2d.margin`: `20` (`int`)
 - `rendering.2d.side_panel`: `360` (`int`)
@@ -2076,10 +2149,17 @@ Parameters:
 - `rendering.4d.margin`: `16` (`int`)
 - `rendering.4d.side_panel`: `360` (`int`)
 - `rendering.projected_occlusion.depth_epsilon`: `0.02` (`float`)
+- `rendering.projected_occlusion.endpoint_tolerance`: `0.01` (`float`)
 - `rendering.projected_occlusion.point_epsilon_px`: `0.75` (`float`)
 - `rendering.projected_occlusion.split_epsilon_px`: `0.5` (`float`)
 - `topology.explorer_preview_dims.3d[]`: array[`int`]; examples: `4`
 - `topology.explorer_preview_dims.4d[]`: array[`int`]; examples: `4`
+- `topology_lab.probe_trail_points`: `10` (`int`)
+- `topology_lab.trail_alpha_floor`: `0.12` (`float`)
+- `topology_lab.trail_alpha_span`: `0.76` (`float`)
+- `topology_lab.trail_fade_ms`: `620.0` (`float`)
+- `topology_lab.trail_width_floor`: `0.22` (`float`)
+- `topology_lab.trail_width_span`: `0.88` (`float`)
 - `tutorial.action_delay_ms.drop`: `500` (`int`)
 - `tutorial.action_delay_ms.hard_drop`: `450` (`int`)
 - `tutorial.action_delay_ms.movement`: `140` (`int`)
@@ -2915,12 +2995,13 @@ Parameters:
 - `version`: `1` (`int`)
 
 ### `config/ui/theme.json`
-Top-level keys: `button`, `panel`, `version`
+Top-level keys: `button`, `endgame`, `panel`, `version`
 Parameters:
 - `button.active[]`: array[`int`]; examples: `86`, `98`, `146`
 - `button.bg[]`: array[`int`]; examples: `38`, `44`, `70`
 - `button.border[]`: array[`int`]; examples: `16`, `18`, `26`
 - `button.text[]`: array[`int`]; examples: `232`, `236`, `248`
+- `endgame.rupture_flash[]`: array[`int`]; examples: `190`, `225`, `255`
 - `panel.bg[]`: array[`int`]; examples: `18`, `22`, `38`
 - `panel.border[]`: array[`int`]; examples: `76`, `84`, `112`
 - `version`: `1` (`int`)
@@ -2987,7 +3068,7 @@ Parameters:
 - `version`: `1` (`int`)
 
 ### `godot/Tet4D.Godot/config/graphical_language.json`
-Top-level keys: `cockpit`, `description`, `luminous`, `schema_version`
+Top-level keys: `cockpit`, `description`, `luminous`, `replay_visuals`, `schema_version`
 Parameters:
 - `cockpit.arrow_head.half_width`: `5.0` (`float`)
 - `cockpit.arrow_head.length`: `8.0` (`float`)
@@ -3084,6 +3165,32 @@ Parameters:
 - `luminous.shell.radius.emphasis`: `12` (`int`)
 - `luminous.shell.radius.keycap`: `5` (`int`)
 - `luminous.shell.radius.panel`: `10` (`int`)
+- `replay_visuals.diagnostic_boost`: `0.06` (`float`)
+- `replay_visuals.emission.active_cell`: `0.18` (`float`)
+- `replay_visuals.emission.board_frame_active`: `0.18` (`float`)
+- `replay_visuals.emission.board_outline`: `0.09` (`float`)
+- `replay_visuals.emission.default`: `0.08` (`float`)
+- `replay_visuals.emission.event_marker`: `0.24` (`float`)
+- `replay_visuals.emission.live_3d_active`: `0.06` (`float`)
+- `replay_visuals.emission.live_3d_active_outline`: `0.2` (`float`)
+- `replay_visuals.emission.live_3d_face_highlight`: `0.04` (`float`)
+- `replay_visuals.emission.live_3d_locked_outline`: `0.01` (`float`)
+- `replay_visuals.emission.live_3d_origin_marker`: `0.28` (`float`)
+- `replay_visuals.emission.live_3d_outline`: `0.02` (`float`)
+- `replay_visuals.emission.live_board_grid`: `0.12` (`float`)
+- `replay_visuals.emission.live_cell_active_border`: `0.18` (`float`)
+- `replay_visuals.emission.live_cell_locked_border`: `0.02` (`float`)
+- `replay_visuals.emission.locked_cell`: `0.04` (`float`)
+- `replay_visuals.emission.particle`: `0.28` (`float`)
+- `replay_visuals.emission.particle_core`: `0.42` (`float`)
+- `replay_visuals.emission.particle_core_escaped`: `0.42` (`float`)
+- `replay_visuals.emission.particle_escaped`: `0.28` (`float`)
+- `replay_visuals.emission.probe_after`: `0.24` (`float`)
+- `replay_visuals.emission.probe_before`: `0.24` (`float`)
+- `replay_visuals.emission.w_slice_outline`: `0.09` (`float`)
+- `replay_visuals.locked_darkening`: `0.42` (`float`)
+- `replay_visuals.locked_role_blend`: `0.28` (`float`)
+- `replay_visuals.muted_boost_factor`: `0.25` (`float`)
 - `schema_version`: `1` (`int`)
 
 ### `godot/Tet4D.Godot/config/camera_tuning.json`

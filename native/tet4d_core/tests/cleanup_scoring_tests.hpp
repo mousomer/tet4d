@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../test/configuration/cleanup_scoring.hpp"
 #include "tet4d_core/cleanup_scoring.hpp"
 #include "tet4d_core/plain_2d.hpp"
 #include "tet4d_core/plain_nd.hpp"
@@ -6,6 +7,16 @@
 #include <limits>
 
 namespace cleanup_tests {
+static_assert([] {
+    for (const auto& test : base_cases)
+        if (tet4d::core::base_clear_points(test.layers) != test.points)
+            return false;
+    for (const auto& test : plain_2d_cases)
+        if (tet4d::core::plain_2d_clear_points(test.layers) != test.points)
+            return false;
+    return true;
+}());
+
 inline int fixture() {
     int dimension = 0, bonus = 0, survivor = 0, clear = 0;
     if (!(std::cin >> dimension >> bonus >> survivor >> clear) || dimension < 2 || dimension > 4)
@@ -53,13 +64,16 @@ inline int fixture() {
 inline bool safety() {
     tet4d::core::TransitionGeometry capture;
     const int maximum = std::numeric_limits<int>::max();
-    const int total = tet4d::core::award_clear_cleanup(maximum - 100, 45, 1500, 1, true, capture);
-    if (total != maximum || capture.cleanup_bonus != 55 || !capture.board_cleared)
+    const int total = tet4d::core::award_clear_cleanup(
+        maximum - remaining_capacity, points_before_cleanup, cleanup_bonus, 1, true, capture);
+    if (total != maximum || capture.cleanup_bonus != capped_bonus || !capture.board_cleared)
         return false;
-    if (tet4d::core::award_clear_cleanup(0, 5, 1500, 0, true, capture) != 5 ||
+    if (tet4d::core::award_clear_cleanup(0, no_clear_points, cleanup_bonus, 0, true, capture) !=
+            no_clear_points ||
         capture.board_cleared || capture.cleanup_bonus != 0)
         return false;
-    return tet4d::core::award_clear_cleanup(0, 45, 0, 1, true, capture) == 45 &&
+    return tet4d::core::award_clear_cleanup(0, points_before_cleanup, 0, 1, true, capture) ==
+               points_before_cleanup &&
            capture.board_cleared && capture.cleanup_bonus == 0;
 }
 } // namespace cleanup_tests

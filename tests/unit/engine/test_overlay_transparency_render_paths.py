@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import pygame
+import tet4d_cases as cases
 
 from tet4d.engine.gameplay.game_nd import GameConfigND
 from tet4d.engine.gameplay.pieces_nd import ActivePieceND, PieceShapeND
@@ -21,6 +22,12 @@ from tet4d.ui.pygame.render.front3d_cell_render import (
 
 
 class TestOverlayTransparencyRenderPaths(unittest.TestCase):
+    def test_face_alpha_clamps_outlines_and_rounds_fills(self) -> None:
+        from tet4d.ui.pygame.render.front3d_cell_render import face_alpha
+
+        for opacity, expected in cases.FACE_ALPHA:
+            self.assertEqual(face_alpha(opacity), expected)
+
     @classmethod
     def setUpClass(cls) -> None:
         pygame.init()

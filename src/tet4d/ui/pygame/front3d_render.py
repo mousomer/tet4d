@@ -19,7 +19,6 @@ from tet4d.ui.pygame.endgame_animation import (
     EndgameAnimationState,
     EndgameRenderContext,
     board_shell_residue_alpha,
-    rupture_flash_alpha,
     transform_grid_break_mark,
     transform_shell_artifact,
     transform_shell_geometry,
@@ -42,6 +41,11 @@ from tet4d.ui.pygame.render.active_piece_projection_guides import (
     draw_boundary_projection_faces,
     projection_guide_enabled,
 )
+from tet4d.ui.pygame.render.endgame_effects import (
+    draw_grid_break,
+    draw_rupture_flash,
+    draw_shell_fragment,
+)
 from tet4d.ui.pygame.render.font_profiles import (
     GfxFonts,
 )
@@ -52,8 +56,10 @@ from tet4d.ui.pygame.render.front3d_cell_render import (
     draw_cells as draw_cells_helper,
 )
 from tet4d.ui.pygame.render.front3d_cell_render import (
+    draw_clear_faces,
     draw_sorted_faces,
     draw_translucent_faces,
+    face_alpha,
     split_faces_for_cells,
 )
 from tet4d.ui.pygame.render.front3d_cell_render import (
@@ -311,23 +317,13 @@ def _draw_endgame_grid_break_marks_3d(
         if start is None or end is None:
             continue
         color = color_for_cell_3d(int(mark.color_id))
-        base_width = max(
-            1,
-            round(float(endgame_animation.tuning.grid_break_line_width)),
-        )
-        pygame.draw.line(
+        draw_grid_break(
             overlay,
-            (0, 0, 0, max(0, min(210, round(210 * alpha)))),
             start,
             end,
-            base_width,
-        )
-        pygame.draw.line(
-            overlay,
-            (*color, max(0, min(255, round(250 * alpha)))),
-            start,
-            end,
-            1,
+            color,
+            alpha,
+            endgame_animation.tuning.grid_break_line_width,
         )
 
 
@@ -411,26 +407,6 @@ def _draw_endgame_board_shell_residue_3d(
         pygame.draw.line(overlay, color, start, end, 1)
 
 
-def _draw_endgame_rupture_flash_3d(
-    overlay: pygame.Surface,
-    *,
-    board_rect: pygame.Rect,
-    endgame_animation: EndgameAnimationState,
-) -> None:
-    flash_alpha = rupture_flash_alpha(
-        elapsed_ms=float(endgame_animation.elapsed_ms),
-        tuning=endgame_animation.tuning,
-    )
-    if flash_alpha <= 0.0:
-        return
-    pygame.draw.rect(
-        overlay,
-        (190, 225, 255, max(0, min(255, round(255 * flash_alpha)))),
-        board_rect,
-        border_radius=10,
-    )
-
-
 def _draw_endgame_shell_fragments_3d(
     overlay: pygame.Surface,
     *,
@@ -456,13 +432,7 @@ def _draw_endgame_shell_fragments_3d(
         end = project_raw_point_helper(transformed[1], dims, params, center_px)
         if start is None or end is None:
             continue
-        pygame.draw.line(
-            overlay,
-            (*GRID_COLOR, max(0, min(255, round(245 * alpha)))),
-            start,
-            end,
-            line_width,
-        )
+        draw_shell_fragment(overlay, start, end, GRID_COLOR, alpha, line_width)
 
 
 def _draw_board_grid(
@@ -846,23 +816,24 @@ def _draw_cells_with_occluding_board_lines(
         frame_width=2,
     )
     if locked_faces:
-        locked_alpha = overlay_opacity_scale_3d(overlay_transparency)
+        locked_fill, locked_outline = face_alpha(
+            overlay_opacity_scale_3d(overlay_transparency)
+        )
         draw_translucent_faces(
             surface,
             locked_faces,
-            fill_alpha=round(255 * locked_alpha),
-            outline_alpha=max(70, round(255 * min(1.0, locked_alpha + 0.12))),
+            fill_alpha=locked_fill,
+            outline_alpha=locked_outline,
         )
     if active_faces:
         draw_sorted_faces(surface, active_faces)
     if overlay_faces:
+        assist_fill, assist_outline = face_alpha(_ASSIST_OVERLAY_OPACITY_SCALE)
         draw_translucent_faces(
             surface,
             overlay_faces,
-            fill_alpha=round(255 * _ASSIST_OVERLAY_OPACITY_SCALE),
-            outline_alpha=max(
-                70, round(255 * min(1.0, _ASSIST_OVERLAY_OPACITY_SCALE + 0.12))
-            ),
+            fill_alpha=assist_fill,
+            outline_alpha=assist_outline,
         )
     draw_projected_line_buckets(
         surface=surface,
@@ -879,7 +850,6 @@ def _draw_clear_animation(
     camera: Camera3D,
     center_px: Point2,
     dims: Cell3,
-    overlay_transparency: float = 1.0,
 ) -> None:
     if clear_anim is None or not clear_anim.ghost_cells:
         return
@@ -905,18 +875,7 @@ def _draw_clear_animation(
             )
         )
 
-    if not ghost_faces:
-        return
-
-    ghost_faces.sort(key=lambda x: x[0], reverse=True)
-    overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
-    alpha_scale = _ASSIST_OVERLAY_OPACITY_SCALE
-    fill_alpha = int(160 * fade * alpha_scale)
-    outline_alpha = int(220 * fade * alpha_scale)
-    for _depth, poly, color, _active in ghost_faces:
-        pygame.draw.polygon(overlay, (*color, fill_alpha), poly)
-        pygame.draw.polygon(overlay, (255, 255, 255, outline_alpha), poly, 2)
-    surface.blit(overlay, (0, 0))
+    draw_clear_faces(surface, ghost_faces, fade, _ASSIST_OVERLAY_OPACITY_SCALE)
 
 
 def _draw_board_3d(
@@ -928,7 +887,6 @@ def _draw_board_3d(
     clear_anim: ClearAnimation3D | None = None,
     active_overlay: ActiveOverlay3D | PieceRenderStateND | None = None,
     overlay_transparency: float = 0.25,
-    side_panel_offset: tuple[int, int] = (0, 0),
 ) -> None:
     piece_render_state = _coerce_piece_render_state_3d(active_overlay)
     presentation = _build_board_presentation_3d(
@@ -976,7 +934,6 @@ def _draw_board_3d(
             camera,
             presentation.center_px,
             presentation.dims,
-            overlay_transparency=overlay_transparency,
         )
         return
     draw_projected_grid_mode(
@@ -1031,7 +988,6 @@ def _draw_board_3d(
         camera,
         presentation.center_px,
         presentation.dims,
-        overlay_transparency=overlay_transparency,
     )
 
 
@@ -1048,11 +1004,7 @@ def _draw_endgame_board_3d(
     params = _projection_params_from_context(context)
     overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
 
-    _draw_endgame_rupture_flash_3d(
-        overlay,
-        board_rect=board_rect,
-        endgame_animation=endgame_animation,
-    )
+    draw_rupture_flash(overlay, board_rect, endgame_animation, radius=10)
     _draw_endgame_board_shell_residue_3d(
         overlay,
         endgame_animation=endgame_animation,

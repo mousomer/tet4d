@@ -727,6 +727,14 @@ def tutorial_progress_file_default_path(*, root_dir: Path | None = None) -> Path
     )
 
 
+def _lookup_constant(value: object, path: tuple[str, ...]) -> object:
+    for key in path:
+        if not isinstance(value, dict):
+            return None
+        value = value.get(key)
+    return value
+
+
 def project_constant_int(
     path: tuple[str, ...],
     default: int,
@@ -734,11 +742,7 @@ def project_constant_int(
     min_value: int | None = None,
     max_value: int | None = None,
 ) -> int:
-    value: object = constants_payload()
-    for key in path:
-        if not isinstance(value, dict):
-            return default
-        value = value.get(key)
+    value = _lookup_constant(constants_payload(), path)
     if isinstance(value, bool) or not isinstance(value, int):
         return default
     if min_value is not None and value < min_value:
@@ -755,11 +759,7 @@ def project_constant_float(
     min_value: float | None = None,
     max_value: float | None = None,
 ) -> float:
-    value: object = constants_payload()
-    for key in path:
-        if not isinstance(value, dict):
-            return default
-        value = value.get(key)
+    value = _lookup_constant(constants_payload(), path)
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return default
     fval = float(value)
@@ -774,11 +774,7 @@ def project_constant_color(
     path: tuple[str, ...],
     default: tuple[int, int, int],
 ) -> tuple[int, int, int]:
-    value: object = ui_theme_payload()
-    for key in path:
-        if not isinstance(value, dict):
-            return default
-        value = value.get(key)
+    value = _lookup_constant(ui_theme_payload(), path)
     if (
         isinstance(value, list)
         and len(value) == 3

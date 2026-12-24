@@ -75,6 +75,7 @@ const PARTICLE_SCALE := 0.24
 const EVENT_SCALE := 0.5
 const GRID_LINE_THICKNESS := 0.090
 const GRID_INTERNAL_THICKNESS_MULTIPLIER := 0.61
+const SLICE_OUTLINE_THICKNESS_MULTIPLIER := 1.10
 const GRID_HIGH_CONTRAST_THICKNESS_MULTIPLIER := 1.25
 const GRID_HIGH_CONTRAST_ALPHA := 0.72
 const ROLE_AXIS_X := ShellStyleRolesScript.AXIS_X
@@ -224,7 +225,8 @@ static func build_theme(mode: String = DISPLAY_MODE_LUMINOUS) -> Theme:
 
 
 static func active_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
-	return _apply_opacity(_role_material(ROLE_ACTIVE_CELL, mode, _role_emission(ROLE_ACTIVE_CELL, mode)), opacity, "active_cells.opacity")
+	# Keep the positional color ID for existing callers. The active role owns the color.
+	return gameplay_active_cell_material(mode, opacity)
 
 
 static func gameplay_active_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, opacity: float = -1.0) -> StandardMaterial3D:
@@ -293,15 +295,22 @@ static func live_locked_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, colo
 	return _apply_opacity(_make_material(base, _role_emission(ROLE_LOCKED_CELL, mode), false), opacity)
 
 
+# Keep the diagnostic face and whole-cell paths on the same piece tint.
+static func _live_3d_locked_base(mode: String, color_id: int) -> Color:
+	var darkening := GraphicalLanguageConfigScript.number("replay_visuals.locked_darkening")
+	var blend := GraphicalLanguageConfigScript.number("replay_visuals.locked_role_blend")
+	return _trace_color(color_id, false).darkened(darkening).lerp(color_for_role(ROLE_LIVE_3D_LOCKED, mode), blend)
+
+
 static func live_3d_locked_cell_material(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> StandardMaterial3D:
-	var base := _trace_color(color_id, false).darkened(0.42).lerp(color_for_role(ROLE_LIVE_3D_LOCKED, mode), 0.28)
+	var base := _live_3d_locked_base(mode, color_id)
 	return _apply_opacity(_make_lit_material(base, _role_emission(ROLE_LIVE_3D_LOCKED, mode), false), opacity)
 
 
 static func live_3d_locked_face_materials(mode: String = DISPLAY_MODE_LUMINOUS, color_id: int = 1, opacity: float = -1.0) -> Dictionary:
 	if is_luminous(mode):
 		return _luminous_face_materials(_trace_color(color_id, false), false, opacity)
-	var base := _trace_color(color_id, false).darkened(0.42).lerp(color_for_role(ROLE_LIVE_3D_LOCKED, mode), 0.28)
+	var base := _live_3d_locked_base(mode, color_id)
 	return _live_3d_face_materials(base, mode, false, opacity)
 
 
@@ -447,7 +456,7 @@ static func live_board_floor_material(mode: String = DISPLAY_MODE_LUMINOUS) -> S
 
 
 static func slice_outline_thickness(mode: String = DISPLAY_MODE_LUMINOUS) -> float:
-	return GRID_LINE_THICKNESS * 1.10
+	return GRID_LINE_THICKNESS * SLICE_OUTLINE_THICKNESS_MULTIPLIER
 
 
 static func grid_internal_thickness(high_contrast: bool = false) -> float:
@@ -531,49 +540,8 @@ static func _role_material(role: String, mode: String, emission_strength: float)
 
 
 static func _role_emission(role: String, mode: String) -> float:
-	var normalized_mode := normalize_display_mode(mode)
-	var mode_boost := 0.06 if normalized_mode == DISPLAY_MODE_DIAGNOSTIC else 0.0
-	match role:
-		ROLE_ACTIVE_CELL:
-			return 0.18 + mode_boost
-		ROLE_LOCKED_CELL:
-			return 0.04 + mode_boost
-		ROLE_PARTICLE, ROLE_PARTICLE_ESCAPED:
-			return 0.28 + mode_boost
-		ROLE_PARTICLE_CORE, ROLE_PARTICLE_CORE_ESCAPED:
-			return 0.42 + mode_boost
-		ROLE_PROBE_BEFORE, ROLE_PROBE_AFTER:
-			return 0.24 + mode_boost
-		ROLE_EVENT_MARKER:
-			return 0.24 + mode_boost
-		ROLE_BOARD_OUTLINE, ROLE_W_SLICE_OUTLINE:
-			return 0.09 + mode_boost
-		ROLE_BOARD_FRAME_ACTIVE:
-			return 0.18 + mode_boost
-		ROLE_LIVE_CELL_ACTIVE_BORDER:
-			return 0.18 + mode_boost
-		ROLE_LIVE_CELL_LOCKED_BORDER:
-			return 0.02 + mode_boost
-		ROLE_LIVE_3D_ACTIVE:
-			return 0.06 + mode_boost
-		ROLE_LIVE_3D_LOCKED:
-			return mode_boost * 0.25
-		ROLE_LIVE_3D_OUTLINE:
-			return 0.02 + mode_boost
-		ROLE_LIVE_3D_ACTIVE_OUTLINE:
-			return 0.2 + mode_boost
-		ROLE_LIVE_3D_LOCKED_OUTLINE:
-			return 0.01 + mode_boost
-		ROLE_LIVE_3D_FACE_HIGHLIGHT:
-			return 0.04 + mode_boost
-		ROLE_LIVE_3D_ORIGIN_MARKER:
-			return 0.28 + mode_boost
-		ROLE_LIVE_BOARD_FILL:
-			return mode_boost * 0.25
-		ROLE_LIVE_BOARD_GRID:
-			return 0.12 + mode_boost
-		_:
-			return 0.08 + mode_boost
+	var diagnostic := normalize_display_mode(mode) == DISPLAY_MODE_DIAGNOSTIC
+	return GraphicalLanguageConfigScript.replay_emission(role, diagnostic)
 
 
 # One Luminous board tuning value from config/graphical_language.json.

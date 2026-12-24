@@ -7,10 +7,33 @@ from dataclasses import dataclass
 
 import pygame
 
-from tet4d.engine.runtime.project_config import project_constant_int
+from tet4d.engine.runtime.project_config import (
+    project_constant_float,
+    project_constant_int,
+)
 from tet4d.ui.pygame.render.board_boundary import board_boundary_coordinate
 
-from .ui_utils import draw_vertical_gradient
+from .ui_utils import draw_vertical_gradient, rotate_point
+
+# Interactive zoom differs from automatic board fitting.
+ZOOM_3D_MIN = project_constant_float(
+    ("camera_input", "zoom_3d_min"), 18.0, min_value=0.01
+)
+ZOOM_3D_MAX = project_constant_float(
+    ("camera_input", "zoom_3d_max"), 140.0, min_value=0.01
+)
+ZOOM_3D_STEP = project_constant_float(
+    ("camera_input", "zoom_3d_step"), 3.0, min_value=0.01
+)
+ZOOM_4D_MIN = project_constant_float(
+    ("camera_input", "zoom_4d_min"), 0.45, min_value=0.01
+)
+ZOOM_4D_MAX = project_constant_float(
+    ("camera_input", "zoom_4d_max"), 2.6, min_value=0.01
+)
+ZOOM_4D_FACTOR = project_constant_float(
+    ("camera_input", "zoom_4d_factor"), 1.08, min_value=0.01
+)
 
 Point2 = tuple[float, float]
 Point3 = tuple[float, float, float]
@@ -678,25 +701,6 @@ def build_cube_face_primitives(
     return faces
 
 
-def _rotate_point_local(point: Point3, rotation_deg: Point3) -> Point3:
-    x, y, z = point
-    rx, ry, rz = (
-        math.radians(rotation_deg[0]),
-        math.radians(rotation_deg[1]),
-        math.radians(rotation_deg[2]),
-    )
-
-    cos_x, sin_x = math.cos(rx), math.sin(rx)
-    y, z = ((y * cos_x) - (z * sin_x), (y * sin_x) + (z * cos_x))
-
-    cos_y, sin_y = math.cos(ry), math.sin(ry)
-    x, z = ((x * cos_y) + (z * sin_y), (-x * sin_y) + (z * cos_y))
-
-    cos_z, sin_z = math.cos(rz), math.sin(rz)
-    x, y = ((x * cos_z) - (y * sin_z), (x * sin_z) + (y * cos_z))
-    return (x, y, z)
-
-
 def build_oriented_cube_face_primitives(
     center: Point3,
     color: tuple[int, int, int],
@@ -714,7 +718,7 @@ def build_oriented_cube_face_primitives(
     denominators: list[float] = []
 
     for ox, oy, oz in _CUBE_VERTS:
-        rotated = _rotate_point_local(
+        rotated = rotate_point(
             (ox * scale, oy * scale, oz * scale),
             rotation_deg,
         )
