@@ -18,37 +18,21 @@ class_name PhysicalKeyFallback
 # single key press dispatch two actions, and it is inert whenever logical and
 # physical keycodes agree. Windows behaviour is therefore unchanged.
 
-# Keycodes registered outside `LiveInputContract`, by
-# `TraceReplayApp._ensure_input_map()`. Listed here so "is this character
-# claimed?" has one answer rather than two.
-const SHELL_KEYCODES := [
-	KEY_LEFT,
-	KEY_RIGHT,
-	KEY_UP,
-	KEY_DOWN,
-	KEY_SPACE,
-	KEY_R,
-	KEY_1,
-	KEY_2,
-	KEY_3,
-	KEY_F,
-	KEY_H,
-	KEY_Q,
-	KEY_ESCAPE,
-	KEY_TAB,
-]
+const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 
 
 # Every keycode the shell claims by printed character. A physical fallback is
 # only attempted for events whose typed keycode is absent from this set.
 static func bound_keycodes(action_specs: Dictionary) -> Dictionary:
 	var bound: Dictionary = {}
-	for keycode in SHELL_KEYCODES:
-		bound[int(keycode)] = true
-	for action_name in action_specs:
-		var spec: Dictionary = action_specs.get(action_name, {})
-		for keycode in spec.get("keys", []):
-			bound[int(keycode)] = true
+	for specs: Dictionary in [action_specs, LiveInputContractScript.SHELL_ACTION_SPECS]:
+		for action_name in specs:
+			var spec: Dictionary = specs.get(action_name, {})
+			# Godot's own actions are not registered by the shell.
+			if bool(spec.get("builtin", false)):
+				continue
+			for keycode in spec.get("keys", []):
+				bound[int(keycode)] = true
 	return bound
 
 
