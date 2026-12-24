@@ -71,7 +71,7 @@
       "governance_runner": "scripts/verify-governance.sh",
       "integration": "native",
       "kind": "shell",
-      "native_sha256": "ed162affd7e3a911baae5f244f534e896d97f21c8356be23d48aa28935191827",
+      "native_sha256": "6bf3243a49569d651271a4850cd55a1c4990d701009759b9ccecf3a0695f6ca3",
       "path": "scripts/verify.sh"
     },
     "source": "Re-reviewed native invocation graph; original verifier families and failure diagnostics retained.",
