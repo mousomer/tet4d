@@ -27,6 +27,7 @@ const AnimatedBackgroundScript = preload("res://scripts/rendering/animated_backg
 const CameraPresetScript = preload("res://scripts/presentation/camera_preset.gd")
 const Tet4DCoreBridgeScript = preload("res://scripts/native/tet4d_core_bridge.gd")
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
+const LiveLockDelayScript = preload("res://scripts/app/live_lock_delay.gd")
 const SliceBasis4DScript = preload("res://scripts/presentation/slice_basis_4d.gd")
 const ViewOrientationStatusScript = preload("res://scripts/presentation/view_orientation_status.gd")
 const SliceLocalOrientationScript = preload("res://scripts/presentation/slice_local_orientation.gd")
@@ -151,6 +152,7 @@ var _published_legend_directions := {}
 var _published_legend_depths := {}
 var _control_frame_presentation_key := ""
 var _live_tick_accumulator := 0.0
+var _live_lock_delay = LiveLockDelayScript.load_config()
 var _live_gravity_interval_seconds := DEFAULT_LIVE_GRAVITY_INTERVAL_SECONDS
 var _active_live_setup: Dictionary = {}
 var _practice
@@ -2157,6 +2159,7 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 	_hud.set_live_keyboard_capture(true)
 	_clear_live_ui_focus()
 	_live_tick_accumulator = 0.0
+	_live_lock_delay.start_piece()
 	_reset_live_repeat_state()
 
 
@@ -2250,6 +2253,7 @@ func _live_command(mode_name: String, command: String, origin: String = "direct"
 		_tilt_log.count("piece" if receipt.get("outcome") == "accepted" else "rejected", command)
 	_update_live_drop_timing(command, result)
 	_refresh_live_snapshot(mode_name)
+	_apply_lock_delay(mode_name, command, receipt)
 	if _history != null and not _history.doc.is_empty():
 		_history_tick()
 		if _history.doc.kind == "play":
@@ -2348,6 +2352,35 @@ func _exit_tree() -> void:
 func _update_live_drop_timing(command: String, result: String) -> void:
 	if command == "hard_drop" or (command == "soft_drop" and result.contains("last_command_status=accepted")):
 		_live_tick_accumulator = 0.0
+
+
+func _apply_lock_delay(mode_name: String, command: String, receipt: Dictionary) -> void:
+	if receipt.get("outcome") != "accepted" or _live_snapshot_game_over():
+		return
+	# Only a hold that swaps the piece counts; a refused one must earn nothing.
+	if command in ["reset", "hold"] or bool(receipt.get("lock", {}).get("completed", false)):
+		_live_lock_delay.start_piece()
+	_live_tick_accumulator = _live_lock_delay.elapsed_after(
+		command, _live_piece_grounded(mode_name), _live_tick_accumulator, _live_gravity_interval_seconds)
+
+
+# The native core owns collision: a piece rests when its own landing query
+# returns the cells it already occupies.
+# tet4d-semantic-boundary: allow adapter-routing
+func _live_piece_grounded(mode_name: String) -> bool:
+	var landing: Dictionary = _live_bridge.live_hard_drop_destination(_live_dimension(mode_name))
+	var active: Array = _current_snapshot.get("active_cells", [])
+	var cells: Array = landing.get("cells", [])
+	if not bool(landing.get("ok", false)) or active.is_empty() or active.size() != cells.size():
+		return false
+	for index in active.size():
+		var position: Array = active[index].get("position", [])
+		if position.size() != cells[index].size():
+			return false
+		for axis in position.size():
+			if int(position[axis]) != int(cells[index][axis]):
+				return false
+	return true
 
 
 func _dispatch_live_command(mode_name: String, command: String, origin: String = "direct", intent: String = "") -> bool:

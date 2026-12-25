@@ -1167,20 +1167,20 @@ func _assert_live_gameplay_hud_copy(failures: Array) -> void:
 		"effective_seed": 1337,
 		"initial_speed_level": 1,
 	}
-	var summary := ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Live Plain 3D")
-	if summary != "Live Plain 3D | SCORE 45 | CLEARS 1 | Speed 1 | LOCKED":
+	var summary := ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Play 3D")
+	if summary != "Play 3D | SCORE 45 | CLEARS 1 | Speed 1 | LOCKED":
 		failures.append("ordinary live summary should carry only player state and leave NEXT to its panel, got %s" % summary)
 	live_snapshot["last_command"] = "move_x_pos"
-	var command_echo := ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Live Plain 3D")
+	var command_echo := ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Play 3D")
 	for developer_word in ["Active", "MOVE", "X POS", "C++"]:
 		if command_echo.find(developer_word) != -1:
 			failures.append("ordinary live summary must not expose developer vocabulary %s, got %s" % [developer_word, command_echo])
 	if not command_echo.ends_with("| PLAYING"):
 		failures.append("an accepted ordinary move should read as PLAYING, got %s" % command_echo)
-	if not ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Live Plain 3D", {}, false, false, true).ends_with("| GUIDE"):
+	if not ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Play 3D", {}, false, false, true).ends_with("| GUIDE"):
 		failures.append("an idle summary under the open guide should read GUIDE")
 	live_snapshot["last_command"] = "hard_drop"
-	var detailed_summary := ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Live Plain 3D", {}, true)
+	var detailed_summary := ReplayHudScript.live_gameplay_summary_text(live_snapshot, "Play 3D", {}, true)
 	if detailed_summary.find("Active O3") == -1 or detailed_summary.find("Board 6 × 10 × 6") == -1 or detailed_summary.find("Seed 1337") == -1 or detailed_summary.find("O3 > L3") != -1:
 		failures.append("detailed live summary should add setup detail without duplicating the NEXT queue")
 	var feedback := ReplayHudScript.live_command_feedback_text(live_snapshot)
@@ -1195,5 +1195,5 @@ func _assert_live_gameplay_hud_copy(failures: Array) -> void:
 		failures.append("paused live HUD should explain that gameplay input is held")
 	live_snapshot["game_over"] = true
 	live_snapshot["game_over_reason"] = "spawn_blocked"
-	if ReplayHudScript.live_command_feedback_text(live_snapshot) != "Game over · Spawn blocked · Play Again or Main Menu":
-		failures.append("game-over HUD should expose the native reason and restart action")
+	if ReplayHudScript.live_command_feedback_text(live_snapshot) != "Game over · No room for the next piece · Play Again or Main Menu":
+		failures.append("game-over HUD should explain why the game ended and how to restart")

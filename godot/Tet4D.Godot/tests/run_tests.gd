@@ -22,6 +22,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_explore_pitch.gd",
 	"res://tests/test_play_tilt_trial.gd",
 	"res://tests/test_tilt_direction.gd",
+	"res://tests/test_live_lock_delay.gd",
 	"res://tests/test_explore_frame.gd",
 	"res://tests/test_shell_theme_palettes.gd",
 	"res://tests/test_shell_style_manager.gd",

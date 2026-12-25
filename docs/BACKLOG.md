@@ -36,6 +36,14 @@ Update both when dependencies or evidence change.
   including scanner coverage, duplication, serialization, platform performance
   and integrated baseline approval.
 
+## Playable game goal (owner, 2026-12-25)
+
+- [x] Deal a new piece order every game, add a short lock delay, slim the guide
+  so the first screen shows a bigger board, and replace developer wording.
+- [ ] Move the engine baseline to Godot 4.8 (engine pin and selection rule,
+  godot-cpp bindings, separate arm64 and x86_64 macOS editor downloads, Android
+  build folders). On hold: do not integrate it until the owner says so.
+
 ## Numeric governance
 
 - Open shared harness enforcement and fleet evidence per [handoff](plans/harness_numeric_ownership_handoff.md). Tet4D covers camera limits and opacity propagation locally.

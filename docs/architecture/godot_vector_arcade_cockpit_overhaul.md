@@ -445,13 +445,13 @@ Live top/status/inspector text must use user-facing reason labels. Internal
 snapshot values remain unchanged and may appear only in lower-level diagnostics
 if needed. Required presentation mappings are:
 
-- `out_of_bounds`: `Piece out of bounds`
-- `spawn_blocked`: `Spawn blocked`
-- `locked_above_top`: `Locked above board`
+- `out_of_bounds`: `The stack reached the top`
+- `spawn_blocked`: `No room for the next piece`
+- `locked_above_top`: `The stack reached the top`
 - `stopped`, empty, or missing: `Stopped`
 - unknown values: prettified fallback text
 
-Accepted top-strip wording includes `GAME OVER · Piece out of bounds`; raw
+Accepted top-strip wording includes `GAME OVER · The stack reached the top`; raw
 strings such as `out_of_bounds` should not appear in user-facing live status
 or inspector rows.
 
@@ -508,7 +508,7 @@ native live snapshot reports game over.
 - Rotation section reads naturally as `Plane Rotation`.
 - The CCW/CW plane rule appears once at section level.
 - Rotation rows are compact plane rows and not cryptic.
-- Game-over reasons are user-facing, for example `Piece out of bounds`.
+- Game-over reasons are user-facing, for example `The stack reached the top`.
 - Raw internal reason strings do not appear in user-facing live status.
 - Camera roll appears in controls and is presentation-only.
 - Mouse camera hints appear and route to camera-only presentation controls,
@@ -626,7 +626,7 @@ changing gameplay dispatch:
 - Live mode does not show `Replay Cases` or `Quit Replay` wording.
 - Plane Rotation wording and the single CCW/CW rule remain intact.
 - Game-over reason labels remain user-facing, for example
-  `Piece out of bounds`.
+  `The stack reached the top`.
 - Keyboard-hint visibility persists across replay/live transitions.
 - Replay bundle status is restored after returning from live mode.
 - Control-hint panels avoid unnecessary per-frame rebuilds.

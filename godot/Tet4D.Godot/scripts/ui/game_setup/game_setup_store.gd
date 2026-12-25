@@ -4,8 +4,10 @@ class_name GameSetupStore
 
 const PersistentFileReplacementScript = preload("res://scripts/persistence/persistent_file_replacement.gd")
 
-const SCHEMA_VERSION := 5
-const LEGACY_SCHEMA_VERSIONS := [1, 2, 3, 4]
+const SCHEMA_VERSION := 6
+const LEGACY_SCHEMA_VERSIONS := [1, 2, 3, 4, 5]
+# Files before this schema saved the old fixed default for every player.
+const RANDOM_DEFAULT_SCHEMA_VERSION := 6
 const DEFAULT_PATH := "user://game_setup.json"
 const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
 
@@ -65,7 +67,7 @@ func _default_entry(mode: String) -> Dictionary:
 		"board_preset_id": GameSetupSpecScript.preset_id_for_shape(mode, shape),
 		"board_shape": shape,
 		"piece_set_id": GameSetupSpecScript.default_piece_set_id(mode),
-		"random_mode": GameSetupSpecScript.RANDOM_MODE_FIXED_SEED,
+		"random_mode": GameSetupSpecScript.DEFAULT_RANDOM_MODE,
 		"seed": GameSetupSpecScript.DEFAULT_SEED,
 		"initial_speed_level": GameSetupSpecScript.MIN_SPEED_LEVEL,
 		"auto_speedup_enabled": GameSetupSpecScript.progression_defaults(mode)["auto_speedup_enabled"],
@@ -90,6 +92,10 @@ func _migrate_entry(mode: String, raw, schema_version: int) -> Dictionary:
 	for key in ["piece_set_id", "random_mode", "seed", "initial_speed_level", "auto_speedup_enabled", "lines_per_level", "translation_frame", "rotation_frame"]:
 		if entry.has(key):
 			result[key] = _decoded_integer(entry.get(key)) if key in ["seed", "initial_speed_level", "lines_per_level"] else entry.get(key)
+	# The untouched old default moves to the new one. Any other seed was typed
+	# by the player, so that fixed game stays as it is.
+	if schema_version < RANDOM_DEFAULT_SCHEMA_VERSION and result["random_mode"] == GameSetupSpecScript.RANDOM_MODE_FIXED_SEED and result["seed"] == GameSetupSpecScript.DEFAULT_SEED:
+		result["random_mode"] = GameSetupSpecScript.DEFAULT_RANDOM_MODE
 	var shape = result.get("board_shape", [])
 	result["board_preset_id"] = GameSetupSpecScript.preset_id_for_shape(mode, shape) if shape is Array else ""
 	return result

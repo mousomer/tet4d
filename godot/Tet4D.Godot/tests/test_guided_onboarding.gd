@@ -92,7 +92,10 @@ func _check_taught_keys() -> Array:
 		"live_3d/drop": "Hold Shift for Soft Drop, press C to put the piece in HOLD, and Space to lock it immediately.",
 		"live_3d/camera": "Camera movement changes only the view, not the piece. Orbit, pan, and zoom the view once each. Double-click fits the board again; 0 restores the canonical view.",
 		"live_3d/system": "P pauses and resumes. Backspace restarts. Esc returns to the Main Menu. Use one to finish the guide.",
-		"live_4d/find_coordinate": "The marked coordinate is fixed in 4D. Use Q/E to navigate the current signed slice axis and follow its layer frame.",
+		"live_4d/same_object": "Turn the view with 1/2. The board looks different, but the falling piece stays the same.",
+		"live_4d/useful_slice": "Slice the board another way with 3/4 or 5/6. W then runs inside each board.",
+		"live_4d/find_coordinate": "The marked cell never moves in 4D. Use Q/E to move the piece from slice to slice towards it.",
+		"live_4d/match_basis": "Turn the view until it reads View: +W · +Y · +Z / Slice: -X. 1/2, 3/4 and 5/6 each turn it a quarter.",
 	}
 	for mode in Model.MODE_STEPS:
 		for step: Dictionary in Model.MODE_STEPS[mode]:

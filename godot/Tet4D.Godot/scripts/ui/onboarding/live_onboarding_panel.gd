@@ -9,7 +9,6 @@ const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.
 
 var _title: Label
 var _body: Label
-var _progress: Label
 var _margin: MarginContainer
 var _header: HFlowContainer
 var _body_content: VBoxContainer
@@ -31,13 +30,13 @@ func _init() -> void:
 	var margin := MarginContainer.new()
 	_margin = margin
 	margin.add_theme_constant_override("margin_left", 16)
-	margin.add_theme_constant_override("margin_top", ShellDesignTokensScript.SPACE_2)
+	margin.add_theme_constant_override("margin_top", 0)
 	margin.add_theme_constant_override("margin_right", 16)
-	margin.add_theme_constant_override("margin_bottom", ShellDesignTokensScript.SPACE_2)
+	margin.add_theme_constant_override("margin_bottom", 0)
 	add_child(margin)
 	var content := VBoxContainer.new()
 	_content = content
-	content.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_2)
+	content.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
 	margin.add_child(content)
 	var header := HFlowContainer.new()
 	_header = header
@@ -69,13 +68,7 @@ func _init() -> void:
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.theme_type_variation = "SecondaryLabel"
 	_body.add_theme_font_size_override("font_size", 16)
-	_body.custom_minimum_size = Vector2(0, 48)
 	_body_content.add_child(_body)
-	_progress = Label.new()
-	_progress.name = "OnboardingProgress"
-	_progress.theme_type_variation = "DimLabel"
-	_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body_content.add_child(_progress)
 
 
 func set_header_constraint(extent: Vector2) -> void:
@@ -125,13 +118,12 @@ func _process(_delta: float) -> void:
 
 func render(snapshot: Dictionary) -> void:
 	visible = bool(snapshot.get("visible", false))
-	_title.text = "Getting Started — %d of %d" % [int(snapshot.get("step_index", 0)) + 1, int(snapshot.get("step_count", 0))]
+	_title.text = "Getting Started — %d of %d · %s" % [int(snapshot.get("step_index", 0)) + 1, int(snapshot.get("step_count", 0)), str(snapshot.get("title", ""))]
 	var body := str(snapshot.get("body", ""))
 	var target_coordinate: Array = snapshot.get("target_coordinate", [])
 	if not target_coordinate.is_empty():
 		body += "\nMarked target: (%s)" % ", ".join(target_coordinate)
 	_body.text = body
-	_progress.text = str(snapshot.get("title", ""))
 
 func deterministic_snapshot() -> Dictionary:
-	return {"visible": visible, "title": _title.text, "body": _body.text, "progress": _progress.text, "minimum_height": custom_minimum_size.y, "hide_action": "Hide Guide"}
+	return {"visible": visible, "title": _title.text, "body": _body.text, "minimum_height": custom_minimum_size.y, "hide_action": "Hide Guide"}

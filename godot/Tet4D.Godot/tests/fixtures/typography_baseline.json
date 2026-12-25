@@ -273,7 +273,6 @@
 			"Label|NextPieceStatus|VBoxContainer|DimLabel|22|Open Sans SemiBold|600|": 1,
 			"Label|NextPieceTitle|HBoxContainer|AccentLabel|22|Open Sans SemiBold|600|": 1,
 			"Label|OnboardingBody|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|readable": 1,
-			"Label|OnboardingProgress|VBoxContainer|DimLabel|22|Open Sans SemiBold|600|readable": 1,
 			"Label|OnboardingTitle|HFlowContainer|AccentLabel|32|Open Sans SemiBold|600|readable": 1
 		},
 		"1280x720/main_menu": {
@@ -569,7 +568,6 @@
 			"Label|NextPieceStatus|VBoxContainer|DimLabel|22|Open Sans SemiBold|600|": 1,
 			"Label|NextPieceTitle|HBoxContainer|AccentLabel|22|Open Sans SemiBold|600|": 1,
 			"Label|OnboardingBody|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|readable": 1,
-			"Label|OnboardingProgress|VBoxContainer|DimLabel|22|Open Sans SemiBold|600|readable": 1,
 			"Label|OnboardingTitle|HFlowContainer|AccentLabel|32|Open Sans SemiBold|600|readable": 1
 		},
 		"1280x800/main_menu": {

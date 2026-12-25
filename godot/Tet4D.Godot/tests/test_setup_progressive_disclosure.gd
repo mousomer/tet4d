@@ -240,14 +240,16 @@ func _check_advanced_game_disclosure(failures: Array) -> void:
 	await tree.process_frame
 	if not panel._random_selector.is_visible_in_tree():
 		failures.append("Advanced Game must expose randomness")
+	panel._on_random_selected(_index_for_metadata(panel._random_selector, GameSetupSpecScript.RANDOM_MODE_FIXED_SEED))
+	await tree.process_frame
 	if not panel._seed_input.is_visible_in_tree():
 		failures.append("Fixed Seed must expose Seed inside Advanced Game")
 
 	model.select_random_mode(GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM)
 	panel._on_random_selected(_index_for_metadata(panel._random_selector, GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM))
 	await tree.process_frame
-	if panel._random_description.text.find("effective seed") == -1:
-		failures.append("randomness copy must keep explaining effective-seed behavior")
+	if panel._random_description.text.find("new piece order") == -1:
+		failures.append("randomness copy must say that every game deals a new order")
 	if panel._seed_input.is_visible_in_tree():
 		failures.append("True Random must hide Seed")
 	if panel._seed_input.focus_mode != Control.FOCUS_NONE:
@@ -497,6 +499,7 @@ func _check_blocked_launch_recovery(failures: Array) -> void:
 
 	# Break the seed, then collapse the section that owns it.
 	panel.set_section_expanded(panel.SECTION_ADVANCED, true)
+	panel._on_random_selected(_index_for_metadata(panel._random_selector, GameSetupSpecScript.RANDOM_MODE_FIXED_SEED))
 	await _settle(tree)
 	panel._seed_input.text = "1e3"
 	panel._on_seed_changed(panel._seed_input.text)

@@ -100,20 +100,20 @@ const REPLAY_HELP_TEXT := "Replay controls only: Space toggles replay playback, 
 const LIVE_2D_HELP_TEXT := "Move, rotate, and drop the piece with the controls shown here. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
 const LIVE_3D_HELP_TEXT := "Move on X and Z, drop separately, and rotate in the XY, XZ, or YZ plane. Camera controls change the view; movement controls move the piece. Use the View Options buttons above the board to restore Quick Settings or toggle grid detail. Esc returns to the Main Menu."
 const LIVE_4D_HELP_TEXT := "The same 4D board can be re-sliced through X, Z, or W. Exact 90° view controls change the presentation basis; slice orientation changes shared yaw/pitch; framing controls pan, zoom, and Fit without changing either. Y remains down. Reset View restores basis, slice orientation, layout, outer view, and framing. Restart Game reconstructs gameplay from the frozen setup while preserving the current view. Q/E moves along the current slice axis. Esc returns to the Main Menu."
-const ABOUT_DEMO_TEXT := """Tet4D is a 2D/3D/4D Tetris project. This Godot front end lets you inspect replay demos and play the plain-board 2D, 3D, and 4D modes.
+const ABOUT_DEMO_TEXT := """Tet4D is a 2D/3D/4D Tetris project. Here you can inspect replay demos and play the plain-board 2D, 3D, and 4D modes.
 
 Choose a mode:
-Live Plain 2D - the easiest first play mode.
-Live Plain 3D - direct plane rotations on a readable 3D board.
-Live Plain 4D - side-by-side W slices with camera recovery.
+Play 2D - the easiest first play mode.
+Play 3D - direct plane rotations on a readable 3D board.
+Play 4D - side-by-side W slices with camera recovery.
 Advanced / Diagnostics - inspect Replay Demos and development diagnostics.
-Topology Playground - still launches from the Python tools, not this Godot shell.
+Topology Playground - opens from the separate Python tools.
 
 Demo tour:
 1. Open Advanced / Diagnostics, then Replay Demos, and scrub a gameplay or topology case.
-2. Return to Main Menu and play Live Plain 2D.
-3. Try Live Plain 3D for direct XY/XZ/YZ rotations.
-4. Inspect Live Plain 4D with Q/E W movement and Fit View.
+2. Return to Main Menu and start Play 2D.
+3. Try Play 3D for direct XY/XZ/YZ rotations.
+4. Inspect Play 4D with Q/E W movement and Fit View.
 
 Known limitations:
 - The Python version currently contains the full topology tools.
@@ -124,16 +124,16 @@ Known limitations:
 const ABOUT_GAME_TEXT := """Tet4D is a 2D/3D/4D Tetris project. Play the plain-board 2D, 3D, and 4D modes, or practise in the Explorer without gravity.
 
 Choose a mode:
-Live Plain 2D - the easiest first play mode.
-Live Plain 3D - direct plane rotations on a readable 3D board.
-Live Plain 4D - side-by-side W slices with camera recovery.
+Play 2D - the easiest first play mode.
+Play 3D - direct plane rotations on a readable 3D board.
+Play 4D - side-by-side W slices with camera recovery.
 Explorer - free 2D/3D/4D practice with no gravity.
-Topology Playground - still launches from the Python tools, not this Godot shell.
+Topology Playground - opens from the separate Python tools.
 
 Tour:
-1. Play Live Plain 2D.
-2. Try Live Plain 3D for direct XY/XZ/YZ rotations.
-3. Play Live Plain 4D with Q/E W movement and Fit View.
+1. Start with Play 2D.
+2. Try Play 3D for direct XY/XZ/YZ rotations.
+3. Move on to Play 4D with Q/E W movement and Fit View.
 4. Press Tab during play to switch between 2D, 3D, and 4D.
 
 Known limitations:
@@ -597,7 +597,7 @@ func set_snapshot(snapshot: Dictionary, diagnostics_visible: bool) -> void:
 				_last_onboarding_result_signature = result_signature
 				_onboarding_model.consume_command_result(str(snapshot.get("last_command", "")), str(snapshot.get("last_command_status", "")))
 			_render_onboarding()
-			var mode_label := "Live Plain 4D" if trace_type == "live_4d" else ("Live Plain 3D" if trace_type == "live_3d" else "Live Plain 2D")
+			var mode_label := "Play 4D" if trace_type == "live_4d" else ("Play 3D" if trace_type == "live_3d" else "Play 2D")
 			var game_over := bool(snapshot.get("game_over", false))
 			# Pause comes from set_live_*_mode(); the native snapshot's "paused" is always false.
 			var paused := _live_4d_paused if trace_type == "live_4d" else (_live_3d_paused if trace_type == "live_3d" else _live_2d_paused)
@@ -668,9 +668,9 @@ func set_live_2d_mode(
 	if _summary_title != null:
 		_summary_title.text = "Live Session"
 	var state_text := _live_state_label(game_over, paused)
-	_update_live_status_strip("Live Plain 2D", state_text, game_over_reason)
+	_update_live_status_strip("Play 2D", state_text, game_over_reason)
 	if _viewport_title != null:
-		_viewport_title.text = "Live Plain 2D"
+		_viewport_title.text = "Play 2D"
 	if _viewport_hint != null:
 		_viewport_hint.text = "C++ PlainNDSession · Godot command/render shell · gravity %.2fs" % gravity_interval_seconds
 	if _mode_hint_strip != null:
@@ -685,7 +685,7 @@ func set_live_2d_mode(
 		_help_label.text = LIVE_2D_HELP_TEXT
 	if _trace_integrity_label != null:
 		_trace_integrity_label.text = _format_live_inspector_text(
-			"Live Plain 2D",
+			"Play 2D",
 			state_text,
 			game_over_reason,
 			last_command,
@@ -717,9 +717,9 @@ func set_live_3d_mode(
 	if _summary_title != null:
 		_summary_title.text = "Live Session"
 	var state_text := _live_state_label(game_over, paused)
-	_update_live_status_strip("Live Plain 3D", state_text, game_over_reason)
+	_update_live_status_strip("Play 3D", state_text, game_over_reason)
 	if _viewport_title != null:
-		_viewport_title.text = "Live Plain 3D"
+		_viewport_title.text = "Play 3D"
 	if _viewport_hint != null:
 		_viewport_hint.text = "C++ PlainNDSession · Godot command/render shell · gravity %.2fs" % gravity_interval_seconds
 	if _mode_hint_strip != null:
@@ -734,7 +734,7 @@ func set_live_3d_mode(
 		_help_label.text = LIVE_3D_HELP_TEXT
 	if _trace_integrity_label != null:
 		_trace_integrity_label.text = _format_live_inspector_text(
-			"Live Plain 3D",
+			"Play 3D",
 			state_text,
 			game_over_reason,
 			last_command,
@@ -766,9 +766,9 @@ func set_live_4d_mode(
 	if _summary_title != null:
 		_summary_title.text = "Live Session"
 	var state_text := _live_state_label(game_over, paused)
-	_update_live_status_strip("Live Plain 4D", state_text, game_over_reason)
+	_update_live_status_strip("Play 4D", state_text, game_over_reason)
 	if _viewport_title != null:
-		_viewport_title.text = "Live Plain 4D"
+		_viewport_title.text = "Play 4D"
 	if _viewport_hint != null:
 		_viewport_hint.text = "C++ PlainNDSession · exact Godot slice basis · gravity %.2fs" % gravity_interval_seconds
 	if _mode_hint_strip != null:
@@ -783,7 +783,7 @@ func set_live_4d_mode(
 		_help_label.text = LIVE_4D_HELP_TEXT
 	if _trace_integrity_label != null:
 		_trace_integrity_label.text = _format_live_inspector_text(
-			"Live Plain 4D",
+			"Play 4D",
 			state_text,
 			game_over_reason,
 			last_command,
@@ -2179,11 +2179,11 @@ static func _game_over_reason_label(reason: String) -> String:
 		"", "stopped":
 			return "Stopped"
 		"out_of_bounds":
-			return "Piece out of bounds"
+			return "The stack reached the top"
 		"spawn_blocked":
-			return "Spawn blocked"
+			return "No room for the next piece"
 		"locked_above_top":
-			return "Locked above board"
+			return "The stack reached the top"
 		_:
 			var words := normalized.replace("_", " ")
 			return words.capitalize() if not words.is_empty() else "Stopped"
@@ -3547,7 +3547,7 @@ func _build_main_menu_screen(screen: Control) -> void:
 	)
 	layout.add_child(advanced_button)
 	_main_menu_advanced_button = advanced_button
-	var quit_button := _make_command_card("Quit", "Close the Godot product shell", "Esc")
+	var quit_button := _make_command_card("Quit", "Close the game", "Esc")
 	quit_button.pressed.connect(_emit_quit_requested)
 	layout.add_child(quit_button)
 	_main_menu_focus_order = [live_button, live_2d_button, live_3d_button, live_4d_button, change_setup_button]
@@ -3727,9 +3727,9 @@ func _build_controls_screen(screen: Control) -> void:
 	_controls_scroll.follow_focus = true
 	_controls_scroll.resized.connect(_fit_controls_help_columns)
 	grid.add_child(_control_mode_card("Replay", "Inspect exported traces frame by frame without moving pieces.", "replay"))
-	grid.add_child(_control_mode_card("Live Plain 2D", "Best first play mode with classic movement, rotation, and drop.", "live_2d"))
-	grid.add_child(_control_mode_card("Live Plain 3D", "Playable plain 3D with direct XY, XZ, and YZ plane rotations.", "live_3d"))
-	grid.add_child(_control_mode_card("Live Plain 4D", "Playable plain 4D with W movement, six rotation planes, and camera recovery.", "live_4d"))
+	grid.add_child(_control_mode_card("Play 2D", "Best first play mode with classic movement, rotation, and drop.", "live_2d"))
+	grid.add_child(_control_mode_card("Play 3D", "3D play with direct XY, XZ, and YZ plane rotations.", "live_3d"))
+	grid.add_child(_control_mode_card("Play 4D", "4D play with W movement, six rotation planes, and camera recovery.", "live_4d"))
 	grid.add_child(_control_mode_card("Explore 2D", "Practice movement and rotation without gravity.", "explore_2d"))
 	grid.add_child(_control_mode_card("Explore 3D", "Move freely along all three axes without gravity.", "explore_3d"))
 	grid.add_child(_control_mode_card("Explore 4D", "Practice 4D without gravity: the view turns in all six planes.", "explore_4d"))
