@@ -50,7 +50,7 @@ fi
 
 target="${SCONS_TARGET:-template_debug}"
 jobs="${SCONS_JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 2)}"
-scons_args=(api_version=4.7 platform="$platform" target="$target" arch="$arch")
+scons_args=(api_version=4.8 platform="$platform" target="$target" arch="$arch")
 if [[ -n "${SCONS_DEBUG_SYMBOLS:-}" ]]; then
   scons_args+=(debug_symbols="$SCONS_DEBUG_SYMBOLS")
 fi

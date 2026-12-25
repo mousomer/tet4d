@@ -68,7 +68,7 @@ navigation bar lists every key, including the 4D view turns.
 
 ## Build from source
 
-You need git, a C++ compiler, Python 3.11 or newer and the exact Godot 4.7.2.
+You need git, a C++ compiler, Python 3.11 or newer and the exact Godot 4.8.
 On a machine that already has them:
 
 ```bash
@@ -87,7 +87,7 @@ from `packaging/godot/build_macos.sh` for the macOS game.
 
 The steps below take a machine with nothing installed to the running game on the
 `design` branch. Every platform needs the same pieces: git and a C++
-compiler, Python 3.11 or newer, the exact pinned Godot 4.7.2, a Python
+compiler, Python 3.11 or newer, the exact pinned Godot 4.8, a Python
 environment with the pinned SCons, the native `tet4d_core` library built for
 your machine, and one Godot import of the project.
 
@@ -120,14 +120,19 @@ environment in step 5. Use its versioned command (`python3.13` below; match
 the version you installed): the `python3` that comes with the command line
 tools is too old.
 
-**3. Godot 4.7.2, exactly.** Download it, check it, install it, and put a
-`godot` command on your `PATH`:
+**3. Godot 4.8, exactly.** Download it, check it, install it, and put a
+`godot` command on your `PATH`. Godot 4.8 has separate Apple Silicon and Intel
+downloads; the first lines pick yours:
 
 ```bash
 cd ~/Downloads
-curl -fLO https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
-echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  Godot_v4.7.2-stable_macos.universal.zip" | shasum -a 256 -c
-unzip -q Godot_v4.7.2-stable_macos.universal.zip
+case "$(uname -m)" in
+  arm64) ARCH=arm64; SUM=dfeed8673bc0795672fd895cec7ec0b0a7fe11185b1bff75cfe9883af6f1868a ;;
+  *) ARCH=x86_64; SUM=257f25b6b488a922db01ada7bb417284d77b8655cde27bb7f52a2835db39fdde ;;
+esac
+curl -fLO "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_macos.$ARCH.zip"
+echo "$SUM  Godot_v4.8-stable_macos.$ARCH.zip" | shasum -a 256 -c
+unzip -q "Godot_v4.8-stable_macos.$ARCH.zip"
 mv Godot.app /Applications/
 mkdir -p ~/.local/bin
 ln -sf /Applications/Godot.app/Contents/MacOS/Godot ~/.local/bin/godot
@@ -136,7 +141,7 @@ source ~/.zshrc
 godot --version
 ```
 
-The last line must print `4.7.2.stable.official.ed1daf0bf`.
+The last line must print `4.8.stable.official.6b1d9928d`.
 
 **4. Get the code** on the design branch:
 
@@ -192,10 +197,10 @@ Running without the scene argument opens the Designer
 (`res://scenes/designer_bootstrap.tscn`).
 
 **Optional: run the Godot test suite.** It takes several minutes and ends with
-`Godot 4.7.2 verification passed.`:
+`Godot 4.8 verification passed.`:
 
 ```bash
-GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot scripts/verify_godot_4_7.sh
+GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot scripts/verify_godot.sh
 ```
 
 ### Linux
@@ -210,21 +215,21 @@ sudo apt update
 sudo apt install -y git build-essential curl unzip python3 python3-venv
 ```
 
-**2. Godot 4.7.2, exactly:**
+**2. Godot 4.8, exactly:**
 
 ```bash
 mkdir -p ~/opt/godot ~/.local/bin && cd ~/opt/godot
-curl -fLO https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  Godot_v4.7.2-stable_linux.x86_64.zip" | sha256sum -c
-unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
-chmod +x Godot_v4.7.2-stable_linux.x86_64
-ln -sf ~/opt/godot/Godot_v4.7.2-stable_linux.x86_64 ~/.local/bin/godot
+curl -fLO https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip" | sha256sum -c
+unzip -q Godot_v4.8-stable_linux.x86_64.zip
+chmod +x Godot_v4.8-stable_linux.x86_64
+ln -sf ~/opt/godot/Godot_v4.8-stable_linux.x86_64 ~/.local/bin/godot
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 godot --version
 ```
 
-It must print `4.7.2.stable.official.ed1daf0bf`.
+It must print `4.8.stable.official.6b1d9928d`.
 
 **3. Get the code**, as on macOS:
 
@@ -261,7 +266,7 @@ The build leaves `libtet4d_core.linux.template_debug.x86_64.so` under
 **Optional: run the Godot test suite:**
 
 ```bash
-GODOT_BIN=~/opt/godot/Godot_v4.7.2-stable_linux.x86_64 scripts/verify_godot_4_7.sh
+GODOT_BIN=~/opt/godot/Godot_v4.8-stable_linux.x86_64 scripts/verify_godot.sh
 ```
 
 ### Windows
@@ -278,25 +283,25 @@ everything after step 4 runs in **Git Bash**, as the Windows release job does.
   with the **Desktop development with C++** workload. SCons finds this
   compiler on its own.
 
-**2. Godot 4.7.2, exactly.** Download
-`Godot_v4.7.2-stable_win64.exe.zip` from the
-[4.7.2 release](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
+**2. Godot 4.8, exactly.** Download
+`Godot_v4.8-stable_win64.exe.zip` from the
+[4.8 release](https://github.com/godotengine/godot/releases/tag/4.8-stable)
 and check it in PowerShell before unpacking:
 
 ```powershell
-(Get-FileHash .\Godot_v4.7.2-stable_win64.exe.zip -Algorithm SHA512).Hash.ToLower()
+(Get-FileHash .\Godot_v4.8-stable_win64.exe.zip -Algorithm SHA512).Hash.ToLower()
 ```
 
 It must print
-`83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993`.
-Unpack it to a `Godot` folder in your user folder. That folder holds `Godot_v4.7.2-stable_win64.exe` and
-`Godot_v4.7.2-stable_win64_console.exe`; use the console one for the commands
+`77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a`.
+Unpack it to a `Godot` folder in your user folder. That folder holds `Godot_v4.8-stable_win64.exe` and
+`Godot_v4.8-stable_win64_console.exe`; use the console one for the commands
 below so its output shows in the terminal.
 
 **3. Open Git Bash** and give the console build a short name for this session:
 
 ```bash
-GODOT=~/Godot/Godot_v4.7.2-stable_win64_console.exe
+GODOT=~/Godot/Godot_v4.8-stable_win64_console.exe
 "$GODOT" --version
 ```
 
@@ -395,7 +400,7 @@ The learning material lives on the [`learning` branch](https://github.com/mousom
 - **Canonical governance:** `AGENTS.md` and the six owners under
   `docs/governance/`. Run `./gov check` before work.
 - **Verification:** `CODEX_MODE=1 ./scripts/verify.sh` is the main gate. It
-  does not run the Godot suite; run `scripts/verify_godot_4_7.sh` for that.
+  does not run the Godot suite; run `scripts/verify_godot.sh` for that.
   CI entry: `scripts/ci_check.sh`. Reuse rules:
   [docs/governance/VERIFICATION.md](docs/governance/VERIFICATION.md).
 - **Security checks:** `tools/governance/scan_secrets.py` with

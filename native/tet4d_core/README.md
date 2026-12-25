@@ -49,15 +49,15 @@ The native source tree has two layers:
   wrapper to Godot.
 
 The official `godot-cpp` repository is included as a Git submodule at
-`native/third_party/godot-cpp`. The Godot 4.7.2 baseline pins that submodule to
-`5ffd70e34d0ab87009a9f0ffa3361bc8f4b09731` and builds with
-`api_version=4.7`. On a fresh checkout, initialize submodules, build the local
+`native/third_party/godot-cpp`. The Godot 4.8 baseline pins that submodule to
+`7d69bf214ce5f4bd2a75ce9047f606bdd536e679` and builds with
+`api_version=4.8`. On a fresh checkout, initialize submodules, build the local
 extension, then run the canonical Godot verification:
 
 ```bash
 git submodule update --init --recursive
 ./scripts/build_godot_tet4d_core.sh
-GODOT_BIN=/path/to/Godot ./scripts/verify_godot_4_7.sh
+GODOT_BIN=/path/to/Godot ./scripts/verify_godot.sh
 ```
 
 The extension test loads `res://addons/tet4d_core/tet4d_core.gdextension`.

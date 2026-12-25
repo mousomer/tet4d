@@ -18,8 +18,8 @@ config/custom_user_dir_name="Tet4D"
 run/main_scene="res://scenes/trace_replay.tscn"
 config/icon="res://assets/icons/tet4d_designer.svg"
 config/quit_on_go_back=false
-config/features=PackedStringArray("4.7")
-config/tet4d_target_godot_version="4.7.2-stable"
+config/features=PackedStringArray("4.8")
+config/tet4d_target_godot_version="4.8-stable"
 
 [design_lab]
 
@@ -32,6 +32,7 @@ window/size/viewport_height=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+window/size/enable_toggle_fullscreen_shortcut=false
 
 [input_devices]
 

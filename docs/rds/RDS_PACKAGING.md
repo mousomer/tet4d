@@ -57,7 +57,7 @@ The current 0.9.0 release-control candidate is:
 
 - product: `Tet4D`;
 - version authority: `pyproject.toml` (`0.9.0` for this candidate);
-- engine: the exact Godot 4.7.2 stable build pinned in
+- engine: the exact Godot 4.8 stable build pinned in
   `config/project/policy_pack.json`;
 - platform: macOS 13 or newer;
 - architecture: Universal 2 (`x86_64` and `arm64`);
@@ -163,7 +163,7 @@ The current canonical files are:
 ## 4. Windows design-laboratory boundary
 
 1. Windows release builds use `template_release`, `arch=x86_64`, the exact
-   Godot 4.7.2 editor/templates, and a MinGW cross-toolchain on non-Windows
+   Godot 4.8 editor/templates, and a MinGW cross-toolchain on non-Windows
    builders.
 2. The checked-in `Windows x86_64` preset exports a separate PCK and selects
    `libtet4d_core.windows.template_release.x86_64.dll` through the checked-in
@@ -183,7 +183,7 @@ The current canonical files are:
 
 ## 4a. Transitional tablet implementation boundary
 
-1. Android release builds use the pinned 4.7.2 Android export templates, the
+1. Android release builds use the pinned 4.8 Android export templates, the
    prebuilt template rather than a Gradle build, `arm64-v8a` only, and large and
    extra-large screen support only. Automated release export copies the
    credential-free canonical preset into the disposable project, generates an
@@ -193,7 +193,7 @@ The current canonical files are:
    members and records their directory in `assets/assets.sparsepck`; the APK
    validator must require that sparse metadata and the named laboratory assets
    rather than assuming that Android embeds a conventional `.pck` member.
-2. iPadOS builds use the pinned 4.7.2 iOS export template, the iPad device
+2. iPadOS builds use the pinned 4.8 iOS export template, the iPad device
    family, landscape orientation, and integer
    `application/export_method_release=1` (Development). Godot 4.7's mobile
    renderer requires an A12 device or newer. Release assembly stages the
@@ -222,7 +222,7 @@ The current canonical files are:
    only when explicitly validated as configuration evidence. Release mode must
    carry both iOS library declarations and the release native xcframework.
 9. The iPadOS release XCFramework has an `arm64` physical-device slice and an
-   `x86_64` simulator slice. The pinned Godot 4.7.2 device engine archive is
+   `x86_64` simulator slice. The Godot 4.7.2 device engine archive is
    `arm64`; its simulator XCFramework metadata advertises `arm64` and
    `x86_64`, but the contained simulator engine archive is `x86_64` only.
    Binary inspection, rather than the upstream directory name or plist alone,

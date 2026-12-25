@@ -179,7 +179,7 @@ func _test_identical_nomination_semantics() -> Array:
 		var identity := {
 			"application_name": "Tet4D",
 			"application_version": "0.9.0",
-			"engine_build": "4.7.2.stable",
+			"engine_build": "4.8.stable",
 			"design_lab_schema_version": 1,
 		}
 		identity.merge(profile.provenance(), true)

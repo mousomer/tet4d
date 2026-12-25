@@ -22,9 +22,9 @@ create additional platform packages or change the target matrix.
 Requirements:
 
 1. macOS 13 or newer;
-2. the exact Godot 4.7.2 stable editor pinned by
+2. the exact Godot 4.8 stable editor pinned by
    `config/project/policy_pack.json`;
-3. the matching official Godot 4.7.2 export templates;
+3. the matching official Godot 4.8 export templates;
 4. the pinned `native/third_party/godot-cpp` submodule; and
 5. the repository development environment with SCons 4.10.1.
 
@@ -66,13 +66,13 @@ syntax or on a runner-local governance overlay.
 
 ## Build the Windows Design Laboratory candidate
 
-Requirements are the exact pinned Godot 4.7.2 editor and matching export
+Requirements are the exact pinned Godot 4.8 editor and matching export
 templates, the pinned godot-cpp submodule, SCons 4.10.1, and either a native
 Windows C++ toolchain or MinGW-w64 on macOS/Linux. From the repository root:
 
 ```bash
 GODOT_BIN=/path/to/Godot \
-GODOT_TEMPLATE_ROOT=/path/to/Godot-4.7.2-templates \
+GODOT_TEMPLATE_ROOT=/path/to/Godot-4.8-templates \
 packaging/godot/build_windows.sh
 ```
 
@@ -122,14 +122,14 @@ Windows-machine review remains an explicit Stage 54F-5 acceptance item.
 This artifact carries Designer identity even though Designer/Android is not a
 target. It remains transitional evidence until the required Godot game/Android
 package has its own identity and entry contract. Requirements are the pinned
-Godot 4.7.2 editor and Android export templates. A
+Godot 4.8 editor and Android export templates. A
 full artifact additionally requires a working Java SDK, an Android SDK with
-`platform-tools` and `build-tools`, and the NDK. Godot 4.7.2 requires all of
+`platform-tools` and `build-tools`, and the NDK. Godot 4.8 requires all of
 these unconditionally; `package/signed=false` does not bypass the check.
 
 ```bash
 GODOT_BIN=/path/to/Godot \
-GODOT_TEMPLATE_ROOT=/path/to/Godot-4.7.2-templates \
+GODOT_TEMPLATE_ROOT=/path/to/Godot-4.8-templates \
 packaging/godot/build_android.sh --configuration-only
 ```
 
@@ -158,13 +158,13 @@ resources, and path hygiene without requiring a nonexistent embedded `.pck`.
 
 This artifact carries Designer identity even though Designer/iPadOS is not a
 target. Its required successor is Godot game/iPadOS and must not be inferred
-from this export. Requirements are macOS, the pinned Godot 4.7.2 editor, and the iOS export
+from this export. Requirements are macOS, the pinned Godot 4.8 editor, and the iOS export
 template. A compiled application additionally requires full Xcode; Command Line
 Tools alone do not provide the iPhoneOS SDK.
 
 ```bash
 GODOT_BIN=/path/to/Godot \
-GODOT_TEMPLATE_ROOT=/path/to/Godot-4.7.2-templates \
+GODOT_TEMPLATE_ROOT=/path/to/Godot-4.8-templates \
 packaging/godot/build_ipados.sh --configuration-only
 ```
 
@@ -177,7 +177,7 @@ combines each Tet4D archive with the matching godot-cpp implementation before
 staging the complete XCFramework directory for Godot to copy to
 `Tet4DDesigner/dylibs/addons/tet4d_core/bin/`. It then compiles the exported
 project unsigned for the `x86_64` simulator, which matches the actual binary in
-the pinned Godot 4.7.2 simulator engine slice and proves the final link without
+the Godot 4.7.2 simulator engine slice and proves the final link without
 any signing credential. The physical-device slice remains `arm64`. Their
 project outputs are:
 

@@ -34,6 +34,9 @@ fi
 expected_godot_cpp="$("$PYTHON_BIN" -c \
   'import json,sys; data=json.load(open(sys.argv[1])); print(data["governance"]["godot_toolchain"]["godot_cpp"]["selected_commit"])' \
   "$POLICY_PACK")"
+expected_api="$("$PYTHON_BIN" -c \
+  'import json,sys; data=json.load(open(sys.argv[1])); print(data["governance"]["godot_toolchain"]["godot_cpp"]["api_version"])' \
+  "$POLICY_PACK")"
 actual_godot_cpp="$(git -C "$GODOT_CPP_DIR" rev-parse HEAD)"
 if [[ "$actual_godot_cpp" != "$expected_godot_cpp" ]]; then
   echo "godot-cpp mismatch: expected $expected_godot_cpp, got $actual_godot_cpp" >&2
@@ -80,7 +83,7 @@ if failed:
     raise SystemExit("Godot toolchain declaration drift: " + ", ".join(failed))
 PY
 
-VERIFY_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/tet4d-godot-4.7.XXXXXX")"
+VERIFY_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/tet4d-godot.XXXXXX")"
 # A non-interactive shell starts background jobs with SIGINT ignored, so an
 # interrupted run must stop the running step itself; otherwise Godot outlives
 # the gate inside a project copy that cleanup has already deleted.
@@ -197,7 +200,7 @@ assert_no_teardown_leak() {
 )
 "$PYTHON_BIN" -c \
   'import json,sys; engine=json.load(open(sys.argv[1])); binding=json.load(open(sys.argv[2])); engine.pop("header"); binding.pop("header"); raise SystemExit(0 if engine == binding else "Godot and godot-cpp extension APIs differ")' \
-  "$API_DIR/extension_api.json" "$GODOT_CPP_DIR/gdextension/extension_api.json"
+  "$API_DIR/extension_api.json" "$GODOT_CPP_DIR/gdextension/extension_api-${expected_api//./-}.json"
 
 EDITOR_IMPORT_LOG="$VERIFY_ROOT/editor_import.log"
 run_godot_step "editor import" "$EDITOR_IMPORT_LOG" stream env "${GODOT_ENV[@]}" "$GODOT_BIN" \
@@ -260,4 +263,4 @@ run_godot_step "headless boot" "$BOOT_LOG" stream env "${GODOT_ENV[@]}" "$GODOT_
 assert_no_script_error "headless boot" "$BOOT_LOG"
 assert_no_teardown_leak "headless boot" "$BOOT_LOG"
 
-echo "Godot 4.7.2 verification passed."
+echo "Godot $expected_version verification passed."

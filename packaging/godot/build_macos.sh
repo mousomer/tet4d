@@ -13,7 +13,7 @@ if [[ -z "${GODOT_BIN:-}" ]]; then
   GODOT_BIN="$(command -v godot || true)"
 fi
 if [[ -z "$GODOT_BIN" || ! -x "$GODOT_BIN" ]]; then
-  echo "Set GODOT_BIN to the exact supported Godot 4.7.2 executable." >&2
+  echo "Set GODOT_BIN to the exact supported Godot 4.8 executable." >&2
   exit 1
 fi
 
@@ -89,7 +89,7 @@ mkdir -p "$(dirname "$isolated_template_dir")"
 ln -s "$template_source" "$isolated_template_dir"
 export_project="$build_home/Tet4D.Godot"
 mkdir -p "$export_project"
-# Import/export against a disposable project copy. A clean Godot 4.7 cache can
+# Import/export against a disposable project copy. A clean Godot cache can
 # create UID sidecars while scanning; release builds must not dirty the source
 # checkout or consume its editor-local .godot state.
 rsync -a --exclude '/.godot/' "$PROJECT_DIR/" "$export_project/"
@@ -129,6 +129,13 @@ if [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$info_p
 fi
 if [[ "$(lipo -archs "$packaged_extension")" != *arm64* || "$(lipo -archs "$packaged_extension")" != *x86_64* ]]; then
   echo "Packaged GDExtension is not universal." >&2
+  exit 1
+fi
+
+# Godot 4.8 templates hold one binary per architecture, joined at export.
+app_architectures="$(lipo -archs "$app_binary")"
+if [[ "$app_architectures" != *arm64* || "$app_architectures" != *x86_64* ]]; then
+  echo "Exported app must be universal; found: $app_architectures" >&2
   exit 1
 fi
 
