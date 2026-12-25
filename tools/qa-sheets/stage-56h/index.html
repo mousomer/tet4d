@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage 56H Playtest Sheet</title>
+<meta name="claude:search" content="A playtest checklist for the Tet4D falling-block game in 2D, 3D and 4D. Each card says what to try and what to expect, with Pass, Fail, Skip and a note that save automatically. Round 5 covers the current Godot 4.8 build; earlier rounds are folded into a history. Dark navy test sheet, QA sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -88,6 +89,8 @@ textarea { flex: 1 1 240px; min-height: 40px; resize: vertical; font: 16px/1.4 v
 textarea::placeholder { color: var(--muted); opacity: .8; }
 .card[data-status="fail"] textarea:placeholder-shown { border-color: var(--fail); }
 .saved { font-size: .78rem; color: var(--muted); align-self: center; min-width: 5ch; }
+#history { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 14px; }
+#history > summary { font: 700 1.2rem/1.3 var(--display); cursor: pointer; min-height: 44px; display: list-item; }
 .save-act { font: 600 .82rem var(--body); color: var(--fg); background: var(--slot); border: 1px solid var(--title); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -111,6 +114,13 @@ textarea::placeholder { color: var(--muted); opacity: .8; }
     <div class="save-note" id="saveNote">Connecting to saved results…</div>
   </div>
   <main id="sections"></main>
+  <details id="history">
+    <summary>Earlier rounds (1 to 4) and your marks</summary>
+    <p class="section-note">Kept for reference and not counted above. Their launch recipes point to test folders that are gone, so please don't run them.</p>
+    <div class="notes" id="old-notes"></div>
+    <div class="recipes" id="old-recipes"></div>
+    <div id="old-sections"></div>
+  </details>
 </div>
 
 <script>
@@ -125,8 +135,14 @@ const R4 = '~/workspace/personal/repos/tet4d-wt/56h-restart-flash';
 const SHEET = {
   title: 'Stage 56H playtest',
   storageKey: 'tet4d-56h-qa',
-  lede: 'The human playability checkpoint for the integrated <b>design</b> build. Round 4 checks the two-box fix (PR #248) and Codex\'s level progression on one branch. Round 3 checked the round-2 fixes (PR #246). Round 2 retests the round-1 fixes and asks your calls on the questions the plan leaves open; round 1, with its pass over <b>master</b>, stays below. Each card names the launch recipe that opens its state. Mark it <b>Pass</b> or <b>Fail</b> (or <b>Skip</b> when it does not apply) and say why when it fails. Results save as you go and Claude reads them back.',
+  lede: 'One question for the current build: <b>is it a clean, playable game?</b> Work through the cards in any order. Mark Pass, Fail or Skip, and say in the note what felt wrong.',
+  oldLede: 'The human playability checkpoint for the integrated <b>design</b> build. Round 4 checks the two-box fix (PR #248) and Codex\'s level progression on one branch. Round 3 checked the round-2 fixes (PR #246). Round 2 retests the round-1 fixes and asks your calls on the questions the plan leaves open; round 1, with its pass over <b>master</b>, stays below. Each card names the launch recipe that opens its state. Mark it <b>Pass</b> or <b>Fail</b> (or <b>Skip</b> when it does not apply) and say why when it fails. Results save as you go and Claude reads them back.',
   notes: [
+    '<b>Round 5 · 2026-12-25.</b> Branch <code>design</code> at <code>dcab94c0</code>, on Godot 4.8. New since round 4: varied piece order, a lock delay, free tilt, games kept across Tab, the new controls and the tidier VIEW panel.',
+    '<b>Known problem, no need to report it.</b> In 4D, turning the slice axis (<b>3</b> to <b>6</b>) and then tilting or turning the view can push a slice or its label off the edge. Steep tilts can also leave labels far below their slices. Press <b>9</b> to fit a cut-off board again.',
+    '<b>Use your real keyboard.</b> The new controls have mostly been tested with simulated key presses, so an unresponsive or awkward key is worth a note.',
+  ],
+  oldNotes: [
     '<b>Round 4 · 2026-12-06.</b> Branch <code>claude/56h-restart-flash</code> at <code>fe1d4535</code> (PR #248), launched with recipe <b>R4</b>. It holds the round-3 fixes (PR #246), Codex\'s level progression (design <code>576f4fc3</code>) and the fix for the two-box stage your recording showed: after Tab in Play 4D had opened the replay viewer, Restart drew the replay\'s 4D trace for a moment. Round 4 cards come first.',
     '<b>Round 3 · 2026-12-05.</b> Branch <code>claude/56h-round3</code> at <code>95da9e6e</code> (PR #246), launched with recipe <b>R3</b>: 2D keeps W/↑ and S/↓ as rotations, 2D double-click resets the view, the 3D guide asks for every key, GAME OVER shows the score, and Help lists the Explore 4D view planes. Round 3 cards come first; rounds 2 and 1 stay below as history.',
     '<b>Round 2 · 2026-12-05.</b> Design <code>52fc53de</code>, with the round-1 fixes merged: the guide\'s last steps (#238), settings that stay put (#239), Explorer view turns on Option (#240), the GAME OVER banner (#241), Help per dimension (#242), one key one meaning (#243) and a new order on Restart in a random game (#244). Round 2\'s cards come first. Round 1\'s cards and your marks stay below as history: do not re-mark them.',
@@ -135,8 +151,13 @@ const SHEET = {
     '<b>Two entry contracts, kept apart.</b> Design opens the cockpit, restores your last Play/Explore mode and dimension, and waits for Start in Play. Master boots straight into Live 2D, with the Main Menu behind Esc. Master cards are only in round 1.',
     '<b>Not on this sheet:</b> the P4 slice-inspector experiment (its own playtest), Windows/Linux (their own card) and the Designer product.',
   ],
-  recipesNote: 'Run <b>S</b> once per session in Terminal, then the recipe a card names. Sizes are window points on a Retina display; add <code>--scale 1</code> on a 1× monitor.',
+  recipesNote: 'Paste one into Terminal. No setup is needed: your main folder is already built for Godot 4.8. On a monitor that is not Retina, add <code>--scale 1</code> to P1.',
+  oldRecipesNote: 'Run <b>S</b> once per session in Terminal, then the recipe a card names. Sizes are window points on a Retina display; add <code>--scale 1</code> on a 1× monitor.',
   recipes: [
+    { id: 'P1', c: 'var(--title)', name: 'First run · 1440×900', desc: 'Starts like a new player every time. Your own settings are untouched.',
+      cmd: '~/workspace/personal/repos/tet4d/tools/qa-sheets/stage-56h/launch.sh --profile fresh --size 1440x900' },
+    { id: 'P2', c: 'var(--w)', name: 'Your own settings', desc: 'Your saved profile and window size.',
+      cmd: '~/workspace/personal/repos/tet4d/tools/qa-sheets/stage-56h/launch.sh --profile saved' },
     { id: 'S', c: 'var(--title)', name: 'Setup, once per session', desc: 'Your main checkout on design, native library rebuilt if needed.',
       cmd: `L=${L}\nT=${T}\ncd $T && git switch design && git pull --ff-only && ./scripts/build_godot_tet4d_core.sh` },
     { id: 'D1', c: 'var(--z)', name: 'Design · fresh profile · 1440×900', desc: 'A first run every time: nothing remembered.',
@@ -155,6 +176,29 @@ const SHEET = {
       cmd: `git -C $T worktree add --detach ${M} origin/master\ncd ${M} && git submodule update --init --recursive && ./scripts/build_godot_tet4d_core.sh && godot --headless --editor --path godot/Tet4D.Godot --quit\n$L --checkout ${M} --profile fresh --size 1440x900` },
   ],
   sections: [
+    { title: 'First run and 2D', tests: [
+      { id: 'r5a01', recipe: 'P1', name: 'First screen', test: 'Launch P1 and follow the guide in 2D. Paste the build line that Terminal prints into the note.', expect: 'The build line names the branch and revision. The board is easy to see beside the guide, and you can tell what to do without outside help.' },
+      { id: 'r5a02', recipe: 'P1', name: 'Play 2D for five minutes', test: 'Use the keys shown under the board: move, turn both ways, soft drop, hard drop and hold.', expect: 'Every key responds the first time and does what its label says. Nothing feels late or stuck.' },
+      { id: 'r5a03', recipe: 'P1', name: 'Landing and piece order', test: 'Let a piece land, then slide or turn it straight away. Restart twice and compare the first few pieces.', expect: 'You get a short moment to adjust a landed piece. Each game deals a different order.' },
+      { id: 'r5a04', recipe: 'P1', name: 'Levels', test: 'Clear 10 lines in 2D, then press Backspace to restart.', expect: 'Level 2 starts at the tenth line and pieces fall visibly faster. The restart returns to level 1 and score 0.' },
+      { id: 'r5a05', recipe: 'P1', name: 'Game over', test: 'Stack to the top, then start again without the mouse.', expect: 'The GAME OVER banner shows your score and how to play again, and that key starts a new game.' },
+    ] },
+    { title: '3D and 4D', tests: [
+      { id: 'r5b01', recipe: 'P1', name: 'Play 3D for five minutes', test: 'Move with A, D, W and S, and turn pieces with R/T, F/G and V/B. Turn the view, then move again.', expect: 'You can tell where the piece will land. After turning the view, the arrows beside the keys still match how the piece moves.' },
+      { id: 'r5b02', recipe: 'P1', name: 'Free tilt', test: 'In 3D, hold I, K, O and L in turn. Then switch on Settings → Camera & 4D → Tilt Lock and try I and K again. Switch it off afterwards.', expect: 'Holding a key turns the view smoothly, as far as you like, even past the top. With Tilt Lock on, tilting stops at a limit.' },
+      { id: 'r5b03', recipe: 'P1', name: 'Play 4D for five minutes', test: 'Also use Q/E to change slice, and Y/U, H/J and N/M for the W turns.', expect: 'You can follow a piece from one slice to the next and see where it will land. In the note: did 4D make sense, or was it guesswork?' },
+      { id: 'r5b04', recipe: 'P1', name: 'Tab keeps each game', test: 'Start games in 2D, 3D and 4D, moving between them with Tab, then go round again.', expect: 'Each game comes back exactly as you left it.' },
+    ] },
+    { title: 'Around the game', tests: [
+      { id: 'r5c01', recipe: 'P1', name: 'VIEW panel', test: 'Open View on the right in 2D, 3D and 4D, and click a few of its controls.', expect: 'One option per row, nothing cut off or overlapping, and each click does what its label says.' },
+      { id: 'r5c02', recipe: 'P1', name: 'Hints off and on', test: 'During a game: Settings → Accessibility → Show Help and Control Hints off, return to the game, then switch it on again.', expect: 'Off removes the key legend and the board grows into its space. On brings the legend back. (This failed in round 1 as d03. My recheck passed in all three modes.)' },
+      { id: 'r5c03', recipe: 'P1', name: 'Sound', test: 'Play with sound on and clear a few lines. Then change Effects Volume and Mute in Settings → Audio.', expect: 'Sounds fit what happens and do not get annoying. Volume and Mute take effect straight away.' },
+      { id: 'r5c04', recipe: 'P1', name: 'Window sizes', test: 'During a game, make the window small, then large, then fullscreen and back.', expect: 'The whole board stays visible and the text stays readable at each size.' },
+      { id: 'r5c05', recipe: 'P2', name: 'Your own settings', test: 'Launch P2, play a little, quit and launch it again.', expect: 'Your settings and window size come back.' },
+    ] },
+    { title: 'Your verdict', tests: [
+      { id: 'r5d01', recipe: 'P1', name: 'Is this a clean, playable game?', test: 'Think of handing it to a friend without explaining anything.', expect: 'Pass means yes, for the Game on Mac. For Fail, list the one to three things that must change first.' },
+    ] },
     { title: 'Round 4 · the two-box stage and levels', note: 'Recipe R4 for every card. Mark these only; rounds 3, 2 and 1 stay as they are.', tests: [
       { id: 'r4a00', recipe: 'R4', name: 'Test session', test: 'Run S once if you have not today, then both lines of R4. In this card\'s note, write the revision line the launcher printed.', expect: 'The launcher prints <code>claude/56h-restart-flash @ fe1d4535</code> and the game window opens. A warning that only names untracked .uid/.import files is expected.' },
       { id: 'r4a01', recipe: 'R4', name: 'Restart after the replay viewer · 3D', test: 'Choose Play and 4D, start, and press Tab: the replay viewer opens. Choose 3D in the top bar, start, and hard-drop three pieces. Click Restart Game. Drop three more pieces and press Backspace.', expect: 'Both restarts go straight to a new 3D game on the tall 3D board. The small W slice cubes never appear, not even for a moment.' },
@@ -288,11 +332,15 @@ $('lede').innerHTML = SHEET.lede;
 $('notes').innerHTML = SHEET.notes.map((n) => `<span>${n}</span>`).join('');
 $('recipes-note').innerHTML = SHEET.recipesNote;
 const recipeById = {};
-$('recipes').innerHTML = SHEET.recipes.map((r) => {
+$('old-notes').innerHTML = [SHEET.oldLede, ...SHEET.oldNotes, SHEET.oldRecipesNote].map((x) => `<span>${x}</span>`).join('');
+const isOld = (sec) => /^Round [1-4] /.test(sec.title);       // earlier rounds live in the history, uncounted
+const drawRecipes = (list) => list.map((r) => {
   recipeById[r.id] = r;
   return `<section class="recipe" id="recipe-${r.id}" style="--c:${r.c}"><div class="rh"><span class="rid">${r.id}</span><span class="rn">${esc(r.name)}</span><span class="rd">${esc(r.desc)}</span></div>
     <div class="cmd"><pre>${esc(r.cmd)}</pre><button type="button" class="copy" data-r="${r.id}">Copy</button></div></section>`;
 }).join('');
+$('recipes').innerHTML = drawRecipes(SHEET.recipes.filter((r) => /^P/.test(r.id)));
+$('old-recipes').innerHTML = drawRecipes(SHEET.recipes.filter((r) => !/^P/.test(r.id)));
 document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(recipeById[b.dataset.r].cmd); b.textContent = 'Copied'; }
   catch { b.textContent = 'Select and copy'; }
@@ -304,13 +352,14 @@ function showRecipe(id) {
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400);
 }
 
+const old = new Set();                 // card ids of earlier rounds
 const state = {}, cards = {};          // id -> { status, comment, at }; id -> card
 let filter = 'all', store = null;      // store: the db collection, or null (kept on this device)
 
 function build() {
-  const root = $('sections');
   let n = 0;
   for (const sec of SHEET.sections) {
+    const root = $(isOld(sec) ? 'old-sections' : 'sections');
     const h = document.createElement('h2'); h.textContent = sec.title; root.append(h);
     if (sec.note) { const p = document.createElement('p'); p.className = 'section-note'; p.innerHTML = sec.note; root.append(p); }
     const list = document.createElement('div'); list.className = 'list'; root.append(list);
@@ -327,7 +376,7 @@ function build() {
       v.innerHTML = `<div class="seg" role="group" aria-label="Result"><button type="button" class="pass" aria-pressed="false">Pass</button><button type="button" class="fail" aria-pressed="false">Fail</button></div>
         <button type="button" class="skip" aria-pressed="false" title="This test does not apply">Skip</button>
         <textarea rows="1" placeholder="Note (say why when it fails)" aria-label="Note for ${esc(t.name)}"></textarea><span class="saved" id="${t.id}-saved"></span>`;
-      card.append(v); list.append(card); cards[t.id] = card;
+      card.append(v); list.append(card); cards[t.id] = card; if (isOld(sec)) old.add(t.id);
       for (const st of ['pass', 'fail', 'skip']) v.querySelector('.' + st).addEventListener('click', () => setStatus(t.id, st));
       const ta = v.querySelector('textarea');
       let timer = null;
@@ -346,12 +395,12 @@ function render() {
   let p = 0, f = 0, k = 0, u = 0;
   for (const id in cards) {
     const s = state[id] || {}, card = cards[id], st = s.status || '';
-    if (st === 'pass') p++; else if (st === 'fail') f++; else if (st === 'skip') k++; else u++;
+    if (old.has(id)) { /* not counted */ } else if (st === 'pass') p++; else if (st === 'fail') f++; else if (st === 'skip') k++; else u++;
     card.dataset.status = st;
     for (const x of ['pass', 'fail', 'skip']) card.querySelector('.' + x).setAttribute('aria-pressed', String(st === x));
     const ta = card.querySelector('textarea');
     if (document.activeElement !== ta && ta.value !== (s.comment || '')) ta.value = s.comment || '';
-    card.hidden = (filter === 'untested' && !!st) || (filter === 'fail' && st !== 'fail');
+    card.hidden = !old.has(id) && ((filter === 'untested' && !!st) || (filter === 'fail' && st !== 'fail'));
   }
   const total = Math.max(1, p + f + k + u);
   $('mp').style.width = `${(p / total) * 100}%`;

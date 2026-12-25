@@ -829,6 +829,20 @@ func _snap_orientation_to_targets() -> void:
 	_update_camera()
 
 
+# The screen area the last fit gave the board: what the camera shows when the
+# player has not zoomed or panned. Empty until something has been fitted.
+func fitted_view_frame() -> Dictionary:
+	if _camera == null or _camera.projection != Camera3D.PROJECTION_ORTHOGONAL or _framing_status in ["initial", "cleared"]:
+		return {}
+	var view := _view_basis(_target_yaw, _target_pitch, _target_roll)
+	return {
+		"center": _fit_focus,
+		"right": view.x,
+		"up": view.y,
+		"half_size": Vector2(_base_orthographic_size * _viewport_aspect(), _base_orthographic_size) * 0.5,
+	}
+
+
 func _snap_framing_to_targets() -> void:
 	_current_focus = _target_focus
 	_current_distance = _target_distance

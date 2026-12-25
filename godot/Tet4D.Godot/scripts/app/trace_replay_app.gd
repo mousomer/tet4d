@@ -424,6 +424,8 @@ func _restore_view(saved: Dictionary) -> void:
 	_pending_fit_view = saved.pending_fit
 	if saved.viewport != _hud.board_viewport_size():
 		_fit_view()
+	elif _mode == MODE_LIVE_4D and not _pending_fit_view:
+		_renderer.set_live_4d_fit_frame(_camera_rig.fitted_view_frame())
 	_refresh_control_frame_presentation()
 	_refresh_camera_status()
 
@@ -1165,6 +1167,7 @@ func _refresh_live_4d_presentation(reset_fit_reference: bool = false) -> void:
 	if reset_fit_reference:
 		_renderer.reset_live_4d_fit_envelope()
 	_renderer.set_live_4d_local_orientation(_live_4d_local_orientation)
+	_renderer.set_live_4d_fit_frame({} if _pending_fit_view else _camera_rig.fitted_view_frame())
 	_refresh_render()
 	_refresh_control_frame_presentation()
 
@@ -1477,6 +1480,8 @@ func _fit_view() -> void:
 	var compact_labels := _mode == MODE_LIVE_4D and _hud != null and _hud.uses_compact_slice_labels()
 	var label_scale := GraphicalLanguageConfigScript.number("cockpit.small_window.slice_label_scale") if compact_labels else 1.0
 	_renderer.set_compact_slice_label_scale(label_scale)
+	if _mode == MODE_LIVE_4D:
+		_renderer.set_live_4d_fit_frame({}) # Measure the slices at their natural size.
 	var bounds := _renderer.current_bounds()
 	if not bounds.get("ok", false):
 		_pending_fit_view = true
@@ -1495,6 +1500,8 @@ func _fit_view() -> void:
 		margin = CameraRigScript.LIVE_4D_FIT_MARGIN
 	_camera_rig.set_fit_horizontal_anchor(0.0)
 	_camera_rig.fit_current_bounds(bounds, margin, content_boxes)
+	if _mode == MODE_LIVE_4D:
+		_renderer.set_live_4d_fit_frame(_camera_rig.fitted_view_frame())
 	if _hud != null:
 		_hud.set_board_content_aspect(_camera_rig.fitted_board_aspect())
 	_camera_rig.set_orientation_gizmo_visible(_mode in [MODE_LIVE_3D, MODE_LIVE_4D])
