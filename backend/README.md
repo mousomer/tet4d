@@ -39,6 +39,7 @@ scan also reads ignored files and refuses sample addresses in package readmes.
 
     TET4D_OWNER_DB=<owner connection> node tools/install.mjs
 
+Roles belong to the whole server, so run one first installation at a time.
 This creates the `tet4d` schema in one transaction and loads the schema 6
 document from config/schema. Create a database login, grant it `tet4d_backend`
 and give the application only that login. A host builds the application with

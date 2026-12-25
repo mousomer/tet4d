@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test:contract": "node --test tests/contract.test.mjs",
-    "test:portable": "node --test tests/portable.test.mjs tests/backfill.test.mjs tests/transfer.test.mjs",
+    "test:portable": "node --test --test-concurrency=1 tests/portable.test.mjs tests/backfill.test.mjs tests/transfer.test.mjs",
     "test:supabase": "node --test tests/supabase.test.mjs && node --test tests/supabase_transfer.test.mjs",
     "test:godot": "node --test tests/godot.test.mjs"
   },
