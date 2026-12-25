@@ -20,7 +20,8 @@ Avoid speculative infrastructure and unnecessary abstraction.
 No deployment or collection of real data is authorised by this file. The
 [login plan](login_landing_plan.md) owns account behaviour and the release gate.
 The backend record (`docs/architecture/portable_backend.md`) owns the P0 to P3
-evidence. Descriptions of current code refer to 7dad40e8.
+evidence. Descriptions of current code refer to 7dad40e8 unless a session records
+a result.
 
 ## Goal
 
@@ -134,21 +135,28 @@ real pupils join and reapply the deletion events.
 
 ### Sessions 1 to 3: remote demonstration
 
-**Session 1, local, no approval needed**
+**Session 1, done locally on 2026-12-25**
 
-| Change | Now | Done when |
-| --- | --- | --- |
-| Server accepts one hosted project | `supabase/functions/tet4d/index.ts` accepts local addresses only | The named project works. Any other address, or the switch unset, gives 404 |
-| A demonstration build accepts one hosted address | `hosts` is empty in the game's `scripts/history/policy.json` | A build step fills it in a copy. Plain HTTP and other hosts are refused. The committed file stays empty, because a provider name there fails the boundary test |
-| Restricted access | The function is public once deployed | Requests without an unguessable path prefix give 404 |
-| Provider throttling is reported correctly | An Auth 429 becomes 503, and ten operations do not declare 429 | The reply is `rate_limited` with `Retry-After`, and the contract declares it everywhere |
-| Node host survives a disconnect | `backend/src/node_host.js` ends the process when an upload is cut off | An aborted upload leaves the host running |
-| School email journey in the real forms | Only the class journey is automated | The game completes it with a held code |
+| Change | Result |
+| --- | --- |
+| Server accepts one hosted project | `TET4D_HOSTED_URL` must equal the project address. Any other address, or the switch unset, gives 404. Tested without a hosted project |
+| Restricted access | A hosted address also needs `TET4D_PATH_PREFIX`, at least 32 characters. Everything else gives 404, maintenance included. Tested on local Edge too |
+| A demonstration build accepts one hosted address | `packaging/godot/stage_demo_host.py` writes the host into a copy. Plain HTTP and other hosts stay refused. The committed list stays empty |
+| Provider throttling is reported correctly | An Auth 429 is `rate_limited` with `Retry-After`, declared on every operation. Tested with a stubbed provider |
+| Node host survives a disconnect | An aborted upload or an unexpected fault leaves the host running |
+| School email journey in the real forms | Passes on PostgreSQL and on local Supabase, with an empty second installation |
 
-Rerun the portable, Supabase and Godot suites first and record any failure.
-Finish with a rehearsal on two computers. Run the stack on one and forward its
-port over SSH to the other. The game already accepts `127.0.0.1`, so nothing is
-exposed. This rehearsal is also the fallback if hosting is unavailable.
+The prefix is a temporary safeguard for synthetic data, not access control. The
+local gateway wrote it to its request log, and a hosted provider will probably do
+the same. Accounts and sessions still decide who may read what. Remove the prefix
+with the project after session 3. The class pilot must not depend on it.
+
+Two installations with separate homes on one computer opened each other's
+accounts and showed the same summary. The records matched on the server. Still
+open: the same rehearsal on two computers, which `supabase/pilot/README.md`
+describes. It needs no hosting and is also the fallback. The account panel cuts
+off its notice and scrolls sideways on a high-density display. Correct this with
+the small-window checks in session 7, or earlier if it disturbs the demonstration.
 
 **Session 2, after the owner approves a project**
 
@@ -162,6 +170,10 @@ or a test mail reader.
   Do not push the repository's `supabase/config.jsonc`, which enables signup.
 - Deploy, then run the direct-access checks of `backend/tests/supabase.test.mjs`
   against it. That suite accepts only a local stack today, so allow this one project.
+- Generate a new prefix, keep it out of recorded evidence, and check who can read
+  the project's request logs and for how long. Change it if it may have leaked.
+- Confirm that the function sees its path as `/tet4d/…`, as it does locally. If it
+  does not, every request gives 404.
 - Test the off switch.
 - Measure 60 sign-ins from one address in five minutes. The provider sees the
   backend's address and not the school's, so all classes may share its limit.
@@ -304,6 +316,6 @@ these approvals.
 
 Branch: claude/backend-plan-proportionate
 Base/target: claude/portable-backend, starting from codex/backend-readiness 99729ea9
-Scope: Rewrite the backend activation plan as a small class-code pilot with proportionate privacy controls, and align the login, backend and participant data records with it; documentation only
+Scope: rewrite the backend activation plan as a small class-code pilot with proportionate privacy controls, and align the login, backend and participant data records with it; documentation only
 Why separate: the owner asked for the rewrite on its own branch, and the reviewed plan sits in a Codex clone that must stay untouched
 Completion/removal: remove after it merges into claude/portable-backend or the owner retires it

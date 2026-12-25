@@ -12,7 +12,7 @@ Synthetic accounts only. Nothing here is deployed.
 | src/adapters/ | Identity, store and mail ports for a provider |
 | sql/ | Players, rules and history for any PostgreSQL 16 or later |
 | tools/ | Install, export, import and credential provisioning |
-| tests/ | Shared behaviour, failure cases, backfill, migration, the real game |
+| tests/ | Shared behaviour, failure cases, host, backfill, migration, the real game |
 
 ## Tests
 

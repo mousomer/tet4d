@@ -58,6 +58,35 @@ the guards on Auth, the backfill of existing accounts and the way back.
        curl -X POST -H "Authorization: Bearer <SERVICE_ROLE_KEY>" \
          http://127.0.0.1:54321/functions/v1/tet4d/maintenance
 
+## Rehearse on two computers
+
+Keep the stack on the first computer. On the second, forward its port, so that
+the game still uses its own 127.0.0.1 and nothing is exposed to the network.
+This needs SSH access to the first computer. Then launch as in step 4.
+
+    ssh -N -L 54321:127.0.0.1:54321 <user>@<first computer>
+
+## Settings for one hosted demonstration
+
+Hosting needs the owner's approval and an empty project that holds synthetic
+data only. The function answers there only with both settings.
+
+| Setting | Value |
+| --- | --- |
+| TET4D_HOSTED_URL | The project address, exactly as the platform reports it |
+| TET4D_PATH_PREFIX | A new random value, for example from `openssl rand -hex 24` |
+
+The game's address becomes `https://<host>/functions/v1/tet4d/<prefix>`, given
+in TET4D_API_URL. Allow the host in a copy of the project with
+`packaging/godot/stage_demo_host.py`.
+
+The prefix only keeps strangers away. Request logs record it, and anyone who has
+the address can pass it on. Send it privately, keep it out of screenshots,
+tickets and recorded evidence, and change it after any doubt. Never use it to
+protect real accounts.
+
+## Finish
+
 Discard the stack to finish. rollback.sql restores the ordinary direct path on
 a stack that must be kept. The separate user://school-pilot directory is never
 read by ordinary builds. Use a disposable OS profile for testing.

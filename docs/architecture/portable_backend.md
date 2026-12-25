@@ -78,6 +78,7 @@ the backend guide (`backend/README.md`).
 | P1 | The same scenarios pass through v1. Backfill keeps every UUID, record, receipt and marker, and rollback.sql restores the direct path |
 | P2 | They pass on Supabase and on PostgreSQL 17 without extensions. A player changes issuer and subject and returns. One exported game pack completes the account journey on both, with only TET4D_API_URL changed |
 | P3 | Supabase to PostgreSQL to Supabase, and between two plain databases, including both ways back and damaged exports |
+| Hosting readiness | Admission rule, rate-limit reports and disconnects pass without a provider. The game completes the class and school journeys on both backends, and an empty second installation shows the same account |
 
 The test issuer proves the port, not a product. A replacement provider needs its
 own integration run. CI repeats the plain PostgreSQL suites and the boundary
@@ -162,8 +163,8 @@ Checksums detect damage, not a deliberate forgery.
 | A teacher can use a ticket issued for a pupil, then convert the account | Require a recovery code held by the pupil before real pupils. A log alone does not prevent it |
 | Conversion keeps the password, and class sign-in works until the class ends | A teacher who knows it keeps access. Require a new password before conversion is switched on |
 | A teacher who ever created a class cannot be deleted, and erasure leaves no record | Remove or hand over classes. Record deletions so that a restore can repeat them |
-| `node_host.js` exits when a client disconnects during an upload | Reproduced 2026-12-25. Fix before it serves anything but tests |
-| Provider rate limits per address can block every class | The provider sees the backend's address, not the school's, so classes may share one limit. Its 429 is reported as 503. Measure on the real service |
+| A demonstration's secret path prefix reaches request logs | Synthetic data only, never access control. Seen in the local gateway log. Discard it with the project |
+| Provider rate limits per address can block every class | The provider sees the backend's address, not the school's, so classes may share one limit. Its 429 is now reported as `rate_limited`. Measure on the real service |
 | Auth may rehash a password at sign-in, which the guard would refuse | Not seen locally. Test before any change of hash cost |
 | Sign-in time may reveal that a name exists | Limited to eight attempts in five minutes per name |
 
