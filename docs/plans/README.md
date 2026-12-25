@@ -61,6 +61,11 @@ general planning redirection or repo-wide ownership notes.
   durable product RDS behavior, or authorization to collect participant data.
 - Plain-language explanation: `participant_data_platform_overview.md`.
 
+### `login_landing_plan.md`
+- Role: `spec`; status: `active` (approved, not started).
+- Owns the landing-screen flow, username accounts and their delivery sequence.
+- Does **not** own research consent or authorize real player accounts.
+
 ### `typography_cleanup.md`
 - Role: `spec`; status: `active`.
 - Owns typography cleanup sequencing and its effective-typography lock.
