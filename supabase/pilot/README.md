@@ -12,11 +12,14 @@ Set PGLITE_MODULE to its absolute dist/index.js if needed. From the repo root:
 
     node supabase/pilot/tests/gateway.mjs
 
-This creates an in-memory PostgreSQL database and runs fixture.sql, school.sql,
+This creates an in-memory PostgreSQL database and runs auth.sql, fixture.sql, school.sql,
 lifecycle.sql and the gateway with a simulated HTTP/Auth adapter. The fixture
 uses stub history tables and a dummy upload function. It must never be applied
 to a Supabase stack. This test exercises the SQL and gateway together. It
-does not exercise GoTrue, PostgREST, real RLS grants or network delivery.
+does not exercise GoTrue, PostgREST or network delivery. A second database
+loads the actual history migration chain except the unsupported pg_jsonschema
+extension. It checks totals and revocation as the authenticated role.
+Full gameplay payload validation still requires Supabase.
 
 ## Run with disposable local Auth
 

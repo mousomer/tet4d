@@ -1,5 +1,5 @@
 // Run with Node 22+ and @electric-sql/pglite. Only Auth and HTTP are simulated.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { gateway } from "../../functions/school/gateway.js";
 const {PGlite} = await import(process.env.PGLITE_MODULE || "@electric-sql/pglite");
@@ -56,7 +56,7 @@ async function prove(kind,email,token) {
   return (await sql("select proof from school.inbox where recipient=$1",email)).proof;
 }
 try {
-  for(const name of ["fixture.sql","../school.sql","lifecycle.sql"])
+  for(const name of ["auth.sql","fixture.sql","../school.sql","lifecycle.sql"])
     await db.exec(readFileSync(new URL(name,import.meta.url),"utf8"));
   await db.exec("insert into school.domains values('school.test')");
   await assert.rejects(sql("insert into auth.users values($1,$2)",uuid(),"bypass@private.test"));
@@ -98,3 +98,19 @@ try {
   assert.equal((await sql("select count(*)::int as n from school.people")).n,2);
   console.log("PASS PostgreSQL lifecycle and gateway with simulated Auth");
 } finally { await db.close(); }
+
+// Check the existing history wrapper and restrictive policies against the
+// actual migration chain. Totals never call the unavailable pg_jsonschema.
+const history = new PGlite();
+try {
+  const base = new URL("../../migrations/",import.meta.url);
+  await history.exec(readFileSync(new URL("auth.sql",import.meta.url),"utf8"));
+  await history.exec("create schema extensions");
+  for (const name of readdirSync(base).filter(x=>x.endsWith(".sql")).sort()) {
+    const migration = readFileSync(new URL(name,base),"utf8");
+    await history.exec(migration.replace("create extension if not exists pg_jsonschema with schema extensions;",""));
+  }
+  for (const name of ["../school.sql","totals.sql"])
+    await history.exec(readFileSync(new URL(name,import.meta.url),"utf8"));
+  console.log("PASS history migration chain, totals and revoked-session isolation");
+} finally { await history.close(); }
