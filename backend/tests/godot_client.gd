@@ -41,8 +41,10 @@ func run() -> void:
 	await until(func(): return scene.get_node("ReplayHud").profile_dialog != null)
 	page = scene.get_node("ReplayHud").profile_dialog
 	expect(await until(func(): return page.visible),"landing")
-	if OS.get_environment("TET4D_E2E") == "outage": await outage()
-	else: await journey()
+	match OS.get_environment("TET4D_E2E"):
+		"outage": await outage()
+		"second": await second()
+		_: await journey()
 	print("RESULT ",JSON.stringify({"failures":failures}))
 	scene.queue_free()
 	await process_frame
@@ -60,8 +62,43 @@ func guest() -> void:
 	expect(not page.visible and page.store.active == "" and not page.auth.bound(),"guest play")
 
 
-func journey() -> void:
-	var secret := OS.get_environment("TET4D_E2E_PASSWORD")
+# Another computer: nothing local, the same account and the same summary.
+func second() -> void:
+	expect(page.store.players.is_empty(),"clean installation")
+	await submit("Email sign-in",{"email":OS.get_environment("TET4D_E2E_EMAIL"),"password":OS.get_environment("TET4D_E2E_PASSWORD")})
+	print("PLAYER ",page.auth.account_id)
+	summary()
+	page.leave(false)
+	expect(page.auth.token == "" and page.visible,"sign out")
+	guest()
+
+
+func summary() -> void:
+	page.open()
+	print("SUMMARY ",page.info.text)
+
+
+# Asks for a code in the open form and waits for the mailbox that the test reads.
+func code_for(form: String, email: String) -> String:
+	await submit(form,{"email":email},true)
+	expect(page.info.text.begins_with("Check the synthetic inbox"),"code request")
+	print("CODE_WANTED ",email)
+	var inbox := OS.get_environment("TET4D_E2E_INBOX").path_join(email)
+	expect(await until(func(): return FileAccess.file_exists(inbox)),"mailbox")
+	return FileAccess.get_file_as_string(inbox).strip_edges()
+
+
+func enter_school(email: String, secret: String) -> void:
+	var proof := await code_for("Student email",email)
+	await submit("Student email",{"email":email,"proof":"0"+proof,"password":secret})
+	expect(not page.info.text.begins_with("Sign in to continue"),"wrong code")
+	await submit("Student email",{"email":email,"proof":proof,"password":secret})
+	expect(page.info.text.begins_with("Sign in to continue"),"register")
+	await submit("Email sign-in",{"email":email,"password":secret})
+	expect(page.account.get("state") == "active" and not page.visible,"school sign-in")
+
+
+func enter_class(secret: String) -> void:
 	var room := {"code":OS.get_environment("TET4D_E2E_CODE"),"username":"Pupil","password":secret}
 	await submit("Join a class",room)
 	expect(page.info.text.begins_with("Sign in to continue"),"join")
@@ -71,6 +108,13 @@ func journey() -> void:
 	expect(page.account.is_empty(),"wrong password")
 	await submit("Class sign-in",room)
 	expect(page.account.get("state") == "active" and not page.visible,"class sign-in")
+
+
+func journey() -> void:
+	var secret := OS.get_environment("TET4D_E2E_PASSWORD")
+	var school := OS.get_environment("TET4D_E2E_SCHOOL")
+	if school != "": await enter_school(school,secret)
+	else: await enter_class(secret)
 	var player: String = page.auth.account_id
 	print("PLAYER ",player)
 	# One finished game goes through the real queue.
@@ -93,14 +137,11 @@ func journey() -> void:
 	await page.toggle_sync()
 	expect(page.account.uploads == true,"uploads on")
 	var email := OS.get_environment("TET4D_E2E_EMAIL")
-	await submit("Move to personal email",{"email":email},true)
-	print("CODE_WANTED ",email)
-	var inbox := OS.get_environment("TET4D_E2E_INBOX")
-	expect(await until(func(): return FileAccess.file_exists(inbox)),"mailbox")
-	await submit("Move to personal email",{"email":email,"proof":FileAccess.get_file_as_string(inbox).strip_edges(),"password":secret})
+	var proof := await code_for("Move to personal email",email)
+	await submit("Move to personal email",{"email":email,"proof":proof,"password":secret})
 	expect(page.auth.token == "" and page.visible,"conversion signs out")
 	await submit("Email sign-in",{"email":email,"password":secret})
 	expect(page.auth.account_id == player and page.store.active == profile,"same player and local profile after conversion")
 	expect(page.account.get("recovery") == "personal" and int(page.account.get("progress",{}).get("games",0)) == 1,"progress")
-	page.open()
+	summary()
 	guest()
