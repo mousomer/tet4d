@@ -28,6 +28,7 @@ planning redirection notes.
 | Plain-language explanation of player progress and research-data goals (non-authoritative) | `participant_data_platform_overview.md` |
 | Proposed participant data platform engineering stages, API/storage design and implementation gates (not scientific endpoints) | `participant_data_platform_implementation.md` |
 | Login landing screen, educational accounts and their delivery sequence (local synthetic pilot in progress) | `login_landing_plan.md` |
+| Order, scope and exit tests of educational backend activation | `backend_activation_plan.md` |
 | E3 coordinate-prediction instrument, scoring rules and record boundaries (draft; not study endpoints) | `assessment_measurement_contract.md` |
 | E4 logical assessment records and write/reconstruction rules | `e4_assessment_storage_contract.md` (logical); `docs/architecture/participant_data_platform.md` (physical schema, roles, error contract) |
 | Local synthetic E4 database setup notes (non-authoritative) | `e4_local_postgresql.md` |

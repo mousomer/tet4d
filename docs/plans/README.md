@@ -66,6 +66,11 @@ general planning redirection or repo-wide ownership notes.
 - Owns the landing-screen flow, educational accounts and their delivery sequence.
 - Does **not** own research consent or authorize real player accounts.
 
+### `backend_activation_plan.md`
+- Role: `spec`; status: `active`.
+- Owns the order, scope and exit tests of hosting the educational backend.
+- Does **not** own account behaviour or authorize deployment or real data.
+
 ### `typography_cleanup.md`
 - Role: `spec`; status: `active`.
 - Owns typography cleanup sequencing and its effective-typography lock.

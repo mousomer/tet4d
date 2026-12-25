@@ -24,7 +24,7 @@ acceptance requirements. Input must never reach gameplay behind the form.
 
 | Entry | Eligibility | Recovery |
 | --- | --- | --- |
-| Join class | Teacher-created code, open registration, capacity, unique class username | Teacher can issue a short-lived reset ticket |
+| Join class | Teacher-created code, open registration, capacity, unique class username | Teacher can issue a short-lived reset ticket. Before real pupils it also needs the pupil's own recovery code |
 | Educational email | Exact approved domain and mailbox proof | Student uses the verified mailbox |
 | Teacher | Verified email plus operator approval | Verified mailbox |
 | Direct personal registration | Disabled, including direct API registration | None |
@@ -62,8 +62,12 @@ recovery procedure for a lost school mailbox. Never infer identity from a
 matching name. A teacher must never receive student recovery email addresses,
 passwords, demographics or administrative keys. A ticket authorises a password
 replacement only, expires after ten minutes and is single-use. The current
-pilot trusts the issuing teacher until conversion. Resolve the risk of a
-teacher redeeming their own ticket before deployment.
+pilot trusts the issuing teacher until conversion. A teacher can redeem their own
+ticket and then convert the account to their own mailbox. Before real pupils a
+reset must also need a recovery code that only the pupil holds. Conversion keeps
+the current password, so one that a teacher knows still works until the class
+ends. Conversion must set a new password. The
+[activation plan](backend_activation_plan.md) schedules both.
 
 ## 3. Server contract
 
@@ -145,9 +149,9 @@ existing immutable history format and separate research enrolment.
 
 ## 5. Delivery and evidence
 
-Review the proposed [activation sequence](backend_activation_plan.md) with
-the [independent review instructions](claude_backend_review.md). Existing
-release gates below remain in force.
+The [activation plan](backend_activation_plan.md) owns the order of work. Its first
+pilot is one class using class codes, without pupil email or conversion. Those
+routes stay in this plan and follow later. The release gates below remain in force.
 
 ### Portability work before pilot promotion
 
@@ -211,9 +215,10 @@ apply the overlay to a populated project.
 
 - [ ] Approve purpose, lawful basis, child safeguards, privacy notice, retention,
       access, export and deletion with the school and appropriate advisers.
-- [ ] Preserve the earlier month/year decision and optional handedness and gender
-      only if justified. Collect separately after eligibility, never as credentials.
-      The pilot collects none of these. No research participation by default.
+- [ ] Collect birth year only, never a month or full birthday, for an approved
+      purpose. Handedness and gender stay optional and only if justified. Collect
+      separately after eligibility, never as credentials. The pilot collects none
+      of these today. No research participation by default.
 - [ ] Confirm the grace period, audit teacher actions, test backup, key rotation,
       account deletion and recovery with a named operator.
 - [x] Attach P0–P3 evidence including the rollback rehearsal, local and synthetic:

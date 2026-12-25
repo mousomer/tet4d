@@ -1,5 +1,14 @@
 # Claude Code — independent Tet4D backend plan review
 
+Role: reference
+Status: reference
+Source of truth: none
+Supersedes: none
+
+Completed 2026-12-25 against the plan at 99729ea9. The milestones, questions and
+estimates below describe that version. The [current plan](backend_activation_plan.md)
+replaces them and includes one release review.
+
 Use a fresh session with Opus and Max effort if available. Review only.
 Do not implement fixes, apply patches, switch branches, edit files, commit,
 push, provision infrastructure, contact services or use real accounts.

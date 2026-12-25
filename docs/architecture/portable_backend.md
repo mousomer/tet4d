@@ -157,10 +157,13 @@ Checksums detect damage, not a deliberate forgery.
 | Risk | State |
 | --- | --- |
 | No real mail, mailbox addresses limited to `.test` | Deliberate until the release gate |
-| Held codes are readable by a database operator | Replace the mail adapter and store only a hash before real players |
+| Held codes are readable by a database operator | Store only a hash before real players. The mail retry reads the code back, so it must then issue a new one |
 | No scheduler, reminder, audit log or operator console | Open in the login plan |
-| A teacher can use a ticket issued for a pupil | Inherent to recovery without a mailbox. Needs an audit log |
-| Provider rate limits per address can block a class behind one IP | Raised only on the test stack. Measure on the real service |
+| A teacher can use a ticket issued for a pupil, then convert the account | Require a recovery code held by the pupil before real pupils. A log alone does not prevent it |
+| Conversion keeps the password, and class sign-in works until the class ends | A teacher who knows it keeps access. Require a new password at conversion |
+| A teacher who ever created a class cannot be deleted, and erasure leaves no record | Remove or hand over classes. Record deletions so that a restore can repeat them |
+| `node_host.js` exits when a client disconnects during an upload | Reproduced 2026-12-25. Fix before it serves anything but tests |
+| Provider rate limits per address can block every class | The provider sees the backend's address, not the school's, so classes may share one limit. Its 429 is reported as 503. Measure on the real service |
 | Auth may rehash a password at sign-in, which the guard would refuse | Not seen locally. Test before any change of hash cost |
 | Sign-in time may reveal that a name exists | Limited to eight attempts in five minutes per name |
 
