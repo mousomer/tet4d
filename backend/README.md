@@ -27,9 +27,10 @@ Use Node 22 or later. Every server below is disposable and local.
 `npm run test:supabase` needs the stack described in
 [the pilot guide](../supabase/pilot/README.md) and four values from
 `supabase status`: TET4D_TEST_URL, TET4D_TEST_KEY (publishable),
-TET4D_TEST_SERVICE (service role) and TET4D_TEST_DB.
-`npm run test:godot` also needs GODOT_BIN and TET4D_GODOT_PROJECT, an imported
-copy of the Godot project. It uses whichever of the two backends is configured.
+TET4D_TEST_SERVICE (service role) and TET4D_TEST_DB. It also uses TET4D_PG and
+moves all accounts of the stack to it and back.
+`npm run test:godot` needs both backends, GODOT_BIN and TET4D_GODOT_PROJECT, an
+imported copy of the Godot project or a pack exported from it.
 
 ## Install
 

@@ -81,6 +81,11 @@ test("ordinary and pilot accounts keep their UUID, records, markers and settings
     assert.equal((await rows("select from public.history")).length, 0);
     await db.query("reset role");
     await db.query("insert into auth.users(id) values($1)", [uuid()]);
+    // Once the way back is given up, the earlier copies go and Tet4D's stay.
+    await db.query(read("../../supabase/pilot/retire.sql"));
+    assert.equal((await rows("select to_regnamespace('school') n"))[0].n, null);
+    assert.equal((await rows("select from public.history union all select from public.short_totals")).length, 0);
+    assert.equal((await rows("select from tet4d.history")).length, 3);
   } finally { await db.end(); }
 });
 

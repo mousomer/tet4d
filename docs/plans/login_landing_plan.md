@@ -147,6 +147,10 @@ existing immutable history format and separate research enrolment.
 
 ### Portability work before pilot promotion
 
+P0 to P3 are implemented and rehearsed locally with synthetic accounts.
+[Evidence, procedure and limits](../architecture/portable_backend.md).
+Progression, reminders and a real provider remain outside that evidence.
+
 1. **P0.** Capture current gateway and [history](../architecture/game_history_sync.md)
    behaviour as black-box tests. Freeze the v1 contract and example requests.
 2. **P1.** Introduce player bindings and the Supabase adapters. Route the
@@ -181,9 +185,9 @@ switching back. Record evidence and update the history authority before cutover.
 
 | Stage | Local implementation | Remaining acceptance |
 | --- | --- | --- |
-| A0 | Local-only gateway and disposable schema | Real Supabase Auth, email and session probes |
-| A1 | Domain, teacher, membership and recovery model | Concurrency, direct API and deletion tests on actual migrations |
-| A2 | Classroom and verified synthetic email registration | Real sender, delivery failures and retry reconciliation |
+| A0 | Portable backend, tested with real local Supabase Auth and sessions | Real email and a hosted project |
+| A1 | Domain, teacher, membership and recovery model | Promotion from overlay to ordinary migrations |
+| A2 | Classroom and verified synthetic email registration | Real sender. Delivery failures and retries are tested with a test sender |
 | A3 | Tickets, transfer, grace and maintenance function | Scheduler, reminders, audit, operator recovery and retention approval |
 | A4 | Separate local store, guest isolation, no Keychain | Idle timeout, full shared-device and offline tests |
 | A5 | Owner summary and upload preference | Cross-installation tests and progression restoration |
@@ -208,7 +212,8 @@ apply the overlay to a populated project.
       The pilot collects none of these. No research participation by default.
 - [ ] Confirm the grace period, audit teacher actions, test backup, key rotation,
       account deletion and recovery with a named operator.
-- [ ] Attach P0–P3 evidence including the rollback rehearsal.
+- [x] Attach P0–P3 evidence including the rollback rehearsal, local and synthetic:
+      [portable backend](../architecture/portable_backend.md).
 - [ ] Provide an isolated production project and approved email transport.
       Complete the acceptance work above and update the history authority.
 - [ ] Approve the release separately. No public personal signup, leaderboard,

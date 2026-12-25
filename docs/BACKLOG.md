@@ -354,8 +354,8 @@ documentation/priority decision, not approval to deploy a study or backend.
   no server is claimed, and no participant collection is authorized by these
   documents.
 - [ ] Educational onboarding and personal conversion, revised
-  2026-12-25 in `docs/plans/login_landing_plan.md`. Local pilot implemented in part. Synthetic
-  accounts only until its real-player gate is complete.
+  2026-12-25 in `docs/plans/login_landing_plan.md`. Local pilot implemented in part, on a
+  portable backend (`docs/architecture/portable_backend.md`). Synthetic accounts only until its real-player gate is complete.
 - [ ] P5: run a consent-compliant instrumentation/usability pilot and only
   then a controlled learning study; report negative or inconclusive results.
 - [ ] P6+ / deferred: research Windows/Linux distribution if recruitment needs

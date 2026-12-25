@@ -24,9 +24,9 @@ export async function database(server, name) {
   return {owner, login, url: at(name), close: () => Promise.all([owner.end(), login.end()])};
 }
 
-export async function stack(server, name, {identity = testIdentity(), port = 0, log = () => {}} = {}) {
+export async function stack(server, name, {identity = testIdentity(), port = 0, domain = "school.test", log = () => {}} = {}) {
   const db = await database(server, name);
-  await db.owner.query("insert into tet4d.domains values('school.test')");
+  if (domain) await db.owner.query("insert into tet4d.domains values($1)", [domain]);
   const outbox = [];
   const mail = {outbox, down: false, async deliver(message) { if (mail.down) throw Error("mail down"); outbox.push(message); return true; }};
   const app = createApp({identity, store: postgresStore(db.login), mail, log});

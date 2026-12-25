@@ -2,30 +2,9 @@
 // direct path that a learner's own token opens at the provider.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import pg from "pg";
 import {scenarios, ok, refused, secret, uuid, aggregate} from "./suite.mjs";
-import {sqlOperator, v1Driver} from "./v1_driver.mjs";
+import {db, direct, driver, operator, service, url, key} from "./supabase_stack.mjs";
 
-// url, key and service come from `supabase status` of a disposable stack.
-const {TET4D_TEST_URL: url, TET4D_TEST_KEY: key, TET4D_TEST_SERVICE: service, TET4D_TEST_DB: database} = process.env;
-if (!/^http:\/\/127\.0\.0\.1:/.test(url)) throw Error("disposable local stack only");
-const db = new pg.Pool({connectionString: database, max: 4, allowExitOnIdle: true});
-await db.query("insert into tet4d.domains values('school.test') on conflict do nothing");
-
-async function direct(method, path, {body, token, apikey = key} = {}) {
-  const response = await fetch(url + path, {method, headers: {apikey, "Content-Type": "application/json",
-    Authorization: "Bearer " + (token ?? apikey)}, body: body && JSON.stringify(body)});
-  const text = await response.text();
-  let data; try { data = JSON.parse(text); } catch { data = text; }
-  return {status: response.status, data};
-}
-const app = {async maintain() {
-  const reply = await direct("POST", "/functions/v1/tet4d/maintenance", {body: {}, apikey: service});
-  assert.equal(reply.status, 200);
-  return reply.data;
-}};
-const operator = sqlOperator(db, app);
-const driver = v1Driver(url + "/functions/v1/tet4d", operator);
 const steps = scenarios(driver);
 const users = async () => Number((await operator.row("select count(*) n from auth.users")).n);
 const closed = (reply, what) => assert.ok(reply.status >= 400 && reply.status < 600, `${what} answered ${reply.status}`);
