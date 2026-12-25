@@ -78,7 +78,7 @@ data only. The function answers there only with both settings.
 
 The game's address becomes `https://<host>/functions/v1/tet4d/<prefix>`, given
 in TET4D_API_URL. Allow the host in a copy of the project with
-`packaging/godot/stage_demo_host.py`.
+`tools/release/stage_demo_host.py`.
 
 The prefix only keeps strangers away. Request logs record it, and anyone who has
 the address can pass it on. Send it privately, keep it out of screenshots,

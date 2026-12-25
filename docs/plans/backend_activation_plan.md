@@ -141,7 +141,7 @@ real pupils join and reapply the deletion events.
 | --- | --- |
 | Server accepts one hosted project | `TET4D_HOSTED_URL` must equal the project address. Any other address, or the switch unset, gives 404. Tested without a hosted project |
 | Restricted access | A hosted address also needs `TET4D_PATH_PREFIX`, at least 32 characters. Everything else gives 404, maintenance included. Tested on local Edge too |
-| A demonstration build accepts one hosted address | `packaging/godot/stage_demo_host.py` writes the host into a copy. Plain HTTP and other hosts stay refused. The committed list stays empty |
+| A demonstration build accepts one hosted address | `tools/release/stage_demo_host.py` writes the host into a copy. Plain HTTP and other hosts stay refused. The committed list stays empty |
 | Provider throttling is reported correctly | An Auth 429 is `rate_limited` with `Retry-After`, declared on every operation. Tested with a stubbed provider |
 | Node host survives a disconnect | An aborted upload or an unexpected fault leaves the host running |
 | School email journey in the real forms | Passes on PostgreSQL and on local Supabase, with an empty second installation |
