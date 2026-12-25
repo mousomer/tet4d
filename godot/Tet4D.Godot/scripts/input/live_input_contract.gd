@@ -149,8 +149,8 @@ const ACTION_SPECS := {
 	"live_4d_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS},
 	# Existing repository-wide view action IDs are reused for exact Stage 54C
 	# basis turns. Piece rotations retain their separate live_4d_rotate_* IDs.
-	"view_zx_neg": {"id": "basis_xz_neg", "board_contexts": ["P4"], "keys": [KEY_1], "display_key": KEY_1},
-	"view_zx_pos": {"id": "basis_xz_pos", "board_contexts": ["P4"], "keys": [KEY_2], "display_key": KEY_2},
+	"view_zx_neg": {"id": "basis_xz_neg", "board_contexts": ["P3", "P4"], "keys": [KEY_1], "display_key": KEY_1},
+	"view_zx_pos": {"id": "basis_xz_pos", "board_contexts": ["P3", "P4"], "keys": [KEY_2], "display_key": KEY_2},
 	"view_xw_neg": {"id": "basis_xw_neg", "board_contexts": ["P4"], "keys": [KEY_3], "display_key": KEY_3},
 	"view_xw_pos": {"id": "basis_xw_pos", "board_contexts": ["P4"], "keys": [KEY_4], "display_key": KEY_4},
 	"view_zw_neg": {"id": "basis_zw_neg", "board_contexts": ["P4"], "keys": [KEY_5], "display_key": KEY_5},
@@ -918,6 +918,7 @@ static func _live_3d_groups(control_frame: Dictionary = {}) -> Array:
 		{"group": "Drop", "cockpit_role": "drop", "items": [[_display_key("live_3d_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_3d_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
 		{"group": "Look", "cockpit_role": "view_orient", "items": [_view_item(_view_row("Pitch", 3), "Pitch up / down", "", " / "), _view_item(_view_row("Yaw", 3), "Yaw left / right", "", " / ")]},
+		{"group": "View turns", "cockpit_role": "view_exact", "items": [_view_item(_view_row("XZ", 3), "Turn the board 90° (XZ)", "", " / ")]},
 		{"group": "Framing", "cockpit_role": "view_framing", "items": [_live_zoom_item(3), _live_fit_item(3, "Double-click"), _view_item(_view_row("Reset", 3), "Reset View (restore canonical view)")]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_3d_pause"), "Pause"], [_display_key("live_3d_reset"), "Restart Game"]]},

@@ -293,8 +293,10 @@ dimension and in the Explorer.
 11. Explore 2D turns XY on `Alt+1`/`2`. Explore 3D turns XZ on `1`/`2`, XY on
    `Alt+1`/`2` and YZ on `Alt+3`/`4`, the keys these planes have in Explore 4D.
    After a turn, A/D, Z/X and W/S follow the axes as shown, one axis each.
-   Play 3D exact turns, Play 3D/4D 90° steps and pan keys, and Explore 4D pan
-   keys are not implemented.
+   Play 3D turns XZ on `1`/`2` as well (owner, 2026-12-25); the planes with Y
+   stay out of Play, because they would turn the direction pieces fall in.
+   Play 3D/4D 90° pitch steps and pan keys, and Explore 4D pan keys are not
+   implemented.
 12. Explore 3D and 4D pitch has no limit (unified controls K5): the board goes
    over the top and upside down, as in 2D. `Alt+O`/`L`/`I`/`K` turn 90° there
    too, `Alt+0` is Plan (straight down) and `Alt+9` Bottom (straight up), always
@@ -559,7 +561,7 @@ from Explorer. X/Z/W and piece rotations use
 `explorer_retry` on Backspace. Fit is `explorer_fit_view` on 9 in every
 dimension, plus double-click; F no longer fits in 2D. The §4.1 profile lines
 above describe the legacy Python profiles and are not read by Godot.
-Q4 (3D view turns) is settled for Explore by §4.5 item 11; Play 3D remains open.
+Q4 (3D view turns) is settled for Explore and Play by §4.5 item 11.
 
 `explorer_replace_piece` uses bare Enter (P is Pause only, §4.5) to choose the next native catalogue piece in
 practice. Enter, Space and Explorer movement and rotation bindings are claimed before GUI activation/navigation, except that a control showing keyboard focus owns Enter and Space, and a text field owns every key.

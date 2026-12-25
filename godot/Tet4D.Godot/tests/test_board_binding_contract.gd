@@ -111,6 +111,8 @@ func _expected_keys(context: String) -> Dictionary:
 	else:
 		keys.merge({"move_z_neg": ["W", "Up"], "move_z_pos": ["S", "Down"],
 			"rotate_xz_neg": ["F"], "rotate_xz_pos": ["G"], "rotate_yz_neg": ["V"], "rotate_yz_pos": ["B"]})
+	if context == "P3":
+		keys.merge({"basis_xz_neg": ["1"], "basis_xz_pos": ["2"]})
 	if four:
 		keys.merge({"move_w_neg": ["Q"], "move_w_pos": ["E"], "rotate_xw_neg": ["Y"], "rotate_xw_pos": ["U"],
 			"rotate_yw_neg": ["H"], "rotate_yw_pos": ["J"], "rotate_zw_neg": ["N"], "rotate_zw_pos": ["M"],

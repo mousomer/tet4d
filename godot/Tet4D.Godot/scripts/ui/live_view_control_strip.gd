@@ -16,26 +16,11 @@ const LiveInputContractScript = preload("res://scripts/input/live_input_contract
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 
-# Rows top to bottom and the table operations each shows, left to right. Rows
-# of named buttons (Reset, Fit, Front, Back) are untitled. A row marked
-# "shared_modifier" names its keys' modifier once, in the title.
+# Rows top to bottom and the table operations each shows. One operation per
+# row, at most two buttons each apart from the named faces, in Play and Explore
+# alike (owner, 2026-12-25). Rows a mode does not offer are left out; the rest
+# keep this order.
 const PANEL_ROWS := [
-	{"id": "frame", "title": "", "operations": ["Reset", "Fit", "Zoom"]},
-	{"id": "face", "title": "", "operations": ["Front", "Back"]},
-	{"id": "look", "title": "Look", "operations": ["Yaw", "Pitch"]},
-	{"id": "look_90", "title": "90°", "operations": ["Yaw 90°", "Pitch 90°"], "shared_modifier": true},
-	{"id": "pan", "title": "Pan", "operations": ["Pan ↔", "Pan ↕"], "shared_modifier": true},
-	{"id": "planes", "title": "4D", "operations": []},
-	{"id": "slice", "title": "Slice", "operations": ["Slice"]},
-]
-# Exact view turns: turns within the slice on the left, turns that re-slice
-# (through W) on the right. A plane a mode does not offer leaves its cell
-# empty, so the planes both modes share keep their place.
-const PLANE_GRID := [["XZ", "XW"], ["YZ", "ZW"], ["XY", "YW"]]
-# Explore has the height for one operation per row, at most two buttons each,
-# so every rotation a mode offers stays on screen under its own name. Rows a
-# mode does not offer are left out; the rest keep this order.
-const EXPLORE_ROWS := [
 	{"id": "frame", "title": "", "operations": ["Reset", "Fit"]},
 	{"id": "face", "title": "", "operations": ["Front", "Back", "Plan", "Bottom"]},
 	{"id": "zoom", "title": "Zoom", "operations": ["Zoom"]},
@@ -141,7 +126,7 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 		if row.get("keys_only", false):
 			continue
 		var bindings: Array = (row.actions as Array).map(func(action): return str(authority.display_key(action)))
-		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action))), "modifier": str(authority.key_modifiers(row.actions[0]))})
+		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action)))})
 	# Provenance is part of the cached identity: an injected fixture that happens
 	# to yield identical rows must not keep reporting contract provenance.
 	var pointer: Array = authority.pointer_items(context, dimension)
@@ -278,8 +263,8 @@ func _rebuild() -> void:
 	titled.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	titled.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
 	titled.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
-	for panel_row in EXPLORE_ROWS if _practice else PANEL_ROWS:
-		var content := _plane_grid(by_operation) if panel_row.id == "planes" else _button_row(panel_row.operations, by_operation, panel_row.has("shared_modifier"))
+	for panel_row in PANEL_ROWS:
+		var content := _button_row(panel_row.operations, by_operation)
 		if content == null:
 			continue
 		content.name = "ViewRow__%s" % panel_row.id
@@ -289,11 +274,12 @@ func _rebuild() -> void:
 		var title := Label.new()
 		title.name = "ViewRowTitle__%s" % panel_row.id
 		title.text = str(panel_row.title)
-		if panel_row.has("shared_modifier"):
-			title.text += " " + str(by_operation[panel_row.operations[0]].modifier).trim_suffix("+")
 		title.theme_type_variation = "SecondaryLabel"
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		if _practice and by_operation[panel_row.operations[0]].role == "view_exact":
+		if by_operation[panel_row.operations[0]].role == "view_exact":
+			# With one plane to turn in, its name says less than the step.
+			if _rows.filter(func(row: Dictionary) -> bool: return row.role == "view_exact").size() == 1:
+				title.text = "90°"
 			if _plane_rows.is_empty():
 				_add_divider(titled)
 			_mark_plane(title, panel_row.title, content)
@@ -311,50 +297,18 @@ func _rebuild() -> void:
 	_apply_disclosure()
 
 
-func _button_row(operations: Array, by_operation: Dictionary, shared_modifier: bool = false) -> Control:
+func _button_row(operations: Array, by_operation: Dictionary) -> Control:
 	var box := HBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
 	for operation in operations:
 		if by_operation.has(operation):
-			_add_buttons(box, by_operation[operation], shared_modifier)
+			_add_buttons(box, by_operation[operation])
 	if box.get_child_count() == 0:
 		box.free()
 		return null
 	return box
-
-
-func _plane_grid(by_operation: Dictionary) -> Control:
-	var grid := GridContainer.new()
-	grid.columns = PLANE_GRID[0].size()
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grid.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
-	grid.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
-	for planes in PLANE_GRID:
-		if not planes.any(func(plane): return by_operation.has(plane)):
-			continue
-		for plane: String in planes:
-			var cell := HBoxContainer.new()
-			cell.name = "ViewPlane__%s" % plane
-			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cell.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
-			grid.add_child(cell)
-			if not by_operation.has(plane):
-				continue
-			var label := Label.new()
-			label.name = "ViewPlaneName__%s" % plane
-			label.text = plane
-			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			_mark_plane(label, plane, cell)
-			cell.add_child(label)
-			_add_buttons(cell, by_operation[plane])
-	if grid.get_child_count() == 0:
-		grid.free()
-		return null
-	return grid
 
 
 # One line across both columns, between the camera rows and the exact turns.
@@ -378,7 +332,7 @@ func _mark_plane(label: Label, plane: String, row: CanvasItem) -> void:
 	_plane_rows[plane] = row
 
 
-func _add_buttons(parent: Container, row: Dictionary, shared_modifier: bool = false) -> void:
+func _add_buttons(parent: Container, row: Dictionary) -> void:
 	for index in row.commands.size():
 		var command := str(row.commands[index])
 		var binding := str(row.bindings[index])
@@ -388,10 +342,10 @@ func _add_buttons(parent: Container, row: Dictionary, shared_modifier: bool = fa
 			parts.append(str(row.operation))
 		if COMMAND_GLYPHS.has(command):
 			parts.append(COMMAND_GLYPHS[command])
-		if _practice and row.role == "view_exact":
+		if row.role == "view_exact":
 			parts.append("−" if index == 0 else "+")
 		if not command in UNLABELLED_KEYS:
-			parts.append(str(row["keys"][index]).trim_prefix(row.modifier if shared_modifier else ""))
+			parts.append(str(row["keys"][index]))
 		var button := Button.new()
 		button.name = "ViewCommand__%s" % command
 		button.text = " ".join(parts)

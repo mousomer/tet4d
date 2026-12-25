@@ -1329,6 +1329,18 @@
 			""
 		],
 		[
+			"1",
+			"basis_xz_neg",
+			"edge",
+			""
+		],
+		[
+			"2",
+			"basis_xz_pos",
+			"edge",
+			""
+		],
+		[
 			"7",
 			"opacity_down",
 			"edge",

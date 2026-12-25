@@ -263,3 +263,18 @@ per piece; blocked commands and held soft drop earn none, and hard drop still
 locks at once. Pause, focus loss and the guide freeze the delay with gravity.
 Both values live in `godot/Tet4D.Godot/config/live_timing.json`, and
 `test_live_lock_delay.gd` covers them in 2D, 3D and 4D.
+
+## Changing dimension keeps the game (owner, 2026-12-25)
+
+During Play, `Tab` and the 2D/3D/4D buttons set the running game aside and pick
+up the one left in the other dimension. The native core holds one session per
+dimension, so the board, score and next pieces simply stay there. The app stores
+what it holds once for all of them: setup, speed, time since the last fall, lock
+delay allowance, pause state, view and activity record. No time passes in a game
+that is set aside, and its record continues when it returns.
+
+A finished game is not kept. A new game in a dimension replaces the one set
+aside there: from the Main Menu, Change Setup or New Random Game. Explore uses
+the same native session, so exploring a dimension also ends the game set aside
+there. Nothing is kept after the application closes.
+`test_play_dimension_switch.gd` covers this.

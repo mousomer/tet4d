@@ -53,12 +53,12 @@
 		"1280x720/controls": {
 			"Button|Button|HFlowContainer||24|Open Sans SemiBold|600|": 5,
 			"Button|QuitApplicationButton|HFlowContainer||24|Open Sans SemiBold|600|": 1,
-			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 59,
+			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 60,
 			"Label|ControlHintAction|HBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 142,
-			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 59,
+			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 60,
 			"Label|ControlHintKeycap|HBoxContainer|KeycapLabel|22|Open Sans SemiBold|600|": 142,
 			"Label|ControlHintNote|ControlHintGroup|DimLabel|22|Open Sans SemiBold|600|": 11,
-			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 59,
+			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 60,
 			"Label|Label|HFlowContainer|AccentLabel|24|Open Sans SemiBold|600|": 1,
 			"Label|Label|VBoxContainer|AccentLabel|24|Open Sans SemiBold|600|": 7,
 			"Label|Label|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 7
@@ -348,12 +348,12 @@
 		"1280x800/controls": {
 			"Button|Button|HFlowContainer||24|Open Sans SemiBold|600|": 5,
 			"Button|QuitApplicationButton|HFlowContainer||24|Open Sans SemiBold|600|": 1,
-			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 59,
+			"Label|ControlHintAction|ControlHintRow|SecondaryLabel|22|Open Sans SemiBold|600|": 60,
 			"Label|ControlHintAction|HBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 142,
-			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 59,
+			"Label|ControlHintKeycap|ControlHintRow|KeycapLabel|22|Open Sans SemiBold|600|": 60,
 			"Label|ControlHintKeycap|HBoxContainer|KeycapLabel|22|Open Sans SemiBold|600|": 142,
 			"Label|ControlHintNote|ControlHintGroup|DimLabel|22|Open Sans SemiBold|600|": 11,
-			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 59,
+			"Label|ControlHintSectionHeader|ControlHintGroup|SecondaryLabel|22|Open Sans SemiBold|600|": 60,
 			"Label|Label|HFlowContainer|AccentLabel|24|Open Sans SemiBold|600|": 1,
 			"Label|Label|VBoxContainer|AccentLabel|24|Open Sans SemiBold|600|": 7,
 			"Label|Label|VBoxContainer|SecondaryLabel|22|Open Sans SemiBold|600|": 7
