@@ -2,7 +2,8 @@
 
 Role: design reference for the login landing screen
 Status: active; not implemented in the game
-Account and privacy rules: `docs/plans/login_landing_plan.md`, which win over these images
+What to build: `docs/plans/backend_activation_plan.md`, session 4b
+Account and privacy rules: `docs/plans/login_landing_plan.md`. Both plans win over these images
 
 This folder is a copy of the approved design, so work on the screen does not
 depend on a private Claude artifact. The owner approved it with the plan at
@@ -38,8 +39,9 @@ images were drawn from it by a small script that filled in its template.
 | Add a private email, Two ways to sign in | Kept, switched off until a later stage |
 | Outfit and Inter fonts | The game's own font |
 
-The plan at `a7b5e414` also adds "Stay signed in on this device" (off by
-default), "Choose a new password" and "Skip for now". The images do not show them.
+The plan at `a7b5e414` also added "Stay signed in on this device". The pilot
+does not build it, because its computers are shared. Session 4b lists the other
+screens that have no image yet. The owner approves each one before it is built.
 
 ## The game today
 
@@ -66,7 +68,7 @@ high, passwords cleared after use, first field focused.
 
 ## Separate UI task
 
-Build the approved screen in Godot, with the replacements above. This is not
-part of the backend hosting work and needs its own branch. The screen is
-accepted when the owner compares captures with these images, and it works by
-keyboard alone at 1280 × 720, 800 × 1280 and 700 × 480.
+Session 4b of the activation plan says which parts to build, defer or leave out.
+It is not part of the backend hosting work and needs its own branch. The owner
+accepts it by comparing captures with these images on desktop, at 700 × 480 and
+on a portrait tablet. It must also work by keyboard alone.

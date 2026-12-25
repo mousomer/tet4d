@@ -157,6 +157,8 @@ open: the same rehearsal on two computers, which `supabase/pilot/README.md`
 describes. It needs no hosting and is also the fallback. The account panel cuts
 off its notice and scrolls sideways on a high-density display. Correct this with
 the small-window checks in session 7, or earlier if it disturbs the demonstration.
+At launch the window also opens at 100 × 100 in the corner, and has the right size
+only when reopened. Fix that before session 3, because people will use it there.
 
 **Session 2, after the owner approves a project**
 
@@ -245,9 +247,11 @@ signup guard.
 
 **Session 4b: the approved login design, 1 to 2 sessions**
 
-The owner approved the [login screen design](https://claude.ai/artifact/T3Mk8EYbTmaAPmRLaNRpXW)
-on 2026-12-25, before this plan narrowed the pilot. None of it is in the game:
-`school_landing.gd` is a window with a drop-down of forms and unlabelled fields.
+The owner approved the login screen design on 2026-12-25, before this plan
+narrowed the pilot. Its images, source and the full list of gaps are in
+`docs/design/graphical_language/login_landing/README.md`. None of it is in the
+game: `school_landing.gd` is a window with a drop-down of forms and unlabelled
+fields. This is a separate UI task on its own branch, not backend work.
 Build the design there. Where the two differ, this plan wins.
 
 | Design | In the pilot |
@@ -339,7 +343,7 @@ research database lives when that work starts.
 | Pilot | A ticket without the pupil's code never changes a password | Engineering |
 | Pilot | An old password fails on every sign-in route after a reset | Engineering |
 | Pilot | School email and conversion are refused with the flags off, and their suites pass with them on | Engineering |
-| Pilot | 30 pupils sign in within five minutes, with no lost or duplicate record | Engineering |
+| Pilot | 30 pupils who sign in together are all in within two minutes, with no lost or duplicate record | Engineering |
 | Pilot | A deleted account stays deleted after a restore | Operator |
 | Pilot | The second pupil on a computer finds nothing of the first | Engineering |
 | Pilot | Each screen matches the approved design, or the difference is recorded, on desktop, at 700 × 480 and on a portrait tablet | Owner |
