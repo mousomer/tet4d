@@ -408,7 +408,7 @@ disabled control emits no activation.
    Live 2D and 3D place the deck in a side rail beside their tall boards:
    NEXT/HOLD above a key-first legend grouped MOVE / ROTATE / GAME that includes
    Hold, Pause and Restart keys. A separate clickable VIEW panel offers Fit and
-   Reset in all dimensions, Zoom, Orbit and Tilt in 3D and 4D, a 90° turn in
+   Reset in all dimensions, Zoom, Orbit, Tilt, 90° tilt, Plan and Bottom in 3D and 4D, a 90° turn in
    3D and XZ/XW/ZW turns in 4D. Each option has its own row, in Play as in
    Explore (owner, 2026-12-25). Live 3D I/K and O/L turn the outer camera and +/− zoom. Live 4D
    Look turns the local slice orientation. In the default layout VIEW reserves

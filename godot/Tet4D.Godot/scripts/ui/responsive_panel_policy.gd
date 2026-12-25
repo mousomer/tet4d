@@ -40,6 +40,9 @@ static func compact_spacing(container: BoxContainer, available: Vector2) -> void
 # subtree from one it already compacted. Unchanged constants are not rewritten:
 # every override write re-notifies the theme and re-queues minimum sizes.
 const _RELAXED_META := "fit_compact_relaxed"
+# Set on hidden content whose owner still reserves its height, such as a closed
+# VIEW panel: its gaps count as if it were shown.
+const RESERVED_META := "fit_reserved_height"
 
 
 # Intrinsic content identity excludes allocation, scale and measured wrapping:
@@ -134,11 +137,11 @@ static func compact_savings_bound(root: Node) -> float:
 	targets.append_array(root.find_children("*", "Container", true, false))
 	var bound := 0.0
 	for node in targets:
-		if not node.has_meta(_RELAXED_META) or not (node as Control).is_visible_in_tree():
+		if not node.has_meta(_RELAXED_META) or not _takes_height(node):
 			continue
 		var visible_children := 0
 		for child in node.get_children():
-			if child is Control and (child as Control).visible:
+			if child is Control and ((child as Control).visible or child.has_meta(RESERVED_META)):
 				visible_children += 1
 		var stored: Dictionary = node.get_meta(_RELAXED_META)
 		for constant in stored:
@@ -150,6 +153,16 @@ static func compact_savings_bound(root: Node) -> float:
 				gaps = maxi(ceili(float(visible_children) / float(maxi((node as GridContainer).columns, 1))) - 1, 0)
 			bound += saved * float(gaps)
 	return bound
+
+
+static func _takes_height(control: Control) -> bool:
+	var node: Node = control
+	while node is Control:
+		if not (node as Control).visible:
+			var host := node.get_parent() as Control
+			return node.has_meta(RESERVED_META) and host != null and host.is_visible_in_tree()
+		node = node.get_parent()
+	return control.is_visible_in_tree()
 
 
 static func reflow_row(row: BoxContainer, available_width: float) -> void:

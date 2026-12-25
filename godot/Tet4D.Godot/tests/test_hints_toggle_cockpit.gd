@@ -44,6 +44,9 @@ func run() -> Array:
 	for mode in MODES:
 		app._start_configured_live_game(hud.configured_live_setup(mode))
 		await _settle(tree)
+		# The panel must reach one spacing and stay there, never swap between two.
+		if not hud._live_cockpit.fit_settled():
+			failures.append("%s: the side column must settle" % mode)
 		var on_before := _snapshot(hud)
 		if not on_before["legend"] or not on_before["state"]:
 			failures.append("%s with hints on must show the key legend and NEXT/HOLD: %s" % [mode, str(on_before)])

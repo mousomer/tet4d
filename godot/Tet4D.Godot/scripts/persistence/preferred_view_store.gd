@@ -4,18 +4,17 @@ const Replacement = preload("res://scripts/persistence/persistent_file_replaceme
 const LocalOrientation = preload("res://scripts/presentation/slice_local_orientation.gd")
 const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
 const VERSION := 1
-# A view that turns freely (2D's, every Explore view and the Play tilt trial's)
+# A view that turns freely (2D's, every Explore view and Play's without Tilt Lock)
 # stores pitch over the whole revolution as version 2. Version 1 records keep
 # the pitch range they were saved under.
 const FREE_VIEW_VERSION := 2
 
 var directory := "user://"
-# Explore keeps its own records: an upside-down view must never open in Play,
-# whose 3D and 4D pitch is bounded.
+# Explore keeps its own records, apart from Play's.
 var explore := false
-# The Play tilt trial's 3D and 4D views, kept apart for the same reason: turning
-# the trial off finds Play's own saved views as they were.
-var tilt_trial := false
+# Play's 3D and 4D views without Tilt Lock, kept apart so that an upside-down
+# view never opens while the lock keeps the board upright.
+var free_play := false
 
 
 func path(dimension: int) -> String:
@@ -23,7 +22,7 @@ func path(dimension: int) -> String:
 
 
 func _scope() -> String:
-	return "explore_" if explore else ("tilt_trial_" if tilt_trial else "")
+	return "explore_" if explore else ("free_" if free_play else "")
 
 
 func exists(dimension: int) -> bool:
@@ -37,7 +36,7 @@ func read(dimension: int) -> Dictionary:
 	if file == null or file.get_length() > CameraConfig.preferred_view_max_bytes():
 		return {}
 	var data = JSON.parse_string(file.get_as_text())
-	return data if matches_camera_schema(data, dimension, explore or tilt_trial) else {}
+	return data if matches_camera_schema(data, dimension, explore or free_play) else {}
 
 
 static func matches_camera_schema(data: Variant, dimension: int, turns_freely: bool = false) -> bool:
@@ -60,10 +59,10 @@ static func matches_camera_schema(data: Variant, dimension: int, turns_freely: b
 
 func save(dimension: int, yaw: float, pitch: float, replace: bool) -> bool:
 	var data := {"version": VERSION, "dimension": dimension, "yaw": wrapf(yaw, -PI, PI), "pitch": pitch}
-	if dimension == 2 or explore or tilt_trial:
+	if dimension == 2 or explore or free_play:
 		data["version"] = FREE_VIEW_VERSION
 		data["pitch"] = wrapf(pitch, -PI, PI)
-	if not matches_camera_schema(data, dimension, explore or tilt_trial):
+	if not matches_camera_schema(data, dimension, explore or free_play):
 		return false
 	# read() rejects files over the byte budget, so never write one: check before
 	# replacement leaves the previous file and creates no temporary file.

@@ -295,13 +295,12 @@ dimension and in the Explorer.
    After a turn, A/D, Z/X and W/S follow the axes as shown, one axis each.
    Play 3D turns XZ on `1`/`2` as well (owner, 2026-12-25); the planes with Y
    stay out of Play, because they would turn the direction pieces fall in.
-   Play 3D/4D 90° pitch steps and pan keys, and Explore 4D pan keys are not
-   implemented.
+   Play 3D/4D pan keys and Explore 4D pan keys are not implemented.
 12. Explore 3D and 4D pitch has no limit (unified controls K5): the board goes
    over the top and upside down, as in 2D. `Alt+O`/`L`/`I`/`K` turn 90° there
    too, `Alt+0` is Plan (straight down) and `Alt+9` Bottom (straight up), always
    at the same yaw. Explore 4D tilts about the screen's own right axis so both
-   are exact. Play 3D and 4D keep their pitch limits.
+   are exact. Item 16 covers Play 3D and 4D.
 13. Pitch never changes what a movement key does. The cues are measured from the
    drawn board instead: legend arrows follow the real move, a crossed circle
    marks a move straight away from the viewer and a dotted one toward them, and the status names Upright,
@@ -315,12 +314,14 @@ dimension and in the Explorer.
    view. The choice is made with the View and Board buttons beside MOVE and has
    no key of its own. It is saved for every Explore dimension once made, apart
    from Play's translation setting, and a missing or damaged record means View.
-16. The Play tilt trial (unified controls K6b) is off unless the Game is launched
-   with `--play-tilt-trial`; nothing saves it. While on, Play 3D and 4D pitch has
-   no limit, `Alt+I`/`K` turn 90° and `Alt+0`/`9` are Plan and Bottom, with the
-   cues of item 13. The VIEW panel is unchanged; Help lists the keys. Its views
-   are saved apart (`preferred_view_tilt_trial_<n>d.json`, version 2), and each
-   upside-down spell is logged to `play_tilt_trial.jsonl`.
+16. Play 3D and 4D tilt without limits (owner, 2026-12-25; the K6b trial and
+   its `--play-tilt-trial` flag are gone). `Alt+I`/`K` turn 90° and `Alt+0`/`9`
+   are Plan and Bottom, with the cues of item 13 and buttons in VIEW. Tilt Lock
+   (`camera.keep_upright`, Settings, Camera & 4D, off by default) restores the
+   pitch limits and removes those keys and buttons; it applies at once, brings a
+   tilted board back upright and never affects Explore. Views saved without the
+   lock (`preferred_view_free_<n>d.json`, version 2) stay apart from those saved
+   with it (`preferred_view_<n>d.json`, version 1).
 17. `I` raises the view and `K` lowers it on every 3D and 4D board, in Play and
    Explore; dragging up or down and `Alt+I`/`K` follow them. `O` turns the
    board's front left and `L` right; it follows a sideways drag. 4D turns the slices, not the camera, so

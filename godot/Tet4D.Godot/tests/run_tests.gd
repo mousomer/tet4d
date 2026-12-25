@@ -20,7 +20,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_camera_tuning.gd",
 	"res://tests/test_flat_board_camera.gd",
 	"res://tests/test_explore_pitch.gd",
-	"res://tests/test_play_tilt_trial.gd",
+	"res://tests/test_play_free_tilt.gd",
 	"res://tests/test_tilt_direction.gd",
 	"res://tests/test_live_lock_delay.gd",
 	"res://tests/test_play_dimension_switch.gd",

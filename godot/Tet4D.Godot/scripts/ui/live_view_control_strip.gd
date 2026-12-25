@@ -14,6 +14,7 @@ signal expanded_changed(expanded: bool)
 
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
+const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
 
 # Rows top to bottom and the table operations each shows. One operation per
@@ -123,8 +124,6 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	var source := "LiveInputContract" if authority == LiveInputContractScript else "injected_fixture"
 	var rows: Array = []
 	for row in authority.view_actions(context, dimension):
-		if row.get("keys_only", false):
-			continue
 		var bindings: Array = (row.actions as Array).map(func(action): return str(authority.display_key(action)))
 		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action)))})
 	# Provenance is part of the cached identity: an injected fixture that happens
@@ -188,6 +187,10 @@ func _resort_host() -> void:
 
 func set_keep_open_size(enabled: bool) -> void:
 	keep_open_size = enabled
+	if enabled:
+		_body.set_meta(ResponsivePanelPolicy.RESERVED_META, true)
+	elif _body.has_meta(ResponsivePanelPolicy.RESERVED_META):
+		_body.remove_meta(ResponsivePanelPolicy.RESERVED_META)
 	update_minimum_size()
 
 
@@ -277,9 +280,9 @@ func _rebuild() -> void:
 		title.theme_type_variation = "SecondaryLabel"
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		if by_operation[panel_row.operations[0]].role == "view_exact":
-			# With one plane to turn in, its name says less than the step.
-			if _rows.filter(func(row: Dictionary) -> bool: return row.role == "view_exact").size() == 1:
-				title.text = "90°"
+			# With one plane to turn in, as in Play 3D, its name says less than the step.
+			if not _practice and _rows.filter(func(row: Dictionary) -> bool: return row.role == "view_exact").size() == 1:
+				title.text = "Turn 90°"
 			if _plane_rows.is_empty():
 				_add_divider(titled)
 			_mark_plane(title, panel_row.title, content)

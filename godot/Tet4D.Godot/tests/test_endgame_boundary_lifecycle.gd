@@ -48,10 +48,12 @@ func run() -> Array:
 	registry.load_from_path(Registry.REGISTRY_PATH)
 	var legacy := {"preset_type": ExportBundle.PRESET_TYPE, "preset_schema_version": ExportBundle.PRESET_SCHEMA_VERSION, "preset_id": "legacy_boundary", "presentation_profile_schema_version": Profile.SCHEMA_VERSION, "properties": registry.default_values(), "semantic_owners": {}}
 	for spec in registry.settings: legacy.semantic_owners[spec.id()] = spec.semantic_owner()
-	legacy.properties.erase("endgame.boundary_mode")
-	legacy.semantic_owners.erase("endgame.boundary_mode")
+	for added in ["endgame.boundary_mode", "camera.keep_upright"]:
+		legacy.properties.erase(added)
+		legacy.semantic_owners.erase(added)
 	var conformed: Dictionary = ExportBundle.new(registry).conform_preset_document(legacy)
 	check(conformed.ok and conformed.profile.value("endgame.boundary_mode") == "mixed", "AV6 design exports resolve the canonical mixed default")
+	check(conformed.ok and conformed.profile.value("camera.keep_upright") == false, "exports older than Tilt Lock resolve to free tilt")
 	check(not legacy.semantic_owners.has("endgame.boundary_mode"), "export compatibility leaves source metadata unchanged")
 	var path := "user://av78-boundary-mode-test.json"
 	var store = Store.new(registry, path)

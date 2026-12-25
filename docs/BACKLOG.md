@@ -15,11 +15,11 @@ Update both when dependencies or evidence change.
 - [x] Controls K4: free 2D camera, 90° steps, Front/Back, pan keys, held view keys, inspection everywhere, exact view turns in Explore 2D/3D.
 - [x] Controls K5: free pitch, 90° steps, Plan/Bottom, measured depth cues and saved views in Explore 3D/4D.
 - [x] Controls K6a: View/Board movement choice in Explore, saved apart from Play.
-- [ ] Controls K6b: unlimited tilt in Play 3D/4D is built as a trial, off unless launched with `--play-tilt-trial`. The owner's timed trials ([sheet](plans/play_tilt_trial_sheet.md)) decide whether it ships; until then it stays off.
+- [x] Controls K6b: Play 3D/4D tilt without limits by default; Tilt Lock in Settings restores the limits (owner, 2026-12-25, without the timed trials).
 - [x] 4D Top, Iso and Opposite Iso look down on the board, and `I`/`K`, `O`/`L` and mouse drag turn it as in 3D (owner approved); `test_tilt_direction.gd` measures the drawn board.
-- [ ] Controls K7: repository, Godot, native, guide and macOS package checks pass with the tilt trial off ([evidence](plans/controls_release_evidence.md)). Still open: Windows and Linux, and real-keyboard checks.
+- [ ] Controls K7: repository, Godot, native, guide and macOS package checks passed with bounded Play tilt, before free tilt became the default ([evidence](plans/controls_release_evidence.md)). Still open: Windows and Linux, and real-keyboard checks.
 - [x] Play 3D XZ turns on `1`/`2`, one VIEW option per row, and games kept when `Tab` changes dimension (owner playtest, 2026-12-25).
-- [ ] Controls after K5: 90° pitch steps and pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
+- [ ] Controls after K5: pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
 - [x] P0 Integrate #269, #270 and #271.

@@ -643,6 +643,7 @@ func run() -> Array:
 			failures.append("Live 4D resolver should switch to q=1 above the 45-degree boundary")
 		if is_equal_approx(float(app._renderer.live_4d_local_orientation_snapshot().get("local_yaw", 0.0)), rendered_yaw_44):
 			failures.append("Live 4D renderer yaw should remain continuous across resolver thresholds")
+		app._set_play_tilt_locked(true)
 		var lower_clamp_native_snapshot: String = app._live_bridge.live_snapshot_json(4)
 		var lower_clamp_hash: String = str(app._live_bridge.live_state_hash(4))
 		var lower_clamp_mapping: Dictionary = app._control_frame_mapping(4).snapshot()
@@ -673,6 +674,7 @@ func run() -> Array:
 			failures.append("Live 4D orientation seam must clamp pitch to the declared gameplay maximum")
 		if app._control_frame_mapping(4).snapshot() != mapping_before_pitch:
 			failures.append("Live 4D pitch must not affect discrete relative controls")
+		app._set_play_tilt_locked(false)
 		app._fit_view()
 		var preset_outer_yaw: float = app._camera_rig._current_yaw
 		var preset_outer_pitch: float = app._camera_rig._current_pitch

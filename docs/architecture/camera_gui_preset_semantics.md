@@ -179,7 +179,7 @@ persistence. Bookmarks are out of scope.
 | `theme.name` | persistent theme preference | local shell | Display Settings reset |
 | `display.ui_scale` | `ACCESSIBILITY_PRESENTATION` | local shell accessibility preference | Accessibility Settings reset only |
 | `accessibility.high_contrast`, `.reduced_motion`, `.show_help_hints` | `ACCESSIBILITY_PRESENTATION` | local shell | Accessibility Settings reset |
-| `camera.sensitivity`, `camera.invert_y` | persistent input/presentation preference | local shell | Display/camera settings reset; never Reset View |
+| `camera.sensitivity`, `camera.invert_y`, `camera.keep_upright` | persistent input/presentation preference | local shell | Display/camera settings reset; never Reset View |
 | `replay.playback_speed`, `replay.loop_enabled` | persistent replay-player preferences | local shell; not view pose and not deterministic replay content | replay/settings owner, not Reset View |
 | `interface.show_onboarding` | persistent interface preference | local shell | interface/settings owner |
 | `diagnostics.show_layout_bounds` | diagnostics visibility | session only | diagnostics/settings owner |
@@ -424,8 +424,8 @@ board's vertical, then pitch about the yawed right axis), so the picture never
 flips at the poles, as aiming with a fixed up vector would. 90° steps count
 whole turns, so four return exactly. Front and Back face the board and keep pan
 and zoom. While the board is turned, its lower-left corner says which way it
-faces and where the board's down points. 3D and 4D keep their bounded pitch and
-their own camera path.
+faces and where the board's down points. 3D and 4D keep their own camera
+path, with bounded pitch only in Play under Tilt Lock.
 
 E4b must replace Live 2D's current fall-through to replay-style oblique
 `fit_bounds()` defaults with an explicit 2D canonical-view owner/path. This is

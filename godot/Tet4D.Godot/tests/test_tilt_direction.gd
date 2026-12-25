@@ -42,14 +42,16 @@ func run() -> Array:
 				_check(app._apply_live_4d_view_action(id) if dimension == 4 else app._camera_rig.apply_outer_view_action(id), "%s must have a %s view" % [label, id])
 				_check(_shown_elevation(app) > heights[id], "%s %s must look down on the board, not %.1f°" % [label, id, _shown_elevation(app)])
 		if not explore:
+			app._set_play_tilt_locked(true)
 			_check_play_limits(app)
+			app._set_play_tilt_locked(false)
 	_check_invert(app)
 	scene.queue_free()
 	await tree.process_frame
 	return _failures
 
 
-# Play 4D's limits stay where they were; only the key that reaches each changed.
+# Under Tilt Lock, Play 4D's limits stay where they were; only the key that reaches each changed.
 func _check_play_limits(app) -> void:
 	for command in ["look_pitch_up", "look_pitch_down"]:
 		app._reset_view()
