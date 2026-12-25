@@ -19,11 +19,16 @@ class MemoryVault:
 		return true
 
 
-class Offline extends "res://scripts/history/account_session.gd":
+class OfflineApi extends "res://scripts/history/provider/provider_api.gd":
 	var response := {"code":0,"data":null}
 
-	func request(_route: String, _data: Dictionary, _bearer := "", _method := HTTPClient.METHOD_POST) -> Dictionary:
+	func exchange(_url: String, _method: int, _headers: PackedStringArray, _data: Variant) -> Dictionary:
 		return response
+
+
+class Offline extends "res://scripts/history/account_session.gd":
+	func _init() -> void:
+		api = OfflineApi.new()
 
 
 func run() -> Array:
@@ -38,7 +43,7 @@ func run() -> Array:
 	var vault := MemoryVault.new()
 	client.vault = vault
 	var session := {"user":{"id":subject},"access_token":Store.uuid(),"refresh_token":Store.uuid()}
-	client.accept_session(session)
+	client.accept_session(client.api.session_of(session))
 	if not client.bound() or model.current().sync:
 		failures.append("Signed-in ownership must not enable upload")
 	var path := root.path_join("profiles.json")
@@ -53,7 +58,7 @@ func run() -> Array:
 	if client.bound() or client.reconnect_after <= 0 or vault.values.is_empty():
 		failures.append("Offline startup must preserve a retryable session")
 	session.refresh_token = Store.uuid()
-	client.response = {"code":200,"data":session}
+	client.api.response = {"code":200,"data":session}
 	await client.renew()
 	if not client.bound() or vault.load_refresh(client.slot()) != session.refresh_token:
 		failures.append("Restore must persist rotated refresh token")
@@ -62,11 +67,11 @@ func run() -> Array:
 		failures.append("Sign-out must forget the session")
 	var other := Store.uuid()
 	session.user.id = other
-	client.accept_session(session)
+	client.accept_session(client.api.session_of(session))
 	if client.bound() or client.store.current().owner != subject:
 		failures.append("Wrong subject must not rebind profile")
 	client.store.create("Two")
-	client.accept_session(session)
+	client.accept_session(client.api.session_of(session))
 	var second: String = client.store.active
 	var queue := Sync.new()
 	queue.setup(client.store,client)

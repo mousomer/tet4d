@@ -6,3 +6,5 @@ file. Hosted development is limited to project lkuyquydxbrqndmvxvsc.
 Use the normal Supabase CLI local stack and the disposable test procedure
 in [the history contract](../docs/architecture/game_history_sync.md).
 The separate assessment migrations must stay outside this stack.
+functions/tet4d hosts the portable [backend](../backend/README.md) for the local
+synthetic pilot. functions/delete-own-account serves the ordinary build only.

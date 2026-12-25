@@ -3,12 +3,16 @@ extends RefCounted
 const Store = preload("res://scripts/history/player_store.gd")
 const Sync = preload("res://scripts/history/history_sync.gd")
 
-class Transport extends "res://scripts/history/account_session.gd":
+class TransportApi extends "res://scripts/history/provider/provider_api.gd":
 	var args := {}
 	func request(route: String, data: Dictionary, bearer := "", _method := HTTPClient.METHOD_POST) -> Dictionary:
-		if route != "/rest/v1/rpc/history_sync" or bearer != token: return {"code":403}
+		if route != "/rest/v1/rpc/history_sync" or bearer != "synthetic": return {"code":403}
 		args = data
 		return {"code":200,"data":str(data.get("version_no",0))}
+
+class Transport extends "res://scripts/history/account_session.gd":
+	func _init() -> void:
+		api = TransportApi.new()
 
 func run() -> Array:
 	var root := "user://test-"+Store.uuid()
@@ -79,7 +83,7 @@ func run() -> Array:
 	auth.account_id = store.current().owner
 	auth.token = "synthetic"
 	await sync.send(sync.index[id])
-	if auth.args != {"profile_id":first,"operation":"totals","day_utc":day,"version_no":1,"games":1,"duration_ms":730} or sync.index[id].state != "synced":
+	if auth.api.args != {"profile_id":first,"operation":"totals","day_utc":day,"version_no":1,"games":1,"duration_ms":730} or sync.index[id].state != "synced":
 		failures.append("daily RPC arguments")
 	activity.begin("play",{}, {})
 	activity.advance(200)

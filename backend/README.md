@@ -1,0 +1,42 @@
+# Tet4D backend
+
+One deployable application behind [contract/v1.json](contract/v1.json).
+Boundaries, provider dependencies, migration and replacement steps are in
+[the architecture record](../docs/architecture/portable_backend.md).
+Synthetic accounts only. Nothing here is deployed.
+
+| Path | Content |
+| --- | --- |
+| contract/ | The v1 API. The application routes and validates from this file |
+| src/app.js | Operations, order of external steps, error codes. No provider |
+| src/adapters/ | Identity, store and mail ports for a provider |
+| sql/ | Players, rules and history for any PostgreSQL 16 or later |
+| tools/ | Install, export, import and credential provisioning |
+| tests/ | Shared behaviour, failure cases, backfill, migration, the real game |
+
+## Tests
+
+Use Node 22 or later. Every server below is disposable and local.
+
+    cd backend && npm ci && npm run test:contract
+    docker run -d --name tet4d-backend-db -e POSTGRES_HOST_AUTH_METHOD=trust \
+      -p 127.0.0.1:54432:5432 postgres:17-alpine
+    export TET4D_PG=postgres://postgres@127.0.0.1:54432/postgres
+    npm run test:portable
+
+`npm run test:supabase` needs the stack described in
+[the pilot guide](../supabase/pilot/README.md) and four values from
+`supabase status`: TET4D_TEST_URL, TET4D_TEST_KEY (publishable),
+TET4D_TEST_SERVICE (service role) and TET4D_TEST_DB.
+`npm run test:godot` also needs GODOT_BIN and TET4D_GODOT_PROJECT, an imported
+copy of the Godot project. It uses whichever of the two backends is configured.
+
+## Install
+
+    TET4D_OWNER_DB=<owner connection> node tools/install.mjs
+
+This creates the `tet4d` schema in one transaction and loads the schema 6
+document from config/schema. Create a database login, grant it `tet4d_backend`
+and give the application only that login. A host builds the application with
+`createApp({identity, store, mail})`, passes requests to `app.fetch` and calls
+`app.maintain()` from any scheduler, every few minutes. Repeats are harmless.

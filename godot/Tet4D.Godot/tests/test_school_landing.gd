@@ -3,6 +3,7 @@ extends RefCounted
 const Store = preload("res://scripts/history/player_store.gd")
 const Landing = preload("res://scripts/history/school_landing.gd")
 const Session = preload("res://scripts/history/account_session.gd")
+const Api = preload("res://scripts/history/tet4d_api.gd")
 
 
 func run() -> Array:
@@ -44,17 +45,38 @@ func run() -> Array:
 		store.remove_current()
 	DirAccess.remove_absolute(store.root.path_join(Store.PROFILE_INDEX))
 	DirAccess.remove_absolute(store.root)
+	failures.append_array(check_address())
 	failures.append_array(await check_startup(tree))
+	return failures
+
+
+func check_address() -> Array:
+	var failures := []
+	var had := OS.has_environment("TET4D_API_URL")
+	var previous := OS.get_environment("TET4D_API_URL")
+	for value in ["http://127.0.0.1:54321/functions/v1/tet4d","http://localhost:8080","http://127.0.0.1:8080/"]:
+		OS.set_environment("TET4D_API_URL",value)
+		if Api.configured_address() != value.trim_suffix("/"): failures.append("local address refused: "+value)
+	for value in ["","http://example.org","https://example.org","http://127.0.0.1.example.org","http://user@127.0.0.1","ftp://localhost","http://localhost:1/?a=b"]:
+		OS.set_environment("TET4D_API_URL",value)
+		if Api.configured_address() != "": failures.append("unlisted address accepted: "+value)
+	if had: OS.set_environment("TET4D_API_URL",previous)
+	else: OS.unset_environment("TET4D_API_URL")
+	var page := Landing.new(null,null,null)
+	var first: String = page.attempt_key({"kind":"class","username":"a"})
+	if page.attempt_key({"kind":"class","username":"a"}) != first or page.attempt_key({"kind":"class","username":"b"}) == first:
+		failures.append("registration attempt key")
+	page.free()
 	return failures
 
 
 func check_startup(tree: SceneTree) -> Array:
 	var failures := []
 	var previous := {}
-	for key in ["TET4D_SYNTHETIC_SCHOOL","TET4D_DEV_URL"]:
+	for key in ["TET4D_SYNTHETIC_SCHOOL","TET4D_API_URL"]:
 		if OS.has_environment(key): previous[key] = OS.get_environment(key)
 	OS.set_environment("TET4D_SYNTHETIC_SCHOOL","1")
-	OS.set_environment("TET4D_DEV_URL","http://127.0.0.1:54321")
+	OS.set_environment("TET4D_API_URL","http://127.0.0.1:59999/any/prefix")
 	var scene = load("res://scenes/game_bootstrap.tscn").instantiate()
 	tree.root.add_child(scene)
 	for i in 6: await tree.process_frame
@@ -65,7 +87,7 @@ func check_startup(tree: SceneTree) -> Array:
 	if page.visible or page.store.active != "": failures.append("pilot guest")
 	scene.queue_free()
 	await tree.process_frame
-	for key in ["TET4D_SYNTHETIC_SCHOOL","TET4D_DEV_URL"]:
+	for key in ["TET4D_SYNTHETIC_SCHOOL","TET4D_API_URL"]:
 		if previous.has(key): OS.set_environment(key,previous[key])
 		else: OS.unset_environment(key)
 	return failures

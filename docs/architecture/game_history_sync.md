@@ -1,6 +1,6 @@
 # Optional game history sync
 
-The [isolated school pilot](../../supabase/pilot/README.md) uses a separate local store, session-only access and account-level upload preferences, initially enabled for future records. It permits synthetic accounts only. The following defaults describe ordinary builds.
+The [isolated school pilot](../../supabase/pilot/README.md) uses a separate local store, session-only access and account-level upload preferences, initially enabled for future records. It permits synthetic accounts only. It reaches history through the [portable backend](portable_backend.md), which keeps the receipts, revisions, markers and limits below. The rest of this file describes ordinary builds, which still call the provider directly through scripts/history/provider.
 
 The local profile owns completed schema 6 aggregates. Guest and offline play
 require no service. Recording and upload are independent, with upload off by
@@ -237,8 +237,8 @@ recording and synchronization failures remain distinct. A lost deletion reply
 does not prove an account was removed. Pending deletions remain retryable and
 are scoped by profile, with explicit local abandonment under Guest.
 
-The shipped scripts/history/policy.json owns the development project reference,
-recording policy and client pacing. The only endpoint override accepted by the
+The shipped scripts/history/policy.json owns recording policy and client pacing.
+scripts/history/provider/provider.json owns the development project reference. The only endpoint override accepted by the
 client is TET4D_DEV_URL=http://127.0.0.1:54321, with a separate Keychain service.
 Keep the eight-character client floor even when the disposable server permits six.
 SQL independently enforces the budgets. Schema 6 keeps the legacy allowlist,

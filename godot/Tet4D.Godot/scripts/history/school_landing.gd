@@ -3,21 +3,24 @@ extends Window
 signal launch
 const Store = preload("res://scripts/history/player_store.gd")
 const FORMS := {
-	"Class sign-in":["login","class","code","username","password"],
-	"Email sign-in":["login","email","email","password"],
+	"Class sign-in":["signIn","class","code","username","password"],
+	"Email sign-in":["signIn","email","email","password"],
 	"Join a class":["register","class","code","username","password"],
 	"Student email":["register","school","email","proof","password"],
 	"Teacher email":["register","teacher","email","proof","password"],
-	"Reset by email":["recover","recover","email","proof","password"],
-	"Use teacher ticket":["redeem","","proof","password"],
-	"Move to personal email":["convert","personal","email","proof","password"],
-	"Create class":["create_class","","capacity","ends"],
-	"Close registration":["close_class","","code"],
-	"Student reset ticket":["ticket","","code","username"],
+	"Reset by email":["recoverByEmail","recover","email","proof","password"],
+	"Use teacher ticket":["redeemTicket","","proof","password"],
+	"Move to personal email":["convertAccount","personal","email","proof","password"],
+	"Create class":["createClass","","capacity","ends"],
+	"Close registration":["closeClass","","code"],
+	"Student reset ticket":["issueTicket","","code","username"],
 }
 const LABELS := {"code":"Class code","username":"Username","password":"Password (8+ characters)",
 	"email":"Email (.test only)","proof":"Verification code or reset ticket",
 	"capacity":"Number of students","ends":"Class end (YYYY-MM-DD, UTC)"}
+const REFUSALS := {"rate_limited":"Too many attempts. Wait a few minutes or play as guest.",
+	"unavailable":"Service unavailable. Try again or play as guest.",
+	"unauthenticated":"Session ended. Sign in again."}
 var store
 var auth
 var sync
@@ -31,6 +34,7 @@ var epoch := 0
 var busy := false
 var started := false
 var last_action := 0
+var attempt := {"form":0,"key":""}
 
 
 func activity() -> void:
@@ -138,7 +142,7 @@ func rebuild() -> void:
 	else:
 		if account.state == "active":
 			info.text = "Saved games: %d · Highest level: %d" % [account.progress.games,account.progress.level]
-			action("Disable upload" if account.sync else "Enable upload",toggle_sync)
+			action("Disable upload" if account.uploads else "Enable upload",toggle_sync)
 			action("Back to game",hide)
 		elif account.state == "grace":
 			info.text = "Class ended. Verify a personal email to keep your progress."
@@ -164,67 +168,76 @@ func leave(guest: bool) -> void:
 
 func toggle_sync() -> void:
 	if busy: return
-	var result: Dictionary = await send({"op":"sync","enabled":not account.sync})
+	var result: Dictionary = await send("setUploads",{"enabled":not account.uploads})
 	if result.is_empty(): return
 	account = result
-	if account.sync: sync.enable(false)
+	if account.uploads: sync.enable(false)
 	else: sync.disable()
 	rebuild()
 
 
-func send(data: Dictionary) -> Dictionary:
+func send(operation: String, data: Dictionary) -> Dictionary:
 	busy = true
 	var current := epoch
 	var generation: int = auth.generation
 	info.text = "Working…"
-	var result: Dictionary = await auth.request("/functions/v1/school",data,auth.token)
+	var result: Dictionary = await auth.api.run(operation,data,auth.token,attempt_key(data) if operation == "register" else "")
 	if current != epoch: return {}
 	if generation != auth.generation:
 		busy = false
 		return {}
 	busy = false
 	if result.code != 200 or not result.data is Dictionary:
-		info.text = "Unavailable. Check your details or play as guest."
+		var code: String = "unavailable" if result.code == 0 or not result.data is Dictionary else str(result.data.get("error",""))
+		info.text = REFUSALS.get(code,"Unavailable. Check your details or play as guest.")
 		return {}
 	info.text = "Request completed."
 	return {"ok":true} if result.data.is_empty() else result.data
 
 
+# The same form repeats the same registration, so a lost reply cannot enrol twice.
+func attempt_key(data: Dictionary) -> String:
+	if attempt.key == "" or attempt.form != data.hash():
+		attempt = {"form":data.hash(),"key":Store.uuid()}
+	return attempt.key
+
+
 func submit(challenge: bool) -> void:
 	if busy or not choice.item_count: return
 	var spec: Array = FORMS[choice.text]
-	var data := {"op":"challenge" if challenge else spec[0]}
-	if spec[1] != "" and (challenge or spec[0] in ["login","register"]): data.kind = spec[1]
+	var operation: String = "sendChallenge" if challenge else spec[0]
+	var data := {}
+	if spec[1] != "" and operation in ["sendChallenge","signIn","register"]: data.kind = spec[1]
 	for key in fields:
-		if not challenge or key == "email": data[key] = fields[key].text
+		if not challenge or key == "email": data[key] = int(fields[key].text) if key == "capacity" else fields[key].text
 	if fields.has("password"): fields.password.clear()
 	var current := epoch
-	var result := await send(data)
+	var result := await send(operation,data)
 	if current != epoch or result.is_empty(): return
-	match data.op:
-		"challenge": info.text = "Check the synthetic inbox for the verification code."
-		"login":
-			var id: String = result.session.user.id
+	match operation:
+		"sendChallenge": info.text = "Check the synthetic inbox for the verification code."
+		"signIn":
+			var id: String = result.account.player_id
 			if not Store.valid_id(id): return
 			if result.account.state == "active" and not store.open_for_owner(id):
 				info.text = "Local profile unavailable."
 				return
-			auth.accept_session(result.session)
+			auth.accept_session(auth.api.session_of(result))
 			if auth.account_id != id: return
 			activity()
 			account = result.account
 			clear_fields()
 			if account.state == "active":
-				if account.sync and not store.current().sync: sync.enable(false)
-				elif not account.sync and store.current().sync: sync.disable()
+				if account.uploads and not store.current().sync: sync.enable(false)
+				elif not account.uploads and store.current().sync: sync.disable()
 				started = true
 				hide()
 				launch.emit()
 			else: open()
-		"convert": leave(false)
-		"create_class": info.text = "Class code: " + result.code
-		"ticket": info.text = "One-time reset ticket: " + result.ticket
-		"register","recover","redeem":
+		"convertAccount": leave(false)
+		"createClass": info.text = "Class code: " + result.code
+		"issueTicket": info.text = "One-time reset ticket: " + result.ticket
+		"register","recoverByEmail","redeemTicket":
 			clear_fields()
 			info.text = "Sign in to continue. Teachers require operator approval."
 

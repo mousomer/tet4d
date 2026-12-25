@@ -1,8 +1,8 @@
 {
   "recording": {"window_ms": 120000, "minimum_locks": 10, "reversal_ms": 1000},
   "sync": {"submission_ms": 2000, "cooldown_ms": 60000, "backoff_seconds": 300},
+  "api": {"address": "", "hosts": []},
   "auth": {
-    "project": "lkuyquydxbrqndmvxvsc",
     "school_idle_seconds": 900,
     "password_length": 8,
     "timeout_seconds": 12,

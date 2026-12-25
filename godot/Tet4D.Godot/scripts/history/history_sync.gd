@@ -199,8 +199,9 @@ func send(item: Dictionary) -> void:
 	var record: String = item.id.get_slice("/",1)
 	var deleting: bool = item.state.begins_with("delete")
 	if item.owner != auth.account_id or auth.token == "" or (not deleting and (not upload_enabled() or profile != store.active)): return
-	var args := {"profile_id":profile,"operation":item.state}
-	if Store.valid_id(record): args.item_id = record
+	var operation: String = item.state
+	var args := {"profile_id":profile}
+	if Store.valid_id(record): args.record_id = record
 	var expected := "deleted"
 	if not deleting:
 		var path: String = store.root.path_join(item.id+".json")
@@ -215,15 +216,15 @@ func send(item: Dictionary) -> void:
 				item.state = "attention"
 				persist()
 				return
-			args.merge({"day_utc":totals.day,"version_no":int(totals.revision),"games":int(totals.count),"duration_ms":int(totals.active_ms)})
-			args.operation = "totals"
+			args.merge({"day":totals.day,"revision":int(totals.revision),"games":int(totals.count),"active_ms":int(totals.active_ms)})
+			operation = "totals"
 			expected = str(int(totals.revision))
 		else:
-			args.operation = "upload"
+			operation = "upload"
 			args.body = body
 			expected = item.digest
 	busy = true
-	var result := await auth.request("/rest/v1/rpc/history_sync",args,auth.token)
+	var result: Dictionary = await auth.api.change_history(operation,args,auth.token)
 	busy = false
 	handle_result(session,item,result,expected,deleting)
 
@@ -258,9 +259,9 @@ func delete_account() -> void:
 	var subject := auth.account_id
 	var session := auth.generation
 	busy = true
-	var result := await auth.request("/functions/v1/delete-own-account",{"confirmation":"DELETE"},auth.token)
+	var deleted: bool = await auth.api.delete_account(auth.token)
 	busy = false
-	if result.code == 200 and result.data is Dictionary and result.data.get("deleted") == true:
+	if deleted:
 		if auth.account_id == subject:
 			auth.sign_out()
 		var removed := erase_local_account(subject)

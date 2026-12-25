@@ -104,12 +104,15 @@ retiring old links. Provider unlinking alone must never delete gameplay data.
 
 ### 3.2 Current Supabase implementation
 
+[The portable backend](../architecture/portable_backend.md) now implements 3.1
+for the pilot, with Supabase as its first provider. A new account has a Tet4D
+player UUID that is unrelated to its Auth UUID. Backfilled accounts keep theirs.
 The isolated pilot retains a random internal Auth address throughout.
-Verified login aliases live in the private school schema. This avoids
+Verified login aliases live in the private tet4d schema. This avoids
 requiring a message to an undeliverable old address. Auth handles passwords.
-An operator-only synthetic inbox substitutes for mail. No real addresses.
-The gateway validates a bearer with Auth before using its subject or session.
-Only the gateway calls the privileged command RPC. The database enforces
+An operator-only table of held codes substitutes for mail. No real addresses.
+The backend validates a bearer with Auth before using its subject or session.
+Only the backend calls the privileged command RPC. The database enforces
 eligibility, class limits under a row lock, conversion, recovery, ownership,
 revocation and upload policy. Direct email changes are forbidden. Auth alone
 cannot grant history access. Recheck account state at every protected endpoint,

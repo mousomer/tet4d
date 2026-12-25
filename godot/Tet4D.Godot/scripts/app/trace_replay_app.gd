@@ -240,7 +240,7 @@ func _ready() -> void:
 
 
 func _deferred_ready() -> void:
-	var school := not _is_designer_product() and OS.get_environment("TET4D_SYNTHETIC_SCHOOL") == "1" and OS.get_environment("TET4D_DEV_URL") == "http://127.0.0.1:54321"
+	var school := not _is_designer_product() and preload("res://scripts/history/tet4d_api.gd").pilot_enabled()
 	_players = preload("res://scripts/history/player_store.gd").new("user://school-pilot" if school else "user://players")
 	if school:
 		_players.active = ""
