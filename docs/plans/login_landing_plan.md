@@ -216,10 +216,11 @@ apply the overlay to a populated project.
 
 - [ ] Approve purpose, lawful basis, child safeguards, privacy notice, retention,
       access, export and deletion with the school and appropriate advisers.
-- [ ] Collect no age, handedness or gender for a school account. This replaces the
-      earlier month/year decision. A study that needs age asks for completed years
-      at its own enrolment, never a date of birth or birth month. Handedness and
-      gender stay optional there. No research participation by default.
+- [ ] Approve optional `age_at_enrolment` in completed years at classroom
+      registration, for educational evaluation. This replaces the earlier
+      month/year decision. Never ask for a birthday, birth month or birth year.
+      Registration works without it, and it is never a credential. Collect no
+      handedness or gender. No research participation by default.
 - [ ] Confirm the grace period, audit teacher actions, test backup, key rotation,
       account deletion and recovery with a named operator.
 - [x] Attach P0–P3 evidence including the rollback rehearsal, local and synthetic:

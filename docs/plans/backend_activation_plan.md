@@ -37,14 +37,15 @@ access, school decisions and approvals take extra time. Research has its own pla
 ## First pilot
 
 One teacher and one class. Pupils join with a class code, a username and a
-password, and keep a recovery code. They give no email address and no age.
+password, and keep a recovery code. They give no email address.
+Age is optional and waits for its approval.
 
 | Status | What it covers |
 | --- | --- |
 | **Existing**, tested locally with synthetic accounts | Class codes, teacher approval, teacher tickets, upload and upload choice, summary on another computer, account deletion, guest play, idle sign-out, transfer tools |
 | **Existing, switched off in the pilot** | School email registration, mailbox recovery for pupils, conversion to a personal account |
-| **Planned** for the pilot | Hosted configuration, feature flags, pupil recovery codes, password change, event table, schedule, tested restore, shared-computer cleanup |
-| **Deferred** | Real mail, research enrolment and age, history download, board resume, progression |
+| **Planned** for the pilot | Hosted configuration, feature flags, optional age at enrolment, pupil recovery codes, password change, event table, schedule, tested restore, shared-computer cleanup |
+| **Deferred** | Real mail, research enrolment, history download, board resume, progression |
 | **Release prerequisites** | The approvals listed at the end, the exit tests and a named operator |
 
 **Feature flags.** Two server settings, one for school email and one for personal
@@ -74,16 +75,26 @@ to this backend is separate work.
 | Username | Chosen for the class. Ask pupils not to use their real name |
 | Player identity | Random UUID |
 | Gameplay history | Linked to the player UUID. Records carry a UTC start time |
-| Age | Not collected in the pilot. Completed years at study enrolment, if the study needs it |
+| Age | `age_at_enrolment` in completed years, optional, after approval. See below |
 | Handedness, gender | Not collected in the pilot. Optional in a study |
-| Date of birth, birth month, real name, address, medical information | Never collected |
+| Birthday, birth month, birth year, real name, address, medical information | Never collected |
 | IP address | Not stored by Tet4D. Provider logs may hold it for the provider's own period |
 
-**Age.** Approximate age is a legitimate research variable. A study that needs it
-asks for age in completed years at enrolment and stores it with the enrolment,
-not on the player's account. Analysis derives age groups, so do not impose them
-when collecting. Teachers cannot see it, and logs and events never contain it.
-Published data must not reveal a participant through a rare age.
+**Age.** Approximate age is relevant to educational evaluation, with or without a
+formal study. Once its approval is recorded, classroom registration may ask for
+`age_at_enrolment` in completed years.
+
+- It is optional. Registration works the same without it, and the form says so.
+- It is stored with the class membership and the enrolment date, because it is
+  not updated later. It is never a credential, a recovery answer or proof of age.
+- Never ask for a birthday, birth month or birth year, and never derive one.
+- It is part of the player's own export, moves with a transfer between providers
+  and is erased with the account. Logs and events never contain it.
+- Evaluation derives age groups afterwards. A report must not reveal a pupil
+  through a rare age.
+
+A study that needs age records it again at its own enrolment. The pilot's value
+does not become research data by itself.
 
 ## Architecture
 
@@ -194,6 +205,7 @@ signup guard.
 - Exports must carry the recovery-code hash. Otherwise pupils without a mailbox
   cannot recover after a change of provider.
 - Add the two feature flags, and test both states on the server and in the game.
+- Add `age_at_enrolment` if its approval is recorded. Test registration without it.
 
 **Session 5: lifecycle**
 
@@ -279,6 +291,7 @@ check that was not run has not passed. Evidence contains no secrets or real peop
 | Full DPIA, if the screening requires it | School and its advisers | Real pupils |
 | School authorisation, and guardian notice or permission where it applies | School | Real pupils |
 | Agreement with the hosting provider, its region and its log and backup periods | School and owner | Real pupils |
+| Purpose of age at enrolment, who may read it and how long it is kept | School and owner | Session 4, or it is left out |
 | Class end date and conversion deadline | School and owner | Real pupils |
 | Lawful basis, privacy notice, retention, support and incident contact | School and owner | Real pupils |
 | Named operator and release | Owner | Real pupils |
