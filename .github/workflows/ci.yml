@@ -317,8 +317,8 @@ jobs:
             tests/unit/migration/test_cpp_query_parity.py \
             tests/unit/migration/test_cpp_topology_contract_foundation.py
 
-  godot-4-7:
-    name: Godot 4.7.2 / native parity
+  godot:
+    name: Godot 4.8 / native parity
     needs: plan
     if: needs.plan.outputs.lane_godot == 'true'
     runs-on: ubuntu-24.04
@@ -463,7 +463,7 @@ jobs:
       - name: Verify Godot import, scripts, resources, GDExtension, and startup
         run: |
           set -o pipefail
-          GODOT_BIN="$GODOT_BIN" ./scripts/verify_godot_4_7.sh \
+          GODOT_BIN="$GODOT_BIN" ./scripts/verify_godot.sh \
             | tee "$RUNNER_TEMP/godot-verification.log"
 
       - name: Preserve canonical Godot and Live translation execution evidence
@@ -548,12 +548,13 @@ jobs:
           python - <<'PY'
           import json
           import os
+          import platform
           from pathlib import Path
 
           toolchain = json.loads(
               Path("config/project/policy_pack.json").read_text(encoding="utf-8")
           )["governance"]["godot_toolchain"]
-          editor = toolchain["assets"]["macos_universal"]
+          editor = toolchain["assets"][f"macos_{platform.machine()}"]
           templates = toolchain["export_templates"]
           values = {
               "GODOT_ASSET_NAME": editor["name"],
@@ -605,7 +606,7 @@ jobs:
       - checks
       - native
       - deterministic-parity
-      - godot-4-7
+      - godot
       - packaging
       - platform-macos
     if: always() && needs.plan.outputs.lane_integration == 'true'
@@ -621,7 +622,7 @@ jobs:
           SELECT_PARITY: ${{ needs.plan.outputs.lane_deterministic_parity }}
           RESULT_PARITY: ${{ needs.deterministic-parity.result }}
           SELECT_GODOT: ${{ needs.plan.outputs.lane_godot }}
-          RESULT_GODOT: ${{ needs.godot-4-7.result }}
+          RESULT_GODOT: ${{ needs.godot.result }}
           SELECT_PACKAGING: ${{ needs.plan.outputs.lane_packaging }}
           RESULT_PACKAGING: ${{ needs.packaging.result }}
           SELECT_PLATFORM_MACOS: ${{ needs.plan.outputs.lane_platform_macos }}
@@ -668,7 +669,7 @@ jobs:
       - checks
       - native
       - deterministic-parity
-      - godot-4-7
+      - godot
       - packaging
       - platform-macos
       - integration
@@ -782,7 +783,7 @@ jobs:
       - checks
       - native
       - deterministic-parity
-      - godot-4-7
+      - godot
       - packaging
       - platform-macos
       - integration
@@ -806,7 +807,7 @@ jobs:
           SELECT_PARITY: ${{ needs.plan.outputs.lane_deterministic_parity }}
           RESULT_PARITY: ${{ needs.deterministic-parity.result }}
           SELECT_GODOT: ${{ needs.plan.outputs.lane_godot }}
-          RESULT_GODOT: ${{ needs.godot-4-7.result }}
+          RESULT_GODOT: ${{ needs.godot.result }}
           SELECT_PACKAGING: ${{ needs.plan.outputs.lane_packaging }}
           RESULT_PACKAGING: ${{ needs.packaging.result }}
           SELECT_PLATFORM_MACOS: ${{ needs.plan.outputs.lane_platform_macos }}

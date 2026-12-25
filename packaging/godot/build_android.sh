@@ -29,8 +29,8 @@ if [[ -z "${GODOT_BIN:-}" || ! -x "$GODOT_BIN" ]]; then
 fi
 
 actual_version="$($GODOT_BIN --version | head -n 1 | tr -d '\r')"
-if [[ "$actual_version" != "4.7.2.stable.official.ed1daf0bf" ]]; then
-  echo "Expected Godot 4.7.2.stable.official.ed1daf0bf, got $actual_version" >&2
+if [[ "$actual_version" != "4.8.stable.official.6b1d9928d" ]]; then
+  echo "Expected Godot 4.8.stable.official.6b1d9928d, got $actual_version" >&2
   exit 1
 fi
 
@@ -39,16 +39,16 @@ version="$("$PYTHON_BIN" -c 'import tomllib; print(tomllib.load(open("pyproject.
 template_root="${GODOT_TEMPLATE_ROOT:-}"
 if [[ -z "$template_root" ]]; then
   if [[ "$(uname -s)" == "Darwin" ]]; then
-    template_root="$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable"
+    template_root="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
   elif [[ -n "${APPDATA:-}" ]]; then
-    template_root="$APPDATA/Godot/export_templates/4.7.2.stable"
+    template_root="$APPDATA/Godot/export_templates/4.8.stable"
   else
-    template_root="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+    template_root="$HOME/.local/share/godot/export_templates/4.8.stable"
   fi
 fi
 for member in android_debug.apk android_release.apk; do
   if [[ ! -f "$template_root/$member" ]]; then
-    echo "Matching Godot 4.7.2 Android export template is missing at $template_root/$member" >&2
+    echo "Matching Godot 4.8 Android export template is missing at $template_root/$member" >&2
     exit 1
   fi
 done
@@ -89,14 +89,14 @@ case "$(uname -s)" in
     ;;
 esac
 # A self-contained macOS editor resolves editor_data beside the bundle.
-staged_template_root="$staged_editor_root/editor_data/export_templates/4.7.2.stable"
+staged_template_root="$staged_editor_root/editor_data/export_templates/4.8.stable"
 mkdir -p "$staged_template_root"
 cp "$template_root/android_debug.apk" "$template_root/android_release.apk" "$staged_template_root/"
 if [[ -f "$template_root/android_source.zip" ]]; then
   cp "$template_root/android_source.zip" "$staged_template_root/"
 fi
 
-# Export from a disposable project copy. Godot 4.7 may synthesize `.uid`
+# Export from a disposable project copy. Godot may synthesize `.uid`
 # sidecars during import; packaging must never dirty the source checkout.
 staged_project_root="$(mktemp -d "${TMPDIR:-/tmp}/tet4d-godot-project.XXXXXX")"
 cp -R "$PROJECT_DIR/." "$staged_project_root/"
@@ -131,7 +131,7 @@ if [[ -z "${ANDROID_NDK_ROOT:-}" && ( -z "$android_home" || ! -d "$android_home/
   missing_toolchain+=("the Android NDK (ANDROID_NDK_ROOT)")
 fi
 if [[ ${#missing_toolchain[@]} -gt 0 ]]; then
-  echo "Cannot build the Android APK. Godot 4.7.2 requires, unconditionally:" >&2
+  echo "Cannot build the Android APK. Godot 4.8 requires, unconditionally:" >&2
   for item in "${missing_toolchain[@]}"; do
     echo "  - $item" >&2
   done
@@ -148,7 +148,7 @@ keytool -keyalg RSA -genkeypair -alias androiddebugkey \
   -dname "CN=Tet4D Test Release,O=Tet4D,C=IE" -validity 1 \
   -deststoretype pkcs12 >/dev/null 2>&1
 java_home="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}"
-cat > "$staged_editor_root/editor_data/editor_settings-4.7.tres" <<TRES
+cat > "$staged_editor_root/editor_data/editor_settings-4.8.tres" <<TRES
 [gd_resource type="EditorSettings" format=3]
 
 [resource]

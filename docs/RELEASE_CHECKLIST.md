@@ -6,7 +6,7 @@
    integration checks.
 2. Run `./scripts/check_keybinding_contract.sh`.
 3. Run `./scripts/check_git_sanitation_repo.sh`.
-4. Run `GODOT_BIN=/path/to/Godot ./scripts/verify_godot_4_7.sh`.
+4. Run `GODOT_BIN=/path/to/Godot ./scripts/verify_godot.sh`.
 5. Run `CODEX_MODE=1 ./scripts/verify.sh`.
 
 ## Documentation and RDS sync
@@ -59,7 +59,7 @@
     committed on any platform.
 11. Reconcile `pyproject.toml`, `project.godot`, all live macOS/Windows/Android/
     iPadOS export version fields, and the Android version code (MINOR * 100 +
-    PATCH, e.g. 1000 for 0.10.0) before each release candidate. The Godot engine remains the pinned 4.7.2 release.
+    PATCH, e.g. 1000 for 0.10.0) before each release candidate. The Godot engine remains the pinned 4.8 release.
 12. Dispatch `release-packaging.yml` manually with one exact lowercase
     40-character `source_sha`. Its `release_scope` defaults to `current_all`,
     which selects the full registered matrix; an operator may explicitly select

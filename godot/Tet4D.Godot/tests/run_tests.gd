@@ -159,7 +159,7 @@ func _run_all() -> void:
 	# Every registered script must load, run, and return its failures array; an
 	# unread result is never treated as success.  A test that aborts mid-run
 	# still returns [] because run() is typed, so that case is caught by the
-	# SCRIPT ERROR check in scripts/verify_godot_4_7.sh, not here.
+	# SCRIPT ERROR check in scripts/verify_godot.sh, not here.
 	var failures: Array = _unregistered_scripts()
 	var shard_text := OS.get_environment("TET4D_GODOT_SHARD")
 	var count_text := OS.get_environment("TET4D_GODOT_SHARD_COUNT")

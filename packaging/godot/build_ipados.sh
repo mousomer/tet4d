@@ -48,16 +48,16 @@ if [[ -z "${GODOT_BIN:-}" || ! -x "$GODOT_BIN" ]]; then
 fi
 
 actual_version="$($GODOT_BIN --version | head -n 1 | tr -d '\r')"
-if [[ "$actual_version" != "4.7.2.stable.official.ed1daf0bf" ]]; then
-  echo "Expected Godot 4.7.2.stable.official.ed1daf0bf, got $actual_version" >&2
+if [[ "$actual_version" != "4.8.stable.official.6b1d9928d" ]]; then
+  echo "Expected Godot 4.8.stable.official.6b1d9928d, got $actual_version" >&2
   exit 1
 fi
 
 version="$(cd "$ROOT_DIR" && "$PYTHON_BIN" -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
 
-template_root="${GODOT_TEMPLATE_ROOT:-$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable}"
+template_root="${GODOT_TEMPLATE_ROOT:-$HOME/Library/Application Support/Godot/export_templates/4.8.stable}"
 if [[ ! -f "$template_root/ios.zip" ]]; then
-  echo "Matching Godot 4.7.2 iOS export template is missing at $template_root/ios.zip" >&2
+  echo "Matching Godot 4.8 iOS export template is missing at $template_root/ios.zip" >&2
   exit 1
 fi
 
@@ -88,7 +88,7 @@ if [[ -n "${GODOT_TEMPLATE_ROOT:-}" ]]; then
   cp -R "$app_bundle" "$staged_editor_root/Godot.app"
   export_godot_bin="$staged_editor_root/Godot.app/Contents/MacOS/Godot"
   touch "$staged_editor_root/Godot.app/Contents/MacOS/_sc_"
-  staged_template_root="$staged_editor_root/editor_data/export_templates/4.7.2.stable"
+  staged_template_root="$staged_editor_root/editor_data/export_templates/4.8.stable"
   mkdir -p "$staged_template_root"
   cp "$template_root/ios.zip" "$staged_template_root/"
   if [[ -f "$template_root/version.txt" ]]; then
@@ -96,7 +96,7 @@ if [[ -n "${GODOT_TEMPLATE_ROOT:-}" ]]; then
   fi
 fi
 
-# Export from a disposable project copy. Godot 4.7 may synthesize `.uid`
+# Export from a disposable project copy. Godot may synthesize `.uid`
 # sidecars during import; packaging must never dirty the source checkout.
 staged_project_root="$(mktemp -d "${TMPDIR:-/tmp}/tet4d-godot-project.XXXXXX")"
 cp -R "$PROJECT_DIR/." "$staged_project_root/"

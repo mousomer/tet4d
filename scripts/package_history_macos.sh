@@ -23,7 +23,7 @@ clang++ -dynamiclib -std=c++17 -fobjc-arc -framework Foundation -framework Secur
 cat > "$addon/session.gdextension" <<'EXT'
 [configuration]
 entry_symbol = "tet4d_history_init"
-compatibility_minimum = "4.7"
+compatibility_minimum = "4.8"
 [libraries]
 macos.debug = "res://addons/session/session.dylib"
 EXT

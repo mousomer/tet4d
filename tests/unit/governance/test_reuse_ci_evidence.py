@@ -418,7 +418,7 @@ def test_seeded_native_cache_uses_the_godot_lane_key() -> None:
     def key_step(job: str) -> str:
         return job.split("        id: native-cache\n", 1)[1].split("      - name:")[0]
 
-    assert key_step(_job("seed-native-cache")) == key_step(_job("godot-4-7"))
+    assert key_step(_job("seed-native-cache")) == key_step(_job("godot"))
 
 
 @pytest.mark.parametrize("job", ["required-gate", "integration"])

@@ -41,9 +41,8 @@ Update both when dependencies or evidence change.
 
 - [x] Deal a new piece order every game, add a short lock delay, slim the guide
   so the first screen shows a bigger board, and replace developer wording.
-- [ ] Move the engine baseline to Godot 4.8 (engine pin and selection rule,
-  godot-cpp bindings, separate arm64 and x86_64 macOS editor downloads, Android
-  build folders). On hold: do not integrate it until the owner says so.
+- [x] Move the engine baseline to Godot 4.8 ([audit](plans/audits/godot_4_8_upgrade_2026-12-25.md)).
+- [ ] Rerun the Windows, Android and iPadOS exports on the 4.8 templates.
 
 ## Numeric governance
 
@@ -549,7 +548,7 @@ and screenshot write failures. Owner visual acceptance remains open.
 ### Godot editor diagnostic follow-up
 
 Recheck the isolated macOS ObjectDB profiler snapshot-storage advisory when the
-pinned engine or temporary-path strategy changes; see the Godot 4.7.2 audit.
+pinned engine or temporary-path strategy changes; see the Godot 4.7.2 and 4.8 audits.
 
 ### Governance repair outcome comparison
 

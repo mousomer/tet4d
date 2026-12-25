@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fast, isolated production-scene regression; canonical acceptance still runs
-# tests/run_tests.gd through verify_godot_4_7.sh.
+# tests/run_tests.gd through verify_godot.sh.
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 : "${GODOT_BIN:?Set GODOT_BIN to the pinned Godot executable}"

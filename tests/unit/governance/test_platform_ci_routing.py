@@ -392,7 +392,7 @@ LANE_JOBS = {
     "checks": "python",
     "native": "native",
     "deterministic-parity": "deterministic_parity",
-    "godot-4-7": "godot",
+    "godot": "godot",
     "packaging": "packaging",
     "platform-macos": "platform_macos",
     "integration": "integration",
@@ -443,7 +443,7 @@ def test_shared_and_new_scripts_force_the_full_gate(path: str) -> None:
             {"documentation_governance", "python"},
         ),
         (
-            "scripts/verify_godot_4_7.sh",
+            "scripts/verify_godot.sh",
             {"documentation_governance", "godot"},
         ),
         (
