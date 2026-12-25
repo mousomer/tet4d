@@ -39,7 +39,9 @@ does not by itself delete an email account.
 
 ## 2. Ownership and recovery
 
-Keep one Auth UUID for the lifetime of the account. Store registration origin,
+Keep one Tet4D player UUID for the lifetime of the account. The current pilot
+uses the Auth UUID as its initial value. Conversion keeps both identifiers.
+A provider migration may change the external subject only. Store registration origin,
 current recovery authority, membership and suspension independently. A learner
 can have one current class in V1. Username uniqueness is case-insensitive
 within that class. Do not copy history, progress or credentials to a second user.
@@ -64,6 +66,43 @@ pilot trusts the issuing teacher until conversion. Resolve the risk of a
 teacher redeeming their own ticket before deployment.
 
 ## 3. Server contract
+
+### 3.1 Target architecture and scope
+
+Keep Supabase as the first implementation. Target portability between managed
+and self-hosted PostgreSQL and between identity services. Keep transactions,
+constraints and row security. Supporting arbitrary database engines is outside
+this release. Use one deployable application with internal modules. Do not
+require a second production service or a new framework.
+
+Godot calls a configurable Tet4D HTTPS endpoint under /v1. One client module
+owns transport and session handling. Screens and offline storage use Tet4D
+types. Publish a versioned OpenAPI contract covering class entry, verification,
+sign-in, renewal where allowed, sign-out, recovery, conversion, teacher actions,
+upload preferences, history, totals, summary and deletion. Specify payloads,
+stable error codes, retry safety, idempotency keys and version compatibility.
+Treat session tokens as opaque. No client parsing of provider claims, table
+names, RPC names, vendor errors or provider-specific configuration in this path.
+Keep the ordinary build unchanged until its separate cutover is approved.
+
+The application owns the rules in sections 1, 2 and 4. Define narrow interfaces
+for credential and session verification, account transactions, history storage,
+mail delivery and scheduled work. Keep SQL enforcing atomic rules such as seat
+allocation. Expose one atomic command per transition instead of generic CRUD.
+For external calls, persist pending state and retry or reconcile failures.
+Keep provider SDKs, Auth schema references, role setup, token validation details,
+PostgREST and extension-specific validation inside adapters and their migrations.
+Require equivalent payload validation on every backend.
+
+Map each verified (issuer, subject) uniquely to a player UUID. Resolve ownership
+server-side on every protected request. Reject missing, revoked or ambiguous
+bindings. Never link by email or accept a caller-supplied owner as authority.
+Reference the player table from memberships, history, preferences and progress.
+Backfill existing UUIDs unchanged before replacing Auth foreign keys, deletion
+cascades and policies. Verify isolation and explicit account erasure before
+retiring old links. Provider unlinking alone must never delete gameplay data.
+
+### 3.2 Current Supabase implementation
 
 The isolated pilot retains a random internal Auth address throughout.
 Verified login aliases live in the private school schema. This avoids
@@ -103,6 +142,40 @@ existing immutable history format and separate research enrolment.
 
 ## 5. Delivery and evidence
 
+### Portability work before pilot promotion
+
+1. **P0.** Capture current gateway and [history](../architecture/game_history_sync.md)
+   behaviour as black-box tests. Freeze the v1 contract and example requests.
+2. **P1.** Introduce player bindings and the Supabase adapters. Route the
+   pilot through v1. Block direct provider paths that bypass policy. Add a CI
+   check for vendor dependencies outside adapters in the migrated code.
+3. **P2.** Run the same suite against local Supabase and plain PostgreSQL
+   with a test identity issuer and fake mail. Change issuer and subject for
+   the same player. Use the same Godot build with only endpoint configuration
+   changed. Verify both conversions, teacher revocation, expired sessions,
+   cross-player denial, registration races, idempotent retries, history conflicts,
+   upload opt-out, deletion and guest offline play. A test issuer proves the
+   interface only. Require real integration tests for any replacement provider.
+4. **P3.** Rehearse export, import and rollback using disposable synthetic data.
+   Document a versioned manifest, schema version, file checksums and row counts.
+   Preserve UUIDs, verified aliases, roles, memberships, deadlines, preferences,
+   record keys, exact submitted bytes and receipts, daily revisions, tombstones
+   and any implemented progression. Keep research data separate. Exclude secrets,
+   passwords, sessions and live tickets. Protect identity exports separately.
+   Pre-provision verified bindings or require identity proof and credential
+   reset, including a tested no-mailbox recovery path for classroom users.
+   Never restore teacher rights after conversion.
+
+Freeze writes and scheduled jobs, snapshot the source, then import into an
+empty target. Compare counts and checksums, check for orphan rows, and replay
+owner summaries, denied reads and deleted-record retries. Invalidate old
+sessions and tickets. Require fresh login. Keep the target closed to ordinary
+writes until checks pass. On failure restore routing and jobs to the unchanged
+source. After target writes begin, require tested reverse reconciliation before
+switching back. Record evidence and update the history authority before cutover.
+
+### Existing pilot stages
+
 | Stage | Local implementation | Remaining acceptance |
 | --- | --- | --- |
 | A0 | Local-only gateway and disposable schema | Real Supabase Auth, email and session probes |
@@ -132,6 +205,7 @@ apply the overlay to a populated project.
       The pilot collects none of these. No research participation by default.
 - [ ] Confirm the grace period, audit teacher actions, test backup, key rotation,
       account deletion and recovery with a named operator.
+- [ ] Attach P0–P3 evidence including the rollback rehearsal.
 - [ ] Provide an isolated production project and approved email transport.
       Complete the acceptance work above and update the history authority.
 - [ ] Approve the release separately. No public personal signup, leaderboard,
