@@ -67,6 +67,26 @@ def _record(**overrides: object) -> dict[str, object]:
     }
 
 
+def _gate(**overrides: object) -> dict[str, object]:
+    return {
+        "name": "CI required gate",
+        "run_id": 7,
+        "run_attempt": 2,
+        "head_sha": HEAD,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+            {"name": name, "conclusion": "success"}
+            for name in (
+                "Confirm every selected lane passed",
+                "Describe the evidence for this tree",
+                "Record the evidence for this tree",
+            )
+        ],
+        **overrides,
+    }
+
+
 def _decide(
     *,
     selected: tuple[str, ...] = SELECTED,
@@ -76,12 +96,19 @@ def _decide(
     run_attempt: int = 1,
     head_tree: str = TREE,
     checkout_tree: str = TREE,
+    jobs: list[dict[str, object]] | None = None,
 ) -> reuse.ReuseDecision:
     listing = {"artifacts": [_artifact()] if artifacts is None else artifacts}
 
     def api_get(path: str) -> dict[str, object]:
         if "artifacts?" in path:
             return listing
+        if "/attempts/" in path:
+            assert (
+                path
+                == f"repos/{REPOSITORY}/actions/runs/7/attempts/2/jobs?per_page=100"
+            )
+            return {"jobs": [_gate()] if jobs is None else jobs}
         if "/git/commits/" in path:
             return {
                 "tree": {"sha": head_tree if path.endswith(HEAD) else checkout_tree}
@@ -113,6 +140,49 @@ def test_identical_tree_with_full_coverage_is_reused() -> None:
 )
 def test_github_workflow_path_with_ref_suffix_is_accepted(ref: str) -> None:
     assert _decide(run=_run(path=f"{reuse.WORKFLOW_PATH}@{ref}")).reused
+
+
+def test_successful_rerun_with_attempt_bound_gate_is_reused() -> None:
+    selected = (*SELECTED, "platform_macos")
+    decision = _decide(
+        selected=selected,
+        run=_run(run_attempt=2),
+        record=_record(run_attempt=2, lanes=list(selected)),
+    )
+    assert decision.reused_lanes == ("python", "godot", "platform_macos")
+
+
+@pytest.mark.parametrize(
+    "jobs",
+    [
+        [],
+        [_gate(run_attempt=1)],
+        [_gate(run_id=8)],
+        [_gate(head_sha="d" * 40)],
+        [_gate(conclusion="cancelled")],
+        [_gate(status="in_progress")],
+        [_gate(steps=[])],
+        [
+            _gate(
+                steps=[
+                    {
+                        "name": "Confirm every selected lane passed",
+                        "conclusion": "failure",
+                    }
+                ]
+            )
+        ],
+        [_gate(), _gate()],
+    ],
+)
+def test_rerun_without_a_successful_recording_gate_is_rejected(
+    jobs: list[dict[str, object]],
+) -> None:
+    decision = _decide(
+        run=_run(run_attempt=2), record=_record(run_attempt=2), jobs=jobs
+    )
+    assert not decision.reused
+    assert "recording gate" in decision.reason
 
 
 def test_exact_tree_default_branch_push_is_accepted() -> None:
@@ -152,12 +222,14 @@ def test_evidence_covering_more_lanes_than_needed_is_reused() -> None:
         ({"record": _record(schema_version=1)}, "different content"),
         ({"run": _run(conclusion="cancelled")}, "did not succeed"),
         ({"run": _run(run_attempt=2)}, "different attempt"),
+        ({"run": _run(run_attempt=0)}, "invalid attempt"),
+        ({"run": _run(run_attempt=True)}, "invalid attempt"),
         ({"run": _run(path=reuse.WORKFLOW_PATH + "@malformed")}, "another workflow"),
         ({"run": _run(event="push", head_branch="topic")}, "default-branch"),
         ({"head_tree": "d" * 40}, "different head tree"),
         ({"checkout_tree": "d" * 40}, "different tree"),
         ({"record": _record(run_id=8)}, "different content"),
-        ({"record": _record(run_attempt=2)}, "different content"),
+        ({"record": _record(run_attempt=2)}, "different attempt"),
         ({"record": _record(lanes="baseline,python,godot")}, "malformed lane"),
         ({"record": _record(lanes=["python", "godot"])}, "malformed lane"),
         (
@@ -339,6 +411,7 @@ def test_evidence_is_recorded_only_after_the_required_gate_passes() -> None:
     assert gate.index("evidence.json") > passed
     assert gate.count(condition) == 2
     assert "always()" not in gate[passed:]
+    assert "github.run_attempt == 1" not in gate[passed:]
 
 
 def test_seeded_native_cache_uses_the_godot_lane_key() -> None:
@@ -348,21 +421,24 @@ def test_seeded_native_cache_uses_the_godot_lane_key() -> None:
     assert key_step(_job("seed-native-cache")) == key_step(_job("godot-4-7"))
 
 
+@pytest.mark.parametrize("job", ["required-gate", "integration"])
 @pytest.mark.parametrize(
     ("selected", "result", "expected"),
     [
         ("true", "success", 0),
         ("true", "cancelled", 1),
+        ("true", "abandoned", 1),
+        ("true", "failure", 1),
         ("true", "skipped", 1),
         ("", "skipped", 1),
         ("false", "skipped", 0),
     ],
 )
-def test_required_gate_rejects_missing_selection_and_cancelled_platform(
-    selected: str, result: str, expected: int
+def test_gates_reject_missing_selection_and_unavailable_platform(
+    job: str, selected: str, result: str, expected: int
 ) -> None:
-    gate = _job("required-gate")
-    step = gate.split("- name: Confirm every selected lane passed", 1)[1]
+    gate = _job(job)
+    step = gate.split("      - name: Confirm ", 1)[1]
     script = textwrap.dedent(
         step.split("run: |\n", 1)[1].split("\n      - name:", 1)[0]
     )
@@ -384,9 +460,16 @@ def test_required_gate_rejects_missing_selection_and_cancelled_platform(
     ):
         env[f"SELECT_{lane}"] = "false"
         env[f"RESULT_{lane}"] = "skipped"
+    # The integration gate requires at least one selected provider/consumer.
+    env.update(SELECT_PYTHON="true", RESULT_PYTHON="success")
     env.update(SELECT_PLATFORM_MACOS=selected, RESULT_PLATFORM_MACOS=result)
     process = subprocess.run(
         ["bash", "-e", "-c", script], env=env, capture_output=True, check=False
     )
     assert process.returncode == expected, process.stderr
-    assert "run_id: $run_id, run_attempt: $run_attempt" in gate
+    if selected == "true" and result in {"abandoned", "cancelled", "skipped"}:
+        assert b"EVIDENCE_UNAVAILABLE" in process.stderr
+    if selected == "true" and result == "failure":
+        assert b"VERIFICATION_FAILED" in process.stderr
+    if job == "required-gate":
+        assert "run_id: $run_id, run_attempt: $run_attempt" in gate
