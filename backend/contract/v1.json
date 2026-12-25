@@ -1,0 +1,818 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Tet4D player API",
+  "version": "1.0.0",
+  "description": "Contract between Tet4D clients and any Tet4D backend. The backend routes and validates requests from this document. Within v1 only additions are allowed: new operations, new optional request fields and new response fields. Clients ignore unknown response fields. Servers refuse unknown request fields. Anything else needs v2 beside v1. x-tet4d-retry: safe means repeat freely after a lost reply, 429 or 503. idempotency-key means repeat with the same key. check-then-retry means read the account or try to sign in before repeating. Never retry other errors unchanged."
+ },
+ "servers": [{"url": "/v1"}],
+ "paths": {
+  "/challenges": {
+   "post": {
+    "operationId": "sendChallenge",
+    "summary": "Send a mailbox code",
+    "x-tet4d-retry": "safe",
+    "description": "kind personal requires a session. The reply never reveals whether the mailbox is known or whether delivery succeeded. A repeat replaces the earlier code.",
+    "security": [{}, {"session": []}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ChallengeRequest"}}}},
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": [], "properties": {}}}}
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/registrations": {
+   "post": {
+    "operationId": "register",
+    "summary": "Register a classroom, educational or teacher account",
+    "x-tet4d-retry": "idempotency-key",
+    "description": "A repeat with the same key and body returns the first result. The same key with another body, or while the first attempt runs, is a conflict. Direct personal registration does not exist.",
+    "security": [],
+    "parameters": [
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": true,
+      "schema": {"$ref": "#/components/schemas/Uuid"},
+      "description": "Fresh UUID per attempt to register. Reuse it, with the same body, only to retry that attempt."
+     }
+    ],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RegistrationRequest"}}}},
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["registered"], "properties": {"registered": {"enum": [true]}}}}
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "409": {"$ref": "#/components/responses/Conflict"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/sessions": {
+   "post": {
+    "operationId": "signIn",
+    "summary": "Sign in by class or email",
+    "x-tet4d-retry": "safe",
+    "description": "A lost reply leaves an unused session that expires by itself.",
+    "security": [],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SignInRequest"}}}},
+    "responses": {
+     "200": {"description": "Done", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SignedIn"}}}},
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/sessions/renewal": {
+   "post": {
+    "operationId": "renewSession",
+    "summary": "Exchange a renewal value",
+    "x-tet4d-retry": "check-then-retry",
+    "description": "Values rotate. After 401 sign in again. The eight hour limit of the original sign-in still applies.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["renewal"],
+        "properties": {"renewal": {"type": "string", "minLength": 1, "maxLength": 8192}}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {"description": "Done", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SignedIn"}}}},
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"}
+    }
+   }
+  },
+  "/sessions/sign-out": {
+   "post": {
+    "operationId": "signOut",
+    "summary": "End this session",
+    "x-tet4d-retry": "safe",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": [], "properties": {}}}}
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": [], "properties": {}}}}
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/recoveries": {
+   "post": {
+    "operationId": "recoverByEmail",
+    "summary": "Replace a password with a mailbox code",
+    "x-tet4d-retry": "check-then-retry",
+    "description": "Ends every session. After 503 the same code stays usable until it expires.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["email", "proof", "password"],
+        "properties": {
+         "email": {"$ref": "#/components/schemas/Email"},
+         "proof": {"$ref": "#/components/schemas/Proof"},
+         "password": {"$ref": "#/components/schemas/Password"}
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["changed"], "properties": {"changed": {"enum": [true]}}}}
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/ticket-redemptions": {
+   "post": {
+    "operationId": "redeemTicket",
+    "summary": "Replace a password with a teacher ticket",
+    "x-tet4d-retry": "check-then-retry",
+    "description": "Ends every session. After 503 the same ticket stays usable until it expires.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proof", "password"],
+        "properties": {"proof": {"$ref": "#/components/schemas/Proof"}, "password": {"$ref": "#/components/schemas/Password"}}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["changed"], "properties": {"changed": {"enum": [true]}}}}
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/account": {
+   "get": {
+    "operationId": "getAccount",
+    "summary": "Read the signed-in account",
+    "x-tet4d-retry": "safe",
+    "security": [{"session": []}],
+    "responses": {
+     "200": {"description": "Done", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Account"}}}},
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/account/upload-preference": {
+   "post": {
+    "operationId": "setUploads",
+    "summary": "Allow or stop future uploads",
+    "x-tet4d-retry": "safe",
+    "description": "Stored on the server for every device. Deletion stays available while uploads are off.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"type": "boolean"}}}}
+     }
+    },
+    "responses": {
+     "200": {"description": "Done", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Account"}}}},
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/account/conversion": {
+   "post": {
+    "operationId": "convertAccount",
+    "summary": "Move recovery to a personal mailbox",
+    "x-tet4d-retry": "check-then-retry",
+    "description": "Confirms the current password. Keeps player_id and history, ends every session and cancels teacher recovery for good.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["email", "proof", "password"],
+        "properties": {
+         "email": {"$ref": "#/components/schemas/Email"},
+         "proof": {"$ref": "#/components/schemas/Proof"},
+         "password": {"$ref": "#/components/schemas/Password"}
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["converted"], "properties": {"converted": {"enum": [true]}}}}
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/account/deletion": {
+   "post": {
+    "operationId": "deleteAccount",
+    "summary": "Erase the account and all its data",
+    "x-tet4d-retry": "check-then-retry",
+    "description": "Deletes only the caller. A teacher who still owns classes gets a conflict.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {"type": "object", "additionalProperties": false, "required": ["confirmation"], "properties": {"confirmation": {"enum": ["DELETE"]}}}
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["deleted"], "properties": {"deleted": {"enum": [true]}}}}
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "409": {"$ref": "#/components/responses/Conflict"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/classes": {
+   "post": {
+    "operationId": "createClass",
+    "summary": "Create a class",
+    "x-tet4d-retry": "check-then-retry",
+    "description": "Teachers only. A repeat creates a second class.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capacity", "ends"],
+        "properties": {
+         "capacity": {"type": "integer", "minimum": 1, "maximum": 500},
+         "ends": {"type": "string", "minLength": 10, "maxLength": 35, "description": "ISO 8601 date or timestamp in the future. A date means midnight UTC."}
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {"type": "object", "additionalProperties": false, "required": ["code"], "properties": {"code": {"$ref": "#/components/schemas/ClassCode"}}}
+       }
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/classes/closure": {
+   "post": {
+    "operationId": "closeClass",
+    "summary": "Stop new registrations",
+    "x-tet4d-retry": "safe",
+    "description": "Existing members keep access until the class ends.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {"type": "object", "additionalProperties": false, "required": ["code"], "properties": {"code": {"$ref": "#/components/schemas/ClassCode"}}}
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": [], "properties": {}}}}
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/classes/reset-tickets": {
+   "post": {
+    "operationId": "issueTicket",
+    "summary": "Issue a reset ticket for one learner",
+    "x-tet4d-retry": "safe",
+    "description": "A repeat replaces the earlier ticket. Never available after conversion.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "username"],
+        "properties": {"code": {"$ref": "#/components/schemas/ClassCode"}, "username": {"$ref": "#/components/schemas/Username"}}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {"type": "object", "additionalProperties": false, "required": ["ticket"], "properties": {"ticket": {"$ref": "#/components/schemas/Proof"}}}
+       }
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/history": {
+   "get": {
+    "operationId": "listHistory",
+    "summary": "List the caller's records",
+    "x-tet4d-retry": "safe",
+    "description": "Ordered by record_id. Deleted records are absent.",
+    "security": [{"session": []}],
+    "parameters": [
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {"$ref": "#/components/schemas/Uuid"},
+      "description": "Return records after this record_id."
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {"type": "integer", "minimum": 1, "maximum": 100},
+      "description": "Page size, 100 by default."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["records"],
+         "properties": {"records": {"type": "array", "items": {"$ref": "#/components/schemas/HistoryRecord"}}}
+        }
+       }
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/history/uploads": {
+   "post": {
+    "operationId": "uploadRecord",
+    "summary": "Store one immutable record",
+    "x-tet4d-retry": "safe",
+    "description": "receipt is the SHA-256 of the exact submitted text. Repeating the same text returns the same receipt. Different text for a stored or deleted record is a conflict.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile_id", "record_id", "body"],
+        "properties": {
+         "profile_id": {"$ref": "#/components/schemas/Uuid"},
+         "record_id": {"$ref": "#/components/schemas/Uuid"},
+         "body": {"type": "string", "minLength": 2, "maxLength": 524288, "description": "Exact text of a schema 6 aggregate, at most 512 KiB of UTF-8."}
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["receipt"],
+         "properties": {"receipt": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+        }
+       }
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "409": {"$ref": "#/components/responses/Conflict"},
+     "413": {"$ref": "#/components/responses/LimitReached"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/history/record-deletions": {
+   "post": {
+    "operationId": "deleteRecord",
+    "summary": "Delete one record permanently",
+    "x-tet4d-retry": "safe",
+    "description": "Leaves a marker so that a late upload cannot restore it.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile_id", "record_id"],
+        "properties": {"profile_id": {"$ref": "#/components/schemas/Uuid"}, "record_id": {"$ref": "#/components/schemas/Uuid"}}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["deleted"], "properties": {"deleted": {"enum": [true]}}}}
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "409": {"$ref": "#/components/responses/Conflict"},
+     "413": {"$ref": "#/components/responses/LimitReached"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/history/profile-deletions": {
+   "post": {
+    "operationId": "deleteProfile",
+    "summary": "Delete all history of one local profile",
+    "x-tet4d-retry": "safe",
+    "description": "Leaves a marker so that late uploads cannot restore it.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile_id"],
+        "properties": {"profile_id": {"$ref": "#/components/schemas/Uuid"}}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["deleted"], "properties": {"deleted": {"enum": [true]}}}}
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "413": {"$ref": "#/components/responses/LimitReached"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  },
+  "/history/totals": {
+   "get": {
+    "operationId": "listTotals",
+    "summary": "List the caller's daily totals",
+    "x-tet4d-retry": "safe",
+    "security": [{"session": []}],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["totals"],
+         "properties": {"totals": {"type": "array", "items": {"$ref": "#/components/schemas/Total"}}}
+        }
+       }
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   },
+   "post": {
+    "operationId": "putTotals",
+    "summary": "Replace one day's short-play totals",
+    "x-tet4d-retry": "safe",
+    "description": "Repeating a revision with the same values succeeds. An older revision, or the same revision with other values, is a conflict.",
+    "security": [{"session": []}],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile_id", "day", "revision", "games", "active_ms"],
+        "properties": {
+         "profile_id": {"$ref": "#/components/schemas/Uuid"},
+         "day": {"$ref": "#/components/schemas/Day"},
+         "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+         "games": {"$ref": "#/components/schemas/Count"},
+         "active_ms": {"$ref": "#/components/schemas/Count"}
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["revision"],
+         "properties": {"revision": {"$ref": "#/components/schemas/Count"}}
+        }
+       }
+      }
+     },
+     "400": {"$ref": "#/components/responses/InvalidRequest"},
+     "401": {"$ref": "#/components/responses/Unauthenticated"},
+     "403": {"$ref": "#/components/responses/Denied"},
+     "409": {"$ref": "#/components/responses/Conflict"},
+     "413": {"$ref": "#/components/responses/LimitReached"},
+     "429": {"$ref": "#/components/responses/RateLimited"},
+     "503": {"$ref": "#/components/responses/Unavailable"}
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "session": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Session.token from sign-in or renewal. The server resolves the owner. No operation accepts one from the caller."
+   }
+  },
+  "responses": {
+   "InvalidRequest": {
+    "description": "invalid_request. Malformed, unknown field, or an aggregate that fails validation. Do not retry.",
+    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+   },
+   "Unauthenticated": {
+    "description": "unauthenticated. Missing, expired, revoked or unbound session. Sign in again.",
+    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+   },
+   "Denied": {
+    "description": "denied. Deliberately gives no reason, so that it does not reveal accounts, classes or codes.",
+    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+   },
+   "Conflict": {
+    "description": "conflict. The stored state wins. Do not retry unchanged.",
+    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+   },
+   "LimitReached": {
+    "description": "limit_reached. Account storage is full. Delete records first.",
+    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+   },
+   "RateLimited": {"description": "rate_limited. Wait at least a minute.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+   "Unavailable": {
+    "description": "unavailable. A dependency failed or writes are frozen. Retry later with backoff.",
+    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+   }
+  },
+  "schemas": {
+   "Uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+   "Email": {"type": "string", "maxLength": 254, "minLength": 3},
+   "ClassCode": {"type": "string", "minLength": 1, "maxLength": 32},
+   "Username": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 64,
+    "description": "Compared without case inside one class. 3 to 24 letters, digits, dot, dash or underscore."
+   },
+   "Password": {"type": "string", "minLength": 8, "maxLength": 72, "description": "At most 72 bytes of UTF-8. Longer input is refused rather than truncated."},
+   "Proof": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Mailbox code or teacher ticket. Single use, valid for ten minutes."},
+   "Day": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+   "Count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+   "Session": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["token", "renewal", "expires_in"],
+    "properties": {"token": {"type": "string"}, "renewal": {"type": "string"}, "expires_in": {"type": "integer", "minimum": 1}},
+    "description": "token and renewal are opaque. Never parse them. expires_in is in seconds."
+   },
+   "Account": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["player_id", "state", "recovery", "uploads", "progress"],
+    "properties": {
+     "player_id": {"$ref": "#/components/schemas/Uuid"},
+     "state": {"enum": ["active", "grace", "teacher"]},
+     "recovery": {"enum": ["teacher", "school", "personal"]},
+     "uploads": {"type": "boolean"},
+     "progress": {"oneOf": [{"type": "null"}, {"$ref": "#/components/schemas/Progress"}]}
+    },
+    "description": "player_id is the permanent Tet4D identity and the only owner key a client may store. grace permits conversion, erasure and sign-out only."
+   },
+   "Progress": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["games", "level"],
+    "properties": {"games": {"$ref": "#/components/schemas/Count"}, "level": {"$ref": "#/components/schemas/Count"}},
+    "description": "Uploaded play records and their highest level. Short totals are excluded."
+   },
+   "SignedIn": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["account", "session"],
+    "properties": {"account": {"$ref": "#/components/schemas/Account"}, "session": {"$ref": "#/components/schemas/Session"}}
+   },
+   "HistoryRecord": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["record_id", "profile_id", "kind", "receipt", "payload"],
+    "properties": {
+     "record_id": {"$ref": "#/components/schemas/Uuid"},
+     "profile_id": {"$ref": "#/components/schemas/Uuid"},
+     "kind": {"enum": ["play", "explorer", "tutorial"]},
+     "receipt": {"type": "string"},
+     "payload": {"type": "object"}
+    }
+   },
+   "Total": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["profile_id", "day", "revision", "games", "active_ms"],
+    "properties": {
+     "profile_id": {"$ref": "#/components/schemas/Uuid"},
+     "day": {"$ref": "#/components/schemas/Day"},
+     "revision": {"$ref": "#/components/schemas/Count"},
+     "games": {"$ref": "#/components/schemas/Count"},
+     "active_ms": {"$ref": "#/components/schemas/Count"}
+    }
+   },
+   "Error": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["error"],
+    "properties": {"error": {"enum": ["invalid_request", "unauthenticated", "denied", "not_found", "conflict", "limit_reached", "rate_limited", "unavailable"]}}
+   },
+   "ChallengeRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["kind", "email"],
+    "properties": {"kind": {"enum": ["school", "teacher", "personal", "recover"]}, "email": {"$ref": "#/components/schemas/Email"}}
+   },
+   "RegistrationRequest": {
+    "oneOf": [
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "code", "username", "password"],
+      "properties": {
+       "kind": {"enum": ["class"]},
+       "code": {"$ref": "#/components/schemas/ClassCode"},
+       "username": {"$ref": "#/components/schemas/Username"},
+       "password": {"$ref": "#/components/schemas/Password"}
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "email", "proof", "password"],
+      "properties": {
+       "kind": {"enum": ["school", "teacher"]},
+       "email": {"$ref": "#/components/schemas/Email"},
+       "proof": {"$ref": "#/components/schemas/Proof"},
+       "password": {"$ref": "#/components/schemas/Password"}
+      }
+     }
+    ]
+   },
+   "SignInRequest": {
+    "oneOf": [
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "code", "username", "password"],
+      "properties": {
+       "kind": {"enum": ["class"]},
+       "code": {"$ref": "#/components/schemas/ClassCode"},
+       "username": {"$ref": "#/components/schemas/Username"},
+       "password": {"$ref": "#/components/schemas/Password"}
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "email", "password"],
+      "properties": {"kind": {"enum": ["email"]}, "email": {"$ref": "#/components/schemas/Email"}, "password": {"$ref": "#/components/schemas/Password"}}
+     }
+    ]
+   }
+  }
+ }
+}
