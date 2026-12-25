@@ -5,6 +5,10 @@ import assert from "node:assert/strict";
 import {scenarios, ok, refused, mailbox, secret, uuid, aggregate, sha} from "./suite.mjs";
 import {stack} from "./portable_stack.mjs";
 import {sqlOperator, v1Driver} from "./v1_driver.mjs";
+import {createApp} from "../src/app.js";
+import {postgresStore} from "../src/adapters/postgres_store.js";
+import {serve} from "../src/node_host.js";
+import {testIdentity} from "./test_identity.mjs";
 
 const server = process.env.TET4D_PG;
 if (!["127.0.0.1", "localhost"].includes(new URL(server).hostname)) throw Error("disposable local server only");
@@ -22,12 +26,12 @@ test("a repeated registration returns the first result", async () => {
   const key = uuid(), before = main.identity.users.size;
   const both = await Promise.all([driver.register(login, null, key), driver.register(login, null, key)]);
   assert.ok(both.some(r => r.status === 200));
-  for (const r of both) if (r.status !== 200) refused(driver, r, "conflict");
+  for (const r of both) if (r.status !== 200) refused(r, "conflict");
   ok(await driver.register(login, null, key));
   assert.equal(main.identity.users.size, before + 1);
   assert.equal(await operator.members(code), 1);
-  refused(driver, await driver.register({...login, username: "other"}, null, key), "conflict");
-  refused(driver, await driver.register(login, null, "not-a-uuid"), "invalid_request");
+  refused(await driver.register({...login, username: "other"}, null, key), "conflict");
+  refused(await driver.register(login, null, "not-a-uuid"), "invalid_request");
 });
 
 test("an issuer outage leaves no account and no orphan", async () => {
@@ -51,7 +55,7 @@ test("a class that fills between the two steps leaves nothing behind", async () 
   const {create} = main.identity;
   const before = main.identity.users.size;
   main.identity.create = async (...args) => { await operator.row("update tet4d.classes set open=false where code=$1", code); return create(...args); };
-  try { refused(driver, await driver.register({kind: "class", code, username: "late", password: secret()}), "denied"); }
+  try { refused(await driver.register({kind: "class", code, username: "late", password: secret()}), "denied"); }
   finally { main.identity.create = create; }
   assert.equal(main.identity.users.size, before);
   assert.equal(await count("tet4d.registrations where not done"), 0);
@@ -70,7 +74,7 @@ test("a failed password change can be retried with the same ticket", async () =>
   ok(await driver.signIn({...student.login, password}));
   // A crash inside the window unlocks by itself.
   await operator.row("update tet4d.people set resetting=now()+interval '1 minute' where id=$1", student.account.player_id);
-  refused(driver, await driver.signIn({...student.login, password}), "denied");
+  refused(await driver.signIn({...student.login, password}), "denied");
   await operator.row("update tet4d.people set resetting=now()-interval '1 second' where id=$1", student.account.player_id);
   ok(await driver.signIn({...student.login, password}));
 });
@@ -91,7 +95,7 @@ test("deletion erases the player even when the issuer is down", async () => {
 test("a teacher with classes cannot delete the account", async () => {
   const owner = await steps.teacher();
   await steps.room(owner);
-  refused(driver, await driver.deleteAccount({confirmation: "DELETE"}, owner.session.token), "conflict");
+  refused(await driver.deleteAccount({confirmation: "DELETE"}, owner.session.token), "conflict");
 });
 
 test("failed mail is retried and never reported to the caller", async () => {
@@ -113,16 +117,59 @@ test("bindings decide ownership: missing, revoked and foreign ones are refused",
   await assert.rejects(operator.row("insert into tet4d.identities(issuer,subject,handle,player) select issuer,subject,'x',$1 from tet4d.identities where player=$2",
     kept.account.player_id, signed.account.player_id), {code: "23505"});
   await operator.row("update tet4d.identities set revoked=now() where player=$1", signed.account.player_id);
-  refused(driver, await driver.getAccount(signed.session.token), "unauthenticated");
-  refused(driver, await driver.listHistory({}, signed.session.token), "unauthenticated");
-  refused(driver, await driver.signIn(login), "denied");
+  refused(await driver.getAccount(signed.session.token), "unauthenticated");
+  refused(await driver.listHistory({}, signed.session.token), "unauthenticated");
+  refused(await driver.signIn(login), "denied");
   ok(await driver.getAccount(kept.session.token));
   // A credential the issuer knows but Tet4D never bound proves nothing.
   const handle = uuid(), password = secret();
   await main.identity.create(handle, password);
   const grant = await main.identity.authenticate(handle, password);
-  refused(driver, await driver.getAccount(grant.token), "unauthenticated");
+  refused(await driver.getAccount(grant.token), "unauthenticated");
   assert.equal(await operator.playerExists(signed.account.player_id), true);
+});
+
+test("another issuer and subject keep the player, history and progress", async () => {
+  const code = await steps.room(await steps.teacher());
+  const pupil = await steps.join(code, "mover"), other = await steps.join(code, "stayer");
+  const {receipt, record} = await steps.store(pupil.session);
+  const id = pupil.account.player_id;
+  const before = ok(await driver.getAccount(pupil.session.token));
+  const history = ok(await driver.listHistory({}, pupil.session.token));
+  const bound = await operator.row("select issuer,subject,handle from tet4d.identities where player=$1", id);
+
+  // The same application and database with a second provider behind the same port.
+  const second = testIdentity("https://issuer-two.test");
+  const app = createApp({identity: second, store: postgresStore(main.db.login), mail: main.mail, log: () => {}});
+  const host = await serve(app, 0);
+  try {
+    const next = v1Driver("http://127.0.0.1:" + host.address().port, operator);
+    const login = {...pupil.login, password: secret()}, handle = uuid();
+    const subject = await second.create(handle, login.password);
+    refused(await next.signIn(login), "denied");
+    await operator.row("select tet4d.rebind($1,$2,$3,$4)", id, second.issuer, handle, subject);
+
+    const signed = ok(await next.signIn(login));
+    assert.deepEqual(signed.account, before);
+    assert.equal(signed.account.player_id, id);
+    assert.deepEqual(ok(await next.listHistory({}, signed.session.token)), history);
+    assert.deepEqual([history.records[0].record_id, history.records[0].receipt], [record, receipt]);
+    const now = await operator.row("select issuer,subject from tet4d.identities where player=$1 and revoked is null", id);
+    assert.deepEqual(now, {issuer: second.issuer, subject});
+    assert.notEqual(now.subject, bound.subject);
+    // Neither issuer accepts the other's tokens, and the old login opens nothing.
+    refused(await driver.getAccount(pupil.session.token), "unauthenticated");
+    refused(await driver.signIn(pupil.login), "denied");
+    refused(await driver.getAccount(signed.session.token), "unauthenticated");
+    refused(await next.getAccount(other.session.token), "unauthenticated");
+    // A login that belongs to somebody else cannot be attached.
+    await assert.rejects(operator.row("select tet4d.rebind($1,$2,$3,$4)", other.account.player_id, second.issuer, handle, subject), {code: "TD409"});
+    ok(await driver.getAccount(other.session.token));
+    // The way back uses the earlier credential.
+    await operator.row("select tet4d.rebind($1,$2,$3,$4)", id, bound.issuer, bound.handle, bound.subject);
+    refused(await next.getAccount(signed.session.token), "unauthenticated");
+    assert.deepEqual(ok(await driver.signIn(pupil.login)).account, before);
+  } finally { host.closeAllConnections(); host.close(); }
 });
 
 test("the database login reaches nothing but the command", async () => {
@@ -158,10 +205,10 @@ test("submission rate and storage limits keep their codes", async () => {
   if (second > 50) await new Promise(done => setTimeout(done, (61 - second) * 1000));
   const day = {profile_id: uuid(), day: "2026-01-02", games: 1, active_ms: 1};
   for (let revision = 1; revision <= 30; revision++) ok(await driver.putTotals({...day, revision}, token));
-  refused(driver, await driver.putTotals({...day, revision: 31}, token), "rate_limited");
+  refused(await driver.putTotals({...day, revision: 31}, token), "rate_limited");
   await operator.row("update tet4d.rate set calls=1 where owner=$1", id);
   await operator.row("insert into tet4d.history(owner,record_id) select $1,gen_random_uuid() from generate_series(1,4*1024*4-1)", id);
-  refused(driver, await driver.deleteRecord({profile_id: uuid(), record_id: uuid()}, token), "limit_reached");
+  refused(await driver.deleteRecord({profile_id: uuid(), record_id: uuid()}, token), "limit_reached");
 });
 
 test("malformed requests, paths and versions are refused before any rule runs", async () => {
@@ -173,10 +220,10 @@ test("malformed requests, paths and versions are refused before any rule runs", 
   assert.deepEqual(await post("/v1/account/deletion", "{"), [400, "invalid_request"]);
   assert.deepEqual(await post("/v1/history/uploads", "x".repeat(3 * 1024 * 1024)), [400, "invalid_request"]);
   assert.deepEqual(await post("/v1/account/upload-preference", '{"enabled":true,"player_id":"x"}'), [400, "invalid_request"]);
-  refused(driver, await driver.listHistory({limit: 101}, signed.session.token), "invalid_request");
+  refused(await driver.listHistory({limit: 101}, signed.session.token), "invalid_request");
   const profile = uuid(), record = uuid();
-  refused(driver, await driver.uploadRecord({profile_id: profile, record_id: record, body: "{broken"}, signed.session.token), "invalid_request");
-  refused(driver, await driver.uploadRecord({profile_id: profile, record_id: record, body: '{"windows":' + "[".repeat(5000)}, signed.session.token), "invalid_request");
+  refused(await driver.uploadRecord({profile_id: profile, record_id: record, body: "{broken"}, signed.session.token), "invalid_request");
+  refused(await driver.uploadRecord({profile_id: profile, record_id: record, body: '{"windows":' + "[".repeat(5000)}, signed.session.token), "invalid_request");
   const {receipt} = await steps.store(signed.session, profile, record);
   assert.equal(receipt, sha(aggregate(profile, record)));
 });

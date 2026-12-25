@@ -68,6 +68,10 @@ begin
  if not found then perform refuse('TD400','unknown player'); end if;
  delete from sessions where player=target;
  update identities set revoked=now() where player=target and revoked is null;
- insert into identities(issuer,subject,handle,player) values(new_issuer,new_subject,new_handle,target);
+ -- A return to an earlier login revives its row. Another player's login is never taken.
+ insert into identities(issuer,subject,handle,player) values(new_issuer,new_subject,new_handle,target)
+  on conflict(issuer,subject) do update set revoked=null
+   where identities.player=excluded.player and identities.handle=excluded.handle;
+ if not found then perform refuse('TD409','bound elsewhere'); end if;
  delete from credential_work where issuer=new_issuer and handle=new_handle;
 end $$;

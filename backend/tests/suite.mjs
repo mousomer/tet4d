@@ -2,70 +2,16 @@
 // operations of contract/v1.json and an operator performs what a client cannot.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {createHash, randomUUID} from "node:crypto";
-import {readFileSync} from "node:fs";
+import {aggregate, mailbox, ok, play, refused, secret, sha, uuid} from "./values.mjs";
+import {scenarioSteps} from "./steps.mjs";
 
-const play = JSON.parse(readFileSync(new URL("../../supabase/tests/play.json", import.meta.url)));
-export const uuid = () => randomUUID();
-export const secret = () => "Pw-" + randomUUID();
-const run = randomUUID().slice(0, 8);
-let serial = 0;
-export const mailbox = (domain = "school.test") => `u${run}${serial++}@${domain}`;
-export const sha = text => createHash("sha256").update(text).digest("hex");
-export function aggregate(profile, record, changes = {}) {
-  return JSON.stringify({...play, player_id: profile, record_id: record, ...changes});
-}
-
-export function ok(result, what = "") {
-  assert.equal(result.status, 200, `${what} expected success, got ${result.status} ${JSON.stringify(result.data)}`);
-  return result.data;
-}
-// The first gateway answered every failure alike. Drivers with stable codes prove them too.
-export function refused(driver, result, code) {
-  assert.ok(result.status >= 400 && result.status < 500, `expected refusal ${code}, got ${result.status} ${JSON.stringify(result.data)}`);
-  if (driver.codes) assert.equal(result.data?.error, code);
-}
+export * from "./values.mjs";
 
 export function scenarios(driver) {
   const {operator} = driver;
-  const no = (result, code) => refused(driver, result, code);
-  // Row security in the first pilot hid rows from a locked-out reader. v1 refuses the call.
-  const unreadable = (result, code) =>
-    !driver.codes && result.status === 200 ? assert.deepEqual(result.data.records, []) : no(result, code);
-
-  async function proof(kind, email, token) {
-    ok(await driver.sendChallenge({kind, email}, token), "challenge");
-    return operator.proof(email);
-  }
-  async function enrol(kind, email = mailbox()) {
-    const password = secret();
-    ok(await driver.register({kind, email, password, proof: await proof(kind, email)}), "register " + kind);
-    return {kind: "email", email, password};
-  }
-  async function teacher() {
-    const login = await enrol("teacher");
-    await operator.approve(login.email);
-    return {login, ...ok(await driver.signIn(login), "teacher sign-in")};
-  }
-  async function room(owner, capacity = 30) {
-    return ok(await driver.createClass({capacity, ends: "2099-01-01"}, owner.session.token), "class").code;
-  }
-  async function join(code, username = "student") {
-    const login = {kind: "class", code, username, password: secret()};
-    ok(await driver.register(login), "join");
-    return {login, ...ok(await driver.signIn(login), "class sign-in")};
-  }
-  async function store(session, profile = uuid(), record = uuid(), changes = {}) {
-    const body = aggregate(profile, record, changes);
-    const result = ok(await driver.uploadRecord({profile_id: profile, record_id: record, body}, session.token), "upload");
-    assert.equal(result.receipt, sha(body));
-    return {profile, record, body, receipt: result.receipt};
-  }
-  async function convert(player, email = mailbox("personal.test")) {
-    const code = await proof("personal", email, player.session.token);
-    ok(await driver.convertAccount({email, proof: code, password: player.login.password}, player.session.token), "convert");
-    return {kind: "email", email, password: player.login.password};
-  }
+  const steps = scenarioSteps(driver);
+  const {proof, enrol, teacher, room, join, store, convert} = steps;
+  const no = refused;
 
   test("registration enforces eligibility and mailbox proof", async () => {
     const email = mailbox();
@@ -202,7 +148,7 @@ export function scenarios(driver) {
     await store(converting.session);
     await store(leaving.session);
     await operator.endClass(code, "1 day");
-    unreadable(await driver.listHistory({}, converting.session.token), "denied");
+    no(await driver.listHistory({}, converting.session.token), "denied");
     no(await driver.uploadRecord({profile_id: uuid(), record_id: uuid(), body: "{}"}, converting.session.token), "denied");
     const grace = {login: converting.login, ...ok(await driver.signIn(converting.login), "grace sign-in")};
     assert.equal(grace.account.state, "grace");
@@ -296,7 +242,7 @@ export function scenarios(driver) {
     const signed = ok(await driver.signIn(await enrol("school")));
     await operator.expireSessions(signed.account.player_id);
     no(await driver.getAccount(signed.session.token), "unauthenticated");
-    unreadable(await driver.listHistory({}, signed.session.token), "unauthenticated");
+    no(await driver.listHistory({}, signed.session.token), "unauthenticated");
   });
 
   test("account deletion erases the caller only", async () => {
@@ -320,5 +266,5 @@ export function scenarios(driver) {
     for (const reply of replies.slice(8)) no(reply, "rate_limited");
   });
 
-  return {proof, enrol, teacher, room, join, store, convert};
+  return steps;
 }

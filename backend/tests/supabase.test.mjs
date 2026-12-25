@@ -67,21 +67,21 @@ test("signing in at Auth directly gives no Tet4D access", async () => {
   const {email} = await operator.row("select u.email from auth.users u join tet4d.identities i on i.subject=u.id::text where i.player=$1", account.player_id);
   const grant = await direct("POST", "/auth/v1/token?grant_type=password", {body: {email, password: login.password}});
   assert.equal(grant.status, 200);
-  refused(driver, await driver.getAccount(grant.data.access_token), "unauthenticated");
-  refused(driver, await driver.listHistory({}, grant.data.access_token), "unauthenticated");
+  refused(await driver.getAccount(grant.data.access_token), "unauthenticated");
+  refused(await driver.listHistory({}, grant.data.access_token), "unauthenticated");
 });
 
 test("ending the provider session ends access at once", async () => {
   const {session} = ok(await driver.signIn(await steps.enrol("school")));
   await direct("POST", "/auth/v1/logout?scope=local", {token: session.token, body: {}});
-  refused(driver, await driver.getAccount(session.token), "unauthenticated");
+  refused(await driver.getAccount(session.token), "unauthenticated");
 });
 
 test("deletion and refused registrations leave no Auth user", async () => {
   const code = await steps.room(await steps.teacher(), 1);
   const student = await steps.join(code);
   const before = await users();
-  refused(driver, await driver.register({kind: "class", code, username: "late", password: secret()}), "denied");
+  refused(await driver.register({kind: "class", code, username: "late", password: secret()}), "denied");
   assert.equal(await users(), before);
   ok(await driver.deleteAccount({confirmation: "DELETE"}, student.session.token));
   assert.equal(await users(), before - 1);
