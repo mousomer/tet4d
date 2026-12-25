@@ -10,7 +10,8 @@ export function supabaseAuth({url, key, issuer, send = fetch}) {
     } catch { throw new Refusal("unavailable", "identity unreachable"); }
     const text = await response.text();
     if (response.ok) return text ? JSON.parse(text) : {};
-    throw new Refusal(refusals[response.status] ?? "unavailable", "identity status " + response.status);
+    // Auth counts the backend as one caller, so any call may meet its limit.
+    throw new Refusal(refusals[response.status] ?? (response.status === 429 ? "rate_limited" : "unavailable"), "identity status " + response.status);
   }
   const user = handle => "/admin/users/" + encodeURIComponent(handle);
   // Only for tokens that Auth has just issued or accepted. This reads, it does not verify.

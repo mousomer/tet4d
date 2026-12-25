@@ -60,6 +60,15 @@ func check_address() -> Array:
 	for value in ["","http://example.org","https://example.org","http://127.0.0.1.example.org","http://user@127.0.0.1","ftp://localhost","http://localhost:1/?a=b"]:
 		OS.set_environment("TET4D_API_URL",value)
 		if Api.configured_address() != "": failures.append("unlisted address accepted: "+value)
+	# A demonstration build lists one host. Everything else stays refused.
+	var hosts: Array = Api.Policy.settings.api.hosts
+	hosts.append("demo.example.org")
+	for value in ["https://demo.example.org/functions/v1/tet4d/Ab_c-9","http://demo.example.org/","https://other.example.org/",
+		"https://demo.example.org.evil.test/","https://x.demo.example.org/","https://user@demo.example.org/"]:
+		OS.set_environment("TET4D_API_URL",value)
+		var expected: String = value if value.begins_with("https://demo.example.org/") else ""
+		if Api.configured_address() != expected: failures.append("demonstration address rule: "+value)
+	hosts.clear()
 	if had: OS.set_environment("TET4D_API_URL",previous)
 	else: OS.unset_environment("TET4D_API_URL")
 	var page := Landing.new(null,null,null)

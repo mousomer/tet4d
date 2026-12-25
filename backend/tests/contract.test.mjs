@@ -35,6 +35,8 @@ test("every operation declares access, retry behaviour and its errors", () => {
     assert.ok(Array.isArray(operation.security), operation.operationId);
     assert.ok(["safe", "idempotency-key", "check-then-retry"].includes(operation["x-tet4d-retry"]));
     assert.ok(operation.responses["200"] && operation.responses["400"] && operation.responses["503"]);
+    // The identity provider may refuse any call for its rate.
+    assert.ok(operation.responses["429"], operation.operationId);
     if (operation.security.length) assert.ok(operation.responses["401"], operation.operationId);
     const keyed = operation.parameters?.some(p => p.name === "Idempotency-Key") ?? false;
     assert.equal(keyed, operation["x-tet4d-retry"] === "idempotency-key");
