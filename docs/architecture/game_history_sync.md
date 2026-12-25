@@ -1,6 +1,6 @@
 # Optional game history sync
 
-The [isolated school pilot](../../supabase/pilot/README.md) uses a separate local store, session-only access and account-level upload preferences, initially enabled for future records. It permits synthetic accounts only. It reaches history through the [portable backend](portable_backend.md), which keeps the receipts, revisions, markers and limits below. The rest of this file describes ordinary builds, which still call the provider directly through scripts/history/provider.
+The isolated school pilot (`supabase/pilot/README.md`) uses a separate local store, session-only access and account-level upload preferences, initially enabled for future records. It permits synthetic accounts only. It reaches history through the [portable backend](portable_backend.md), which keeps the receipts, revisions, markers and limits below. The rest of this file describes ordinary builds, which still call the provider directly through scripts/history/provider.
 
 The local profile owns completed schema 6 aggregates. Guest and offline play
 require no service. Recording and upload are independent, with upload off by

@@ -9,7 +9,7 @@ Last updated: 2026-12-25
 The owner clarified that a student may enrol under a teacher's verified email
 or with an educational email and later move to a personal account. The first
 implementation is an opt-in local experiment. No live accounts are authorised.
-[Operating instructions and limitations](../../supabase/pilot/README.md).
+Operating instructions and limitations (`supabase/pilot/README.md`).
 [Design reference](https://claude.ai/artifact/T3Mk8EYbTmaAPmRLaNRpXW).
 
 ## 1. Player experience
@@ -104,7 +104,7 @@ retiring old links. Provider unlinking alone must never delete gameplay data.
 
 ### 3.2 Current Supabase implementation
 
-[The portable backend](../architecture/portable_backend.md) now implements 3.1
+The portable backend (`docs/architecture/portable_backend.md`) now implements 3.1
 for the pilot, with Supabase as its first provider. A new account has a Tet4D
 player UUID that is unrelated to its Auth UUID. Backfilled accounts keep theirs.
 The isolated pilot retains a random internal Auth address throughout.
@@ -148,10 +148,10 @@ existing immutable history format and separate research enrolment.
 ### Portability work before pilot promotion
 
 P0 to P3 are implemented and rehearsed locally with synthetic accounts.
-[Evidence, procedure and limits](../architecture/portable_backend.md).
+Evidence, procedure and limits (`docs/architecture/portable_backend.md`).
 Progression, reminders and a real provider remain outside that evidence.
 
-1. **P0.** Capture current gateway and [history](../architecture/game_history_sync.md)
+1. **P0.** Capture current gateway and history (`docs/architecture/game_history_sync.md`)
    behaviour as black-box tests. Freeze the v1 contract and example requests.
 2. **P1.** Introduce player bindings and the Supabase adapters. Route the
    pilot through v1. Block direct provider paths that bypass policy. Add a CI
@@ -213,7 +213,7 @@ apply the overlay to a populated project.
 - [ ] Confirm the grace period, audit teacher actions, test backup, key rotation,
       account deletion and recovery with a named operator.
 - [x] Attach P0–P3 evidence including the rollback rehearsal, local and synthetic:
-      [portable backend](../architecture/portable_backend.md).
+      portable backend (`docs/architecture/portable_backend.md`).
 - [ ] Provide an isolated production project and approved email transport.
       Complete the acceptance work above and update the history authority.
 - [ ] Approve the release separately. No public personal signup, leaderboard,

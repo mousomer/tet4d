@@ -3,8 +3,8 @@
 Role: architecture record
 Status: active, synthetic pilot only
 Source of truth: this file for backend boundaries, provider dependencies and
-replacement steps. [The login plan](../plans/login_landing_plan.md) owns the
-account rules and stages P0 to P3. [The v1 contract](../../backend/contract/v1.json)
+replacement steps. The login plan (`docs/plans/login_landing_plan.md`) owns the
+account rules and stages P0 to P3. The v1 contract (`backend/contract/v1.json`)
 owns requests, replies, errors and retries.
 Last updated: 2026-12-25
 
@@ -70,7 +70,7 @@ There is one deployable. No ORM, no provider registry, no second service.
 ## Evidence
 
 Synthetic accounts on local disposable services, 2026-12-25. Commands are in
-[the backend guide](../../backend/README.md).
+the backend guide (`backend/README.md`).
 
 | Stage | Proof |
 | --- | --- |
