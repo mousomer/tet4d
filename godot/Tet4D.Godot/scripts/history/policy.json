@@ -3,6 +3,7 @@
   "sync": {"submission_ms": 2000, "cooldown_ms": 60000, "backoff_seconds": 300},
   "auth": {
     "project": "lkuyquydxbrqndmvxvsc",
+    "school_idle_seconds": 900,
     "password_length": 8,
     "timeout_seconds": 12,
     "reconnect_ms": 15000,

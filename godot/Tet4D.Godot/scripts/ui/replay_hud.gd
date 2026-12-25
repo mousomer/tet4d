@@ -470,7 +470,10 @@ static func _control_groups_text(groups: Array) -> String:
 
 func bind_profiles(store, recorder, account, queue) -> void:
 	if is_instance_valid(profile_dialog): profile_dialog.free()
-	profile_dialog = preload("res://scripts/history/profile_dialog.gd").new(store,recorder,account,queue)
+	if account.school_mode:
+		profile_dialog = preload("res://scripts/history/school_landing.gd").new(store,account,queue)
+	else:
+		profile_dialog = preload("res://scripts/history/profile_dialog.gd").new(store,recorder,account,queue)
 	add_child(profile_dialog)
 	_profile_card.visible = true
 	_profile_card.pressed.connect(profile_dialog.open)

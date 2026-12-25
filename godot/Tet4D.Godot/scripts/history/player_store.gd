@@ -155,3 +155,17 @@ func _remove_history(id: String) -> bool:
 	if DirAccess.dir_exists_absolute(path):
 		DirAccess.remove_absolute(path)
 	return true
+
+
+# Classroom sign-in must never claim a local or guest profile.
+func open_for_owner(subject: String) -> bool:
+	if not valid_id(subject):
+		return false
+	for id in players:
+		if players[id].owner == subject:
+			return select(id)
+	var id := uuid()
+	var rows := players.duplicate(true)
+	rows[id] = {"id":id, "alias":"Student", "created":Time.get_datetime_string_from_system(true)+"Z",
+		"record":true, "sync":false, "owner":subject}
+	return _save(rows,id)

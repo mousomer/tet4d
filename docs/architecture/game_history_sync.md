@@ -1,5 +1,7 @@
 # Optional game history sync
 
+The [isolated school pilot](../../supabase/pilot/README.md) uses a separate local store, session-only access and account-level upload preferences, initially enabled for future records. It permits synthetic accounts only. The following defaults describe ordinary builds.
+
 The local profile owns completed schema 6 aggregates. Guest and offline play
 require no service. Recording and upload are independent, with upload off by
 default. Previously completed files need separate consent. The macOS game uses Keychain for the rotating refresh token of the active linked profile. Without Keychain support, sign in again after restart. Never put a privileged key in a build.

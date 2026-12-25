@@ -237,10 +237,14 @@ func _ready() -> void:
 
 
 func _deferred_ready() -> void:
-	_players = preload("res://scripts/history/player_store.gd").new()
+	var school := not _is_designer_product() and OS.get_environment("TET4D_SYNTHETIC_SCHOOL") == "1" and OS.get_environment("TET4D_DEV_URL") == "http://127.0.0.1:54321"
+	_players = preload("res://scripts/history/player_store.gd").new("user://school-pilot" if school else "user://players")
+	if school:
+		_players.active = ""
 	_account = preload("res://scripts/history/account_session.gd").new()
 	_sync = preload("res://scripts/history/history_sync.gd").new()
 	add_child(_account)
+	_account.school_mode = school
 	_account.setup(_players)
 	add_child(_sync)
 	_sync.setup(_players,_account)
@@ -263,7 +267,11 @@ func _deferred_ready() -> void:
 	_initialize_live_audio()
 	if not _is_designer_product():
 		if _p4_inspector == null or "--p4-overlap-drill" not in OS.get_cmdline_user_args() or not _start_p4_overlap_drill():
-			_open_launch_view()
+			if school:
+				_hud.profile_dialog.launch.connect(_open_launch_view)
+				_hud.profile_dialog.open()
+			else:
+				_open_launch_view()
 
 
 func _install_p4_inspector() -> void:
@@ -342,6 +350,7 @@ func _update_p4_visibility() -> void:
 
 
 func _process(delta: float) -> void:
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog) and _hud.profile_dialog.visible: return
 	_history_tick()
 	if _hud != null and _hud.visiting_game_settings():
 		if _renderer != null and _renderer.endgame_active():
@@ -470,6 +479,8 @@ func _route_indicator(event: InputEventMouse) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog): _hud.profile_dialog.activity()
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog) and _hud.profile_dialog.visible: return
 	if not _inspection.is_empty() and event is InputEventKey and event.is_action_released("live_inspect"):
 		_end_inspection()
 		get_viewport().set_input_as_handled()
@@ -646,6 +657,7 @@ func _process_explorer_input_repeat(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog) and _hud.profile_dialog.visible: return
 	var leaves_help := _hud != null and _hud.current_screen() == ReplayHud.SCREEN_CONTROLS and _event_action_pressed_once(event, ["shell_help"])
 	if _hud != null and (_event_is_escape(event) or leaves_help) and _hud.close_game_settings():
 		get_viewport().set_input_as_handled()

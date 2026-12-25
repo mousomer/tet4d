@@ -11,6 +11,7 @@ var generation := 0
 var message := ""
 var key := ""
 var endpoint := "https://%s.supabase.co" % policy.project
+var school_mode := false
 var vault
 var refreshing := false
 var refresh_after := 0
@@ -31,7 +32,7 @@ func setup(model) -> void:
 		key = ""
 	store.changing.connect(func(_profile,discard):
 		if not discard: sign_out())
-	if key != "" and ClassDB.class_exists("Tet4DSession"):
+	if not school_mode and key != "" and ClassDB.class_exists("Tet4DSession"):
 		vault = ClassDB.instantiate("Tet4DSession")
 		vault.configure("local" if endpoint.begins_with("http://") else policy.project)
 		call_deferred("restore")

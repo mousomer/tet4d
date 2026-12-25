@@ -345,8 +345,8 @@ documentation/priority decision, not approval to deploy a study or backend.
   decision after the storage contract is approved; no provider is provisioned,
   no server is claimed, and no participant collection is authorized by these
   documents.
-- [ ] Login landing screen and username accounts: plan approved
-  2026-12-25 in `docs/plans/login_landing_plan.md`; not started. Synthetic
+- [ ] Educational onboarding and personal conversion, revised
+  2026-12-25 in `docs/plans/login_landing_plan.md`. Local pilot implemented in part. Synthetic
   accounts only until its real-player gate is complete.
 - [ ] P5: run a consent-compliant instrumentation/usability pilot and only
   then a controlled learning study; report negative or inconclusive results.

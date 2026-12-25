@@ -31,6 +31,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_current_design_state.gd",
 	"res://tests/test_persistent_file_replacement.gd",
 	"res://tests/test_player_store.gd",
+	"res://tests/test_school_landing.gd",
 	"res://tests/test_activity_recorder.gd",
 	"res://tests/test_history_sync.gd",
 	"res://tests/test_account_session.gd",
