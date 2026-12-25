@@ -10,7 +10,8 @@ The owner clarified that a student may enrol under a teacher's verified email
 or with an educational email and later move to a personal account. The first
 implementation is an opt-in local experiment. No live accounts are authorised.
 Operating instructions and limitations (`supabase/pilot/README.md`).
-[Design reference](https://claude.ai/artifact/T3Mk8EYbTmaAPmRLaNRpXW).
+Design reference, and how the game differs from it
+(`docs/design/graphical_language/login_landing/README.md`).
 
 ## 1. Player experience
 

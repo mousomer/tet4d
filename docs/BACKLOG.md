@@ -357,6 +357,9 @@ documentation/priority decision, not approval to deploy a study or backend.
   2026-12-25 in `docs/plans/login_landing_plan.md`. Local pilot implemented in part, on a
   portable backend (`docs/architecture/portable_backend.md`). Synthetic accounts only until its real-player gate is complete.
   `docs/plans/backend_activation_plan.md` orders the remaining work, starting with one class using class codes.
+- [ ] Login landing screen, a separate UI task: build the approved design in Godot. The
+  forms work but the design is not implemented, and the window opens at 100 × 100 at launch.
+  Reference images, source and gap list: `docs/design/graphical_language/login_landing/README.md`.
 - [ ] P5: run a consent-compliant instrumentation/usability pilot and only
   then a controlled learning study; report negative or inconclusive results.
 - [ ] P6+ / deferred: research Windows/Linux distribution if recruitment needs
