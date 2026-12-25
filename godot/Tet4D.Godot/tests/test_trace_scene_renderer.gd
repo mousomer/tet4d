@@ -257,7 +257,7 @@ func run() -> Array:
 			failures.append("live 4D should distinguish the bottom boundary on every W section")
 		# FULL [5,10,3] per slice: (10+1)(3+1) + (5+1)(3+1) + (5+1)(10+1).
 		_assert_lattice_per_slice(failures, live_4d_grid, 4, 134, "live 4D")
-		live_4d_grid._update_slice_labels(Vector3(-100.0, -100.0, -100.0))
+		live_4d_grid._update_slice_labels(Basis.IDENTITY)
 		var slice_label_count := 0
 		for child in live_4d_grid.get_children():
 			if child is Label3D and child.has_meta("slice_axis"):
@@ -269,22 +269,17 @@ func run() -> Array:
 				var expected_font_size := ReplayVisuals.W_SLICE_LABEL_SELECTED_FONT_SIZE if selected else ReplayVisuals.W_SLICE_LABEL_FONT_SIZE
 				if label.font_size != expected_font_size or absf(label.pixel_size - ReplayVisuals.W_SLICE_LABEL_PIXEL_SIZE) > 0.0001:
 					failures.append("live 4D W labels should remain readable at fitted overview scale")
-				var anchor_axis := int(label.get_meta("rear_face_axis", -1))
-				var anchor_side := float(label.get_meta("label_anchor_side", 0.0))
-				var label_min: Vector3 = label.get_meta("slice_bounds_min", Vector3.ZERO)
-				var label_max: Vector3 = label.get_meta("slice_bounds_max", Vector3.ZERO)
-				if anchor_axis not in [Vector3.AXIS_X, Vector3.AXIS_Z]:
-					failures.append("W labels should use a camera-relative vertical edge")
-				else:
-					var expected_position := (
-						label_max[anchor_axis] + ReplayVisuals.W_SLICE_LABEL_EDGE_OFFSET
-						if anchor_side > 0.0
-						else label_min[anchor_axis] - ReplayVisuals.W_SLICE_LABEL_EDGE_OFFSET
-					)
-					if absf(label.position[anchor_axis] - expected_position) > 0.05:
-						failures.append("W labels should remain outside the camera-facing slice edge")
-				if label.position.y >= label_min.y:
-					failures.append("W labels should remain below occupied slice geometry")
+				# Straight on, the lowest drawn corner is simply the lowest corner.
+				var corners: Array = label.get_meta("slice_corners", [])
+				var lowest := INF
+				var nearest := -INF
+				for corner in corners:
+					lowest = minf(lowest, corner.y)
+					nearest = maxf(nearest, corner.z)
+				if corners.size() != 8 or absf(label.position.y - lowest + ReplayVisuals.W_SLICE_LABEL_VERTICAL_OFFSET) > 0.05:
+					failures.append("W labels should hang just below their own slice")
+				if absf(label.position.z - nearest - ReplayVisuals.W_SLICE_LABEL_EDGE_OFFSET) > 0.05:
+					failures.append("W labels should stay in front of their slice")
 		if slice_label_count < 4:
 			failures.append("live 4D renderer should label each basis-derived slice")
 

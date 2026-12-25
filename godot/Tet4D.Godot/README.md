@@ -1,6 +1,6 @@
 # Tet4D Godot Front End
 
-This Godot 4.7.2 project is Tet4D's current bounded 2D/3D/4D
+This Godot 4.8 project is Tet4D's current bounded 2D/3D/4D
 professional-core product shell.
 
 It currently supports:
@@ -39,7 +39,7 @@ cockpit frames. **Compact** releases the gameplay keys. Choose **Play** or
 press **F8** to hide all tools and play. Press **F8** again to restore them.
 
 The executable must report
-`4.7.2.stable.official.ed1daf0bf`. Official Linux and macOS archive URLs,
+`4.8.stable.official.6b1d9928d`. Official Linux and macOS archive URLs,
 SHA-256 checksums, and executable paths are pinned in
 `config/project/policy_pack.json`.
 
@@ -73,7 +73,7 @@ defines the timed comparison and failure criteria.
 Canonical headless verification:
 
 ```bash
-GODOT_BIN=/path/to/Godot ./scripts/verify_godot_4_7.sh
+GODOT_BIN=/path/to/Godot ./scripts/verify_godot.sh
 ```
 
 That command checks the exact engine and godot-cpp pins, extension API
@@ -120,7 +120,7 @@ acceptance workflow.
 ## Release Export
 
 The current supported product artifact is a macOS 13+ Universal 2 app and ZIP.
-Install the exact matching Godot 4.7.2 export templates, then run from the
+Install the exact matching Godot 4.8 export templates, then run from the
 repository root:
 
 ```bash
@@ -138,7 +138,7 @@ ZIP. With the exact editor and matching official templates installed:
 
 ```bash
 GODOT_BIN=/path/to/Godot \
-GODOT_TEMPLATE_ROOT=/path/to/Godot-4.7.2-templates \
+GODOT_TEMPLATE_ROOT=/path/to/Godot-4.8-templates \
 packaging/godot/build_windows.sh
 ```
 

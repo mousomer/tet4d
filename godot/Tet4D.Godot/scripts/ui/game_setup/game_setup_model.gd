@@ -254,7 +254,7 @@ func _default_entry(mode: String) -> Dictionary:
 	return {
 		"board_shape": GameSetupSpecScript.canonical_default_shape(mode),
 		"piece_set_id": GameSetupSpecScript.default_piece_set_id(mode),
-		"random_mode": GameSetupSpecScript.RANDOM_MODE_FIXED_SEED,
+		"random_mode": GameSetupSpecScript.DEFAULT_RANDOM_MODE,
 		"seed": GameSetupSpecScript.DEFAULT_SEED,
 		"initial_speed_level": GameSetupSpecScript.MIN_SPEED_LEVEL,
 		"auto_speedup_enabled": GameSetupSpecScript.progression_defaults(mode)["auto_speedup_enabled"],

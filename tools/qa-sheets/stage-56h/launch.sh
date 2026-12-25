@@ -3,7 +3,8 @@
 # chosen profile and window size, and prints the revision under test.
 #
 #   tools/qa-sheets/stage-56h/launch.sh [--checkout DIR] [--profile fresh|qa|qa-reset|saved]
-#                                       [--size WxH] [--scale N] [-- extra game args]
+#                                       [--size WxH] [--scale N] [--requires COMMIT]
+#                                       [-- extra game args]
 #
 # --checkout  repository checkout to run (default: this script's checkout)
 # --profile   fresh: a new empty profile every launch (first-run experience)
@@ -12,6 +13,8 @@
 #             saved: your real profile (~/Library/Application Support/Tet4D)
 # --size      window client size in points, e.g. 1440x900 or 1280x720; applies
 #             to fresh/qa/qa-reset only (saved keeps your remembered size)
+# --requires  stop unless the checkout contains this commit, so a sheet cannot
+#             be marked against a build without the change it tests
 # --scale     display scale (default 2, a Retina display; use 1 on a 1x monitor)
 set -euo pipefail
 
@@ -19,6 +22,7 @@ checkout="$(cd "$(dirname "$0")/../../.." && pwd)"
 profile="fresh"
 size=""
 scale="2"
+requires=""
 extra=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -26,6 +30,7 @@ while [[ $# -gt 0 ]]; do
     --profile) profile="$2"; shift 2 ;;
     --size) size="$2"; shift 2 ;;
     --scale) scale="$2"; shift 2 ;;
+    --requires) requires="$2"; shift 2 ;;
     --) shift; extra=("$@"); break ;;
     *) echo "launch.sh: unknown argument $1" >&2; exit 2 ;;
   esac
@@ -39,6 +44,11 @@ fi
 project="$checkout/godot/Tet4D.Godot"
 if [[ ! -f "$project/project.godot" ]]; then
   echo "launch.sh: $checkout is not a tet4d checkout" >&2
+  exit 1
+fi
+
+if [[ -n "$requires" ]] && ! git -C "$checkout" merge-base --is-ancestor "$requires" HEAD 2>/dev/null; then
+  echo "launch.sh: $checkout does not contain $requires, the change this sheet tests; update it first" >&2
   exit 1
 fi
 

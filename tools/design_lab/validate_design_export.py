@@ -103,6 +103,7 @@ def validate_preset(
     # Earlier schema-1 exports predate these additive shell preferences.
     # They never redefine appearance ownership; present values still validate.
     optional_shell_preferences = {
+        "camera.keep_upright",
         "endgame.boundary_mode",
         "display.cockpit_layout",
         "audio.master_volume",

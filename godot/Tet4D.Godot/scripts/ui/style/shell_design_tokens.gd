@@ -26,7 +26,7 @@ const MENU_PRIMARY_COMMAND_MIN_HEIGHT := 48
 # Smallest scale the main menu list shrinks to before it scrolls. Its large
 # command titles stay legible at half size; the full list then fits 1280x720.
 const MENU_FIT_SCALE_FLOOR := 0.5
-const GUIDANCE_MIN_HEIGHT := 170
+const GUIDANCE_MIN_HEIGHT := 84
 
 const BORDER_STANDARD := 1
 const BORDER_FOCUS := 3

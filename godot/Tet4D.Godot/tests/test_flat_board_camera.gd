@@ -385,6 +385,8 @@ func _check_look_history(app, hud) -> void:
 		var recorder = app._history
 		for keys in [KEY_O, KEY_I, KEY_EQUAL]:
 			var method := "zoom" if keys == KEY_EQUAL else "orbit"
+			# Before the press: locking lets go of every held view key.
+			app._set_play_tilt_locked(keys == KEY_I and dimension == 3)
 			app._execute_view_command("view_reset")
 			var probe := TravelProbe.new()
 			app._history = probe
@@ -397,6 +399,7 @@ func _check_look_history(app, hud) -> void:
 				var limit: float = probe.totals.orbit
 				app._process_held_view_keys(1.0)
 				_check(probe.totals.orbit == limit, "3D pitch must record no travel at its limit")
+				_check(absf(app._camera_rig._target_pitch) == CameraConfig.outer_pitch_limit_rad(), "a held key must reach the 3D limit")
 			# One update after a stall longer than half a turn loses no travel.
 			if keys == KEY_O:
 				var stalled: float = probe.totals.orbit
@@ -404,12 +407,14 @@ func _check_look_history(app, hud) -> void:
 				var turned := rad_to_deg(CameraTuning.angle("hold.yaw_deg_per_s") * 6.0 * app._camera_rig._sensitivity_factor)
 				_check(absf(probe.totals.orbit - stalled - turned) < 0.01, "%dD a long stall must record its whole %.1f° turn, got %.1f°" % [dimension, turned, probe.totals.orbit - stalled])
 			_send(app, keys, {"pressed": false})
+			app._set_play_tilt_locked(false)
 			app._history = recorder
 
 
-# 3D and 4D keep their pitch limit and have no 90° steps, faces or status.
+# Under Tilt Lock, 3D keeps its pitch limit. It has no 90° steps, faces or status.
 func _check_other_views_keep_their_limits(app, hud) -> void:
 	_enter(app, hud, 3, false)
+	app._set_play_tilt_locked(true)
 	for press in 40: app._execute_view_command("look_pitch_up")
 	_check(app._camera_rig._target_pitch == CameraConfig.outer_pitch_limit_rad(), "3D pitch must stay bounded")
 	var yaw: float = app._camera_rig._target_yaw
@@ -417,6 +422,7 @@ func _check_other_views_keep_their_limits(app, hud) -> void:
 	_check(app._camera_rig._target_yaw == yaw, "3D has no 90° yaw step")
 	app._publish_view_status()
 	_check(not hud._view_status.visible, "3D must not show the 2D status")
+	app._set_play_tilt_locked(false)
 
 
 func _check_saved_views() -> void:

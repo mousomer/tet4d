@@ -20,8 +20,10 @@ const TEST_SCRIPTS := [
 	"res://tests/test_camera_tuning.gd",
 	"res://tests/test_flat_board_camera.gd",
 	"res://tests/test_explore_pitch.gd",
-	"res://tests/test_play_tilt_trial.gd",
+	"res://tests/test_play_free_tilt.gd",
 	"res://tests/test_tilt_direction.gd",
+	"res://tests/test_live_lock_delay.gd",
+	"res://tests/test_play_dimension_switch.gd",
 	"res://tests/test_explore_frame.gd",
 	"res://tests/test_shell_theme_palettes.gd",
 	"res://tests/test_shell_style_manager.gd",
@@ -87,6 +89,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_shell_viewport_layout.gd",
 	"res://tests/test_live_4d_orientation_rosette.gd",
 	"res://tests/test_live_4d_slice_tiling.gd",
+	"res://tests/test_live_4d_view_fit.gd",
 	"res://tests/test_live_board_visual_grammar.gd",
 	"res://tests/test_live_input_contract.gd",
 	"res://tests/test_board_binding_contract.gd",
@@ -158,7 +161,7 @@ func _run_all() -> void:
 	# Every registered script must load, run, and return its failures array; an
 	# unread result is never treated as success.  A test that aborts mid-run
 	# still returns [] because run() is typed, so that case is caught by the
-	# SCRIPT ERROR check in scripts/verify_godot_4_7.sh, not here.
+	# SCRIPT ERROR check in scripts/verify_godot.sh, not here.
 	var failures: Array = _unregistered_scripts()
 	var shard_text := OS.get_environment("TET4D_GODOT_SHARD")
 	var count_text := OS.get_environment("TET4D_GODOT_SHARD_COUNT")

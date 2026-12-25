@@ -259,6 +259,8 @@ func _check_window_shortcut() -> Array:
 	app._input(event)
 	if hud._settings_store.value("display.window_mode") != "windowed":
 		failures.append("Alt+Enter must leave fullscreen during live gameplay")
+	if ProjectSettings.get_setting("display/window/size/enable_toggle_fullscreen_shortcut", true):
+		failures.append("Godot's own Alt+Enter must stay off: it would toggle beside the game's and save nothing")
 	if str(app._live_bridge.live_state_hash(4)) != hash_before:
 		failures.append("window mode shortcut must not mutate gameplay")
 	var reopened = StoreScript.new(_shortcut_registry(), TEST_PATH)

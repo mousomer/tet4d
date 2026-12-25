@@ -14,8 +14,8 @@ if [[ -z "${GODOT_BIN:-}" || ! -x "$GODOT_BIN" ]]; then
 fi
 
 actual_version="$($GODOT_BIN --version | head -n 1 | tr -d '\r')"
-if [[ "$actual_version" != "4.7.2.stable.official.ed1daf0bf" ]]; then
-  echo "Expected Godot 4.7.2.stable.official.ed1daf0bf, got $actual_version" >&2
+if [[ "$actual_version" != "4.8.stable.official.6b1d9928d" ]]; then
+  echo "Expected Godot 4.8.stable.official.6b1d9928d, got $actual_version" >&2
   exit 1
 fi
 
@@ -35,15 +35,15 @@ fi
 template_root="${GODOT_TEMPLATE_ROOT:-}"
 if [[ -z "$template_root" ]]; then
   if [[ "$(uname -s)" == "Darwin" ]]; then
-    template_root="$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable"
+    template_root="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
   elif [[ -n "${APPDATA:-}" ]]; then
-    template_root="$APPDATA/Godot/export_templates/4.7.2.stable"
+    template_root="$APPDATA/Godot/export_templates/4.8.stable"
   else
-    template_root="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+    template_root="$HOME/.local/share/godot/export_templates/4.8.stable"
   fi
 fi
 if [[ ! -f "$template_root/windows_release_x86_64.exe" ]]; then
-  echo "Matching Godot 4.7.2 Windows export template is missing at $template_root" >&2
+  echo "Matching Godot 4.8 Windows export template is missing at $template_root" >&2
   exit 1
 fi
 
@@ -88,7 +88,7 @@ if [[ -n "${GODOT_TEMPLATE_ROOT:-}" ]]; then
       ;;
   esac
   touch "$staged_bin_dir/_sc_"
-  staged_template_root="$staged_editor_root/editor_data/export_templates/4.7.2.stable"
+  staged_template_root="$staged_editor_root/editor_data/export_templates/4.8.stable"
   mkdir -p "$staged_template_root"
   cp "$template_root/windows_debug_x86_64.exe" \
     "$template_root/windows_release_x86_64.exe" "$staged_template_root/"
@@ -104,7 +104,7 @@ if [[ ! -f "$native_dll" ]]; then
   exit 1
 fi
 
-# Export from a disposable project copy. Godot 4.7 may synthesize `.uid`
+# Export from a disposable project copy. Godot may synthesize `.uid`
 # sidecars during import; packaging must never dirty the source checkout.
 staged_project_root="$(mktemp -d "${TMPDIR:-/tmp}/tet4d-godot-project.XXXXXX")"
 cp -R "$PROJECT_DIR/." "$staged_project_root/"

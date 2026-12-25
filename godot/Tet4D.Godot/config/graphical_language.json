@@ -38,6 +38,13 @@
       "span_factor": 0.32,
       "line_width": 2.0
     },
+    "locked_cell_glyph": {
+      "size": 28.0,
+      "span_factor": 0.95,
+      "line_width": 1.0,
+      "color_id": 1,
+      "percent_width": 44.0
+    },
     "depth_mark": {
       "radius": 8.0,
       "line_width": 2.0,

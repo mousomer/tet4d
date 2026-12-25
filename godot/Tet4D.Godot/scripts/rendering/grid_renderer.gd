@@ -20,7 +20,7 @@ func _process(_delta: float) -> void:
 	if camera != null:
 		var camera_position := to_local(camera.global_position)
 		_update_rear_faces(camera_position)
-		_update_slice_labels(camera_position)
+		_update_slice_labels(_local_view_basis(camera))
 
 # Geometry survives gameplay snapshots. Active navigation state and camera
 # label placement update existing nodes and never recreate lattice batches.
@@ -91,7 +91,7 @@ func rebuild(
 				PRESENTATION_ROLE_ACTIVE_FRAME, high_contrast, boundary_opacity, frame)
 			_active_frames.append(frame)
 			if show_w_labels:
-				_add_slice_label(w_index, projection.oriented_slice_bounds(w_index), display_mode,
+				_add_slice_label(w_index, projection.slice_corners(w_index), display_mode,
 					active_layers.has(w_index), projection.mapper.slice_axis_label(),
 					projection.mapper.semantic_slice_coordinate(w_index))
 	_update_navigation(active_layers, is_live)
@@ -273,7 +273,7 @@ func _add_geometry_segments(
 
 func _add_slice_label(
 	layer_index: int,
-	slice_bounds: Dictionary,
+	slice_corners: Array,
 	display_mode: String,
 	selected: bool,
 	axis_label: String,
@@ -294,8 +294,7 @@ func _add_slice_label(
 	label.outline_size = ReplayVisuals.W_SLICE_LABEL_OUTLINE_SIZE + (2 if selected else 0)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.set_meta("slice_bounds_min", slice_bounds.get("min", Vector3.ZERO))
-	label.set_meta("slice_bounds_max", slice_bounds.get("max", Vector3.ZERO))
+	label.set_meta("slice_corners", slice_corners)
 	label.set_meta("selected_slice", selected)
 	add_child(label)
 	_slice_labels.append(label)
@@ -316,23 +315,33 @@ func _apply_slice_label_format(label: Label3D) -> void:
 	label.pixel_size = ReplayVisuals.W_SLICE_LABEL_PIXEL_SIZE * _compact_label_scale
 
 
-func _update_slice_labels(camera_position: Vector3) -> void:
+# Each label hangs just below the lowest corner its slice draws on screen, and
+# in front of it. World boxes are no guide here: around a tilted slice they
+# reach far past anything drawn, which carried labels away from their slices.
+func _update_slice_labels(view_basis: Basis) -> void:
 	for label in _slice_labels:
-		var min_pos: Vector3 = label.get_meta("slice_bounds_min", Vector3.ZERO)
-		var max_pos: Vector3 = label.get_meta("slice_bounds_max", Vector3.ZERO)
-		var center := (min_pos + max_pos) * 0.5
-		var camera_delta := camera_position - center
-		var axis := Vector3.AXIS_X if absf(camera_delta.x) >= absf(camera_delta.z) else Vector3.AXIS_Z
-		var camera_on_positive_side := camera_delta[axis] >= 0.0
-		var position := Vector3(center.x, min_pos.y - ReplayVisuals.W_SLICE_LABEL_VERTICAL_OFFSET, center.z)
-		position[axis] = (
-			max_pos[axis] + ReplayVisuals.W_SLICE_LABEL_EDGE_OFFSET
-			if camera_on_positive_side
-			else min_pos[axis] - ReplayVisuals.W_SLICE_LABEL_EDGE_OFFSET
+		var corners: Array = label.get_meta("slice_corners", [])
+		if corners.is_empty():
+			continue
+		var low := Vector3(INF, INF, INF)
+		var high := -low
+		for corner in corners:
+			var seen := Vector3(corner.dot(view_basis.x), corner.dot(view_basis.y), corner.dot(view_basis.z))
+			low = low.min(seen)
+			high = high.max(seen)
+		label.position = view_basis * Vector3(
+			(low.x + high.x) * 0.5,
+			low.y - ReplayVisuals.W_SLICE_LABEL_VERTICAL_OFFSET,
+			high.z + ReplayVisuals.W_SLICE_LABEL_EDGE_OFFSET
 		)
-		label.position = position
-		label.set_meta("rear_face_axis", axis)
-		label.set_meta("label_anchor_side", 1.0 if camera_on_positive_side else -1.0)
+
+
+# The camera's screen axes in this node's space, whatever scale or mirroring
+# the board is presented with.
+func _local_view_basis(camera: Camera3D) -> Basis:
+	var to_grid := global_transform.basis.inverse()
+	var view := camera.global_transform.basis
+	return Basis((to_grid * view.x).normalized(), (to_grid * view.y).normalized(), (to_grid * view.z).normalized())
 
 
 func _update_role_opacities(node: Node, mode: String, high_contrast: bool, enclosure: float, rear: float, internal: float, grid: float, boundary: float) -> void:

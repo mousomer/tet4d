@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Tokens = preload("res://scripts/ui/style/shell_design_tokens.gd")
+
 func run() -> Array:
 	var failures: Array = []
 	var tree := Engine.get_main_loop() as SceneTree
@@ -47,7 +49,7 @@ func run() -> Array:
 			failures.append("%s onboarding should be visible before any command" % mode)
 		if str(panel.get("title", "")).find("Getting Started") == -1 or str(panel.get("body", "")).is_empty():
 			failures.append("%s onboarding should expose its initial title and instruction" % mode)
-		if float(panel.get("minimum_height", 0.0)) < 170.0 or str(panel.get("hide_action", "")) != "Hide Guide":
+		if float(panel.get("minimum_height", 0.0)) < Tokens.GUIDANCE_MIN_HEIGHT or str(panel.get("hide_action", "")) != "Hide Guide":
 			failures.append("%s onboarding should be prominent and expose an explicit Hide Guide action" % mode)
 		if hud._onboarding_panel.get_parent() != hud._live_cockpit.header_slot or not hud._onboarding_panel.is_visible_in_tree():
 			failures.append("%s onboarding should remain visible in the shared live Header slot" % mode)

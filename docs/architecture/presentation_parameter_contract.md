@@ -130,6 +130,7 @@ Allowed runtime applicability values are `shell`, `replay`, `live_2d`,
 | `accessibility.show_help_hints` | `ACCESSIBILITY_PRESENTATION` | shell, replay, all live modes | accessibility_preference |
 | `camera.sensitivity` | `CAMERA_PRESENTATION` | replay, live 3D, live 4D | neutral |
 | `camera.invert_y` | `CAMERA_PRESENTATION` | replay, live 3D, live 4D | neutral |
+| `camera.keep_upright` | `CAMERA_PRESENTATION` | live 3D, live 4D | neutral |
 | `diagnostics.show_layout_bounds` | `DIAGNOSTICS_PRESENTATION` | shell, replay | neutral |
 | `interface.show_onboarding` | `GUIDANCE_PRESENTATION` | all live modes | accessibility_composable |
 | `board.enclosure_opacity` | `BOARD_PRESENTATION` | all live modes / replay / preview | accessibility_composable |

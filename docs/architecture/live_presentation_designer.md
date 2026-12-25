@@ -50,7 +50,7 @@ A playback frame must never replace a live snapshot during a transition.
 |---|---|
 | Appearance | SettingsRegistry validates the registered property. PresentationDesigner edits a detached PresentationProfile and previews through the shared renderer. Explicit library operations persist profiles. |
 | Cockpit | The live cockpit owns panel geometry. The editor records panel rectangles in design metadata. Both products use Game A/B placement. Arrange is an explicit editing session. |
-| Locked-cell opacity | in_game_display_controls.json supplies presets for settled_cells.opacity. The registry owns the value domain. Reuse it for preview and ordinary controls. |
+| Locked-cell opacity | in_game_display_controls.json names settled_cells.opacity as the setting the VIEW row and the 7/8 keys change. The registry owns the value domain. Reuse it for preview and ordinary controls. |
 | Gameplay | GameSetupModel.launch_setup combines the canonical mode, board, pieces, randomization, speed and topology with progression. The shared app validates native setup through live_configure_checked and retains progression for level and cadence. Apply via a new session, never through a presentation preview. |
 | Experiments | The Design Laboratory operates on isolated candidates. Promotion of a candidate cannot write production defaults automatically. |
 

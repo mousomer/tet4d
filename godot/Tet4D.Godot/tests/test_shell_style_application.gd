@@ -135,12 +135,12 @@ func _check_control_hint_palette(manager) -> Array:
 	group.add_child(note)
 	var warning := Label.new()
 	warning.name = "ControlHintWarning"
-	warning.text = "GAME OVER · Piece out of bounds"
+	warning.text = "GAME OVER · The stack reached the top"
 	warning.theme_type_variation = "WarningLabel"
 	group.add_child(warning)
 	var status := Label.new()
 	status.name = "TopStatusBadgeLabel"
-	status.text = "[ GAME OVER ] Piece out of bounds"
+	status.text = "[ GAME OVER ] The stack reached the top"
 	status.theme_type_variation = "StatusErrorLabel"
 	group.add_child(status)
 	var paused_status := Label.new()
@@ -150,7 +150,7 @@ func _check_control_hint_palette(manager) -> Array:
 	group.add_child(paused_status)
 	var game_over_status := Label.new()
 	game_over_status.name = "GameOverStatusBadgeLabel"
-	game_over_status.text = "[ GAME OVER ] Piece out of bounds"
+	game_over_status.text = "[ GAME OVER ] The stack reached the top"
 	game_over_status.theme_type_variation = "StatusGameOverLabel"
 	group.add_child(game_over_status)
 	applier.apply_to_tree(group, manager)

@@ -656,6 +656,21 @@
       "persist": true
     },
     {
+      "id": "camera.keep_upright",
+      "label": "Tilt Lock",
+      "description": "Keeps the 3D and 4D board upright in Play. Explore always tilts freely.",
+      "category": "camera",
+      "value_type": "bool",
+      "control_type": "checkbox",
+      "default": false,
+      "semantic_owner": "CAMERA_PRESENTATION",
+      "accessibility_classification": "neutral",
+      "runtime_applicability": ["live_3d", "live_4d"],
+      "authority": "godot_shell",
+      "persistence": "local_shell",
+      "persist": true
+    },
+    {
       "id": "diagnostics.show_layout_bounds",
       "label": "Show layout bounds",
       "description": "Shows shell layout bounds for UI debugging.",

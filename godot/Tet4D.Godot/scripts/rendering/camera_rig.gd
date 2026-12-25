@@ -111,7 +111,7 @@ var _invert_y := false
 var _interpolation_scale := 1.0
 var _horizontal_reflection_active := false
 # The 2D board and Explore 3D turn freely in yaw and pitch, through both poles.
-# Play 3D keeps the bounded pitch, except in the tilt trial. 4D turns its slices, not this camera.
+# Play 3D bounds the pitch only under Tilt Lock. 4D turns its slices, not this camera.
 var _unrestricted_orbit := false
 var _yaw_quarters := QuarterTurnAngleScript.new()
 var _pitch_quarters := QuarterTurnAngleScript.new()
@@ -827,6 +827,20 @@ func _snap_orientation_to_targets() -> void:
 	_current_pitch = _target_pitch
 	_current_roll = _target_roll
 	_update_camera()
+
+
+# The screen area the last fit gave the board: what the camera shows when the
+# player has not zoomed or panned. Empty until something has been fitted.
+func fitted_view_frame() -> Dictionary:
+	if _camera == null or _camera.projection != Camera3D.PROJECTION_ORTHOGONAL or _framing_status in ["initial", "cleared"]:
+		return {}
+	var view := _view_basis(_target_yaw, _target_pitch, _target_roll)
+	return {
+		"center": _fit_focus,
+		"right": view.x,
+		"up": view.y,
+		"half_size": Vector2(_base_orthographic_size * _viewport_aspect(), _base_orthographic_size) * 0.5,
+	}
 
 
 func _snap_framing_to_targets() -> void:

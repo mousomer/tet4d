@@ -149,8 +149,8 @@ const ACTION_SPECS := {
 	"live_4d_camera_zoom_out": {"id": "zoom_out", "board_contexts": ["P2", "P3", "P4"], "keys": [KEY_MINUS, KEY_KP_SUBTRACT], "display_key": KEY_MINUS},
 	# Existing repository-wide view action IDs are reused for exact Stage 54C
 	# basis turns. Piece rotations retain their separate live_4d_rotate_* IDs.
-	"view_zx_neg": {"id": "basis_xz_neg", "board_contexts": ["P4"], "keys": [KEY_1], "display_key": KEY_1},
-	"view_zx_pos": {"id": "basis_xz_pos", "board_contexts": ["P4"], "keys": [KEY_2], "display_key": KEY_2},
+	"view_zx_neg": {"id": "basis_xz_neg", "board_contexts": ["P3", "P4"], "keys": [KEY_1], "display_key": KEY_1},
+	"view_zx_pos": {"id": "basis_xz_pos", "board_contexts": ["P3", "P4"], "keys": [KEY_2], "display_key": KEY_2},
 	"view_xw_neg": {"id": "basis_xw_neg", "board_contexts": ["P4"], "keys": [KEY_3], "display_key": KEY_3},
 	"view_xw_pos": {"id": "basis_xw_pos", "board_contexts": ["P4"], "keys": [KEY_4], "display_key": KEY_4},
 	"view_zw_neg": {"id": "basis_zw_neg", "board_contexts": ["P4"], "keys": [KEY_5], "display_key": KEY_5},
@@ -312,13 +312,11 @@ const VIEW_ACTIONS := [
 ]
 const VIEW_CONTEXTS := ["live", "explore"]
 
-# The unlimited-tilt trial in Play 3D and 4D (unified controls K6b). Off unless
-# the Game is launched with this argument; nothing saves it. While on, Play also
-# answers the existing 90-degree pitch, Plan and Bottom keys.
-const PLAY_TILT_TRIAL_ARGUMENT := "--play-tilt-trial"
-const PLAY_TILT_TRIAL_CONTEXTS := ["P3", "P4"]
-const PLAY_TILT_TRIAL_ACTIONS := ["live_2d_quarter_pitch_up", "live_2d_quarter_pitch_down", "explorer_view_plan", "explorer_view_bottom"]
-static var play_tilt_trial := false
+# Play 3D and 4D tilt without limits (owner, 2026-12-25) and answer the 90-degree
+# pitch, Plan and Bottom keys. The Tilt Lock setting takes both away.
+const FREE_TILT_CONTEXTS := ["P3", "P4"]
+const FREE_TILT_ACTIONS := ["live_2d_quarter_pitch_up", "live_2d_quarter_pitch_down", "explorer_view_plan", "explorer_view_bottom"]
+static var play_tilt_locked := false
 const VIEW_ROLE_ORDER := ["view_exact", "view_orient", "view_framing", "view_slice"]
 
 
@@ -329,7 +327,7 @@ static var _view_rows_by_board := {}
 static func view_actions(context: String, dimension: int) -> Array:
 	assert(context in VIEW_CONTEXTS)
 	var board := board_context("live_%dd" % dimension, context == "explore")
-	var cached := [board, play_tilt_trial]
+	var cached := [board, play_tilt_locked]
 	if _view_rows_by_board.has(cached):
 		return _view_rows_by_board[cached].duplicate(true)
 	var adapters := {}
@@ -344,8 +342,6 @@ static func view_actions(context: String, dimension: int) -> Array:
 		if actions.size() == row.commands.size():
 			var resolved: Dictionary = row.duplicate(true)
 			resolved["actions"] = actions
-			if _tilt_trial_covers(board) and actions[0] in PLAY_TILT_TRIAL_ACTIONS:
-				resolved["keys_only"] = true # The locked cockpit keeps its buttons.
 			result.append(resolved)
 	_view_rows_by_board[cached] = result
 	return result.duplicate(true)
@@ -441,11 +437,11 @@ static func action_operation(action_name: String) -> String:
 
 
 static func is_board_action_available(action_name: String, context: String) -> bool:
-	return context in _board_spec(action_name).get("board_contexts", []) or (_tilt_trial_covers(context) and action_name in PLAY_TILT_TRIAL_ACTIONS)
+	return context in _board_spec(action_name).get("board_contexts", []) or (_tilts_freely(context) and action_name in FREE_TILT_ACTIONS)
 
 
-static func _tilt_trial_covers(context: String) -> bool:
-	return play_tilt_trial and context in PLAY_TILT_TRIAL_CONTEXTS
+static func _tilts_freely(context: String) -> bool:
+	return not play_tilt_locked and context in FREE_TILT_CONTEXTS
 
 
 # Legacy action names that dispatch in a board context, in registry order.
@@ -455,8 +451,8 @@ static func board_actions(context: String) -> Array:
 		for action_name in table:
 			if context in table[action_name].get("board_contexts", []):
 				result.append(str(action_name))
-	if _tilt_trial_covers(context):
-		result.append_array(PLAY_TILT_TRIAL_ACTIONS)
+	if _tilts_freely(context):
+		result.append_array(FREE_TILT_ACTIONS)
 	return result
 
 
@@ -616,7 +612,7 @@ static func pair_display(first_action: String, second_action: String) -> String:
 static func _display_help_group() -> Dictionary:
 	return {"group": "Display", "items": [
 		[_pair("live_locked_opacity_down", "live_locked_opacity_up", " / "), "Locked cells more / less see-through"],
-		["Cells button", "Cycle locked-cell opacity presets"],
+		["VIEW panel, first row", "The same, with a preview of a locked cell"],
 	]}
 
 
@@ -918,12 +914,13 @@ static func _live_3d_groups(control_frame: Dictionary = {}) -> Array:
 		{"group": "Drop", "cockpit_role": "drop", "items": [[_display_key("live_3d_soft_drop"), "Soft Drop", {"operation": "Soft"}], [_display_key("live_3d_hard_drop"), "Hard Drop", {"operation": "Hard"}]]},
 		{"group": "Piece management", "cockpit_role": "hold", "items": [[_display_key("live_hold"), "Hold"]]},
 		{"group": "Look", "cockpit_role": "view_orient", "items": [_view_item(_view_row("Pitch", 3), "Pitch up / down", "", " / "), _view_item(_view_row("Yaw", 3), "Yaw left / right", "", " / ")]},
+		{"group": "View turns", "cockpit_role": "view_exact", "items": [_view_item(_view_row("XZ", 3), "Turn the board 90° (XZ)", "", " / ")]},
 		{"group": "Framing", "cockpit_role": "view_framing", "items": [_live_zoom_item(3), _live_fit_item(3, "Double-click"), _view_item(_view_row("Reset", 3), "Reset View (restore canonical view)")]},
 		{"group": "Pointer", "cockpit_role": "view_pointer", "items": camera_helper_items()},
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_3d_pause"), "Pause"], [_display_key("live_3d_reset"), "Restart Game"]]},
 		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Play 4D"], ["Esc", "Main Menu"]]},
-	] + _tilt_trial_groups(3)
+	] + _free_tilt_groups(3)
 
 
 static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dictionary = {}) -> Array:
@@ -962,16 +959,15 @@ static func _live_4d_groups(basis_snapshot: Dictionary = {}, control_frame: Dict
 		{"group": "Session", "cockpit_role": "session", "items": [[_display_key("live_4d_pause"), "Pause"], [_display_key("live_4d_reset"), "Restart Game"]]},
 		_display_help_group(),
 		{"group": "Navigation", "items": [["Tab", "Play 2D"], ["Esc", "Main Menu"]]},
-	] + _tilt_trial_groups(4)
+	] + _free_tilt_groups(4)
 
 
-# Help-only (no cockpit role): the locked cockpit has no buttons for these.
-static func _tilt_trial_groups(dimension: int) -> Array:
-	if not play_tilt_trial:
+static func _free_tilt_groups(dimension: int) -> Array:
+	if play_tilt_locked:
 		return []
 	var labels := {"Pitch 90°": "Pitch up / down by exactly 90°", "Plan": "Plan view, straight down", "Bottom": "Bottom view, straight up"}
 	var rows := view_actions("live", dimension).filter(func(row): return labels.has(row.operation))
-	return [{"group": "Tilt trial", "note": "Pitch has no limit. Reset View returns to the opening view.", "items": rows.map(func(row): return _view_item(row, labels[row.operation], "", " / "))}]
+	return [{"group": "Exact tilt", "cockpit_role": "view_orient", "note": "Reset View returns upright. Tilt Lock in Settings keeps the board upright.", "items": rows.map(func(row): return _view_item(row, labels[row.operation], "", " / "))}]
 
 
 # The Y-plane view turns exist only in Explore 4D: the VIEW rows bound there

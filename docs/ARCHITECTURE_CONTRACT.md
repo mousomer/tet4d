@@ -134,7 +134,9 @@ pitch never promotes gravity axis Y into ordinary movement.
 
 The Live-4D app owns presentation lifecycle orchestration. Entry, new/random
 launch, Restart Game, and Reset View restore ephemeral `B/L/V/P` defaults and
-recompute anchors, bounds, and fit reference. Reset View is presentation-only;
+recompute anchors, bounds, and fit reference. `B` and `L` turns never move the
+camera: the renderer sizes the slices to the camera's fitted area instead, so
+every slice and its label stays visible. Reset View is presentation-only;
 Restart Game alone crosses the existing native reset boundary for the frozen
 setup. Basis-only reset preserves `L` and framing. Setup/menu exit and mode
 transition synchronously detach renderer-owned nodes and clear derived fit,

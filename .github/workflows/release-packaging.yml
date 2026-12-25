@@ -282,12 +282,13 @@ jobs:
           python - <<'PY'
           import json
           import os
+          import platform
           from pathlib import Path
 
           toolchain = json.loads(
               Path("config/project/policy_pack.json").read_text(encoding="utf-8")
           )["governance"]["godot_toolchain"]
-          editor = toolchain["assets"]["macos_universal"]
+          editor = toolchain["assets"][f"macos_{platform.machine()}"]
           templates = toolchain["export_templates"]
           values = {
               "GODOT_ASSET_NAME": editor["name"],
@@ -599,12 +600,13 @@ jobs:
           python - <<'PY'
           import json
           import os
+          import platform
           from pathlib import Path
 
           toolchain = json.loads(
               Path("config/project/policy_pack.json").read_text(encoding="utf-8")
           )["governance"]["godot_toolchain"]
-          editor = toolchain["assets"]["macos_universal"]
+          editor = toolchain["assets"][f"macos_{platform.machine()}"]
           templates = toolchain["export_templates"]
           values = {
               "GODOT_ASSET_NAME": editor["name"],

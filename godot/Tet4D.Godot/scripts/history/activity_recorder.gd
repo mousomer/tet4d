@@ -23,6 +23,9 @@ var previous_action := ""
 var help_window := {}
 var last_score := 0
 var last_level := 1
+# Records of games set aside by a change of dimension, by mode.
+const PARKED_FIELDS := ["doc", "elapsed", "revision", "last_score", "last_level"]
+var _parked := {}
 
 
 func _init(model) -> void:
@@ -33,8 +36,10 @@ func _init(model) -> void:
 func _changing(_owner: Dictionary, discard: bool) -> void:
 	if discard:
 		doc.clear()
+		_parked.clear()
 	else:
 		finish("switch")
+		finish_parked("switch")
 
 
 func begin(kind: String, config: Dictionary, snapshot: Dictionary) -> void:
@@ -54,6 +59,50 @@ func begin(kind: String, config: Dictionary, snapshot: Dictionary) -> void:
 	if kind == "play":
 		doc.merge({"locks":0,"score":last_score,"start_score":last_score,"layers":0,"clears":{},"max_level":int(snapshot.get("speed_level",1)),"occupied":null})
 	interrupt()
+
+
+# Sets the current record aside; no time passes in it until it is resumed.
+func park(key: String) -> void:
+	if doc.is_empty():
+		return
+	_parked[key] = _take()
+
+
+func resume(key: String) -> void:
+	finish("switch")
+	if not _parked.has(key):
+		return
+	_load(_parked[key])
+	_parked.erase(key)
+	last_tick = Time.get_ticks_msec()
+	running = true
+	help_window = {}
+	interrupt()
+
+
+# Ends one parked record, or all of them, leaving the current one alone.
+func finish_parked(reason: String, only: String = "") -> void:
+	for key in _parked.keys():
+		if not only.is_empty() and key != only:
+			continue
+		var current := _take()
+		_load(_parked[key])
+		_parked.erase(key)
+		finish(reason)
+		_load(current)
+
+
+func _take() -> Dictionary:
+	var state := {}
+	for field in PARKED_FIELDS:
+		state[field] = get(field)
+	doc = {}
+	return state
+
+
+func _load(state: Dictionary) -> void:
+	for field in PARKED_FIELDS:
+		set(field, state[field])
 
 
 func interrupt() -> void:

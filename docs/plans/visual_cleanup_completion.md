@@ -47,8 +47,12 @@ and unrelated statuses were preserved. Repository definitions mirror that result
   Design exercises A/B at both sizes but asserts no scrolling only at 1440x900.
 - Remove that stale open defect from the backlog, retaining the fix reference.
   Claude closed the original card; the record-cleanup full gate passes.
-- Keep Stage 59 open. Existing tests cover label anchoring and identity; they
-  do not establish that historical rotated-view detachment/clipping is resolved.
+- 2026-12-25: the cut-off slices and drifting labels are repaired. Slices are
+  sized to the camera's fitted screen area through every `B`/`L` turn, and each
+  label hangs below its slice's lowest drawn corner. Covered by
+  `test_live_4d_view_fit.gd`, which measures drawn corners and label text; owner
+  acceptance is still needed.
+- Keep Stage 59 open until the owner has accepted the rotated views.
 - Describe P4 as implemented experimentally on design, pending owner playtest,
   even though its adoption-plan heading still says deferred.
 - Preserve Stage 58C acceptance and its documented tradeoffs. Dark-hue contrast,

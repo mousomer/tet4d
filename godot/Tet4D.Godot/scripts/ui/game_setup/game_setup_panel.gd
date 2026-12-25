@@ -113,7 +113,7 @@ func _rebuild() -> void:
 	_title.add_theme_font_size_override("font_size", ShellDesignTokensScript.FONT_SCREEN_TITLE)
 	layout.add_child(_title)
 	var prompt := Label.new()
-	prompt.text = "Choose a bounded board. Changes prepare the next game; a running game keeps its frozen setup."
+	prompt.text = "Choose the board and pieces. Changes apply to your next game, not the one in progress."
 	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(prompt)
 

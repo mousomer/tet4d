@@ -58,8 +58,8 @@ func _check_play_chords(app, dimension: int) -> void:
 	var pose: Dictionary = app._camera_rig.presentation_snapshot()
 	var basis: Array = app._live_4d_basis.slots()
 	var before: String = app._live_bridge.live_snapshot_json(dimension)
-	# In 2D, Alt+0 and Alt+9 are the Front and Back views.
-	for code in ([] if dimension == 2 else [KEY_0, KEY_9]) + [KEY_1, KEY_A, KEY_T, KEY_C, KEY_P, KEY_SPACE, KEY_EQUAL, KEY_BACKSPACE, KEY_TAB]:
+	# Alt+0 and Alt+9 are views: Front and Back in 2D, Plan and Bottom in 3D/4D.
+	for code in [KEY_1, KEY_A, KEY_T, KEY_C, KEY_P, KEY_SPACE, KEY_EQUAL, KEY_BACKSPACE, KEY_TAB]:
 		_send(app, _key(code, {"alt": true}))
 		_send(app, _key(code, {"meta": true}))
 	_check(app._live_bridge.live_snapshot_json(dimension) == before and app._mode == mode and not app._live_mode_paused(), "%s Alt and Cmd chords leave the game alone" % mode)

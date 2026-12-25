@@ -665,9 +665,9 @@ only.
 10. New Game setup menus must expose canonical random-mode and seed controls in
     2D/3D/4D. Gameplay seed, production piece-set selection, board selection,
     and initial speed belong to New Game setup and must not be stored in general
-    shell Settings. Fixed-seed restart reproduces the same sequence. A
-    true-random game captures one effective seed, restart reuses it, and only an
-    explicit New Random Game requests another effective seed.
+    shell Settings. True random is the default (owner,
+    2026-12-25): every start and restart deals a new order. Fixed-seed restart
+    reproduces the same sequence.
 
 ## 6. Technical Requirements
 

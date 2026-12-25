@@ -110,7 +110,7 @@ the bounded S² construction; T6's general multi-domain schema and S³/S⁴ rema
 ## Owner review sheet (pending)
 
 Launch the built game with `godot --path godot/Tet4D.Godot
-res://scenes/game_bootstrap.tscn`, using the pinned Godot 4.7.2 executable.
+res://scenes/game_bootstrap.tscn`, using the pinned Godot 4.8 executable.
 From Main Menu press E, choose 2D, then Space → Topology. Review windowed
 1280×720 and 1280×800; recorded automated checks do not fill these boxes.
 

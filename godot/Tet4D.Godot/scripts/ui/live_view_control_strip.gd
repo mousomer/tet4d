@@ -8,34 +8,23 @@ class_name LiveViewControlStrip
 # this script only arranges them. A press emits the operation's command, the
 # same command its key runs.
 signal requested(command: String)
+# The locked-cell row was pressed: -1 more see-through, 1 less.
+signal locked_cells_stepped(direction: int)
 # The game's View disclosure lives in this panel's own header, so the button
 # always sits beside the controls it shows and hides.
 signal expanded_changed(expanded: bool)
 
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
+const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
+const LockedCellGlyphScript = preload("res://scripts/ui/locked_cell_glyph.gd")
 
-# Rows top to bottom and the table operations each shows, left to right. Rows
-# of named buttons (Reset, Fit, Front, Back) are untitled. A row marked
-# "shared_modifier" names its keys' modifier once, in the title.
+# Rows top to bottom and the table operations each shows. One operation per
+# row, at most two buttons each apart from the named faces, in Play and Explore
+# alike (owner, 2026-12-25). Rows a mode does not offer are left out; the rest
+# keep this order.
 const PANEL_ROWS := [
-	{"id": "frame", "title": "", "operations": ["Reset", "Fit", "Zoom"]},
-	{"id": "face", "title": "", "operations": ["Front", "Back"]},
-	{"id": "look", "title": "Look", "operations": ["Yaw", "Pitch"]},
-	{"id": "look_90", "title": "90°", "operations": ["Yaw 90°", "Pitch 90°"], "shared_modifier": true},
-	{"id": "pan", "title": "Pan", "operations": ["Pan ↔", "Pan ↕"], "shared_modifier": true},
-	{"id": "planes", "title": "4D", "operations": []},
-	{"id": "slice", "title": "Slice", "operations": ["Slice"]},
-]
-# Exact view turns: turns within the slice on the left, turns that re-slice
-# (through W) on the right. A plane a mode does not offer leaves its cell
-# empty, so the planes both modes share keep their place.
-const PLANE_GRID := [["XZ", "XW"], ["YZ", "ZW"], ["XY", "YW"]]
-# Explore has the height for one operation per row, at most two buttons each,
-# so every rotation a mode offers stays on screen under its own name. Rows a
-# mode does not offer are left out; the rest keep this order.
-const EXPLORE_ROWS := [
 	{"id": "frame", "title": "", "operations": ["Reset", "Fit"]},
 	{"id": "face", "title": "", "operations": ["Front", "Back", "Plan", "Bottom"]},
 	{"id": "zoom", "title": "Zoom", "operations": ["Zoom"]},
@@ -64,6 +53,13 @@ const COMMAND_GLYPHS := {
 }
 # Zoom keys are the familiar - and =; showing them beside − and + only adds noise.
 const UNLABELLED_KEYS := ["zoom_out", "zoom_in"]
+# The first row in Play sets how see-through locked cells are (owner,
+# 2026-12-25). It is a display setting, not a camera command, so it stays out
+# of the VIEW action table. Explore has no locked cells to fade.
+const LOCKED_CELL_STEPS := [
+	{"id": "down", "direction": -1, "sign": "−", "action": "live_locked_opacity_down", "text": "Locked cells more see-through"},
+	{"id": "up", "direction": 1, "sign": "+", "action": "live_locked_opacity_up", "text": "Locked cells less see-through"},
+]
 
 var _practice := false
 var _mode := "live_4d"
@@ -77,6 +73,9 @@ var _title: Label
 var _toggle: Button
 var _body: VBoxContainer
 var _plane_rows := {}
+var _locked_cells_opacity := -1.0
+var _locked_cell_glyph: LockedCellGlyphScript
+var _locked_cell_label: Label
 var _collapsible := false
 var _expanded := true
 # Collapsed, the panel still reports its open size and draws only its header
@@ -138,14 +137,13 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	var source := "LiveInputContract" if authority == LiveInputContractScript else "injected_fixture"
 	var rows: Array = []
 	for row in authority.view_actions(context, dimension):
-		if row.get("keys_only", false):
-			continue
 		var bindings: Array = (row.actions as Array).map(func(action): return str(authority.display_key(action)))
-		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action))), "modifier": str(authority.key_modifiers(row.actions[0]))})
+		rows.append({"operation": str(row.operation), "role": str(row.role), "commands": row.commands, "actions": row.actions, "bindings": bindings, "keys": (row.actions as Array).map(func(action): return str(authority.compact_key(action)))})
 	# Provenance is part of the cached identity: an injected fixture that happens
 	# to yield identical rows must not keep reporting contract provenance.
 	var pointer: Array = authority.pointer_items(context, dimension)
-	var next_signature := JSON.stringify([mode, practice, source, rows, pointer])
+	var locked_keys := LOCKED_CELL_STEPS.map(func(step: Dictionary): return LiveInputContractScript.compact_key(step.action))
+	var next_signature := JSON.stringify([mode, practice, source, rows, pointer, locked_keys, _locked_cells_opacity >= 0.0])
 	if next_signature == _signature:
 		return false
 	_mode = mode
@@ -156,6 +154,18 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	_signature = next_signature
 	_rebuild()
 	return true
+
+
+# The host supplies the value; without one the panel shows no locked-cell row.
+func set_locked_cells_opacity(value: float) -> void:
+	_locked_cells_opacity = value
+	if _locked_cell_glyph != null:
+		_locked_cell_glyph.opacity = value
+		_locked_cell_label.text = _percent(value)
+
+
+func _percent(value: float) -> String:
+	return "%d%%" % roundi(value * 100.0)
 
 
 # Collapsible panels show the View toggle as their header; others always show
@@ -203,6 +213,10 @@ func _resort_host() -> void:
 
 func set_keep_open_size(enabled: bool) -> void:
 	keep_open_size = enabled
+	if enabled:
+		_body.set_meta(ResponsivePanelPolicy.RESERVED_META, true)
+	elif _body.has_meta(ResponsivePanelPolicy.RESERVED_META):
+		_body.remove_meta(ResponsivePanelPolicy.RESERVED_META)
 	update_minimum_size()
 
 
@@ -245,6 +259,7 @@ func deterministic_snapshot() -> Dictionary:
 		"rows": rows,
 		"row_ids": row_ids,
 		"buttons": controls().map(func(button: Button): return {"command": button.get_meta("view_command"), "action": button.get_meta("binding_action"), "text": button.text, "visible": button.is_visible_in_tree()}),
+		"locked_cells": _locked_cell_label.text if _locked_cell_label != null else "",
 		"rect": _frame.get_global_rect(),
 		"visible": visible,
 		"collapsible": _collapsible,
@@ -269,6 +284,10 @@ func _rebuild() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	_plane_rows.clear()
+	_locked_cell_glyph = null
+	_locked_cell_label = null
+	if _locked_cells_opacity >= 0.0 and not _practice:
+		_body.add_child(_locked_cells_row())
 	var by_operation := {}
 	for row in _rows:
 		by_operation[row.operation] = row
@@ -278,8 +297,8 @@ func _rebuild() -> void:
 	titled.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	titled.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
 	titled.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
-	for panel_row in EXPLORE_ROWS if _practice else PANEL_ROWS:
-		var content := _plane_grid(by_operation) if panel_row.id == "planes" else _button_row(panel_row.operations, by_operation, panel_row.has("shared_modifier"))
+	for panel_row in PANEL_ROWS:
+		var content := _button_row(panel_row.operations, by_operation)
 		if content == null:
 			continue
 		content.name = "ViewRow__%s" % panel_row.id
@@ -289,11 +308,12 @@ func _rebuild() -> void:
 		var title := Label.new()
 		title.name = "ViewRowTitle__%s" % panel_row.id
 		title.text = str(panel_row.title)
-		if panel_row.has("shared_modifier"):
-			title.text += " " + str(by_operation[panel_row.operations[0]].modifier).trim_suffix("+")
 		title.theme_type_variation = "SecondaryLabel"
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		if _practice and by_operation[panel_row.operations[0]].role == "view_exact":
+		if by_operation[panel_row.operations[0]].role == "view_exact":
+			# With one plane to turn in, as in Play 3D, its name says less than the step.
+			if not _practice and _rows.filter(func(row: Dictionary) -> bool: return row.role == "view_exact").size() == 1:
+				title.text = "Turn 90°"
 			if _plane_rows.is_empty():
 				_add_divider(titled)
 			_mark_plane(title, panel_row.title, content)
@@ -311,50 +331,45 @@ func _rebuild() -> void:
 	_apply_disclosure()
 
 
-func _button_row(operations: Array, by_operation: Dictionary, shared_modifier: bool = false) -> Control:
+func _locked_cells_row() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "ViewRow__locked_cells"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
+	_locked_cell_glyph = LockedCellGlyphScript.new()
+	row.add_child(_locked_cell_glyph)
+	_locked_cell_label = Label.new()
+	_locked_cell_label.name = "LockedCellPercent"
+	_locked_cell_label.theme_type_variation = "SecondaryLabel"
+	_locked_cell_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Wide enough for 100%, so the buttons stay put as the value changes.
+	_locked_cell_label.custom_minimum_size.x = GraphicalLanguageConfigScript.number("cockpit.locked_cell_glyph.percent_width")
+	row.add_child(_locked_cell_label)
+	for step in LOCKED_CELL_STEPS:
+		var button := Button.new()
+		button.name = "LockedCells__%s" % step.id
+		button.text = "%s %s" % [step.sign, LiveInputContractScript.compact_key(step.action)]
+		button.tooltip_text = "%s · %s" % [step.text, LiveInputContractScript.display_key(step.action)]
+		button.focus_mode = Control.FOCUS_NONE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(func() -> void: locked_cells_stepped.emit(int(step.direction)))
+		row.add_child(button)
+	set_locked_cells_opacity(_locked_cells_opacity)
+	return row
+
+
+func _button_row(operations: Array, by_operation: Dictionary) -> Control:
 	var box := HBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
 	for operation in operations:
 		if by_operation.has(operation):
-			_add_buttons(box, by_operation[operation], shared_modifier)
+			_add_buttons(box, by_operation[operation])
 	if box.get_child_count() == 0:
 		box.free()
 		return null
 	return box
-
-
-func _plane_grid(by_operation: Dictionary) -> Control:
-	var grid := GridContainer.new()
-	grid.columns = PLANE_GRID[0].size()
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grid.add_theme_constant_override("h_separation", ShellDesignTokensScript.SPACE_2)
-	grid.add_theme_constant_override("v_separation", ShellDesignTokensScript.SPACE_1)
-	for planes in PLANE_GRID:
-		if not planes.any(func(plane): return by_operation.has(plane)):
-			continue
-		for plane: String in planes:
-			var cell := HBoxContainer.new()
-			cell.name = "ViewPlane__%s" % plane
-			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cell.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
-			grid.add_child(cell)
-			if not by_operation.has(plane):
-				continue
-			var label := Label.new()
-			label.name = "ViewPlaneName__%s" % plane
-			label.text = plane
-			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			_mark_plane(label, plane, cell)
-			cell.add_child(label)
-			_add_buttons(cell, by_operation[plane])
-	if grid.get_child_count() == 0:
-		grid.free()
-		return null
-	return grid
 
 
 # One line across both columns, between the camera rows and the exact turns.
@@ -378,7 +393,7 @@ func _mark_plane(label: Label, plane: String, row: CanvasItem) -> void:
 	_plane_rows[plane] = row
 
 
-func _add_buttons(parent: Container, row: Dictionary, shared_modifier: bool = false) -> void:
+func _add_buttons(parent: Container, row: Dictionary) -> void:
 	for index in row.commands.size():
 		var command := str(row.commands[index])
 		var binding := str(row.bindings[index])
@@ -388,10 +403,10 @@ func _add_buttons(parent: Container, row: Dictionary, shared_modifier: bool = fa
 			parts.append(str(row.operation))
 		if COMMAND_GLYPHS.has(command):
 			parts.append(COMMAND_GLYPHS[command])
-		if _practice and row.role == "view_exact":
+		if row.role == "view_exact":
 			parts.append("−" if index == 0 else "+")
 		if not command in UNLABELLED_KEYS:
-			parts.append(str(row["keys"][index]).trim_prefix(row.modifier if shared_modifier else ""))
+			parts.append(str(row["keys"][index]))
 		var button := Button.new()
 		button.name = "ViewCommand__%s" % command
 		button.text = " ".join(parts)

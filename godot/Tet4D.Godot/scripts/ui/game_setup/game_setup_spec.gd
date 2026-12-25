@@ -17,6 +17,8 @@ const MIN_SPEED_LEVEL := 1
 const MAX_SPEED_LEVEL := 10
 const RANDOM_MODE_FIXED_SEED := "fixed_seed"
 const RANDOM_MODE_TRUE_RANDOM := "true_random"
+# Every game deals a new order unless the player asks for a fixed seed (owner, 2026-12-25).
+const DEFAULT_RANDOM_MODE := RANDOM_MODE_TRUE_RANDOM
 
 const SPECS := {
 	MODE_2D: [
@@ -54,8 +56,8 @@ const PIECE_SETS := {
 }
 
 const RANDOM_MODES := [
-	{"id": RANDOM_MODE_FIXED_SEED, "label": "Fixed Seed", "description": "The same seed reproduces the same piece sequence."},
-	{"id": RANDOM_MODE_TRUE_RANDOM, "label": "True Random", "description": "A new effective seed is generated when the game starts."},
+	{"id": RANDOM_MODE_FIXED_SEED, "label": "Fixed Seed", "description": "The same seed always deals the same piece order."},
+	{"id": RANDOM_MODE_TRUE_RANDOM, "label": "True Random", "description": "Every game deals a new piece order."},
 ]
 
 

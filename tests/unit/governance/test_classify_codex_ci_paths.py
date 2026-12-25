@@ -627,17 +627,17 @@ def test_canonical_godot_lane_executes_live_translation_regression() -> None:
 
     root = Path(__file__).resolve().parents[3]
     runner = (root / "godot/Tet4D.Godot/tests/run_tests.gd").read_text()
-    gate = (root / "scripts/verify_godot_4_7.sh").read_text()
+    gate = (root / "scripts/verify_godot.sh").read_text()
     workflow = (root / ".github/workflows/ci.yml").read_text()
 
     assert '"res://tests/test_live_relative_translation.gd"' in runner
     assert "--script tests/run_tests.gd" in gate
     assert "^LIVE_RELATIVE_TRANSLATION_PASS: 3D + 4D$" in gate
-    godot_job = workflow.split("\n  godot-4-7:", 1)[1].split("\n  packaging:", 1)[0]
+    godot_job = workflow.split("\n  godot:", 1)[1].split("\n  packaging:", 1)[0]
     assert "lane_godot == 'true'" in godot_job
-    assert "./scripts/verify_godot_4_7.sh" in godot_job
+    assert "./scripts/verify_godot.sh" in godot_job
     assert 'tee "$RUNNER_TEMP/godot-verification.log"' in godot_job
     assert "name: godot-verification-log" in godot_job
     required_gate = workflow.split("\n  required-gate:", 1)[1]
-    assert "- godot-4-7" in required_gate
+    assert "- godot" in required_gate
     assert 'check_lane "$SELECT_GODOT" "$RESULT_GODOT" "godot"' in required_gate

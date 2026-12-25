@@ -191,7 +191,7 @@
         "id": "godot_lane_scripts",
         "patterns": [
           "scripts/test_live_relative_translation.sh",
-          "scripts/verify_godot_4_7.sh"
+          "scripts/verify_godot.sh"
         ],
         "requirements": [
           "governance_structure",

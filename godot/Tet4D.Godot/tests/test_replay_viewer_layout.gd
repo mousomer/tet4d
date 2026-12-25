@@ -293,7 +293,7 @@ func _check_live_4d_cockpit_contract(hud: Node, viewport_size: Vector2i, replay_
 		failures.append("%s: hidden diagnostic routes should retain scoped implementation evidence" % label)
 	if top_detail_text != "" or viewport_detail_text.find("Godot command/render shell") != -1:
 		failures.append("%s: live shell detail should not dangle in top or viewport chrome" % label)
-	if top_status_badge_text.find("[ GAME OVER ]") == -1 or top_status_badge_text.find("Piece out of bounds") == -1:
+	if top_status_badge_text.find("[ GAME OVER ]") == -1 or top_status_badge_text.find("The stack reached the top") == -1:
 		failures.append("%s: top status badge should expose user-facing game-over reason" % label)
 	if status_badge_color != style_manager.get_color("state.error") or status_badge_border_color != style_manager.get_color("state.error"):
 		failures.append("%s: game-over status badge should use error styling" % label)
