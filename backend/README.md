@@ -32,6 +32,9 @@ moves all accounts of the stack to it and back.
 `npm run test:godot` needs both backends, GODOT_BIN and TET4D_GODOT_PROJECT, an
 imported copy of the Godot project or a pack exported from it.
 
+Delete backend/node_modules before running the repository verifier. Its secret
+scan also reads ignored files and refuses sample addresses in package readmes.
+
 ## Install
 
     TET4D_OWNER_DB=<owner connection> node tools/install.mjs
