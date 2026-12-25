@@ -24,8 +24,16 @@ func run() -> Array:
 	var page := Landing.new(store,auth,null)
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.root.add_child(auth)
-	tree.root.add_child(page)
+	# Headless Godot has a 0 x 0 screen and shrinks every window to it, but it still
+	# centres the requested size. So check the position, inside a host of known size.
+	var screen := SubViewport.new()
+	screen.size = Vector2i(1280,720)
+	screen.gui_embed_subwindows = true
+	tree.root.add_child(screen)
+	screen.add_child(page)
+	if page.visible: failures.append("landing shown before it is opened")
 	page.open()
+	if page.position != (screen.size - Landing.OPEN_SIZE) / 2: failures.append("first open is not centred at its size: "+str(page.position))
 	if page.fields.has("email") or not page.fields.has("username"): failures.append("class default")
 	page.fields.password.text = "discard"
 	page.choice.select(3)
@@ -37,7 +45,7 @@ func run() -> Array:
 	if not page.account.is_empty(): failures.append("idle sign out")
 	page.leave(true)
 	if store.active != "" or auth.bound() or page.visible: failures.append("guest isolation")
-	page.queue_free()
+	screen.queue_free()
 	auth.queue_free()
 	await tree.process_frame
 	for id in store.players.keys():

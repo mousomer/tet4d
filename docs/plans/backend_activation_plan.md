@@ -157,8 +157,8 @@ open: the same rehearsal on two computers, which `supabase/pilot/README.md`
 describes. It needs no hosting and is also the fallback. The account panel cuts
 off its notice and scrolls sideways on a high-density display. Correct this with
 the small-window checks in session 7, or earlier if it disturbs the demonstration.
-At launch the window also opens at 100 × 100 in the corner, and has the right size
-only when reopened. Fix that before session 3, because people will use it there.
+The window also opened at 100 × 100 in the corner at launch. That is fixed: it now
+opens centred at 480 × 540.
 
 **Session 2, after the owner approves a project**
 

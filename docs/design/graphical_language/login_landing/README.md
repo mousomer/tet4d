@@ -52,7 +52,7 @@ display scale 2:
 | Design | Game |
 | --- | --- |
 | A full landing screen | A pop-up window over the main menu |
-| Opens ready to use | **Defect:** opens 100 × 100 in the top left corner at launch, in all four launches tried. It has the right size when reopened. Cause not established |
+| Opens ready to use | Opened 100 × 100 in the top left corner at launch, as `at_launch.webp` shows. Fixed later that day |
 | Form fits its panel | The notice is cut off and the form scrolls sideways |
 | Glass boards, logo and Luminous colours | None. Default grey controls |
 | Two choices: class code or email | A list of seven forms, including teacher and reset forms |

@@ -2,6 +2,8 @@ extends Window
 
 signal launch
 const Store = preload("res://scripts/history/player_store.gd")
+const OPEN_SIZE := Vector2i(480,540)
+const VIEWPORT_RATIO := 0.94
 const FORMS := {
 	"Class sign-in":["signIn","class","code","username","password"],
 	"Email sign-in":["signIn","email","email","password"],
@@ -59,6 +61,8 @@ func _init(model,session,queue) -> void:
 	title = "Tet4D · Classroom pilot"
 	transient = true
 	exclusive = true
+	# A Window starts visible, unlike the dialogs. open() must be what shows it.
+	visible = false
 	var scroll := ScrollContainer.new()
 	add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -99,7 +103,7 @@ func open() -> void:
 	for item in names: choice.add_item(item)
 	choice.visible = not names.is_empty()
 	rebuild()
-	if not visible: popup_centered_clamped(Vector2i(480,540),0.94)
+	if not visible: popup_centered_clamped(OPEN_SIZE,VIEWPORT_RATIO)
 
 
 func clear_fields() -> void:
