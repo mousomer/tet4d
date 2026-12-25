@@ -62,6 +62,10 @@ func _check_platform_keys_and_gestures() -> Array:
 		for row in strip.find_children("ViewRow__*", "HBoxContainer", true, false):
 			if row.get_child_count() > 2:
 				failures.append("Explore row %s must hold at most two buttons" % row.name)
+		strip.set_locked_cells_opacity(0.5)
+		strip.configure("live_4d", true)
+		if strip.find_child("ViewRow__locked_cells", true, false) != null:
+			failures.append("Explore has no locked cells, so VIEW must not offer their row")
 		var titled: Node = strip.find_child("ViewTitledRows", true, false)
 		var dividers: Array = titled.find_children("*", "HSeparator", false, false)
 		if dividers.size() != 2 or dividers[0].get_index() < titled.get_node("ViewRow__slice").get_index() or dividers[1].get_index() > titled.get_node("ViewRowTitle__xz").get_index():

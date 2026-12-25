@@ -931,25 +931,21 @@ Execution artifact:
 ### In-game locked-cell opacity
 
 Locked-cell opacity (`settled_cells.opacity`) is adjustable without leaving
-play. A `Cells: NN%` button sits in the game cockpit footer beside Restart
-Game, New Game and Change Setup, in the footer's plain button style. It exists
-only there: the setting applies only to live play, the Replay/Designer shell
-keeps its slider in Quick Settings and the Designer, and a copy in its DISPLAY
-row would wrap that row and squeeze the guided Live 4D board (Stage 56G), just
-as the taller action-button style would cost the 3D board its Stage 58B
-allocation. Each press steps to the next preset
-below the current value — Solid 100%, Standard 75%, See-through 50%, Ghostly
-35%, Faint 20% — and wraps from the least opaque back to Solid. `7` / `8` make locked
+play. It is the first row of the VIEW panel (owner, 2026-12-25): a small cell
+drawn as see-through as the locked cells are, the percentage, and `− 7` / `+ 8`
+buttons. The footer no longer carries a Cells button. The row appears in Play
+only, because Explore has no locked cells, and it is a display setting, so it
+stays out of the VIEW action table of camera commands. 2D in the Concept B side
+rail shows no VIEW panel; the keys and the Settings slider still work there.
+The buttons and `7` / `8` make locked
 cells more / less see-through by the registry step (5%), stopping at the
 registry range (20–100%); they work in every live mode, also while paused or
-after game over. Presets and the button label live in
-`godot/Tet4D.Godot/config/in_game_display_controls.json`; the range and step
-come from the setting's registry spec, so the in-game control and the Settings
-slider always agree. Both write the same persistent setting: Settings,
+after game over. `godot/Tet4D.Godot/config/in_game_display_controls.json` names
+the setting; its range and step come from the registry spec, so the in-game
+control and the Settings slider always agree. Both write the same persistent setting: Settings,
 Quick Settings, the Designer and the renderer show the new value within one
 frame, and gameplay state, RNG and the state hash are unchanged. Help lists the
-keys in a Display group that has no cockpit role, so the locked View strip is
-unchanged. `tests/test_in_game_locked_opacity.gd` enforces this contract.
+keys and the row in a Display group that has no cockpit role. `tests/test_in_game_locked_opacity.gd` enforces this contract.
 
 ### Stage 56H live presentation controls
 

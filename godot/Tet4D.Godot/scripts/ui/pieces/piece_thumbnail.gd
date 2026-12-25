@@ -267,6 +267,12 @@ func _plan_isometric_cells(group_plan: Dictionary, frame: Dictionary) -> void:
 
 
 func _draw_cube(center: Vector2, unit: float, base: Color) -> void:
+	draw_cube_faces(self, cube_faces(center, unit), base, _outline_color(), _outline_width())
+
+
+# The top, left and right faces of one cell, shared with the VIEW panel's
+# locked-cell preview.
+static func cube_faces(center: Vector2, unit: float) -> Array:
 	var half_w := unit * ISOMETRIC_HALF_WIDTH
 	var half_h := unit * ISOMETRIC_HALF_HEIGHT
 	var depth := unit * ISOMETRIC_DEPTH
@@ -282,14 +288,17 @@ func _draw_cube(center: Vector2, unit: float, base: Color) -> void:
 	var right := PackedVector2Array([
 		top[2], top[1], top[1] + Vector2(0.0, depth), top[2] + Vector2(0.0, depth),
 	])
-	draw_colored_polygon(left, base.darkened(0.30))
-	draw_colored_polygon(right, base.darkened(0.15))
-	draw_colored_polygon(top, base.lightened(0.10))
-	var outline := _outline_color()
-	for polygon in [top, left, right]:
+	return [top, left, right]
+
+
+static func draw_cube_faces(canvas: CanvasItem, faces: Array, base: Color, outline: Color, outline_width: float) -> void:
+	canvas.draw_colored_polygon(faces[1], base.darkened(0.30))
+	canvas.draw_colored_polygon(faces[2], base.darkened(0.15))
+	canvas.draw_colored_polygon(faces[0], base.lightened(0.10))
+	for polygon in faces:
 		var closed := PackedVector2Array(polygon)
 		closed.append(polygon[0])
-		draw_polyline(closed, outline, _outline_width(), true)
+		canvas.draw_polyline(closed, outline, outline_width, true)
 
 
 func isometric_cell_center(cell: Array) -> Vector2:
