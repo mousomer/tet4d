@@ -6,11 +6,6 @@ Source of truth: this file for the order, scope and exit tests of backend activa
 Supersedes: the M1 to M4 activation sequence at 99729ea9
 Last updated: 2026-12-25
 
-No deployment or collection of real data is authorised by this file. The
-[login plan](login_landing_plan.md) owns account behaviour and the release gate.
-The backend record (`docs/architecture/portable_backend.md`) owns the P0 to P3
-evidence. Descriptions of current code refer to 7dad40e8.
-
 ## Principle
 
 Tet4D is a game with optional educational and research functionality. Security
@@ -18,6 +13,14 @@ and privacy controls must be proportionate to the data collected, the population
 served and the actual consequences of disclosure. Prefer established managed
 services, minimal data collection and simple access boundaries. Every additional
 infrastructure component must address a demonstrated requirement or documented risk.
+Avoid speculative infrastructure and unnecessary abstraction.
+
+## Scope
+
+No deployment or collection of real data is authorised by this file. The
+[login plan](login_landing_plan.md) owns account behaviour and the release gate.
+The backend record (`docs/architecture/portable_backend.md`) owns the P0 to P3
+evidence. Descriptions of current code refer to 7dad40e8.
 
 ## Goal
 
@@ -25,7 +28,7 @@ infrastructure component must address a demonstrated requirement or documented r
 | --- | --- |
 | Remote demonstration with synthetic accounts | 3 |
 | Engineering readiness for one class using class codes | 7 to 9 |
-| School email and personal conversion, a later step | 10 to 13 |
+| Email stage: school email, recovery and conversion, 3 to 4 more | 10 to 13 |
 
 A session is one focused block of work that ends with tests and a handover. The
 figures are estimates and assume that the existing code is reusable. Provider
@@ -34,23 +37,29 @@ access, school decisions and approvals take extra time. Research has its own pla
 ## First pilot
 
 One teacher and one class. Pupils join with a class code, a username and a
-password, and keep a recovery code. They give no email address.
+password, and keep a recovery code. They give no email address and no age.
 
-| In the first pilot | Not in the first pilot |
+| Status | What it covers |
 | --- | --- |
-| Class code registration and sign-in | School email registration |
-| Recovery with a teacher ticket and the pupil's own code | Mailbox recovery for pupils |
-| Upload, and a summary on another computer | History download or board resume in the game |
-| Upload choice, account deletion, guest play | Conversion to a personal account |
-| Birth year, once its purpose is approved | Research enrolment or observations |
+| **Existing**, tested locally with synthetic accounts | Class codes, teacher approval, teacher tickets, upload and upload choice, summary on another computer, account deletion, guest play, idle sign-out, transfer tools |
+| **Existing, switched off in the pilot** | School email registration, mailbox recovery for pupils, conversion to a personal account |
+| **Planned** for the pilot | Hosted configuration, feature flags, pupil recovery codes, password change, event table, schedule, tested restore, shared-computer cleanup |
+| **Deferred** | Real mail, research enrolment and age, history download, board resume, progression |
+| **Release prerequisites** | The approvals listed at the end, the exit tests and a named operator |
+
+**Feature flags.** Two server settings, one for school email and one for personal
+conversion, both off by default. The server refuses a route that is off, and the
+game hides its form. Keep the code and its tests, and run those tests with the
+flags on. The demonstration in sessions 1 to 3 comes before the flags and uses
+both features. Do not redesign either one for the pilot.
 
 Real mail delivery is not needed. The teacher signs in with a synthetic `.test`
-alias, and the operator reads its held code. The server, not only the screens,
-must refuse the routes that are switched off.
+alias, and the operator reads its held code.
 
-Without conversion a pupil loses the account 90 days after the class ends. Tell
-pupils this at registration. Either enable conversion before then or let the
-accounts expire as announced.
+**Conversion deadline.** A pupil who has not converted loses the account 90 days
+after the class ends. Fix the class end date before pupils join, and tell them
+the deadline. The email stage must be finished at least 30 days before it, so
+start that stage no later than the end of the class.
 
 The ordinary build keeps its own path, recording and upload defaults. Its move
 to this backend is separate work.
@@ -65,18 +74,16 @@ to this backend is separate work.
 | Username | Chosen for the class. Ask pupils not to use their real name |
 | Player identity | Random UUID |
 | Gameplay history | Linked to the player UUID. Records carry a UTC start time |
-| Birth year | Year only. See below |
+| Age | Not collected in the pilot. Completed years at study enrolment, if the study needs it |
 | Handedness, gender | Not collected in the pilot. Optional in a study |
-| Full birthday, real name, address, medical information | Never collected |
+| Date of birth, birth month, real name, address, medical information | Never collected |
 | IP address | Not stored by Tet4D. Provider logs may hold it for the provider's own period |
 
-**Birth year.** One private value on the player's account, checked against a
-plausible range and asked once after the first sign-in. It is never a credential
-or proof of identity. Teachers cannot see it, and logs and events never contain
-it. It is part of what the player can export and is erased with the account. It
-gives age only to within a year, so it cannot prove that an exact age has been
-reached. If the only purpose is research, ask at study enrolment instead.
-Research exports group rare years.
+**Age.** Approximate age is a legitimate research variable. A study that needs it
+asks for age in completed years at enrolment and stores it with the enrolment,
+not on the player's account. Analysis derives age groups, so do not impose them
+when collecting. Teachers cannot see it, and logs and events never contain it.
+Published data must not reveal a participant through a rare age.
 
 ## Architecture
 
@@ -85,13 +92,15 @@ One backend, one PostgreSQL database and managed authentication.
 ```text
 Godot -> Tet4D API -> managed authentication
                    -> PostgreSQL: players and history, classes, events
-Later, with research:  restricted participant mapping, observations, export
 ```
+
+Research storage stays outside the school pilot's database installation. Its
+existing design and synthetic slice are kept unchanged and are not deployed.
 
 | Keep | Drop or defer |
 | --- | --- |
 | Provider-independent v1 API and existing adapters | Field-level encryption and custom key infrastructure |
-| Separate schemas, narrow database roles, one command entry | Separate physical databases |
+| Narrow database roles and one command entry | A second database for the school pilot itself |
 | HTTPS and the provider's encryption at rest | Dedicated consent or audit services |
 | Random identifiers, and separate ones for research | Custom backup service |
 | Existing transfer tools, with export files encrypted | Repeating both transfer directions for the pilot |
@@ -103,7 +112,7 @@ time, event, acting player UUID, affected player UUID and outcome for teacher
 approval, class creation and closure, reset tickets, password resets, conversion
 and deletion. It has no foreign key to players, so a deletion event remains and
 can be applied again after a restore. It never holds usernames, addresses, codes,
-IP addresses or birth years. Keep deletion events at least as long as the oldest
+IP addresses or ages. Keep deletion events at least as long as the oldest
 backup. The school agrees the period for the others.
 
 **Backups.** Use managed backups if the chosen hosting plan has them. Otherwise
@@ -119,9 +128,9 @@ real pupils join and reapply the deletion events.
 | Change | Now | Done when |
 | --- | --- | --- |
 | Server accepts one hosted project | `supabase/functions/tet4d/index.ts` accepts local addresses only | The named project works. Any other address, or the switch unset, gives 404 |
-| Game accepts one hosted address | `hosts` is empty in the game's `scripts/history/policy.json` | The named host works. Plain HTTP and other hosts are refused |
+| A demonstration build accepts one hosted address | `hosts` is empty in the game's `scripts/history/policy.json` | A build step fills it in a copy. Plain HTTP and other hosts are refused. The committed file stays empty, because a provider name there fails the boundary test |
 | Restricted access | The function is public once deployed | Requests without an unguessable path prefix give 404 |
-| Provider throttling is reported correctly | An Auth 429 becomes 503 | The reply is `rate_limited` with `Retry-After` |
+| Provider throttling is reported correctly | An Auth 429 becomes 503, and ten operations do not declare 429 | The reply is `rate_limited` with `Retry-After`, and the contract declares it everywhere |
 | Node host survives a disconnect | `backend/src/node_host.js` ends the process when an upload is cut off | An aborted upload leaves the host running |
 | School email journey in the real forms | Only the class journey is automated | The game completes it with a held code |
 
@@ -176,16 +185,15 @@ signup guard.
   a reset took place. A signed-in pupil can replace the code by entering the password.
 - A pupil who has lost both needs the operator, after the school confirms who
   they are. Record it as an event.
-- Add a change-password operation. Conversion must also set a new password,
-  because today a password known to the teacher still works afterwards.
-- Store only SHA-256 hashes of recovery codes, tickets and mailbox codes. Keep
-  them long and random, so that no separate keys are needed. Count failed
-  attempts per account. The present limit counts per submitted code.
-- Retrying mail must issue a new code, because a hash cannot be sent again.
+- Add a change-password operation for a signed-in pupil. Today a password that
+  the teacher knows cannot be replaced without the teacher.
+- Store only SHA-256 hashes of recovery codes and tickets. Keep them long and
+  random, so that no separate keys are needed. Count failed attempts per account.
+  The present limit counts per submitted code. Mailbox codes stay readable while
+  mail is held, because the operator has to read them.
 - Exports must carry the recovery-code hash. Otherwise pupils without a mailbox
   cannot recover after a change of provider.
-- Add birth year once its purpose is approved.
-- Refuse the school email and personal conversion routes on the server.
+- Add the two feature flags, and test both states on the server and in the game.
 
 **Session 5: lifecycle**
 
@@ -218,17 +226,28 @@ operator's steps and the stop procedure. Fix what the review finds.
 
 **Session 9: contingency**
 
-### Later, separately
+### Email stage, 3 to 4 more sessions
 
-- **School email and personal conversion:** a real mail adapter, lifting the
-  `.test` restriction, delivery failures, expiry of school accounts and reminders.
-- **Research:** its own plan. Adults come first, as
-  `docs/plans/participant_data_platform_implementation.md` says. The assignment
-  rules in `docs/plans/e4_assessment_storage_contract.md` must exist before
-  anyone enrols. Link a participant to the Tet4D player UUID, never the
-  provider's. Remove wall-clock times at export, since storage needs them for
-  visit windows. The tables may later share this database, but they are not
-  installed during the pilot.
+Schedule it before the first class reaches its conversion deadline. The existing
+features stay as they are, apart from what real mail and safety require:
+
+- Add a real mail adapter and lift the `.test` restriction.
+- Store only a hash of mailbox codes. A mail retry must then issue a new code,
+  because a hash cannot be sent again.
+- Conversion must set a new password. Today the old one is kept, and a teacher
+  who knows it can sign in until the class ends.
+- Block conversion for a period after a teacher-assisted reset.
+- Test delivery failures, reminders, expiry of school accounts and both routes
+  on two computers. Then switch the flags on.
+
+### Research, in its own plan
+
+Nothing is implemented now. `docs/plans/participant_data_platform_implementation.md`
+and `docs/plans/e4_assessment_storage_contract.md` keep their designs, including
+adults first and the assignment rules that must exist before anyone enrols. Link
+a participant to the Tet4D player UUID, never the provider's. Remove wall-clock
+times at export, since storage needs them for visit windows. Decide where the
+research database lives when that work starts.
 
 ## Exit tests
 
@@ -239,10 +258,13 @@ operator's steps and the stop procedure. Fix what the review finds.
 | Demonstration | The switch gives 404 within a minute. The project is deleted by the agreed date | Operator |
 | Pilot | A ticket without the pupil's code never changes a password | Engineering |
 | Pilot | An old password fails on every sign-in route after a reset | Engineering |
+| Pilot | School email and conversion are refused with the flags off, and their suites pass with them on | Engineering |
 | Pilot | 30 pupils sign in within five minutes, with no lost or duplicate record | Engineering |
 | Pilot | A deleted account stays deleted after a restore | Operator |
 | Pilot | The second pupil on a computer finds nothing of the first | Engineering |
 | Pilot | No critical or high finding remains open | Owner |
+| Email stage | After conversion the old password fails on both sign-in routes | Engineering |
+| Email stage | Finished 30 days before the first conversion deadline | Owner |
 
 Record the commit, the command or steps, the result and any blocker for each. A
 check that was not run has not passed. Evidence contains no secrets or real people.
@@ -252,19 +274,23 @@ check that was not run has not passed. Evidence contains no secrets or real peop
 | Needed | From | Before |
 | --- | --- | --- |
 | Hosted project, region, exposure dates, deletion date and any cost | Owner | Session 2 |
-| Purpose of birth year, in one sentence | Owner | Session 4 |
 | Whether uploads start on or off for pupils | School and owner | Session 6 |
-| DPIA screening, recorded early, and a full DPIA if required | School and its advisers | Real pupils |
+| DPIA screening, recorded | Owner, with the school | Session 4 |
+| Full DPIA, if the screening requires it | School and its advisers | Real pupils |
+| School authorisation, and guardian notice or permission where it applies | School | Real pupils |
+| Agreement with the hosting provider, its region and its log and backup periods | School and owner | Real pupils |
+| Class end date and conversion deadline | School and owner | Real pupils |
 | Lawful basis, privacy notice, retention, support and incident contact | School and owner | Real pupils |
 | Named operator and release | Owner | Real pupils |
 
 Children's accounts and play records are personal data even without names. An
-engineering review does not replace these approvals.
+existing feature, a passed test or an engineering review does not replace any of
+these approvals.
 
 ## Branch record
 
 Branch: claude/backend-plan-proportionate
 Base/target: claude/portable-backend, starting from codex/backend-readiness 99729ea9
-Scope: Rewrite the backend activation plan as a small class-code pilot with proportionate privacy controls, and align the login plan and backend record with it; documentation only
+Scope: Rewrite the backend activation plan as a small class-code pilot with proportionate privacy controls, and align the login, backend and participant data records with it; documentation only
 Why separate: the owner asked for the rewrite on its own branch, and the reviewed plan sits in a Codex clone that must stay untouched
 Completion/removal: remove after it merges into claude/portable-backend or the owner retires it

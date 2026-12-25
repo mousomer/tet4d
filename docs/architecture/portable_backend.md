@@ -157,15 +157,19 @@ Checksums detect damage, not a deliberate forgery.
 | Risk | State |
 | --- | --- |
 | No real mail, mailbox addresses limited to `.test` | Deliberate until the release gate |
-| Held codes are readable by a database operator | Store only a hash before real players. The mail retry reads the code back, so it must then issue a new one |
+| Held codes are readable by a database operator | Acceptable while mail is held and only the teacher uses a `.test` alias. Store only a hash once real mail is sent. The retry reads the code back, so it must then issue a new one |
 | No scheduler, reminder, audit log or operator console | Open in the login plan |
 | A teacher can use a ticket issued for a pupil, then convert the account | Require a recovery code held by the pupil before real pupils. A log alone does not prevent it |
-| Conversion keeps the password, and class sign-in works until the class ends | A teacher who knows it keeps access. Require a new password at conversion |
+| Conversion keeps the password, and class sign-in works until the class ends | A teacher who knows it keeps access. Require a new password before conversion is switched on |
 | A teacher who ever created a class cannot be deleted, and erasure leaves no record | Remove or hand over classes. Record deletions so that a restore can repeat them |
 | `node_host.js` exits when a client disconnects during an upload | Reproduced 2026-12-25. Fix before it serves anything but tests |
 | Provider rate limits per address can block every class | The provider sees the backend's address, not the school's, so classes may share one limit. Its 429 is reported as 503. Measure on the real service |
 | Auth may rehash a password at sign-in, which the guard would refuse | Not seen locally. Test before any change of hash cost |
 | Sign-in time may reveal that a name exists | Limited to eight attempts in five minutes per name |
+
+The first school pilot keeps school email and conversion in place but switched off.
+The activation plan (`docs/plans/backend_activation_plan.md`) owns that sequence.
+The research tables stay outside this installation.
 
 Outside this work: production identity or mail providers, hosted deployment,
 progression restore, ordinary-build cutover and the assessment platform.

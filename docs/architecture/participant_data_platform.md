@@ -16,6 +16,10 @@ PostgreSQL host, including the leading Supabase candidate. The future Edge
 Function, like today's test harness, is a thin adapter. Gameplay, topology,
 the native core and the Python oracle are not involved.
 
+This slice is not installed in the school pilot's database. When a deployment
+supplies the principal, use the Tet4D player UUID (`tet4d.players.id`), which
+survives a change of provider.
+
 ## Schemas and roles
 
 | Schema | Holds | Who can reach it |

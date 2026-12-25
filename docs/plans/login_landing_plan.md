@@ -150,8 +150,9 @@ existing immutable history format and separate research enrolment.
 ## 5. Delivery and evidence
 
 The [activation plan](backend_activation_plan.md) owns the order of work. Its first
-pilot is one class using class codes, without pupil email or conversion. Those
-routes stay in this plan and follow later. The release gates below remain in force.
+pilot is one class using class codes. Educational email and conversion are kept,
+switched off by feature flags, and activated in a later stage before that class
+reaches its conversion deadline. The release gates below remain in force.
 
 ### Portability work before pilot promotion
 
@@ -215,10 +216,10 @@ apply the overlay to a populated project.
 
 - [ ] Approve purpose, lawful basis, child safeguards, privacy notice, retention,
       access, export and deletion with the school and appropriate advisers.
-- [ ] Collect birth year only, never a month or full birthday, for an approved
-      purpose. Handedness and gender stay optional and only if justified. Collect
-      separately after eligibility, never as credentials. The pilot collects none
-      of these today. No research participation by default.
+- [ ] Collect no age, handedness or gender for a school account. This replaces the
+      earlier month/year decision. A study that needs age asks for completed years
+      at its own enrolment, never a date of birth or birth month. Handedness and
+      gender stay optional there. No research participation by default.
 - [ ] Confirm the grace period, audit teacher actions, test backup, key rotation,
       account deletion and recovery with a named operator.
 - [x] Attach P0–P3 evidence including the rollback rehearsal, local and synthetic:

@@ -27,7 +27,7 @@ This document explains the intended system for non-specialists. The detailed dev
 
 Players can continue playing without an account. Their progress can remain on their own computer.
 
-A registered player will be able to save progress online, return on another supported installation, and view a simple history of sessions. Students join a teacher’s class with a code and username or verify an educational email. Both routes use a password. They can later verify a personal email to keep the same account and saved work after leaving school. Direct personal signup is closed. The [login plan](login_landing_plan.md) owns the details.
+A registered player will be able to save progress online, return on another supported installation, and view a simple history of sessions. Students join a teacher’s class with a code and username or verify an educational email. Both routes use a password. They can later verify a personal email to keep the same account and saved work after leaving school. Direct personal signup is closed. The first pilot offers class codes only. Email routes follow in a later stage. The [login plan](login_landing_plan.md) owns the details.
 
 The progress page should show:
 

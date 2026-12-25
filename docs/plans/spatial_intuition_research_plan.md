@@ -176,6 +176,8 @@ Define explicitly before implementation:
 - stable pseudonymous IDs separate from login/email identifiers;
 - purpose-limited data collection, participant-facing consent, privacy notice,
   access controls, retention, withdrawal, deletion and export;
+- approximate age where the study needs it, as completed years at enrolment. Never
+  collect a date of birth or birth month. Derive age groups during analysis;
 - age/guardian consent and applicable ethics/privacy review if minors are
   recruited; do not assume an ordinary account login supplies research consent;
 - offline-first buffering, acknowledged idempotent writes, duplicate prevention,
