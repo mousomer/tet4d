@@ -28,8 +28,8 @@ a result.
 | Result | Sessions, cumulative |
 | --- | --- |
 | Remote demonstration with synthetic accounts | 3 |
-| Engineering readiness for one class using class codes | 7 to 9 |
-| Email stage: school email, recovery and conversion, 3 to 4 more | 10 to 13 |
+| Engineering readiness for one class using class codes | 8 to 11 |
+| Email stage: school email, recovery and conversion, 3 to 4 more | 11 to 15 |
 
 A session is one focused block of work that ends with tests and a handover. The
 figures are estimates and assume that the existing code is reusable. Provider
@@ -45,7 +45,7 @@ Age is optional and waits for its approval.
 | --- | --- |
 | **Existing**, tested locally with synthetic accounts | Class codes, teacher approval, teacher tickets, upload and upload choice, summary on another computer, account deletion, guest play, idle sign-out, transfer tools |
 | **Existing, switched off in the pilot** | School email registration, mailbox recovery for pupils, conversion to a personal account |
-| **Planned** for the pilot | Hosted configuration, feature flags, optional age at enrolment, pupil recovery codes, password change, event table, schedule, tested restore, shared-computer cleanup |
+| **Planned** for the pilot | Hosted configuration, feature flags, optional age at enrolment, pupil recovery codes, password change, the approved login design, event table, schedule, tested restore, shared-computer cleanup |
 | **Deferred** | Real mail, research enrolment, history download, board resume, progression |
 | **Release prerequisites** | The approvals listed at the end, the exit tests and a named operator |
 
@@ -243,6 +243,38 @@ signup guard.
 - Add the two feature flags, and test both states on the server and in the game.
 - Add `age_at_enrolment` if its approval is recorded. Test registration without it.
 
+**Session 4b: the approved login design, 1 to 2 sessions**
+
+The owner approved the [login screen design](https://claude.ai/artifact/T3Mk8EYbTmaAPmRLaNRpXW)
+on 2026-12-25, before this plan narrowed the pilot. None of it is in the game:
+`school_landing.gd` is a window with a drop-down of forms and unlabelled fields.
+Build the design there. Where the two differ, this plan wins.
+
+| Design | In the pilot |
+| --- | --- |
+| Account card beside four W-slice glass boards and the tagline. Stacked on a portrait tablet | Build |
+| Sign in first. Create account and Play as guest beneath it, with "Guest games are not saved" | Build |
+| "Sign in with: Class code or Email" | Build. The teacher needs the email route even with both flags off |
+| Labelled fields, Show and Hide password, Enter submits, one main button, error panel, visible focus | Build |
+| "Accounts are offline" with Play as guest and Try again | Build |
+| "Ask your teacher to reset your password" | Build. It opens the form for ticket and recovery code |
+| Registration step 1: birth month and year, handedness, gender | Do not build. See Data. The one possible question is optional age, once approved |
+| Registration step 2: class code, username, password, nickname hint, privacy notice box | Build as the only step. Synthetic builds say the notice is not written |
+| Registering by email alone | Do not build |
+| Confirm email, add a private email, two ways to sign in, reset by email | Email stage, behind the flags. Adding an email must then also set a new password, unlike the design |
+| "Stay signed in" (login plan) | Do not build. Pilot computers are shared and save no session |
+
+The design has no screen for the following. Draw each and have the owner approve
+it before building: the recovery code shown once, the reset with ticket and code,
+change password, replace the recovery code, the notice that a reset took place,
+the signed-in account panel with summary, upload choice and sign-out, and the
+teacher's three forms.
+
+Take colours, sizes and spacing from the theme and configuration, with no literal
+values in the script. Keep what the current window already does: password
+clearing, ignoring stale replies, repeating a registration safely and idle
+sign-out. The ordinary build and the Designer do not change.
+
 **Session 5: lifecycle**
 
 - Add the event table and run `maintain` on a schedule.
@@ -310,6 +342,8 @@ research database lives when that work starts.
 | Pilot | 30 pupils sign in within five minutes, with no lost or duplicate record | Engineering |
 | Pilot | A deleted account stays deleted after a restore | Operator |
 | Pilot | The second pupil on a computer finds nothing of the first | Engineering |
+| Pilot | Each screen matches the approved design, or the difference is recorded, on desktop, at 700 × 480 and on a portrait tablet | Owner |
+| Pilot | No pupil screen asks for a birthday, birth month, birth year, handedness or gender | Engineering |
 | Pilot | No critical or high finding remains open | Owner |
 | Email stage | After conversion the old password fails on both sign-in routes | Engineering |
 | Email stage | Finished 30 days before the first conversion deadline | Owner |
@@ -328,6 +362,7 @@ check that was not run has not passed. Evidence contains no secrets or real peop
 | School authorisation, and guardian notice or permission where it applies | School | Real pupils |
 | Agreement with the hosting provider, its region and its log and backup periods | School and owner | Real pupils |
 | Purpose of age at enrolment, who may read it and how long it is kept | School and owner | Session 4, or it is left out |
+| Screens that the approved design lacks | Owner | Session 4b |
 | Class end date and conversion deadline | School and owner | Real pupils |
 | Lawful basis, privacy notice, retention, support and incident contact | School and owner | Real pupils |
 | Named operator and release | Owner | Real pupils |
