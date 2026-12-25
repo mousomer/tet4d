@@ -175,14 +175,38 @@ or a test mail reader.
 - Confirm that the function sees its path as `/tet4d/…`, as it does locally. If it
   does not, every request gives 404.
 - Test the off switch.
-- Measure 60 sign-ins from one address in five minutes. The provider sees the
-  backend's address and not the school's, so all classes may share its limit.
-  If fewer than 30 succeed, choose a remedy before session 4: raise the
-  project's limit, forward the client address, or stagger sign-in.
+- Test sign-in in two ways. Sixty requests spread over five minutes would not show
+  that a class can sign in together.
+  - **Together:** after two idle minutes, 30 different accounts sign in at once.
+    Repeat with 35, and with 30 where three first enter a wrong password. Record
+    who is refused, and how long until everyone is in.
+  - **Sustained:** sign-ins and token renewals at the documented rate for ten
+    minutes, then above it.
+  - Also register 30 accounts at once. That uses a different provider call.
+  If a class of 30 cannot get in within two minutes, choose a remedy before
+  session 4: raise the project's limit, retry automatically, or stagger sign-in.
+- Run Supabase commands from this branch's worktree and name the new project each
+  time. The main checkout is linked to the existing development project, so a
+  command there could change that one.
 
-Confirm these before the session. None has been checked: a free project slot,
-pausing rules, included backups, how functions receive the service key, and
-whether deployment includes files outside `supabase/functions`.
+Supabase's documentation, read on 2026-12-25. Not yet confirmed on a project:
+
+- Password sign-ins and token renewals share one limit: 150 in five minutes for
+  each calling address, with at most 30 at once. Failed attempts count. One class
+  of 30 can use the whole burst. After that, one request is allowed every two seconds.
+- The calling address is our function's, so every school may share that limit.
+  Supabase can count by the player's address instead, but only with a newer secret
+  key. The function uses the older service key. This would separate schools, but
+  not pupils who share one school address.
+- An owner may have two active free projects across all their organisations.
+- A free project with little activity for seven days may be paused.
+- Free projects have no automatic daily backups. Deleting a project is permanent.
+- Functions receive the project address and server keys as environment variables,
+  the older service key included.
+
+Still unknown: whether the owner has a free slot, whether a new project still
+issues the older service key, and whether deployment includes the files that the
+function imports from outside `supabase/functions`.
 
 **Session 3**
 
