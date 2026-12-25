@@ -201,7 +201,6 @@ var _live_fit_view_button: Button
 var _live_reset_view_button: Button
 var _quick_settings_button: Button
 var _grid_toggle_button: Button
-var _cells_opacity_button: Button
 var _display_controls: InGameDisplayControls
 var _main_menu_focus_order: Array[Control] = []
 var _explorer_cockpit := ExplorerCockpitScript.new()
@@ -1404,7 +1403,6 @@ func layout_contract_snapshot() -> Dictionary:
 		"live_view_actions_rect": _control_rect(_live_view_actions),
 		"quick_settings_button_rect": _control_rect(_quick_settings_button),
 		"grid_toggle_button_rect": _control_rect(_grid_toggle_button),
-		"cells_opacity_button_rect": _control_rect(_cells_opacity_button),
 		"top_summary_panel_rect": _control_rect(_summary_label.get_parent().get_parent() if _summary_label != null else null),
 		"view_action_menu_visible": _camera_view_action_menu.visible if _camera_view_action_menu != null else false,
 		"view_action_menu_text": _camera_view_action_menu.text if _camera_view_action_menu != null else "",
@@ -2316,16 +2314,9 @@ func locked_cell_opacity() -> float:
 	return float(presentation_profile().value(_display_controls.setting_id))
 
 
-# The DISPLAY row's Cells button walks the configured presets from most to
-# least opaque; the live keys nudge by the registry step. Both go through the
-# same persistent-setting path as the Settings slider, so Settings, the
-# Designer and the renderer all see one value. Gameplay state is untouched.
-func cycle_locked_cell_opacity() -> void:
-	if _display_controls == null or not _display_controls.is_usable():
-		return
-	_apply_locked_cell_opacity(_display_controls.next_preset_value(locked_cell_opacity()))
-
-
+# The VIEW panel's first row and the live keys both step by the registry step,
+# through the same persistent-setting path as the Settings slider, so Settings,
+# the Designer and the renderer all see one value. Gameplay state is untouched.
 func step_locked_cell_opacity(direction: int) -> bool:
 	if _display_controls == null or not _display_controls.is_usable():
 		return false
@@ -2342,22 +2333,13 @@ func _apply_locked_cell_opacity(value: float) -> void:
 	_update_live_view_action_labels()
 
 
-func _locked_cell_opacity_tooltip() -> String:
-	if _display_controls == null or not _display_controls.is_usable():
-		return ""
-	var names: Array = _display_controls.presets.map(func(preset): return str(preset.label))
-	return "Locked-cell opacity: cycle %s · %s make locked cells more / less see-through" % [
-		" → ".join(names),
-		LiveInputContractScript.pair_display("live_locked_opacity_down", "live_locked_opacity_up")]
-
-
 func _update_live_view_action_labels() -> void:
 	if _quick_settings_button != null:
 		_quick_settings_button.text = "Hide Quick Settings" if _hud_density == "detailed" else "Show Quick Settings"
 	if _grid_toggle_button != null:
 		_grid_toggle_button.text = "Grid: %s" % GridDisplayMode.to_value(_grid_mode).capitalize()
-	if _cells_opacity_button != null and _display_controls != null and _display_controls.is_usable():
-		_cells_opacity_button.text = _display_controls.button_text(locked_cell_opacity())
+	if _live_view_control_strip != null and _display_controls != null and _display_controls.is_usable():
+		_live_view_control_strip.set_locked_cells_opacity(locked_cell_opacity())
 
 
 func _emit_camera_preferences() -> void:
@@ -2934,6 +2916,7 @@ func _build_layout() -> void:
 	_live_view_control_strip.requested.connect(func(command: String) -> void: view_requested.emit(command))
 	_live_view_control_strip.expanded_changed.connect(func(expanded: bool) -> void:
 		_play_view_expanded = expanded)
+	_live_view_control_strip.locked_cells_stepped.connect(step_locked_cell_opacity)
 	_right_column.add_child(_live_view_control_strip)
 	_basis_panel = _build_basis_panel()
 	_basis_panel.visible = false
@@ -3303,14 +3286,6 @@ func _build_game_cockpit_chrome(outer: VBoxContainer) -> void:
 	add_child(_cockpit_details_dialog)
 	_cockpit_details_button = _cockpit_button(footer, "Details", _show_cockpit_details)
 	_cockpit_details_button.hide()
-	# Locked-cell opacity applies only in live play, so its button lives only
-	# in the game footer, which is hidden wherever the game cockpit is. It keeps
-	# the footer's plain button style: the taller action-button style, or a
-	# copy in the Replay/Designer DISPLAY row, costs the board its accepted
-	# allocation (Stage 58B, Stage 56G guided 4D).
-	_cells_opacity_button = _cockpit_button(footer, "", cycle_locked_cell_opacity)
-	_cells_opacity_button.name = "LockedCellOpacityToggle"
-	_cells_opacity_button.tooltip_text = _locked_cell_opacity_tooltip()
 	_cockpit_actions = footer
 
 

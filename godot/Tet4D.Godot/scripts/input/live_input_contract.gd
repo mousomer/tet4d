@@ -612,7 +612,7 @@ static func pair_display(first_action: String, second_action: String) -> String:
 static func _display_help_group() -> Dictionary:
 	return {"group": "Display", "items": [
 		[_pair("live_locked_opacity_down", "live_locked_opacity_up", " / "), "Locked cells more / less see-through"],
-		["Cells button", "Cycle locked-cell opacity presets"],
+		["VIEW panel, first row", "The same, with a preview of a locked cell"],
 	]}
 
 

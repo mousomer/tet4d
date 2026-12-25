@@ -55,7 +55,7 @@ func run() -> Array:
 		var session := hud._full_control_hint_groups(mode)[0] as Dictionary
 		if session.group != "Session" or session.items[0][0] != "P" or not session.items[0][1].contains("Pause / resume"):
 			failures.append("Pause and resume must lead Help for " + mode)
-		for required in ["Ctrl", "fullscreen", "Option", "preferred view", "Cells button", "Delete on Mac"]:
+		for required in ["Ctrl", "fullscreen", "Option", "preferred view", "VIEW panel, first row", "Delete on Mac"]:
 			if not text.contains(required):
 				failures.append("Missing %s in %s" % [required, mode])
 		for required in ["Backtick", "`", "without Shift", "Release to restore", "Play continues"] + (["Axis click", "View Actions"] if mode != "live_2d" else ["Alt+O", "Alt+Left", "Front view", "Back view"]):

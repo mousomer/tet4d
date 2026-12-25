@@ -63,6 +63,7 @@ var _basis_transition_progress := 1.0
 var _basis_transition_duration := 0.16
 var _live_4d_fit_reference: Dictionary = {}
 var _live_4d_fit_reference_layer_count := 1
+var _live_4d_fit_frame: Dictionary = {}
 var _basis_fit_scale := 1.0
 var _basis_fit_position := Vector3.ZERO
 var _settled_weight_view := Vector3.ZERO
@@ -465,6 +466,17 @@ func reset_live_4d_fit_envelope() -> void:
 	_apply_basis_presentation_transform(1.0)
 
 
+# The camera's fitted screen area (CameraRig.fitted_view_frame()). Turning the
+# slices never moves the camera, so the board is sized to stay inside this area.
+# Empty shows the board at its natural size, ready to be measured by a fit.
+func set_live_4d_fit_frame(frame: Dictionary) -> void:
+	_live_4d_fit_frame = frame
+	if frame.is_empty():
+		reset_live_4d_fit_envelope()
+	else:
+		_update_live_4d_fit_envelope("live_4d")
+
+
 # Synchronously drops presentation-owned geometry and derived fit/layout state.
 # Shell preferences intentionally survive; B/L are restored by the app-owned
 # lifecycle seam immediately after this teardown.
@@ -487,7 +499,7 @@ func clear_presentation() -> void:
 	_last_case_id = ""
 	_last_frame_index = -1
 	_basis_transition_progress = 1.0
-	reset_live_4d_fit_envelope()
+	set_live_4d_fit_frame({})
 
 
 func live_4d_basis_snapshot() -> Dictionary:
@@ -845,6 +857,9 @@ func _update_live_4d_fit_envelope(trace_type: String) -> void:
 	if _live_4d_fit_reference.is_empty() or _live_4d_basis.is_identity():
 		_live_4d_fit_reference = _last_bounds.duplicate(true)
 		_live_4d_fit_reference_layer_count = _presentation.projection.mapper.current_layer_count()
+	if not _live_4d_fit_frame.is_empty():
+		_fit_live_4d_to_frame()
+		return
 	var reference_min: Vector3 = _live_4d_fit_reference.get("min", Vector3.ZERO)
 	var reference_max: Vector3 = _live_4d_fit_reference.get("max", Vector3.ZERO)
 	var current_min: Vector3 = _last_bounds.get("min", Vector3.ZERO)
@@ -860,6 +875,30 @@ func _update_live_4d_fit_envelope(trace_type: String) -> void:
 	var reference_center := (reference_min + reference_max) * 0.5
 	var current_center := (current_min + current_max) * 0.5
 	_basis_fit_position = reference_center - current_center * _basis_fit_scale
+	_apply_basis_presentation_transform(_basis_settle_scale())
+
+
+# Centres the slices on the fitted area and shrinks them only as far as every
+# slice, with its label, needs to stay inside it. Measured on screen, so depth
+# that the player cannot see never makes the board smaller.
+func _fit_live_4d_to_frame() -> void:
+	var right: Vector3 = _live_4d_fit_frame["right"]
+	var up: Vector3 = _live_4d_fit_frame["up"]
+	var half_size: Vector2 = _live_4d_fit_frame["half_size"]
+	var center: Vector3 = ((_last_bounds["min"] as Vector3) + (_last_bounds["max"] as Vector3)) * 0.5
+	var reach := Vector2.ZERO
+	for box in _presentation.content_slice_boxes():
+		var box_center: Vector3 = (box["min"] + box["max"]) * 0.5 - center
+		var box_half: Vector3 = (box["max"] - box["min"]) * 0.5
+		reach.x = maxf(reach.x, absf(box_center.dot(right)) + box_half.dot(right.abs()))
+		reach.y = maxf(reach.y, absf(box_center.dot(up)) + box_half.dot(up.abs()))
+	_basis_fit_scale = 1.0
+	for axis in 2:
+		if reach[axis] > 0.001:
+			_basis_fit_scale = minf(_basis_fit_scale, half_size[axis] / reach[axis])
+	_basis_fit_position = (_live_4d_fit_frame["center"] as Vector3) - center * _basis_fit_scale
+	if _basis_fit_position.length() < 0.001:
+		_basis_fit_position = Vector3.ZERO
 	_apply_basis_presentation_transform(_basis_settle_scale())
 
 

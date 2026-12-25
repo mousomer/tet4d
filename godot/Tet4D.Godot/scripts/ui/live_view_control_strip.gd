@@ -8,6 +8,8 @@ class_name LiveViewControlStrip
 # this script only arranges them. A press emits the operation's command, the
 # same command its key runs.
 signal requested(command: String)
+# The locked-cell row was pressed: -1 more see-through, 1 less.
+signal locked_cells_stepped(direction: int)
 # The game's View disclosure lives in this panel's own header, so the button
 # always sits beside the controls it shows and hides.
 signal expanded_changed(expanded: bool)
@@ -16,6 +18,7 @@ const LiveInputContractScript = preload("res://scripts/input/live_input_contract
 const ShellDesignTokensScript = preload("res://scripts/ui/style/shell_design_tokens.gd")
 const ResponsivePanelPolicy = preload("res://scripts/ui/responsive_panel_policy.gd")
 const GraphicalLanguageConfigScript = preload("res://scripts/ui/style/graphical_language_config.gd")
+const LockedCellGlyphScript = preload("res://scripts/ui/locked_cell_glyph.gd")
 
 # Rows top to bottom and the table operations each shows. One operation per
 # row, at most two buttons each apart from the named faces, in Play and Explore
@@ -50,6 +53,13 @@ const COMMAND_GLYPHS := {
 }
 # Zoom keys are the familiar - and =; showing them beside − and + only adds noise.
 const UNLABELLED_KEYS := ["zoom_out", "zoom_in"]
+# The first row in Play sets how see-through locked cells are (owner,
+# 2026-12-25). It is a display setting, not a camera command, so it stays out
+# of the VIEW action table. Explore has no locked cells to fade.
+const LOCKED_CELL_STEPS := [
+	{"id": "down", "direction": -1, "sign": "−", "action": "live_locked_opacity_down", "text": "Locked cells more see-through"},
+	{"id": "up", "direction": 1, "sign": "+", "action": "live_locked_opacity_up", "text": "Locked cells less see-through"},
+]
 
 var _practice := false
 var _mode := "live_4d"
@@ -63,6 +73,9 @@ var _title: Label
 var _toggle: Button
 var _body: VBoxContainer
 var _plane_rows := {}
+var _locked_cells_opacity := -1.0
+var _locked_cell_glyph: LockedCellGlyphScript
+var _locked_cell_label: Label
 var _collapsible := false
 var _expanded := true
 # Collapsed, the panel still reports its open size and draws only its header
@@ -129,7 +142,8 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	# Provenance is part of the cached identity: an injected fixture that happens
 	# to yield identical rows must not keep reporting contract provenance.
 	var pointer: Array = authority.pointer_items(context, dimension)
-	var next_signature := JSON.stringify([mode, practice, source, rows, pointer])
+	var locked_keys := LOCKED_CELL_STEPS.map(func(step: Dictionary): return LiveInputContractScript.compact_key(step.action))
+	var next_signature := JSON.stringify([mode, practice, source, rows, pointer, locked_keys, _locked_cells_opacity >= 0.0])
 	if next_signature == _signature:
 		return false
 	_mode = mode
@@ -140,6 +154,18 @@ func configure(mode: String, practice: bool = false, authority = LiveInputContra
 	_signature = next_signature
 	_rebuild()
 	return true
+
+
+# The host supplies the value; without one the panel shows no locked-cell row.
+func set_locked_cells_opacity(value: float) -> void:
+	_locked_cells_opacity = value
+	if _locked_cell_glyph != null:
+		_locked_cell_glyph.opacity = value
+		_locked_cell_label.text = _percent(value)
+
+
+func _percent(value: float) -> String:
+	return "%d%%" % roundi(value * 100.0)
 
 
 # Collapsible panels show the View toggle as their header; others always show
@@ -233,6 +259,7 @@ func deterministic_snapshot() -> Dictionary:
 		"rows": rows,
 		"row_ids": row_ids,
 		"buttons": controls().map(func(button: Button): return {"command": button.get_meta("view_command"), "action": button.get_meta("binding_action"), "text": button.text, "visible": button.is_visible_in_tree()}),
+		"locked_cells": _locked_cell_label.text if _locked_cell_label != null else "",
 		"rect": _frame.get_global_rect(),
 		"visible": visible,
 		"collapsible": _collapsible,
@@ -257,6 +284,10 @@ func _rebuild() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	_plane_rows.clear()
+	_locked_cell_glyph = null
+	_locked_cell_label = null
+	if _locked_cells_opacity >= 0.0 and not _practice:
+		_body.add_child(_locked_cells_row())
 	var by_operation := {}
 	for row in _rows:
 		by_operation[row.operation] = row
@@ -298,6 +329,33 @@ func _rebuild() -> void:
 	var gestures: Array = _pointer.map(func(item: Array): return "%s: %s" % [item[0], item[1]])
 	_toggle.tooltip_text = "\n".join(["Show or hide the camera view controls"] + gestures)
 	_apply_disclosure()
+
+
+func _locked_cells_row() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "ViewRow__locked_cells"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", ShellDesignTokensScript.SPACE_1)
+	_locked_cell_glyph = LockedCellGlyphScript.new()
+	row.add_child(_locked_cell_glyph)
+	_locked_cell_label = Label.new()
+	_locked_cell_label.name = "LockedCellPercent"
+	_locked_cell_label.theme_type_variation = "SecondaryLabel"
+	_locked_cell_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Wide enough for 100%, so the buttons stay put as the value changes.
+	_locked_cell_label.custom_minimum_size.x = GraphicalLanguageConfigScript.number("cockpit.locked_cell_glyph.percent_width")
+	row.add_child(_locked_cell_label)
+	for step in LOCKED_CELL_STEPS:
+		var button := Button.new()
+		button.name = "LockedCells__%s" % step.id
+		button.text = "%s %s" % [step.sign, LiveInputContractScript.compact_key(step.action)]
+		button.tooltip_text = "%s · %s" % [step.text, LiveInputContractScript.display_key(step.action)]
+		button.focus_mode = Control.FOCUS_NONE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(func() -> void: locked_cells_stepped.emit(int(step.direction)))
+		row.add_child(button)
+	set_locked_cells_opacity(_locked_cells_opacity)
+	return row
 
 
 func _button_row(operations: Array, by_operation: Dictionary) -> Control:
