@@ -145,6 +145,10 @@ existing immutable history format and separate research enrolment.
 
 ## 5. Delivery and evidence
 
+Review the proposed [activation sequence](backend_activation_plan.md) with
+the [independent review instructions](claude_backend_review.md). Existing
+release gates below remain in force.
+
 ### Portability work before pilot promotion
 
 P0 to P3 are implemented and rehearsed locally with synthetic accounts.
