@@ -2,9 +2,15 @@
   "name": "tet4d-backend",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22"},
-  "scripts": {
-    "test:contract": "node --test tests/contract.test.mjs"
+  "engines": {
+    "node": ">=22"
   },
-  "dependencies": {"pg": "8.16.3"}
+  "scripts": {
+    "test:contract": "node --test tests/contract.test.mjs",
+    "test:portable": "node --test tests/portable.test.mjs tests/backfill.test.mjs",
+    "test:supabase": "node --test tests/supabase.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
 }

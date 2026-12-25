@@ -112,10 +112,6 @@
     "summary": "End this session",
     "x-tet4d-retry": "safe",
     "security": [{"session": []}],
-    "requestBody": {
-     "required": true,
-     "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": [], "properties": {}}}}
-    },
     "responses": {
      "200": {
       "description": "Done",

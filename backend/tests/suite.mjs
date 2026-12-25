@@ -102,7 +102,7 @@ export function scenarios(driver) {
     no(await driver.signIn({...student.login, username: "nobody"}), "denied");
     assert.equal(ok(await driver.signIn({...student.login, username: "sTuDeNt"})).account.player_id, student.account.player_id);
     no(await driver.createClass({capacity: 5, ends: "2099-01-01"}, student.session.token), "denied");
-    no(await driver.createClass({capacity: 5, ends: "2001-01-01"}, owner.session.token), "denied");
+    no(await driver.createClass({capacity: 5, ends: "2001-01-01"}, owner.session.token), "invalid_request");
   });
 
   test("thirty learners fill thirty seats once under concurrency", async () => {
