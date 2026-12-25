@@ -84,9 +84,9 @@ func run() -> Array:
 		for required in [
 			"Tet4D is a 2D/3D/4D Tetris project.",
 			"Replay Demos",
-			"Live Plain 2D",
-			"Live Plain 3D",
-			"Live Plain 4D",
+			"Play 2D",
+			"Play 3D",
+			"Play 4D",
 			"Topology Playground",
 			"The Python version currently contains the full topology tools.",
 		]:

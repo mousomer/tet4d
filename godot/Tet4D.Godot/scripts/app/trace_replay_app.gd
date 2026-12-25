@@ -27,6 +27,7 @@ const AnimatedBackgroundScript = preload("res://scripts/rendering/animated_backg
 const CameraPresetScript = preload("res://scripts/presentation/camera_preset.gd")
 const Tet4DCoreBridgeScript = preload("res://scripts/native/tet4d_core_bridge.gd")
 const LiveInputContractScript = preload("res://scripts/input/live_input_contract.gd")
+const LiveLockDelayScript = preload("res://scripts/app/live_lock_delay.gd")
 const SliceBasis4DScript = preload("res://scripts/presentation/slice_basis_4d.gd")
 const ViewOrientationStatusScript = preload("res://scripts/presentation/view_orientation_status.gd")
 const SliceLocalOrientationScript = preload("res://scripts/presentation/slice_local_orientation.gd")
@@ -133,6 +134,8 @@ var _waiting_to_start := false
 class LiveModeState:
 	var paused := false
 	var session_started := false
+	# A game set aside by a change of dimension; empty when there is none.
+	var parked := {}
 	var last_rotation_label := "none"
 	var last_rotation_status := "none"
 
@@ -151,6 +154,7 @@ var _published_legend_directions := {}
 var _published_legend_depths := {}
 var _control_frame_presentation_key := ""
 var _live_tick_accumulator := 0.0
+var _live_lock_delay = LiveLockDelayScript.load_config()
 var _live_gravity_interval_seconds := DEFAULT_LIVE_GRAVITY_INTERVAL_SECONDS
 var _active_live_setup: Dictionary = {}
 var _practice
@@ -159,7 +163,6 @@ var _explorer_repeat_state: Dictionary = {}
 # View keys held down: physical key -> {command, elapsed}.
 var _held_view_keys := {}
 var _view_status := ""
-var _tilt_log := preload("res://scripts/app/play_tilt_log.gd").new()
 var _explorer_window_focused := true
 # Movement keys pressed together with Alt or Cmd: their plain hold must not
 # move the piece, whichever key is released first.
@@ -249,7 +252,6 @@ func _deferred_ready() -> void:
 	_wire_hud()
 	_hud.configure_product_ui()
 	_build_world_in_game_viewport()
-	LiveInputContractScript.play_tilt_trial = not _is_designer_product() and LiveInputContractScript.PLAY_TILT_TRIAL_ARGUMENT in OS.get_cmdline_user_args()
 	if not _is_designer_product() and "--p4-prototype" in OS.get_cmdline_user_args():
 		_install_p4_inspector()
 	_configure_product_tools()
@@ -356,7 +358,6 @@ func _process(delta: float) -> void:
 		_publish_legend_screen_directions()
 	_process_held_view_keys(delta)
 	_publish_view_status()
-	_watch_tilt_trial(delta)
 	if _practice != null:
 		_process_explorer_input_repeat(delta)
 		return
@@ -390,14 +391,18 @@ func _begin_camera_action(event: InputEvent) -> bool:
 	if not _is_live_mode() or not event.is_action_pressed("live_inspect", false, true):
 		return false
 	if _inspection.is_empty():
-		_inspection = {
-			"pose": _camera_rig.capture_inspection_pose(),
-			"yaw": _live_4d_local_orientation.local_yaw,
-			"pitch": _live_4d_local_orientation.local_pitch,
-			"viewport": _hud.board_viewport_size(),
-			"pending_fit": _pending_fit_view,
-		}
+		_inspection = _capture_view()
 	return true
+
+
+func _capture_view() -> Dictionary:
+	return {
+		"pose": _camera_rig.capture_inspection_pose(),
+		"yaw": _live_4d_local_orientation.local_yaw,
+		"pitch": _live_4d_local_orientation.local_pitch,
+		"viewport": _hud.board_viewport_size(),
+		"pending_fit": _pending_fit_view,
+	}
 
 
 func _end_inspection(restore: bool = true) -> void:
@@ -408,8 +413,11 @@ func _end_inspection(restore: bool = true) -> void:
 	_inspection = {}
 	_mouse_orbiting = false
 	_mouse_panning = false
-	if not restore:
-		return
+	if restore:
+		_restore_view(saved)
+
+
+func _restore_view(saved: Dictionary) -> void:
 	if _mode == MODE_LIVE_4D:
 		_set_live_4d_local_orientation(saved.yaw, saved.pitch)
 	_camera_rig.restore_inspection_pose(saved.pose)
@@ -702,7 +710,6 @@ func _handle_camera_input(event: InputEvent) -> void:
 				var sensitivity := float(_camera_rig.presentation_snapshot().get("sensitivity_factor",1.0))
 				var turned := rad_to_deg(event.relative.length()*_camera_rig.orbit_sensitivity*sensitivity)
 				_history.travel("orbit",turned)
-				_tilt_log.drag(turned)
 			if _mode == MODE_LIVE_4D:
 				_apply_live_4d_orientation_drag(event.relative)
 			elif _camera_rig != null:
@@ -833,7 +840,6 @@ func _process_held_view_keys(delta: float) -> void:
 		var seconds := maxf(state.elapsed - delay, 0.0) - before
 		if seconds > 0.0:
 			_move_view(state.command, seconds)
-			_tilt_log.hold(state.command, seconds)
 
 
 # Continuous form of a view step. The step itself is _execute_view_command's.
@@ -865,22 +871,37 @@ func _pan_view(command: String, share: float) -> void:
 	_refresh_camera_status()
 
 
-# Explore turns without limits; so does Play 3D and 4D in the tilt trial.
+# Explore turns without limits; so does Play 3D and 4D unless Tilt Lock is on.
 func _turns_freely() -> bool:
-	return _practice != null or _in_tilt_trial()
+	return _practice != null or _play_tilts_freely()
 
 
-func _in_tilt_trial() -> bool:
-	return LiveInputContractScript.play_tilt_trial and _practice == null and _mode in [MODE_LIVE_3D, MODE_LIVE_4D]
+func _play_tilts_freely() -> bool:
+	return not LiveInputContractScript.play_tilt_locked and _practice == null and _mode in [MODE_LIVE_3D, MODE_LIVE_4D]
 
 
-func _watch_tilt_trial(delta: float) -> void:
-	if not _in_tilt_trial() or _renderer == null:
+# Applies at once, also to a game waiting under Settings: locking brings a
+# tilted board back inside Play's limits.
+func _set_play_tilt_locked(locked: bool) -> void:
+	if locked == LiveInputContractScript.play_tilt_locked:
 		return
-	if _live_snapshot_game_over():
-		_tilt_log.finish("game_over")
-	elif _is_live_viewer_active() and not _waiting_to_start and not _live_mode_paused():
-		_tilt_log.watch(_live_dimension(_mode), _shown_board_step("move_y_pos").y > CameraTuningScript.number("orientation_status.vertical_threshold"), delta)
+	LiveInputContractScript.play_tilt_locked = locked
+	_held_view_keys.clear()
+	_apply_view_freedom()
+	if _mode == MODE_LIVE_4D:
+		_refresh_live_4d_presentation(true)
+	_refresh_control_frame_presentation()
+	if _hud.visiting_game_settings() and _is_live_mode():
+		_publish_preferred_context()
+
+
+# Settings saves and recalls the view of the board underneath it.
+func _publish_preferred_context() -> void:
+	var pose: Dictionary = _camera_rig.presentation_snapshot()
+	var angles := PackedFloat64Array([pose.target_yaw, pose.target_pitch])
+	if _mode == MODE_LIVE_4D:
+		angles = PackedFloat64Array([_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch])
+	_hud.set_preferred_context(_live_dimension(_mode), angles, _practice != null, _play_tilts_freely())
 
 
 # The board corner says how a turned board is seen: in 2D, and in a free 3D or
@@ -947,7 +968,6 @@ func _execute_view_command(command: String) -> bool:
 	var rows := LiveInputContractScript.view_actions(context, dimension)
 	if not rows.any(func(row): return command in row.commands):
 		return false
-	_tilt_log.count("view", command)
 	# Fit/Reset record via _note_guide_action and turns via _apply_live_4d_basis_turn.
 	match command:
 		"view_fit":
@@ -1181,10 +1201,15 @@ func _history_tick() -> void:
 
 
 func _finish_history(reason: String) -> void:
-	_tilt_log.finish(reason)
 	if _history != null and not _history.doc.is_empty():
 		_history_tick()
 		_history.finish(reason)
+
+
+func _finish_all_history() -> void:
+	_finish_history("quit")
+	if _history != null:
+		_history.finish_parked("quit")
 
 
 func _wire_hud() -> void:
@@ -1211,11 +1236,7 @@ func _wire_hud() -> void:
 		_cancel_indicator()
 		_end_inspection()
 		if _hud.visiting_game_settings() and _is_live_mode():
-			var pose: Dictionary = _camera_rig.presentation_snapshot()
-			var angles := PackedFloat64Array([pose.target_yaw, pose.target_pitch])
-			if _mode == MODE_LIVE_4D:
-				angles = PackedFloat64Array([_live_4d_local_orientation.local_yaw, _live_4d_local_orientation.local_pitch])
-			_hud.set_preferred_context(_live_dimension(_mode), angles, _practice != null, _in_tilt_trial())
+			_publish_preferred_context()
 		_reset_live_repeat_state()
 		_mouse_orbiting = false
 		_mouse_panning = false
@@ -1256,7 +1277,7 @@ func _configure_product_tools() -> void:
 # follows the same deterministic ladder as Escape and is inert at the main menu.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_finish_history("quit")
+		_finish_all_history()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_system_back_request()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
@@ -1287,7 +1308,7 @@ func _handle_system_back_request() -> bool:
 
 
 func _quit_application() -> void:
-	_finish_history("quit")
+	_finish_all_history()
 	get_tree().quit(0)
 
 
@@ -1678,6 +1699,7 @@ func apply_presentation_profile(profile, restore_geometry: bool = false) -> bool
 			bool(_presentation_profile.value("camera.invert_y")),
 			0.0 if bool(_presentation_profile.value("accessibility.reduced_motion")) else 1.0
 		)
+		_set_play_tilt_locked(bool(_presentation_profile.value("camera.keep_upright")))
 		_refresh_camera_status()
 	_apply_world_palette(_display_mode, float(_presentation_profile.value("environment.background_intensity")))
 	if _ghost_enabled != previous_ghost_enabled:
@@ -2045,6 +2067,10 @@ func _start_configured_live_game(
 	var validation: Dictionary = _live_bridge.live_configure_checked(_live_dimension(mode_name), native_setup)
 	var configured := bool(validation.get("ok", false))
 	_live_modes[mode_name].session_started = configured
+	# The native session now holds another board, so a parked game is gone.
+	_live_modes[mode_name].parked = {}
+	if _history != null:
+		_history.finish_parked("restart", mode_name)
 	if not configured:
 		_live_feedback_router.cancel("configuration_failed")
 		push_error("Native live session rejected setup: %s" % str(validation.get("errors", [])))
@@ -2058,9 +2084,65 @@ func _start_configured_live_game(
 	return true
 
 
+# Changing dimension during Play sets the game aside and picks up the one left
+# in the other dimension, if any. From the Main Menu, Play starts a new game.
 func _select_play_dimension(mode_name: String) -> void:
-	if _start_ordinary_live_mode(mode_name, false, _waiting_to_start):
+	var switching := _is_live_viewer_active()
+	if switching and mode_name != _mode:
+		_park_live_game()
+	if (switching and _resume_parked_game(mode_name)) or _start_ordinary_live_mode(mode_name, false, _waiting_to_start):
 		_remember_launch_view("play")
+
+
+# The native core keeps one session per dimension, so only what the app holds
+# once for all of them is stored: pace, view, setup and history record.
+func _park_live_game() -> void:
+	if _practice != null or _waiting_to_start or _live_snapshot_game_over() or _camera_rig == null:
+		return
+	_end_inspection()
+	_history_tick()
+	_live_modes[_mode].parked = {
+		"setup": _active_live_setup.duplicate(true),
+		"interval": _live_gravity_interval_seconds,
+		"elapsed": _live_tick_accumulator,
+		"lock_delay": _live_lock_delay,
+		"paused": _live_mode_paused(),
+		"view": _capture_view(),
+		"basis": _live_4d_basis if _mode == MODE_LIVE_4D else _camera_rig.board_basis(),
+	}
+	_live_lock_delay = LiveLockDelayScript.load_config()
+	if _history != null:
+		_history.park(_mode)
+
+
+func _resume_parked_game(mode_name: String) -> bool:
+	var live: LiveModeState = _live_modes[mode_name]
+	if live.parked.is_empty():
+		return false
+	var parked := live.parked
+	live.parked = {}
+	_clear_practice()
+	_finish_history("switch")
+	_sync_control_frames_from_setup(mode_name)
+	_live_feedback_router.cancel("configuration")
+	_active_live_setup = parked.setup
+	_enter_live_mode(mode_name)
+	_set_live_pause_states(mode_name, parked.paused)
+	_live_gravity_interval_seconds = parked.interval
+	_live_tick_accumulator = parked.elapsed
+	_live_lock_delay = parked.lock_delay
+	if mode_name == MODE_LIVE_4D:
+		_live_4d_basis = parked.basis
+		_renderer.set_live_4d_basis(_live_4d_basis, false)
+		_refresh_live_4d_presentation(true)
+	else:
+		_camera_rig.set_board_basis(parked.basis)
+	_restore_view(parked.view)
+	if _history != null:
+		_history.resume(mode_name)
+		_history_tick()
+	_refresh_hud()
+	return true
 
 
 # Tab cycles 2D -> 3D -> 4D -> 2D within the current surface: Play in the
@@ -2157,6 +2239,7 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 	_hud.set_live_keyboard_capture(true)
 	_clear_live_ui_focus()
 	_live_tick_accumulator = 0.0
+	_live_lock_delay.start_piece()
 	_reset_live_repeat_state()
 
 
@@ -2246,10 +2329,9 @@ func _live_command(mode_name: String, command: String, origin: String = "direct"
 	var token: Dictionary = _live_feedback_router.begin_attempt(command, origin, intent)
 	var result: String = _live_bridge.live_apply_command(_live_dimension(mode_name), command)
 	var receipt: Dictionary = _live_feedback_receipt(mode_name)
-	if command != "tick":
-		_tilt_log.count("piece" if receipt.get("outcome") == "accepted" else "rejected", command)
 	_update_live_drop_timing(command, result)
 	_refresh_live_snapshot(mode_name)
+	_apply_lock_delay(mode_name, command, receipt)
 	if _history != null and not _history.doc.is_empty():
 		_history_tick()
 		if _history.doc.kind == "play":
@@ -2340,7 +2422,7 @@ func _sync_live_feedback_suspension() -> void:
 
 
 func _exit_tree() -> void:
-	_finish_history("quit")
+	_finish_all_history()
 	_live_completion_geometry.dispose()
 	_live_feedback_router.dispose()
 
@@ -2348,6 +2430,35 @@ func _exit_tree() -> void:
 func _update_live_drop_timing(command: String, result: String) -> void:
 	if command == "hard_drop" or (command == "soft_drop" and result.contains("last_command_status=accepted")):
 		_live_tick_accumulator = 0.0
+
+
+func _apply_lock_delay(mode_name: String, command: String, receipt: Dictionary) -> void:
+	if receipt.get("outcome") != "accepted" or _live_snapshot_game_over():
+		return
+	# Only a hold that swaps the piece counts; a refused one must earn nothing.
+	if command in ["reset", "hold"] or bool(receipt.get("lock", {}).get("completed", false)):
+		_live_lock_delay.start_piece()
+	_live_tick_accumulator = _live_lock_delay.elapsed_after(
+		command, _live_piece_grounded(mode_name), _live_tick_accumulator, _live_gravity_interval_seconds)
+
+
+# The native core owns collision: a piece rests when its own landing query
+# returns the cells it already occupies.
+# tet4d-semantic-boundary: allow adapter-routing
+func _live_piece_grounded(mode_name: String) -> bool:
+	var landing: Dictionary = _live_bridge.live_hard_drop_destination(_live_dimension(mode_name))
+	var active: Array = _current_snapshot.get("active_cells", [])
+	var cells: Array = landing.get("cells", [])
+	if not bool(landing.get("ok", false)) or active.is_empty() or active.size() != cells.size():
+		return false
+	for index in active.size():
+		var position: Array = active[index].get("position", [])
+		if position.size() != cells[index].size():
+			return false
+		for axis in position.size():
+			if int(position[axis]) != int(cells[index][axis]):
+				return false
+	return true
 
 
 func _dispatch_live_command(mode_name: String, command: String, origin: String = "direct", intent: String = "") -> bool:
@@ -2511,14 +2622,14 @@ static func _legend_directions_close(a: Dictionary, b: Dictionary) -> bool:
 func _apply_live_4d_basis_turn(plane: String, direction: int) -> void:
 	if not _inspection.is_empty():
 		return
-	if _renderer == null or _camera_rig == null or (_mode != MODE_LIVE_4D and _practice == null):
+	if _renderer == null or _camera_rig == null or _mode not in [MODE_LIVE_2D, MODE_LIVE_3D, MODE_LIVE_4D]:
 		return
 	if _history != null:
 		_history.action("camera_turn_"+plane+("_pos" if direction > 0 else "_neg"))
 		_history.travel("orbit",90.0)
 	_flash_legend_plane(plane, true)
 	if _mode != MODE_LIVE_4D:
-		# Explore 2D and 3D have no slices to re-cut: the camera takes the turn.
+		# 2D and 3D have no slices to re-cut: the camera takes the turn.
 		_camera_rig.set_board_basis(_camera_rig.board_basis().turned(plane, direction))
 		_refresh_camera_status()
 		return

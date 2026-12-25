@@ -387,8 +387,10 @@ disabled control emits no activation.
    wrap), so a tall window shows a larger menu instead of a small one.
    At maximum UI scale the scroll surface stays inside the physical window;
    shell minimums must not enlarge the transformed layout beyond its viewport.
-   Guidance panels retain a 170 px minimum when the usable area permits, with compact padding so the larger
-   text preserves the primary board's required viewport share.
+   The game guide is a slim strip: one line for progress and the step title,
+   then the instruction. It keeps an 84 px minimum when the usable area permits
+   and grows only with its text, so the board gets the rest of the window
+   (owner, 2026-12-25; replaces the 170 px minimum).
    Below viable dimensions the guide bounds itself to the client area and
    scrolls its body while keeping Hide Guide accessible.
    Live header chrome retains its compact 18/16 px scale; onboarding guidance
@@ -406,8 +408,9 @@ disabled control emits no activation.
    Live 2D and 3D place the deck in a side rail beside their tall boards:
    NEXT/HOLD above a key-first legend grouped MOVE / ROTATE / GAME that includes
    Hold, Pause and Restart keys. A separate clickable VIEW panel offers Fit and
-   Reset in all dimensions, Zoom and Look in 3D and 4D and XZ/XW/ZW turns
-   in 4D. Live 3D I/K and O/L turn the outer camera and +/− zoom. Live 4D
+   Reset in all dimensions, Zoom, Orbit, Tilt, 90° tilt, Plan and Bottom in 3D and 4D, a 90° turn in
+   3D and XZ/XW/ZW turns in 4D. Each option has its own row, in Play as in
+   Explore (owner, 2026-12-25). Live 3D I/K and O/L turn the outer camera and +/− zoom. Live 4D
    Look turns the local slice orientation. In the default layout VIEW reserves
    its open height so disclosure preserves the header, previews and stats.
    Explore shows the same panel under its View tab, without that disclosure.

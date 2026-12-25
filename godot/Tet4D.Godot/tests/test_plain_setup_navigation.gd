@@ -14,6 +14,7 @@ func run() -> Array:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var model = GameSetupModelScript.new()
 	model.set_mode(GameSetupSpecScript.MODE_4D)
+	model.select_random_mode(GameSetupSpecScript.RANDOM_MODE_FIXED_SEED)
 	panel.configure(model)
 	await tree.process_frame
 	if panel._board_selector.item_count != 4:
@@ -65,8 +66,8 @@ func run() -> Array:
 	await tree.process_frame
 	if panel._seed_row.visible:
 		failures.append("true-random setup should hide the configured-seed editor")
-	if panel._random_description.text.find("effective seed") == -1:
-		failures.append("true-random setup should explain generated effective seed behavior")
+	if panel._random_description.text.find("new piece order") == -1:
+		failures.append("true-random setup should explain that every game deals a new order")
 	model.select_random_mode(GameSetupSpecScript.RANDOM_MODE_FIXED_SEED)
 	panel.configure(model)
 	await tree.process_frame

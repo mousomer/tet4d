@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "lock_delay": {
+    "seconds": 0.5,
+    "max_extensions_per_piece": 15
+  }
+}

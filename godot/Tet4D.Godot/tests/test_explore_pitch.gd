@@ -2,7 +2,7 @@ extends RefCounted
 
 # Unified controls K5: Explore 3D and 4D turn right over the top, with 90-degree
 # steps, Plan and Bottom, and say truthfully what every key now does. Play 3D
-# and 4D keep their limits. Every command runs through the app, as a key would.
+# and 4D keep their limits under Tilt Lock. Every command runs through the app, as a key would.
 
 const CameraRig = preload("res://scripts/rendering/camera_rig.gd")
 const CameraConfig = preload("res://scripts/presentation/camera_preset.gd")
@@ -40,7 +40,9 @@ func run() -> Array:
 	_check_slices_stay_apart(app)
 	_check_single_slice_has_no_step(app)
 	_check_any_angle_returns_exactly()
+	Contract.play_tilt_locked = true
 	_check_play_stays_bounded(app, hud)
+	Contract.play_tilt_locked = false
 	_check_saved_views(app, hud)
 	scene.queue_free()
 	await tree.process_frame

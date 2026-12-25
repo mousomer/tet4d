@@ -1329,6 +1329,18 @@
 			""
 		],
 		[
+			"1",
+			"basis_xz_neg",
+			"edge",
+			""
+		],
+		[
+			"2",
+			"basis_xz_pos",
+			"edge",
+			""
+		],
+		[
 			"7",
 			"opacity_down",
 			"edge",
@@ -1359,8 +1371,32 @@
 			""
 		],
 		[
+			"Alt+0",
+			"view_plan",
+			"edge",
+			""
+		],
+		[
+			"Alt+9",
+			"view_bottom",
+			"edge",
+			""
+		],
+		[
 			"Alt+Enter",
 			"fullscreen",
+			"edge",
+			""
+		],
+		[
+			"Alt+I",
+			"quarter_pitch_up",
+			"edge",
+			""
+		],
+		[
+			"Alt+K",
+			"quarter_pitch_down",
 			"edge",
 			""
 		],
@@ -1649,8 +1685,32 @@
 			""
 		],
 		[
+			"Alt+0",
+			"view_plan",
+			"edge",
+			""
+		],
+		[
+			"Alt+9",
+			"view_bottom",
+			"edge",
+			""
+		],
+		[
 			"Alt+Enter",
 			"fullscreen",
+			"edge",
+			""
+		],
+		[
+			"Alt+I",
+			"quarter_pitch_up",
+			"edge",
+			""
+		],
+		[
+			"Alt+K",
+			"quarter_pitch_down",
 			"edge",
 			""
 		],

@@ -6,7 +6,7 @@ Source of truth: `docs/rds/RDS_KEYBINDINGS.md`
 Supersedes: `none`
 
 Covers K0–K6a and the 4D turning fix. Unlimited pitch in Play 3D/4D (K6b)
-stays off: it needs `--play-tilt-trial`, and its timed runs are still to do.
+was off in this version and became the default later (owner, 2026-12-25).
 This records evidence only. It does not publish a release.
 
 ## Version tested

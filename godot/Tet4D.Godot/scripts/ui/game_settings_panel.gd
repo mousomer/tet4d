@@ -2,7 +2,7 @@ extends "res://scripts/ui/settings_panel.gd"
 
 # Presentation order only. The settings registry owns values and validation.
 const SECTIONS := {
-	"Camera & 4D": ["camera.sensitivity", "camera.invert_y", "display.show_w_labels"],
+	"Camera & 4D": ["camera.sensitivity", "camera.invert_y", "camera.keep_upright", "display.show_w_labels"],
 	"Controls": [],
 	"Cockpit": ["display.cockpit_layout", "display.hud_density"],
 	"Display": ["display.window_mode", "theme.name", "display.ui_scale"],
@@ -183,7 +183,7 @@ func _build_panel() -> void:
 	_clear_view = _action(_preferred_group, "Clear preferred view", _preferred_action.bind("clear"))
 	_cancel_view = _action(_preferred_group, "Cancel", _refresh_preferred)
 	var camera_reset := _action(_pages["Camera & 4D"], "Reset Camera Preferences", _reset_camera)
-	camera_reset.tooltip_text = "Restore sensitivity and vertical inversion without changing the view"
+	camera_reset.tooltip_text = "Restore sensitivity, vertical inversion and free tilt without changing the view"
 	var scope := Label.new()
 	scope.theme_type_variation = "DimLabel"
 	scope.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -194,9 +194,9 @@ func _build_panel() -> void:
 	select_section(section)
 
 
-func set_preferred_context(dimension: int, angles: PackedFloat64Array, explore: bool = false, tilt_trial: bool = false) -> void:
+func set_preferred_context(dimension: int, angles: PackedFloat64Array, explore: bool = false, free_play: bool = false) -> void:
 	preferred_store.explore = explore
-	preferred_store.tilt_trial = tilt_trial
+	preferred_store.free_play = free_play
 	_dimension = dimension
 	_angles = angles
 	_preferred_group.show()
@@ -208,7 +208,7 @@ func _refresh_preferred(message := "") -> void:
 	var exists: bool = preferred_store.exists(_dimension)
 	var available: bool = not preferred_store.read(_dimension).is_empty()
 	var status := "Saved" if available else ("Unreadable" if exists else "No saved view")
-	_preferred_status.text = "%s%dD preferred view · %s" % ["Explore " if preferred_store.explore else ("Tilt trial " if preferred_store.tilt_trial else ""), _dimension, status if message.is_empty() else message]
+	_preferred_status.text = "%s%dD preferred view · %s" % ["Explore " if preferred_store.explore else ("Tilt-locked " if _dimension > 2 and not preferred_store.free_play else ""), _dimension, status if message.is_empty() else message]
 	_save_view.text = "Replace preferred view" if exists else "Save current view"
 	_clear_view.text = "Clear preferred view"
 	_recall_view.visible = available
@@ -266,7 +266,7 @@ func _action(parent: Control, title: String, callback: Callable) -> Button:
 
 
 func _reset_camera() -> void:
-	for key in ["camera.sensitivity", "camera.invert_y"]:
+	for key in ["camera.sensitivity", "camera.invert_y", "camera.keep_upright"]:
 		_on_control_value_changed(key, registry.get_spec(key).default_value())
 
 

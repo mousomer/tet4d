@@ -220,7 +220,7 @@ topology setup, bots, kicks, challenge/progression editors, and all later Stage
 ## Configurable automatic progression
 
 Game Setup → Advanced Game persists automatic progression and clears per level independently for
-each dimension in user://game_setup.json (schema 5, migrating schemas 1–4).
+each dimension in user://game_setup.json (schema 6, migrating schemas 1–5).
 Canonical config/menu/defaults.json supplies defaults: enabled, 20 clears.
 These wall-clock scheduling preferences travel in a separate progression envelope;
 they are frozen at Start and retained on Restart. They are excluded from native
@@ -244,3 +244,37 @@ config/menu/defaults.json: progression_limits.lines_per_level defaults to
 1–9,999, with 20 clears selected by default. These bounds constrain a saved
 preference, not earned levels. The validated cached menu loader and bundle
 exporter check bounds and per-mode defaults before consumers use them.
+
+## Piece order default and lock delay (owner, 2026-12-25)
+
+New setups use `true_random`, so every game deals a new order. Schema 6 moves a
+saved `fixed_seed` with the untouched default seed 1337 to `true_random` once.
+Any other saved seed was typed by the player and stays fixed, and choosing the
+fixed seed again, even 1337, is kept.
+
+A piece resting on the stack or floor has a short lock delay. It changes only
+when Godot asks for the next native tick: the tick still decides whether a
+piece falls or locks, so rules, replays and state hashes are unchanged, and the
+Python reference needs no counterpart. The delay reads the existing native
+landing query to learn whether the piece rests. A piece that lands, or is moved
+or turned while resting, has at least `lock_delay.seconds` before the locking
+tick. Moves and turns earn that time at most `max_extensions_per_piece` times
+per piece; blocked commands and held soft drop earn none, and hard drop still
+locks at once. Pause, focus loss and the guide freeze the delay with gravity.
+Both values live in `godot/Tet4D.Godot/config/live_timing.json`, and
+`test_live_lock_delay.gd` covers them in 2D, 3D and 4D.
+
+## Changing dimension keeps the game (owner, 2026-12-25)
+
+During Play, `Tab` and the 2D/3D/4D buttons set the running game aside and pick
+up the one left in the other dimension. The native core holds one session per
+dimension, so the board, score and next pieces simply stay there. The app stores
+what it holds once for all of them: setup, speed, time since the last fall, lock
+delay allowance, pause state, view and activity record. No time passes in a game
+that is set aside, and its record continues when it returns.
+
+A finished game is not kept. A new game in a dimension replaces the one set
+aside there: from the Main Menu, Change Setup or New Random Game. Explore uses
+the same native session, so exploring a dimension also ends the game set aside
+there. Nothing is kept after the application closes.
+`test_play_dimension_switch.gd` covers this.

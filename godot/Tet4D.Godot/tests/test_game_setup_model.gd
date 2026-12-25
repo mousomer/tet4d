@@ -176,6 +176,8 @@ func run() -> Array:
 		file.store_string(JSON.stringify({"schema_version": 2, "last_selected": {"live_4d": {"board_preset_id": "wide_w", "piece_set_id": "embedded_3d", "random_mode": "fixed_seed", "seed": 77, "initial_speed_level": 8}}}))
 		file.close()
 	loaded = store.load_last_selected(path)
+	if loaded[GameSetupSpecScript.MODE_4D]["random_mode"] != "fixed_seed" or loaded[GameSetupSpecScript.MODE_4D]["seed"] != 77:
+		failures.append("a seed the player typed must stay fixed after migration")
 	if loaded.get(GameSetupSpecScript.MODE_4D, {}).get("board_shape", []) != [8, 16, 5, 8]:
 		failures.append("schema 2 preset entries must migrate to concrete shapes")
 	if file != null:
@@ -183,6 +185,8 @@ func run() -> Array:
 		file.store_string(JSON.stringify({"schema_version": 3, "last_selected": {"live_4d": {"board_shape": [5, 10, 4, 1], "piece_set_id": "standard_4d_5", "random_mode": "fixed_seed", "seed": 1337, "initial_speed_level": 1}}}))
 		file.close()
 	loaded = store.load_last_selected(path)
+	if loaded[GameSetupSpecScript.MODE_4D]["random_mode"] != "true_random" or loaded[GameSetupSpecScript.MODE_2D]["random_mode"] != "true_random":
+		failures.append("the untouched old fixed-seed default must migrate to a new order every game")
 	if loaded.get(GameSetupSpecScript.MODE_4D, {}).get("translation_frame", "") != "relative" or loaded.get(GameSetupSpecScript.MODE_4D, {}).get("rotation_frame", "") != "relative":
 		failures.append("schema 3 setup persistence must migrate control frames to relative defaults")
 	model.apply_last_selected(store.load_last_selected(path))
@@ -194,5 +198,12 @@ func run() -> Array:
 		file.close()
 	if store.load_last_selected(path).get(GameSetupSpecScript.MODE_4D, {}).get("board_shape", []) != [5, 10, 4, 4]:
 		failures.append("malformed persistence should recover to canonical defaults")
+	var chosen = GameSetupModelScript.new(bridge)
+	if chosen.selected_random_mode() != GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM:
+		failures.append("a new player must get a new piece order every game")
+	chosen.select_random_mode(GameSetupSpecScript.RANDOM_MODE_FIXED_SEED)
+	store.save_last_validated(chosen, path)
+	if store.load_last_selected(path)[GameSetupSpecScript.MODE_2D]["random_mode"] != "fixed_seed":
+		failures.append("choosing the fixed seed in the current schema must stick, even with the default seed")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return failures

@@ -7,7 +7,7 @@ class_name SliceLocalOrientation
 # strict all-yaw pitch interval is approximately (-42.480, +86.240) degrees.
 # The asymmetric product range expands Top to +80 degrees and retains the round
 # -40-degree lower limit, staying strictly inside the all-yaw safe interval.
-# Only Play is bounded: Explore, and Play in the tilt trial, turn freely through
+# Only Play under Tilt Lock is bounded: Explore, and Play without it, turn freely through
 # set_explore_angles().
 const NORMAL_GAMEPLAY_MIN_PITCH_RAD := -PI * 2.0 / 9.0  # -40 degrees.
 const NORMAL_GAMEPLAY_MAX_PITCH_RAD := PI * 4.0 / 9.0  # +80 degrees.

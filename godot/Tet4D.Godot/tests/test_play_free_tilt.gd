@@ -1,10 +1,10 @@
 extends "res://tests/test_explore_pitch.gd"
 
-# Unified controls K6b: the unlimited-tilt trial in Play 3D and 4D. Off, Play is
-# as it was (test_explore_pitch covers its limits). On, Play goes over the top
-# with true cues, its own saved views, and no effect on the game itself.
+# Play 3D and 4D tilt without limits by default (owner, 2026-12-25): the board
+# goes over the top with true cues and no effect on the game itself. The Tilt
+# Lock setting brings back the limits, with the saved views made under them.
 
-const LOG_PATH := "user://k6b_tilt_log.jsonl"
+const LOCK := "camera.keep_upright"
 
 
 func run() -> Array:
@@ -18,20 +18,18 @@ func run() -> Array:
 	var hud = scene.get_node("ReplayHud")
 	hud._set_onboarding_visible(false)
 	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
-	app._tilt_log.path = LOG_PATH
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOG_PATH))
-	_check(not Contract.play_tilt_trial, "the trial must be off without its launch argument")
-	var plain := _bindings_and_help()
-	var panels := {}
+	_check(not Contract.play_tilt_locked, "tilt must be free by default")
+	var free := _bindings_and_help()
 	var games := {}
 	for dimension in [3, 4]:
 		games[dimension] = _play_through(app, hud, dimension, [])
-		panels[dimension] = hud._live_view_control_strip.deterministic_snapshot()
-	Contract.play_tilt_trial = true
-	_check_trial_keys(plain)
+	_set_lock(hud, true)
+	var locked := _bindings_and_help()
+	_set_lock(hud, false)
+	_check(_bindings_and_help() == free, "unlocking must restore every key and Help row")
+	_check_free_tilt_keys(free, locked)
 	for dimension in [3, 4]:
 		_start(app, hud, dimension)
-		_check(hud._live_view_control_strip.deterministic_snapshot().row_ids == panels[dimension].row_ids, "%dD must keep the locked cockpit's VIEW buttons" % dimension)
 		await tree.process_frame
 		_check_poles(app, dimension)
 		_check_pitch_quarters(app, dimension)
@@ -43,15 +41,14 @@ func run() -> Array:
 		_check(_play_through(app, hud, dimension, ["quarter_pitch_up", "look_pitch_up", "view_bottom", "quarter_pitch_down", "view_plan"]) == games[dimension], "%dD game must be the same whatever the view did" % dimension)
 	_start(app, hud, 4)
 	_check_slices_stay_apart(app)
-	_check_log(app, hud)
-	_check_trial_views(app, hud)
-	_check_turning_off(app, hud)
-	Contract.play_tilt_trial = false
-	_check(_bindings_and_help() == plain, "turning the trial off must restore every key and Help row")
+	_check_saved_play_views(app, hud)
+	_check_locking(app, hud)
+	_check_lock_under_settings(app, hud)
+	_set_lock(hud, true)
 	_check_play_stays_bounded(app, hud)
+	_set_lock(hud, false)
 	scene.queue_free()
 	await tree.process_frame
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOG_PATH))
 	return _failures
 
 
@@ -75,18 +72,21 @@ func _bindings_and_help() -> Array:
 	return result
 
 
-# The trial adds exactly four keys, to Play 3D and 4D only, without a clash.
-func _check_trial_keys(plain: Array) -> void:
+func _set_lock(hud, locked: bool) -> void:
+	hud._settings_screen_panel._on_control_value_changed(LOCK, locked)
+	_check(Contract.play_tilt_locked == locked, "the Tilt Lock setting must apply at once")
+
+
+# The lock takes exactly four keys away, from Play 3D and 4D only.
+func _check_free_tilt_keys(free: Array, locked: Array) -> void:
 	for index in Contract.BOARD_CONTEXTS.size():
 		var context: String = Contract.BOARD_CONTEXTS[index]
-		var known: Array = plain[index]
-		var added: Array = Contract.effective_bindings(context).filter(func(row): return row not in known).map(func(row): return [row.chord, row.id])
+		var kept: Array = locked[index]
+		var added: Array = free[index].filter(func(row): return row not in kept).map(func(row): return [row.chord, row.id])
 		added.sort()
 		var expected: Array = [["Alt+0", "view_plan"], ["Alt+9", "view_bottom"], ["Alt+I", "quarter_pitch_up"], ["Alt+K", "quarter_pitch_down"]] if context in ["P3", "P4"] else []
 		_check(added == expected, "%s must add %s, added %s" % [context, expected, added])
 		_check(Contract.chord_conflicts(context).is_empty(), "%s must have no clashing keys: %s" % [context, Contract.chord_conflicts(context)])
-	for groups in [Contract._live_3d_groups(), Contract._live_4d_groups()]:
-		_check(groups[-1].group == "Tilt trial" and groups[-1].items.size() == 3 and not groups[-1].has("cockpit_role"), "Help alone must list the trial's keys")
 
 
 # Pitch only: Play has no 90-degree yaw. Real key events, both ways round.
@@ -181,70 +181,8 @@ func _play_through(app, hud, dimension: int, views: Array) -> Array:
 	return states
 
 
-func _check_log(app, hud) -> void:
-	_start(app, hud, 3)
-	_run(app, ["view_reset"])
-	app._watch_tilt_trial(0.5)
-	_run(app, ["quarter_pitch_up", "quarter_pitch_up"])
-	app._watch_tilt_trial(0.5)
-	app._live_command("live_3d", "move_x_neg")
-	app._live_modes["live_3d"].paused = true
-	app._watch_tilt_trial(9.0)
-	app._live_modes["live_3d"].paused = false
-	app._watch_tilt_trial(0.25)
-	_run(app, ["view_reset"])
-	app._watch_tilt_trial(0.5)
-	var lines := FileAccess.get_file_as_string(LOG_PATH).strip_edges().split("\n", false)
-	var spell = JSON.parse_string(lines[-1]) if not lines.is_empty() else null
-	_check(spell is Dictionary, "an upside-down spell must be logged")
-	if spell is Dictionary:
-		_check(spell.seconds == 0.75 and spell.end == "upright" and spell.dimension == 3, "the log must hold the spell without its pause, held %s" % spell)
-		_check(int(spell.piece.get("move_x_neg", 0)) + int(spell.rejected.get("move_x_neg", 0)) == 1 and spell.view.has("view_reset"), "the log must hold what was pressed, held %s" % spell)
-
-
-	_check_log_sees_holds_and_drags(app)
-	_run(app, ["view_reset", "quarter_pitch_up", "quarter_pitch_up"])
-	for drop in 200:
-		app._watch_tilt_trial(0.1)
-		if app._live_snapshot_game_over():
-			break
-		app._live_command("live_3d", "hard_drop")
-	lines = FileAccess.get_file_as_string(LOG_PATH).strip_edges().split("\n", false)
-	_check(app._live_snapshot_game_over() and JSON.parse_string(lines[-1]).end == "game_over", "a game lost upside down must be logged as such, held %s" % lines[-1])
-
-
-# Found in play: a key already down when the board tips over, and the mouse, must
-# both show in the log.
-func _check_log_sees_holds_and_drags(app) -> void:
-	for source in ["key", "mouse"]:
-		_run(app, ["view_reset"])
-		app._watch_tilt_trial(0.0)
-		if source == "key":
-			_send(app, KEY_I)
-		else:
-			app._mouse_orbiting = true
-		var tipped := false
-		for frame in 2000:
-			if source == "key":
-				app._process_held_view_keys(0.02)
-			else:
-				var motion := InputEventMouseMotion.new()
-				motion.relative = Vector2(0.0, 4.0)
-				app._handle_camera_input(motion)
-			app._camera_rig._snap_orientation_to_targets()
-			app._watch_tilt_trial(0.02)
-			tipped = tipped or not app._tilt_log._spell.is_empty()
-			if tipped and app._tilt_log._spell.is_empty():
-				break
-		_send(app, KEY_I, {"pressed": false})
-		app._mouse_orbiting = false
-		var spell: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LOG_PATH).strip_edges().split("\n", false)[-1])
-		_check(tipped and spell.entered_by == ("look_pitch_up" if source == "key" else "mouse"), "the log must say the %s tipped the board, held %s" % [source, spell])
-		_check(float(spell.held.get("look_pitch_up", 0.0)) > 0.0 if source == "key" else spell.mouse_degrees > 0.0, "the log must hold the %s's turning, held %s" % [source, spell])
-
-
-# The trial saves apart from Play and Explore, and only free Play may recall it.
-func _check_trial_views(app, hud) -> void:
+# Free and locked Play keep their own saved views, apart from Explore's.
+func _check_saved_play_views(app, hud) -> void:
 	var directory := "user://k6b_saved_views_%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(directory)
 	var panel = hud._settings_screen_panel
@@ -260,40 +198,63 @@ func _check_trial_views(app, hud) -> void:
 		var saved := _angles(app)
 		hud._open_cockpit_screen(hud.SCREEN_SETTINGS)
 		var store = panel.preferred_store
-		_check(store.tilt_trial and "Tilt trial" in panel._preferred_status.text, "%dD Settings must offer the trial's own view" % dimension)
-		_check(store.save(dimension, panel._angles[0], panel._angles[1], true), "%dD must save an upside-down trial view" % dimension)
+		_check(store.free_play and not "Tilt-locked" in panel._preferred_status.text, "%dD Settings must offer the free view" % dimension)
+		_check(store.save(dimension, panel._angles[0], panel._angles[1], true), "%dD must save an upside-down view" % dimension)
 		var record: Dictionary = store.read(dimension)
 		hud.close_game_settings()
 		_run(app, ["view_reset"])
 		hud._open_cockpit_screen(hud.SCREEN_SETTINGS)
 		app._recall_preferred_view(record)
-		_check(absf(angle_difference(_angles(app).y, saved.y)) < 0.0001, "%dD must recall the trial view" % dimension)
-		_check(play.read(dimension) == bounded, "%dD Play's own saved view must be untouched" % dimension)
-		_check(not ViewStore.matches_camera_schema(record, dimension), "%dD bounded Play must refuse a trial view" % dimension)
-		Contract.play_tilt_trial = false
+		_check(absf(angle_difference(_angles(app).y, saved.y)) < 0.0001, "%dD must recall the upside-down view" % dimension)
+		_check(play.read(dimension) == bounded, "%dD locked Play's saved view must be untouched" % dimension)
+		_check(not ViewStore.matches_camera_schema(record, dimension), "%dD bounded Play must refuse a free view" % dimension)
+		_set_lock(hud, true)
 		_start(app, hud, dimension)
 		hud._open_cockpit_screen(hud.SCREEN_SETTINGS)
-		_check(not store.tilt_trial and store.read(dimension) == bounded, "%dD must find Play's own view with the trial off" % dimension)
+		_check(not store.free_play and store.read(dimension) == bounded, "%dD must find the locked view with the lock on" % dimension)
 		hud.close_game_settings()
-		Contract.play_tilt_trial = true
-		store.tilt_trial = true
-		_check(store.read(dimension) == record, "%dD must find the trial view when the trial returns" % dimension)
+		_set_lock(hud, false)
+		store.free_play = true
+		_check(store.read(dimension) == record, "%dD must find the free view when the lock is off again" % dimension)
 	panel.preferred_store.directory = previous
 	for file in DirAccess.get_files_at(directory):
 		DirAccess.remove_absolute(directory.path_join(file))
 	DirAccess.remove_absolute(directory)
 
 
-func _check_turning_off(app, hud) -> void:
+func _check_locking(app, hud) -> void:
 	for dimension in [3, 4]:
-		Contract.play_tilt_trial = true
 		_start(app, hud, dimension)
 		_run(app, ["quarter_pitch_up", "quarter_pitch_up"])
-		Contract.play_tilt_trial = false
-		app._apply_view_freedom()
-		_check(absf(app._camera_rig._target_pitch) <= CameraConfig.outer_pitch_limit_rad() and app._live_4d_local_orientation.local_pitch <= Orientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD, "%dD must be bounded again as soon as the trial is off" % dimension)
+		var game := str(app._live_bridge.live_state_hash(dimension))
+		_set_lock(hud, true)
+		_check(_is_bounded(app), "%dD must be bounded again as soon as the lock is on" % dimension)
+		_check(str(app._live_bridge.live_state_hash(dimension)) == game, "%dD locking must not touch the game" % dimension)
+		_set_lock(hud, false)
+
+
+# The lock is chosen while the game waits underneath Settings.
+func _check_lock_under_settings(app, hud) -> void:
+	_start(app, hud, 3)
+	_run(app, ["quarter_pitch_up", "quarter_pitch_up"])
+	hud._open_cockpit_screen(hud.SCREEN_SETTINGS)
+	var panel = hud._settings_screen_panel
+	_set_lock(hud, true)
+	_check(not panel.preferred_store.free_play and is_equal_approx(panel._angles[1], app._camera_rig._target_pitch), "Settings must offer the view as the lock leaves it")
+	hud.close_game_settings()
+	_check(_is_bounded(app), "the board under Settings must come back upright")
+	_set_lock(hud, false)
+	app._start_practice(3)
+	_set_lock(hud, true)
+	_run(app, ["view_plan"])
+	_check(not _is_bounded(app), "the lock must leave Explore free")
+	_set_lock(hud, false)
+
+
+func _is_bounded(app) -> bool:
+	return absf(app._camera_rig._target_pitch) <= CameraConfig.outer_pitch_limit_rad() and app._live_4d_local_orientation.local_pitch <= Orientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
 
 
 func _check(condition: bool, message: String) -> void:
 	if not condition:
-		_failures.append("Play tilt trial: " + message)
+		_failures.append("Play free tilt: " + message)
