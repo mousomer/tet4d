@@ -239,9 +239,11 @@ One class can sign in together. Measured once from one computer, without the gam
 So no remedy is needed for one class before session 4. The limit exists and is
 shared, so two classes that start together are not covered by this measurement.
 
-Not proven yet: the off switch on the hosted project. The function answered 404
-before the switch was first set. Turning it off again was attempted on 2026-12-26,
-but the CLI had lost its connection to the provider.
+The off switch works. On 2026-12-26 the owner deleted `TET4D_SYNTHETIC_SCHOOL` in the
+dashboard, and every request with the right prefix then answered 404. How long the
+change takes was not measured. The CLI could not remove the setting that day, because
+its calls to the provider timed out, so the dashboard is the way to rely on. The
+backend stays off until session 3.
 
 **Session 3**
 
