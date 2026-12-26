@@ -761,8 +761,9 @@ func _handle_live_input(event: InputEvent) -> bool:
 		_select_play_dimension(_next_play_mode(_mode))
 		return true
 	# Presentation only: allowed while paused or over, never touches gameplay.
-	if _event_action_pressed(event, ["live_locked_opacity_down", "live_locked_opacity_up"]):
-		_hud.step_locked_cell_opacity(1 if _event_action_pressed(event, ["live_locked_opacity_up"]) else -1)
+	# A held key repeats, one step at a time.
+	if _event_action_pressed(event, ["live_locked_opacity_down", "live_locked_opacity_up"], false, true):
+		_hud.step_locked_cell_opacity(1 if _event_action_pressed(event, ["live_locked_opacity_up"], false, true) else -1)
 		return true
 	if _event_action_pressed(event, ["live_pause", _mode + "_pause"]):
 		_toggle_live_pause(_mode)
@@ -3026,16 +3027,16 @@ func _event_has_chord(event: InputEvent) -> bool:
 	return event is InputEventKey and (event.alt_pressed or event.meta_pressed)
 
 
-func _event_action_pressed(event: InputEvent, action_names: Array, exact_match: bool = false) -> bool:
+func _event_action_pressed(event: InputEvent, action_names: Array, exact_match: bool = false, allow_echo: bool = false) -> bool:
 	exact_match = exact_match or _event_has_chord(event)
 	for action_name in action_names:
-		if event.is_action_pressed(str(action_name), false, exact_match):
+		if event.is_action_pressed(str(action_name), allow_echo, exact_match):
 			return true
 	var positional := PhysicalKeyFallbackScript.synthesize(event, _physical_fallback_bound)
 	if positional == null:
 		return false
 	for action_name in action_names:
-		if positional.is_action_pressed(str(action_name), false, exact_match):
+		if positional.is_action_pressed(str(action_name), allow_echo, exact_match):
 			return true
 	return false
 
