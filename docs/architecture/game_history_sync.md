@@ -1,5 +1,7 @@
 # Optional game history sync
 
+The isolated school pilot (`supabase/pilot/README.md`) uses a separate local store, session-only access and account-level upload preferences, initially enabled for future records. It permits synthetic accounts only. It reaches history through the [portable backend](portable_backend.md), which keeps the receipts, revisions, markers and limits below. The rest of this file describes ordinary builds, which still call the provider directly through scripts/history/provider.
+
 The local profile owns completed schema 6 aggregates. Guest and offline play
 require no service. Recording and upload are independent, with upload off by
 default. Previously completed files need separate consent. The macOS game uses Keychain for the rotating refresh token of the active linked profile. Without Keychain support, sign in again after restart. Never put a privileged key in a build.
@@ -50,6 +52,22 @@ owner signs in again. With no remaining profiles, use Guest to sign in
 for pending deletion. The sync index contains file references and digests,
 never passwords, access tokens or duplicate payloads.
 
+A refused upload keeps its local file and is tried again. An ended session
+signs the player out and the queue continues after the next sign-in. A denied
+request or an unavailable service is retried with a delay, without signing out.
+A rejected record is tried once more at each sign-in or renewal, because the
+server may accept it by then. In the school pilot an ended session also finishes
+the pupil's game and selects nobody, so the next player starts from the sign-in
+window. A lost connection alone changes neither.
+
+In the school pilot, signing out, the idle limit and closing the game first end the
+current game and send what is queued, for up to `leave_seconds` in policy.json. What
+could not be sent stays queued under that pupil, and the sign-in window says how much.
+
+Switching upload off is a choice and cancels what was waiting. Those results stay on
+the computer for good, also after upload is switched on again, which applies to later
+games only. The account window says so while upload is off.
+
 For disposable local integration use a new directory containing copies of
 supabase/config.jsonc, migrations and functions only. Use a unique local
 project ID. Enable local email confirmations for mailbox tests. Start
@@ -68,7 +86,10 @@ Use Python with jsonschema and Jupyter installed. Run
 for one UUID-named folder. The same decoder accepts the downloaded payloads
 of one profile saved individually under its source UUID. Copy
 `tools/history/history.ipynb` beside the CSVs and open it in Jupyter.
-Identifiers are random within each export. Exact dates and display names
+`tools/history/export_server.py` writes the same files for all players of a backend, see
+`backend/README.md`. Its scope is the whole database and its codes repeat with the same key.
+Both tools add `tools/history/data_dictionary.csv`, which describes every column.
+Here identifiers are random within each export. Exact dates and display names
 are omitted. The notebook uses the native 0.10.0 production catalogue and
 flags unknown versions. Run `"$PYTHON_BIN" -m pytest tests/unit/history`
 for the exporter checks.
@@ -252,8 +273,8 @@ recording and synchronization failures remain distinct. A lost deletion reply
 does not prove an account was removed. Pending deletions remain retryable and
 are scoped by profile, with explicit local abandonment under Guest.
 
-The shipped scripts/history/policy.json owns the development project reference,
-recording policy and client pacing. The only endpoint override accepted by the
+The shipped scripts/history/policy.json owns recording policy and client pacing.
+scripts/history/provider/provider.json owns the development project reference. The only endpoint override accepted by the
 client is TET4D_DEV_URL=http://127.0.0.1:54321, with a separate Keychain service.
 Keep the eight-character client floor even when the disposable server permits six.
 SQL independently enforces the budgets. Schema 6 keeps the legacy allowlist,

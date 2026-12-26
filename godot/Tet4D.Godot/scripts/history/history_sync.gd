@@ -34,14 +34,17 @@ func setup(model, session: Session) -> void:
 		for id in store.players:
 			if store.players[id].sync:
 				rebuild_required[id] = true
-	auth.signed_in.connect(_resume_deletions)
+	auth.signed_in.connect(_resume_queue)
 
 
-func _resume_deletions() -> void:
+# Each sign-in tries everything once more. A game refused earlier may be accepted
+# by now, for example after the server learned its piece set.
+func _resume_queue() -> void:
 	for item in index.values():
-		if item.owner == auth.account_id and item.state.begins_with("delete"):
-			item.erase("await_login")
-			item.next = 0
+		if item.owner != auth.account_id or item.state in ["synced","local"]: continue
+		if item.state == "attention": item.state = "pending"
+		item.erase("await_login")
+		item.next = 0
 
 
 func erase_local_account(subject: String) -> bool:
@@ -195,14 +198,42 @@ func _process(_delta: float) -> void:
 			return
 
 
+func waiting(player: String) -> int:
+	var count := 0
+	for id in index:
+		if id.begins_with(player+"/") and index[id].state in ["pending","attention"]: count += 1
+	return count
+
+
+# Sends what the player who is about to leave still has queued, and returns how
+# much stays on this computer. It ends at the first failure or at the time limit.
+func flush() -> int:
+	var player: String = store.active
+	var deadline := Time.get_ticks_msec()+int(policy.leave_seconds*1000)
+	var last := {}
+	while upload_enabled() and store.active == player and Time.get_ticks_msec() < deadline:
+		if not busy:
+			if last.get("state") == "pending": break
+			last = {}
+			for id in index:
+				if id.begins_with(player+"/") and index[id].state == "pending":
+					last = index[id]
+					break
+			if last.is_empty(): break
+			send(last)
+		if busy: await get_tree().process_frame
+	return waiting(player)
+
+
 func send(item: Dictionary) -> void:
 	var session := auth.generation
 	var profile: String = item.id.get_slice("/",0)
 	var record: String = item.id.get_slice("/",1)
 	var deleting: bool = item.state.begins_with("delete")
 	if item.owner != auth.account_id or auth.token == "" or (not deleting and (not upload_enabled() or profile != store.active)): return
-	var args := {"profile_id":profile,"operation":item.state}
-	if Store.valid_id(record): args.item_id = record
+	var operation: String = item.state
+	var args := {"profile_id":profile}
+	if Store.valid_id(record): args.record_id = record
 	var expected := "deleted"
 	if not deleting:
 		var path: String = store.root.path_join(item.id+".json")
@@ -217,15 +248,15 @@ func send(item: Dictionary) -> void:
 				item.state = "attention"
 				persist()
 				return
-			args.merge({"day_utc":totals.day,"version_no":int(totals.revision),"games":int(totals.count),"duration_ms":int(totals.active_ms)})
-			args.operation = "totals"
+			args.merge({"day":totals.day,"revision":int(totals.revision),"games":int(totals.count),"active_ms":int(totals.active_ms)})
+			operation = "totals"
 			expected = str(int(totals.revision))
 		else:
-			args.operation = "upload"
+			operation = "upload"
 			args.body = body
 			expected = item.digest
 	busy = true
-	var result := await auth.request("/rest/v1/rpc/history_sync",args,auth.token)
+	var result: Dictionary = await auth.api.change_history(operation,args,auth.token)
 	busy = false
 	handle_result(session,item,result,expected,deleting)
 
@@ -253,9 +284,14 @@ func handle_result(session: int,item: Dictionary,result: Dictionary,expected: St
 			item.retry += 1
 			item.next = Time.get_unix_time_from_system()+policy.backoff_seconds
 			message = "Deletion rejected · will retry"
+	elif not deleting and result.code != 401:
+		# Refused for now, or the service is off. The session is not the reason.
+		item.retry += 1
+		item.next = Time.get_unix_time_from_system()+policy.backoff_seconds
+		message = "Upload refused · will retry"
 	else:
-		if not deleting: item.state = "attention"
-		else: item.await_login = true
+		# An upload stays pending and continues after the next sign-in.
+		if deleting: item.await_login = true
 		auth.sign_out()
 		message = "Needs attention · sign in again"
 	persist()
@@ -268,9 +304,9 @@ func delete_account() -> void:
 	var subject := auth.account_id
 	var session := auth.generation
 	busy = true
-	var result := await auth.request("/functions/v1/delete-own-account",{"confirmation":"DELETE"},auth.token)
+	var deleted: bool = await auth.api.delete_account(auth.token)
 	busy = false
-	if result.code == 200 and result.data is Dictionary and result.data.get("deleted") == true:
+	if deleted:
 		if auth.account_id == subject:
 			auth.sign_out()
 		var removed := erase_local_account(subject)

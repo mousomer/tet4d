@@ -240,10 +240,15 @@ func _ready() -> void:
 
 
 func _deferred_ready() -> void:
-	_players = preload("res://scripts/history/player_store.gd").new()
+	var school := not _is_designer_product() and preload("res://scripts/history/tet4d_api.gd").pilot_enabled()
+	_players = preload("res://scripts/history/player_store.gd").new("user://school-pilot" if school else "user://players")
+	if school:
+		_players.active = ""
+		get_tree().auto_accept_quit = false
 	_account = preload("res://scripts/history/account_session.gd").new()
 	_sync = preload("res://scripts/history/history_sync.gd").new()
 	add_child(_account)
+	_account.school_mode = school
 	_account.setup(_players)
 	add_child(_sync)
 	_sync.setup(_players,_account)
@@ -265,7 +270,11 @@ func _deferred_ready() -> void:
 	_initialize_live_audio()
 	if not _is_designer_product():
 		if _p4_inspector == null or "--p4-overlap-drill" not in OS.get_cmdline_user_args() or not _start_p4_overlap_drill():
-			_open_launch_view()
+			if school:
+				_hud.profile_dialog.launch.connect(_open_launch_view)
+				_hud.profile_dialog.open()
+			else:
+				_open_launch_view()
 
 
 func _install_p4_inspector() -> void:
@@ -344,6 +353,7 @@ func _update_p4_visibility() -> void:
 
 
 func _process(delta: float) -> void:
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog) and _hud.profile_dialog.visible: return
 	_history_tick()
 	if _hud != null and _hud.visiting_game_settings():
 		if _renderer != null and _renderer.endgame_active():
@@ -487,6 +497,8 @@ func _route_indicator(event: InputEventMouse) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog): _hud.profile_dialog.activity()
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog) and _hud.profile_dialog.visible: return
 	if not _inspection.is_empty() and event is InputEventKey and event.is_action_released("live_inspect"):
 		_end_inspection()
 		get_viewport().set_input_as_handled()
@@ -663,6 +675,7 @@ func _process_explorer_input_repeat(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _account != null and _account.school_mode and is_instance_valid(_hud.profile_dialog) and _hud.profile_dialog.visible: return
 	var leaves_help := _hud != null and _hud.current_screen() == ReplayHud.SCREEN_CONTROLS and _event_action_pressed_once(event, ["shell_help"])
 	if _hud != null and (_event_is_escape(event) or leaves_help) and _hud.close_game_settings():
 		get_viewport().set_input_as_handled()
@@ -1184,6 +1197,7 @@ var _history
 var _players
 var _account
 var _sync
+var _quitting := false
 
 
 func _history_start(kind := "play") -> void:
@@ -1289,6 +1303,7 @@ func _configure_product_tools() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_finish_all_history()
+		if _account != null and _account.school_mode: _quit_application()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_save_history_left_at_menu()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -1320,8 +1335,12 @@ func _handle_system_back_request() -> bool:
 	return false
 
 
+# In the school pilot the last results are sent first. A second request does not wait.
 func _quit_application() -> void:
 	_finish_all_history()
+	if _account != null and _account.school_mode and not _quitting:
+		_quitting = true
+		await _sync.flush()
 	get_tree().quit(0)
 
 

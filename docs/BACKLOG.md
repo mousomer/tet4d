@@ -22,7 +22,7 @@ Update both when dependencies or evidence change.
 - [ ] Controls after K5: pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
 - [x] `balanced_4d` is the default 4D piece set (owner, 2026-12-26; measured in `pieces/bench/README.md`). `five_cell_4d` and `standard_4d_5` stay selectable, and a saved `standard_4d_5` moves to the new default once.
 - [x] `standard_4d_6` and `standard_4d_7` are selectable in 4D (owner, 2026-12-26). The bench rates both far harder than the other sets.
-- [ ] Apply `20261226040000_history_piece_sets.sql` and `20261226190000_history_large_piece_sets.sql` in `supabase/migrations` to the hosted database before releasing a build with those sets.
+- [ ] Apply `20261226040000_history_piece_sets.sql` and `20261226190000_history_large_piece_sets.sql` in `supabase/migrations` to the hosted database before releasing a build with those sets. Where the backend is installed, also run `backend/tools/install.mjs --update`; both steps are tested locally only.
 - [ ] Piece Lab in the game: a pieces screen, then playing a set file from the lab ([plan](plans/piece_lab_in_godot.md)).
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
@@ -363,6 +363,14 @@ documentation/priority decision, not approval to deploy a study or backend.
   decision after the storage contract is approved; no provider is provisioned,
   no server is claimed, and no participant collection is authorized by these
   documents.
+- [ ] Educational onboarding and personal conversion, revised
+  2026-12-25 in `docs/plans/login_landing_plan.md`. Local pilot implemented in part, on a
+  portable backend (`docs/architecture/portable_backend.md`). Synthetic accounts only until its real-player gate is complete.
+  `docs/plans/backend_activation_plan.md` orders the remaining work, starting with one class using class codes.
+- [ ] Statistics export for one class. `backend/tools/statistics.mjs` exports the whole database, without a class filter.
+- [ ] Login landing screen, a separate UI task (session 4b of that plan): build the approved design in Godot. The
+  forms work but the design is not implemented.
+  Reference images, source and gap list: `docs/design/graphical_language/login_landing/README.md`.
 - [ ] P5: run a consent-compliant instrumentation/usability pilot and only
   then a controlled learning study; report negative or inconclusive results.
 - [ ] P6+ / deferred: research Windows/Linux distribution if recruitment needs

@@ -134,7 +134,7 @@ func open_account() -> void:
 
 
 func account_summary() -> String:
-	return ACCOUNTS_UNAVAILABLE if auth.key == "" else "Optional account for syncing your history"
+	return ACCOUNTS_UNAVAILABLE if not auth.available() else "Optional account for syncing your history"
 
 
 func install_sync() -> void:
@@ -167,9 +167,9 @@ func install_sync() -> void:
 	box.add_child(account_heading)
 	account_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	account_hint.custom_minimum_size.x = DETAIL_SIZE.x
-	account_hint.text = ACCOUNTS_UNAVAILABLE if auth.key == "" else GUEST_ACCOUNT_HINT
+	account_hint.text = ACCOUNTS_UNAVAILABLE if not auth.available() else GUEST_ACCOUNT_HINT
 	box.add_child(account_hint)
-	if auth.key == "":
+	if not auth.available():
 		for unused in [email,password,sync_toggle,previous_files,proof,authorized,credentials]:
 			add_child(unused)
 			unused.hide()

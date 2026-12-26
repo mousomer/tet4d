@@ -1,0 +1,20 @@
+{
+  "name": "tet4d-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:contract": "node --test tests/contract.test.mjs tests/host.test.mjs tests/target.test.mjs tests/runner.test.mjs",
+    "test:portable": "node --test --test-concurrency=1 tests/portable.test.mjs tests/update.test.mjs tests/backfill.test.mjs tests/synthetic.test.mjs tests/statistics.test.mjs tests/transfer.test.mjs",
+    "test:supabase": "node --test tests/supabase.test.mjs && node --test tests/supabase_transfer.test.mjs",
+    "test:godot": "node --test tests/godot.test.mjs",
+    "approve:hosted": "node tests/approve_hosted.mjs",
+    "accept:hosted": "node --test tests/hosted_acceptance.mjs",
+    "measure:hosted": "node tests/hosted_limits.mjs"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}

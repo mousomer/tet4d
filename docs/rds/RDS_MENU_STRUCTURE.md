@@ -51,6 +51,8 @@ Primary implementation and maintenance files:
 
 ## Godot game startup
 
+The explicitly enabled local school pilot (`docs/plans/login_landing_plan.md`) opens a modal classroom or email sign-in first. Guest continues without recording. This exception excludes Designer and standard builds.
+
 The Godot game opens directly into its cockpit. A fresh profile opens Play
 in 2D. Subsequent launches restore the last Play or Explore view and
 dimension. Play waits at a ready board for Start before gravity and piece

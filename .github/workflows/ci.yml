@@ -460,6 +460,17 @@ jobs:
           echo "TET4D_SUPABASE_CLI=$cli" >> "$GITHUB_ENV"
           echo "TET4D_DISPOSABLE_DB=supabase_db_tet4d" >> "$GITHUB_ENV"
 
+      - name: Verify the portable backend without its provider on shard zero
+        if: matrix.shard == 0
+        run: |
+          docker run -d --name tet4d_backend_db -e POSTGRES_HOST_AUTH_METHOD=trust \
+            -p 127.0.0.1:54432:5432 postgres:17-alpine
+          timeout 60 bash -c 'until docker exec tet4d_backend_db pg_isready -h 127.0.0.1; do sleep 1; done'
+          cd backend
+          npm ci --ignore-scripts
+          npm run test:contract
+          TET4D_PG=postgres://postgres@127.0.0.1:54432/postgres npm run test:portable
+
       - name: Verify Godot import, scripts, resources, GDExtension, and startup
         run: |
           set -o pipefail

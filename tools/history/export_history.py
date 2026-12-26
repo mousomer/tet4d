@@ -11,6 +11,7 @@ from uuid import UUID
 from jsonschema import Draft7Validator
 
 ROOT = Path(__file__).resolve().parents[2]
+DICTIONARY = Path(__file__).with_name("data_dictionary.csv")
 SCHEMA = ROOT / "config/schema/game_history_v6.schema.json"
 VALIDATE = Draft7Validator(json.loads(SCHEMA.read_text(encoding="utf-8")))
 WINDOW_MS = VALIDATE.schema["oneOf"][0]["properties"]["windows"]["items"]["properties"][
@@ -28,7 +29,17 @@ COLUMNS = {
 
 
 def decode(path, player):
-    data = json.loads(path.read_text())
+    return decode_text(path.read_text(encoding="utf-8"), player)
+
+
+def number(text):
+    """JSON may write a whole number as 2.0. The CSV files write it as 2."""
+    value = float(text)
+    return int(value) if value.is_integer() else value
+
+
+def decode_text(text, player):
+    data = json.loads(text, parse_float=number)
     if not isinstance(data, dict):
         raise TypeError("Expected one aggregate per file")
     if set(data) == {"count", "revision", "active_ms", "day"}:
@@ -84,8 +95,7 @@ def check_counters(data, windows):
         raise ValueError("Inconsistent score")
 
 
-def append_record(rows, doc, player, day, ordinal):
-    record = secrets.token_hex(12)
+def append_record(rows, doc, player, record, day, ordinal):
     config = doc["config"]
     common = [
         record,
@@ -173,32 +183,28 @@ def read_profile(source):
     return records, daily
 
 
-def export(source, output):
-    records, daily = read_profile(source)
-    dates = list(daily) + [d["started"][:10] for d in records.values()]
-    if not dates:
-        raise ValueError("No completed results")
+def append_player(rows, player, records, daily, code):
+    """Add one player's results. Days count from that player's first result."""
+    dates = [d["day"] for d in daily] + [d["started"][:10] for d in records]
     first = date.fromisoformat(min(dates))
-    rows = {name: [] for name in COLUMNS}
-    pseudonym = secrets.token_hex(12)
-    for i, doc in enumerate(sorted(records.values(), key=lambda d: d["started"])):
-        append_record(
-            rows,
-            doc,
-            pseudonym,
-            (date.fromisoformat(doc["started"][:10]) - first).days,
-            i,
-        )
-    for day, totals in sorted(daily.items()):
+    for i, doc in enumerate(
+        sorted(records, key=lambda d: (d["started"], d["record_id"]))
+    ):
+        day = (date.fromisoformat(doc["started"][:10]) - first).days
+        append_record(rows, doc, player, code(doc["record_id"]), day, i)
+    for totals in sorted(daily, key=lambda d: d["day"]):
         rows["short_totals"].append(
             [
-                pseudonym,
-                (date.fromisoformat(day) - first).days,
+                player,
+                (date.fromisoformat(totals["day"]) - first).days,
                 totals["revision"],
                 totals["count"],
                 totals["active_ms"],
             ]
         )
+
+
+def write(rows, output):
     output.mkdir(parents=True, exist_ok=True)
     if any(output.iterdir()):
         raise ValueError("Choose an empty export directory")
@@ -207,6 +213,22 @@ def export(source, output):
             writer = csv.writer(file)
             writer.writerow(columns.split())
             writer.writerows(rows[name])
+    (output / DICTIONARY.name).write_bytes(DICTIONARY.read_bytes())
+
+
+def export(source, output):
+    records, daily = read_profile(source)
+    if not records and not daily:
+        raise ValueError("No completed results")
+    rows = {name: [] for name in COLUMNS}
+    append_player(
+        rows,
+        secrets.token_hex(12),
+        list(records.values()),
+        list(daily.values()),
+        lambda _record: secrets.token_hex(12),
+    )
+    write(rows, output)
     return rows
 
 

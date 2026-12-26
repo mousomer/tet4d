@@ -1,0 +1,118 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-25T01:49:54Z"
+ },
+ "title": "Tet4D Login Landing Screen",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Sign in (play this one)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RegisterAbout.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Register 1: about you",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RegisterAccount.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Register 2: your sign-in",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "VerifyEmail.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Register: confirm email",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SignInEmail.dc.html": {
+   "x": 3600,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Sign in: with email",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AddEmail.dc.html": {
+   "x": 0,
+   "y": 1840,
+   "w": 1280,
+   "h": 800,
+   "title": "Add a private email",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TwoWays.dc.html": {
+   "x": 1360,
+   "y": 1840,
+   "w": 1280,
+   "h": 800,
+   "title": "Two ways to sign in",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SignInError.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Sign in: wrong password",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Offline.dc.html": {
+   "x": 1360,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "No connection",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TabletPortrait.dc.html": {
+   "x": 2720,
+   "y": 920,
+   "w": 800,
+   "h": 1280,
+   "title": "Android tablet, portrait",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "RegisterAbout.dc.html",
+  "RegisterAccount.dc.html",
+  "VerifyEmail.dc.html",
+  "SignInEmail.dc.html",
+  "AddEmail.dc.html",
+  "TwoWays.dc.html",
+  "SignInError.dc.html",
+  "Offline.dc.html",
+  "TabletPortrait.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

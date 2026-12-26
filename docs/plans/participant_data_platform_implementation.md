@@ -119,6 +119,10 @@ Use UUIDs, foreign keys, timestamps, schema/version fields, row-level security a
 
 **Important:** an ordinary player is not necessarily a research participant. Sessions are owned by `auth.users.id`; a research enrollment/participant reference is optional and never used as a public account identifier.
 
+**Identity update, 2026-12-25:** the portable backend (`docs/architecture/portable_backend.md`) replaced provider user IDs with a Tet4D player UUID. Read `auth.users.id` in this plan as `tet4d.players.id`. Revise the tables below when research work starts. Research storage stays outside the school pilot's database installation.
+
+**Age:** a study that needs age records completed years at enrolment with the enrolment. Never collect a birthday, birth month or birth year. Derive age groups during analysis. The optional `age_at_enrolment` of a school account serves educational evaluation and is not research data by itself.
+
 Target logical tables (create by stage, not all in PR 1):
 
 | Table | Minimum columns / invariant |
