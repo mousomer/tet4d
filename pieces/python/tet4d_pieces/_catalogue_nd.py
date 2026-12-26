@@ -35,6 +35,8 @@ PIECE_SET_4D_EMBED_3D = "embedded_3d"
 PIECE_SET_4D_EMBED_2D = "embedded_2d"
 PIECE_SET_4D_RANDOM = "random_cells_4d"
 PIECE_SET_4D_DEBUG = "debug_rectangles_4d"
+PIECE_SET_4D_BALANCED = "balanced_4d"
+PIECE_SET_4D_FIVE_CELL = "five_cell_4d"
 PIECE_SET_4D_OPTIONS = (
     PIECE_SET_4D_STANDARD,
     PIECE_SET_4D_SIX,
@@ -44,6 +46,8 @@ PIECE_SET_4D_OPTIONS = (
     PIECE_SET_4D_EMBED_2D,
     PIECE_SET_4D_RANDOM,
     PIECE_SET_4D_DEBUG,
+    PIECE_SET_4D_BALANCED,
+    PIECE_SET_4D_FIVE_CELL,
 )
 
 DEFAULT_RANDOM_CELL_COUNT_3D = generators().random_params(3).cell_count
@@ -65,6 +69,8 @@ _SHAPE_LIST_BY_SET = {
     PIECE_SET_4D_SIX: "pieces_4d_6",
     PIECE_SET_4D_SEVEN: "pieces_4d_7",
     PIECE_SET_4D_EIGHT: "pieces_4d_8",
+    PIECE_SET_4D_BALANCED: "pieces_4d_balanced",
+    PIECE_SET_4D_FIVE_CELL: "pieces_4d_five_cell",
 }
 
 PieceSetFactoryND = Callable[
@@ -96,6 +102,8 @@ def piece_set_label(piece_set_id: str) -> str:
         PIECE_SET_4D_EMBED_2D: "Embedded 2D",
         PIECE_SET_4D_RANDOM: "Random Cells 4D",
         PIECE_SET_4D_DEBUG: "Debug Rectangles 4D",
+        PIECE_SET_4D_BALANCED: "Balanced 4D",
+        PIECE_SET_4D_FIVE_CELL: "Five-cell 4D",
     }
     return labels.get(piece_set_id, piece_set_id)
 
@@ -218,6 +226,8 @@ _PIECE_SET_FACTORIES_4D: dict[str, PieceSetFactoryND] = {
     PIECE_SET_4D_EMBED_2D: _embedded_2d_piece_set,
     PIECE_SET_4D_RANDOM: _random_set_factory(4),
     PIECE_SET_4D_DEBUG: _debug_piece_set,
+    PIECE_SET_4D_BALANCED: _config_set_factory(PIECE_SET_4D_BALANCED),
+    PIECE_SET_4D_FIVE_CELL: _config_set_factory(PIECE_SET_4D_FIVE_CELL),
 }
 
 _PIECE_SET_FACTORIES_BY_DIM = {

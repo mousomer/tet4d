@@ -210,7 +210,7 @@ Per-mode board dimensions, piece sets, speed, and setup-only gameplay defaults.
 - `settings.4d.explorer_height`: `8`
 - `settings.4d.explorer_depth`: `8`
 - `settings.4d.explorer_fourth`: `8`
-- `settings.4d.piece_set_index`: `0`; integer; min: 0; default option: True 4D (5-cell); choices: 0=True 4D (5-cell), 1=True 4D (6-cell), 2=True 4D (7-cell), 3=True 4D (8-cell), 4=Embedded 3D, 5=Embedded 2D, 6=Random Cells 4D, 7=Debug Rectangles 4D
+- `settings.4d.piece_set_index`: `0`; integer; min: 0; default option: True 4D (5-cell); choices: 0=True 4D (5-cell), 1=True 4D (6-cell), 2=True 4D (7-cell), 3=True 4D (8-cell), 4=Embedded 3D, 5=Embedded 2D, 6=Random Cells 4D, 7=Debug Rectangles 4D, 8=Balanced 4D, 9=Five-cell 4D
 - `settings.4d.challenge_layers`: `0`; integer; min: 0
 - `settings.4d.exploration_mode`: `false`; choices: 0=Off, 1=On
 - `settings.4d.speed_level`: `1`; integer; range: 1..10

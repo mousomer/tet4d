@@ -21,8 +21,11 @@ func run() -> Array:
 		failures.append("setup preset selector should include the derived Custom identity")
 	if panel._axis_inputs.size() != 4:
 		failures.append("4D setup should render exactly X/Y/Z/W editable fields")
-	if panel._piece_selector.item_count != 4:
-		failures.append("4D setup should expose the three production sets plus Large Debug Blocks")
+	var offered: Array = []
+	for index in panel._piece_selector.item_count:
+		offered.append(panel._piece_selector.get_item_metadata(index))
+	if offered != ["balanced_4d", "five_cell_4d", "standard_4d_5", "embedded_3d", "embedded_2d", "large_debug_4d"]:
+		failures.append("4D setup should list the default, the other 4D sets, the embedded sets and Large Debug Blocks: %s" % str(offered))
 	if not panel._seed_row.visible:
 		failures.append("fixed-seed setup should show the seed field")
 	if panel.first_focus_control() != panel._board_selector:
@@ -37,7 +40,7 @@ func run() -> Array:
 	panel._on_axis_text_changed(3, "1")
 	await tree.process_frame
 	if not panel._start_button.disabled or panel._validation_label.text.find("spawn_not_viable @ $.piece_set_id") == -1:
-		failures.append("W=1 standard pieces must present a structured native spawn error and block Start")
+		failures.append("W=1 default pieces must present a structured native spawn error and block Start")
 	model.select_piece_set("embedded_3d")
 	panel.configure(model)
 	await tree.process_frame
@@ -58,7 +61,7 @@ func run() -> Array:
 	if model.selected_shape() != [5, 10, 4, 4] or model.selected_piece_set_id() != "embedded_3d":
 		failures.append("Reset Sizes should not reset piece selection")
 	panel._on_reset_setup_pressed()
-	if model.selected_piece_set_id() != "standard_4d_5":
+	if model.selected_piece_set_id() != "balanced_4d":
 		failures.append("Reset Setup should reset the complete mode setup")
 
 	model.select_random_mode(GameSetupSpecScript.RANDOM_MODE_TRUE_RANDOM)

@@ -56,7 +56,9 @@
                 "large_debug_3d",
                 "standard_4d_5",
                 "embedded_3d",
-                "large_debug_4d"
+                "large_debug_4d",
+                "balanced_4d",
+                "five_cell_4d"
               ]
             },
             "topology": {
@@ -438,7 +440,9 @@
                 "large_debug_3d",
                 "standard_4d_5",
                 "embedded_3d",
-                "large_debug_4d"
+                "large_debug_4d",
+                "balanced_4d",
+                "five_cell_4d"
               ]
             },
             "topology": {

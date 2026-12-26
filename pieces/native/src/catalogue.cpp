@@ -16,6 +16,8 @@ constexpr std::string_view kEmbedded2d = "embedded_2d";
 constexpr std::string_view kNative3d = "native_3d";
 constexpr std::string_view kEmbedded3d = "embedded_3d";
 constexpr std::string_view kStandard4d5 = "standard_4d_5";
+constexpr std::string_view kBalanced4d = "balanced_4d";
+constexpr std::string_view kFiveCell4d = "five_cell_4d";
 constexpr std::string_view kLargeDebug3d = "large_debug_3d";
 constexpr std::string_view kLargeDebug4d = "large_debug_4d";
 constexpr std::string_view kEmbedded2dSuffix = "_E2";
@@ -91,6 +93,16 @@ std::vector<Shape> pieces_4d_5() {
                             generated::PIECES_4D_5_DIMENSION);
 }
 
+std::vector<Shape> pieces_4d_balanced() {
+    return generated_shapes(generated::PIECES_4D_BALANCED, generated::PIECES_4D_BALANCED_VALUES,
+                            generated::PIECES_4D_BALANCED_DIMENSION);
+}
+
+std::vector<Shape> pieces_4d_five_cell() {
+    return generated_shapes(generated::PIECES_4D_FIVE_CELL, generated::PIECES_4D_FIVE_CELL_VALUES,
+                            generated::PIECES_4D_FIVE_CELL_DIMENSION);
+}
+
 // Expand every debug recipe to a box sized from the board: the gravity axis is
 // capped at the recipe height, every other axis is ceil(extent / divisor).
 std::vector<Shape> large_debug_blocks(int dimension, const std::vector<int>& board_shape) {
@@ -144,6 +156,8 @@ const std::vector<PieceSet>& production_sets_nd() {
             {4, std::string(kEmbedded2d), embedded_all(classic_set, 4, kEmbedded2dSuffix)},
             {4, std::string(kEmbedded3d), embedded_all(shapes_3d, 4, "")},
             {4, std::string(kStandard4d5), pieces_4d_5()},
+            {4, std::string(kBalanced4d), pieces_4d_balanced()},
+            {4, std::string(kFiveCell4d), pieces_4d_five_cell()},
         };
     }();
     return sets;

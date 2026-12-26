@@ -58,6 +58,10 @@ void test_generated_contract_and_valid_presets() {
              {"live_4d", {4, 8, 3, 3}, "standard_4d_5"},
              {"live_4d", {5, 10, 4, 4}, "embedded_3d"},
              {"live_4d", {8, 16, 5, 8}, "embedded_2d"},
+             {"live_4d", {4, 8, 3, 3}, "balanced_4d"},
+             {"live_4d", {8, 16, 5, 8}, "balanced_4d"},
+             {"live_4d", {4, 8, 3, 3}, "five_cell_4d"},
+             {"live_4d", {8, 16, 5, 8}, "five_cell_4d"},
          }) {
         require(tet4d::core::validate_live_board_setup(request(mode, shape, piece_set)).ok,
                 "supported preset must validate");
@@ -71,6 +75,8 @@ void test_minimum_shapes_and_piece_set_admission() {
              {"live_3d", {4, 6, 2}, "native_3d"},
              {"live_3d", {4, 6, 2}, "embedded_2d"},
              {"live_4d", {4, 6, 2, 2}, "standard_4d_5"},
+             {"live_4d", {4, 6, 2, 2}, "balanced_4d"},
+             {"live_4d", {4, 6, 2, 2}, "five_cell_4d"},
              {"live_4d", {4, 6, 2, 1}, "embedded_3d"},
              {"live_4d", {4, 6, 2, 1}, "embedded_2d"},
          }) {

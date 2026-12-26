@@ -67,7 +67,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "01c3cb4bd2783e0dca099375cdc9a587c83620b59a0f245af6cf74163f9394c8",
+  "combined_digest": "24aaa302fd386c1b496cb9c168006a378a36c25a79f7329c3f960fbee470289c",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -91,7 +91,7 @@
     },
     {
       "purpose": "game history v6.schema JSON schema",
-      "sha256": "1fd3934d550d4ffedaa0fb14761cfffc746daf492b87279656e3ab340e14f37d",
+      "sha256": "0c3ad4666c921e0065091d31ea111106a6eeb4aaefe8ec177d60d9a3d66b09ac",
       "source_path": "config/schema/game_history_v6.schema.json"
     },
     {
@@ -142,7 +142,7 @@
   ],
   "source_file_digests": {
     "config/audio/sfx.json": "e57edc44193d14b2c818889728e4c4a99354f5acf3b41ee00a519448daddc093",
-    "config/gameplay/score_analyzer.json": "eb720c5a9c7b1b2f7f0dce635a82eecbf62a88559437ee990c6828f42610fe42",
+    "config/gameplay/score_analyzer.json": "7c5b42c25c5f7b6044c131d87b6293030ba0c64ca846ecf2ba98b92d8a6cbf22",
     "config/gameplay/tuning.json": "5c5651f1bbd9a496dc069351377d30ee7601ee4e9c300a291b3d5d4dec67433d",
     "config/governance/project.json": "8c0eb285ade81f9d2d044d882cf4d1def995a6ee58e50badbd9d000d6d2ebae5",
     "config/governance/workspace.lock.json": "2aab71e9fbe41e8f9a7efe9363f8e095863f1952e8302773aeb9c403a1726762",
@@ -154,11 +154,11 @@
     "config/keybindings/catalog.json": "92ece8f1c787c0c84e1189dbd94f3ec5e520f12c20f6e6002c51623c1ae7ad41",
     "config/keybindings/defaults.json": "828e0520fa2fb9e92cacc6a1cb5037f0c498c1bad1ab54b765fd80b3bf3cc917",
     "config/menu/defaults.json": "0228ab9a11dd6b89ba3434575aaf12d0679218245ff0c8d66384e1105dac2530",
-    "config/menu/structure.json": "94a52df1986dcf9194c3704ba6e68c4cb43b53addc9251c3f22707b26b1a6e7a",
-    "config/playbot/policy.json": "8b3aa9f093e7123ca7dcbf68d0d4d484fafe7b30c816bbbf9d8141e990ba45ea",
+    "config/menu/structure.json": "a7dc443def69604483f38737086d2e72a60251a7994263db1b51d5313a1747b2",
+    "config/playbot/policy.json": "99d70183b6b012d8eb816b6693f6d1d813a658072934f927033240a4f0188782",
     "config/project/backlog_debt.json": "b5837703b4190a1f7fd149f6ae0f52653282f95663b495a0de2ba1584d329581",
-    "config/project/codex_ci_lanes.json": "c1ccc06bfd2a04f026a52fe5392c16571a64cd6e1ac47758cbb4db949c57bffb",
-    "config/project/constants.json": "40b3fb2f1847a2be04eb0667a1162b44534af3c65984f34dc77b87fa8a7b3a22",
+    "config/project/codex_ci_lanes.json": "35c88ce1e10e5bb864d0806309f820fc41df935548def4828a619f46bf2d75ba",
+    "config/project/constants.json": "fd2b77778b243e4a02806cd3be02f46229328123e11b415d1115db9cbd282378",
     "config/project/folder_balance_budgets.json": "40be71886ddf09abed928139b9dae1377e3cd7f5d957501508322067481f3247",
     "config/project/format_allowlist.txt": "8cf5def88437d157738243eea6c4ee69cb9c18cc5c8402daa4a66977fa5631c0",
     "config/project/io_paths.json": "c1d3f5a8a5b53f0f73cb0c91bf565bbddb4eaa6691b2031ce5c03a9e61b1d40e",
@@ -166,16 +166,16 @@
     "config/project/policy/manifests/replay_manifest.json": "04bd5feb7c312f94043585b09eb62d5707075861c13660697f4599b14ae81395",
     "config/project/policy/manifests/sanitation_references.json": "5034a7dcbb7c4c3678c6412719d4f5163edb9358b53269524844ebcb8e47f44c",
     "config/project/policy/manifests/secret_scan.json": "9a3f2b487dd3bf56484a9133b22434c46438c40ed0f6e812574073dcea300472",
-    "config/project/policy_pack.json": "3a5fe8b8f54398dafb9e6d9e079aff39ded4c5ae61ea1ed54d5030c9386e7a60",
+    "config/project/policy_pack.json": "468a5820de67d9b35ff40b99c599e1c3bc94dfd7ec6c1f00a1241c6c8eb45e9e",
     "config/topology/designer_presets.json": "aa580530ae440285615e6f4d27f168a637efd481dfe688de4580fdfd16957a6a",
     "config/topology/lab_menu.json": "66dca73fdd7d141d6d2d001c1af0da6a5718b5cde6bd01d471502089b468110c",
     "config/tutorial/lessons.json": "54b4c6d166ca55d309d8eeb024a98f7c7c7bb9f6a7444f6170ab35d3cf6538dd",
     "config/tutorial/plan.json": "571f0e443914ff5075b40232d0f23c89ffaed4061328b62dc3e42fe72393318b",
     "config/ui/gameplay_feedback.json": "a3ef5ef3430feb182b085bc68f58e355b8dd6b1a88c50fc533865d7d0d2a12bb",
-    "config/ui/theme.json": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216",
+    "config/ui/theme.json": "3ac95302422db4d4aeb60aeb7b55bec5edddd953d45545e9c0245da3d62653e1",
     "pieces/config/debug_blocks.json": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c",
     "pieces/config/generators.json": "04c550302be7887f6ec93b50aa7b0cda95af105167bf0572dad88e6a64e89ab3",
-    "pieces/config/piece_sets.json": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242"
+    "pieces/config/piece_sets.json": "6aca9396aff9f974e1e70f41ede3c27421f5ab1359b9d4e62fa865883207a2bb"
   },
   "source_files": {
     "config/audio/sfx.json": {
@@ -701,6 +701,12 @@
           "top_zone_layers": 3
         },
         "enabled": true,
+        "hud_trend": {
+          "deadband": 0.015,
+          "holes": 1.2,
+          "near_complete": 1.0,
+          "top_risk": 0.8
+        },
         "logging": {
           "enabled": false,
           "events_file": "state/analytics/score_events.jsonl",
@@ -746,7 +752,7 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "eb720c5a9c7b1b2f7f0dce635a82eecbf62a88559437ee990c6828f42610fe42"
+      "sha256": "7c5b42c25c5f7b6044c131d87b6293030ba0c64ca846ecf2ba98b92d8a6cbf22"
     },
     "config/gameplay/tuning.json": {
       "category": "gameplay_defaults",
@@ -7460,6 +7466,36 @@
             "subtitle": "Dimension-specific bot controls in one place",
             "title": "Bot Options"
           },
+          "explosion_rows": {
+            "back": "Back",
+            "base_mass": "Base Mass",
+            "boundary_response": "Boundary Response",
+            "collision_elasticity": "Collision Elasticity",
+            "diagnostics_mode": "Diagnostics",
+            "dimension": "Dimension",
+            "endgame_live_cell_fraction": "Endgame Live Fraction",
+            "grid_mode": "Grid",
+            "mass_mode": "Mass Mode",
+            "particle_collisions": "Particle Collisions",
+            "piece_set": "Piece Set",
+            "piece_shape": "Piece Shape",
+            "random_mass_max": "Random Mass Max",
+            "random_mass_min": "Random Mass Min",
+            "restart": "Restart Simulation",
+            "save": "Save Defaults",
+            "seed": "Seed",
+            "shadow_mode": "Shadow",
+            "shell_preview_enabled": "Endgame Shell Preview",
+            "shell_preview_time_scale": "Shell Preview Time Scale",
+            "snapshot_source": "Initial Snapshot",
+            "sound_enabled": "Sound",
+            "speed_preset": "Speed Preset",
+            "topology": "Topology Preset",
+            "trace_enabled": "Trace",
+            "trace_retention": "Trace Retention",
+            "view_mode": "View Mode",
+            "w_movement_animation": "W Movement"
+          },
           "keybindings_menu": {
             "capture_template": "Press a key for {binding_title} (Esc cancels)",
             "hints": [
@@ -7487,6 +7523,16 @@
             "info_active_profile_template": "Active key profile: {profile} (switch: [ ] or -/= or PgUp/PgDn)",
             "info_continue_mode_template": "Continue mode: {mode}"
           },
+          "leaderboard_columns": {
+            "date": "Date",
+            "dimension": "Dim",
+            "level": "Level",
+            "lines": "Lines",
+            "player": "Player",
+            "rank": "Rank",
+            "score": "Score",
+            "time": "Time"
+          },
           "settings_hub": {
             "hints": [
               "Up/Down select   Left/Right adjust   Enter activate",
@@ -7510,12 +7556,18 @@
         }
       },
       "payload_included": true,
-      "sha256": "94a52df1986dcf9194c3704ba6e68c4cb43b53addc9251c3f22707b26b1a6e7a"
+      "sha256": "a7dc443def69604483f38737086d2e72a60251a7994263db1b51d5313a1747b2"
     },
     "config/playbot/policy.json": {
       "category": "playbot_defaults",
       "format": "json",
       "payload": {
+        "action_interval": {
+          "factor_base": 1.25,
+          "factor_floor": 0.25,
+          "factor_step": 0.1,
+          "minimum_ms": 20
+        },
         "adaptive_fallback": {
           "candidate_cap": {
             "2d": {
@@ -7601,7 +7653,26 @@
         },
         "dry_run": {
           "default_pieces": 160,
-          "default_seed": 1337
+          "default_seed": 1337,
+          "fallback_minimum_ms": 128,
+          "fallback_multiplier": 2
+        },
+        "evaluation": {
+          "2d": {
+            "clear": 10000,
+            "height": 4.0,
+            "holes": 26.0,
+            "peak": 8.0,
+            "roughness": 2.0
+          },
+          "nd": {
+            "clear": 12000,
+            "height": 3.8,
+            "holes": 28.0,
+            "peak": 8.5,
+            "roughness": 1.7
+          },
+          "terminal_penalty": 1000000000.0
         },
         "learning_mode": {
           "deepen_below_clear_rate": 0.1,
@@ -7630,7 +7701,7 @@
         "version": 2
       },
       "payload_included": true,
-      "sha256": "8b3aa9f093e7123ca7dcbf68d0d4d484fafe7b30c816bbbf9d8141e990ba45ea"
+      "sha256": "99d70183b6b012d8eb816b6693f6d1d813a658072934f927033240a4f0188782"
     },
     "config/project/backlog_debt.json": {
       "category": "project_governance",
@@ -7690,6 +7761,9 @@
         "always_run_lanes": [
           "baseline"
         ],
+        "evidence_reuse": {
+          "max_age_hours": 24
+        },
         "full_repository_gate_lanes": [
           "baseline",
           "documentation_governance",
@@ -7699,7 +7773,6 @@
           "deterministic_parity",
           "integration",
           "packaging",
-          "platform_macos",
           "release_acceptance"
         ],
         "lane_order": [
@@ -7711,11 +7784,11 @@
           "deterministic_parity",
           "integration",
           "packaging",
-          "platform_macos",
           "release_acceptance"
         ],
         "manual_requirements": [
           "human_visual",
+          "platform_macos",
           "platform_windows",
           "platform_linux",
           "platform_android",
@@ -7734,7 +7807,12 @@
               "id": "ci_and_shared_infrastructure",
               "patterns": [
                 ".github/workflows/**",
-                "scripts/**",
+                "scripts/bootstrap_env.sh",
+                "scripts/build_godot_tet4d_core.sh",
+                "scripts/ci_check.sh",
+                "scripts/resolve_bootstrap_python.sh",
+                "scripts/resolve_python_env.sh",
+                "scripts/verify.sh",
                 "pyproject.toml",
                 "setup.cfg",
                 "requirements*.txt",
@@ -7753,8 +7831,10 @@
                 "config/project/codex_ci_lanes.json",
                 "tools/governance/classify_codex_ci_paths.py",
                 "tools/governance/select_codex_ci_lanes.py",
+                "tools/governance/reuse_ci_evidence.py",
                 "tests/unit/governance/test_classify_codex_ci_paths.py",
                 "tests/unit/governance/test_select_codex_ci_lanes.py",
+                "tests/unit/governance/test_reuse_ci_evidence.py",
                 "tests/unit/governance/test_platform_ci_routing.py"
               ],
               "requirements": [
@@ -7762,6 +7842,60 @@
                 "python"
               ],
               "requires_full_repository_gate": true
+            },
+            {
+              "id": "python_lane_scripts",
+              "patterns": [
+                "scripts/arch_metrics.py",
+                "scripts/check_architecture_boundaries.sh",
+                "scripts/check_architecture_metric_budgets.sh",
+                "scripts/check_architecture_metrics_soft_gate.sh",
+                "scripts/check_engine_core_purity.sh",
+                "scripts/check_git_sanitation.sh",
+                "scripts/check_git_sanitation_repo.sh",
+                "scripts/check_keybinding_contract.sh",
+                "scripts/check_policy_compliance.sh",
+                "scripts/check_policy_compliance_extensions_repo.sh",
+                "scripts/check_policy_compliance_repo.sh",
+                "scripts/check_policy_template_drift.sh",
+                "scripts/check_text_formatting.sh",
+                "scripts/ci_preflight.sh",
+                "scripts/godot_dependencies.py",
+                "scripts/install_git_hooks.sh",
+                "scripts/package_history_macos.sh",
+                "scripts/profile_topology_playground_startup.py",
+                "scripts/update_policy_template_hashes.sh",
+                "scripts/verify-governance.sh",
+                "scripts/verify_focus.sh",
+                "scripts/verify_local.sh"
+              ],
+              "requirements": [
+                "governance_structure",
+                "python"
+              ]
+            },
+            {
+              "id": "godot_lane_scripts",
+              "patterns": [
+                "scripts/test_live_relative_translation.sh",
+                "scripts/verify_godot.sh"
+              ],
+              "requirements": [
+                "governance_structure",
+                "godot"
+              ]
+            },
+            {
+              "id": "native_test_script",
+              "patterns": [
+                "scripts/test_godot_tet4d_core.sh"
+              ],
+              "requirements": [
+                "python",
+                "godot",
+                "native",
+                "parity_or_conformance"
+              ]
             },
             {
               "id": "governance_documents",
@@ -7832,6 +7966,43 @@
               ]
             },
             {
+              "id": "documentation_visual_evidence",
+              "patterns": [
+                "docs/design/screenshots/**",
+                "docs/design/evidence/**",
+                "docs/design/baselines/**",
+                "docs/design/graphical_language/**",
+                "docs/philosophy/figures/**"
+              ],
+              "requirements": [
+                "documentation"
+              ]
+            },
+            {
+              "id": "vendored_governance_pack",
+              "patterns": [
+                ".governance/**",
+                ".githooks/**",
+                "tools/workspace_governance/**"
+              ],
+              "requirements": [
+                "governance_structure",
+                "python"
+              ],
+              "requires_full_repository_gate": true
+            },
+            {
+              "id": "exported_configuration_bundle",
+              "patterns": [
+                "migration/exported_bundle/**"
+              ],
+              "requirements": [
+                "python",
+                "godot",
+                "parity_or_conformance"
+              ]
+            },
+            {
               "id": "agent_skills",
               "patterns": [
                 "tools/agent-skills/**",
@@ -7849,6 +8020,7 @@
                 "src/**/*.py",
                 "tests/*.py",
                 "tests/**/*.py",
+                "test/configuration/*.py",
                 "tools/**/*.py"
               ],
               "requirements": [
@@ -7910,7 +8082,8 @@
             {
               "id": "godot",
               "patterns": [
-                "godot/**"
+                "godot/**",
+                "test/configuration/replay_emission.json"
               ],
               "requirements": [
                 "godot"
@@ -7944,7 +8117,8 @@
             {
               "id": "native",
               "patterns": [
-                "native/**"
+                "native/**",
+                "test/configuration/*.hpp"
               ],
               "requirements": [
                 "native"
@@ -8050,16 +8224,7 @@
         "platform_evidence": {
           "abstract_requirement": "platform",
           "description": "Platform verification carries explicit platform identity. The abstract family requirement never stands alone and never resolves to a single default platform.",
-          "hosted_lanes": {
-            "platform_macos": {
-              "build_entrypoint": "packaging/godot/build_macos.sh",
-              "canonical_command": "macos_release_export",
-              "lane": "platform_macos",
-              "packaging_consumer": "godot_game_macos",
-              "platform_id": "macos",
-              "workflow_job": "platform-macos"
-            }
-          },
+          "hosted_lanes": {},
           "platform_requirement_ids": {
             "android": "platform_android",
             "ipados": "platform_ipados",
@@ -8069,6 +8234,7 @@
           },
           "schema_version": 1,
           "unhosted_platform_requirements": [
+            "platform_macos",
             "platform_windows",
             "platform_linux",
             "platform_android",
@@ -8105,9 +8271,7 @@
           "platform_android": [],
           "platform_ipados": [],
           "platform_linux": [],
-          "platform_macos": [
-            "platform_macos"
-          ],
+          "platform_macos": [],
           "platform_windows": [],
           "python": [
             "python"
@@ -8120,7 +8284,7 @@
         "schema_version": 1
       },
       "payload_included": true,
-      "sha256": "c1ccc06bfd2a04f026a52fe5392c16571a64cd6e1ac47758cbb4db949c57bffb"
+      "sha256": "35c88ce1e10e5bb864d0806309f820fc41df935548def4828a619f46bf2d75ba"
     },
     "config/project/constants.json": {
       "category": "project_governance",
@@ -8263,6 +8427,19 @@
           "projection_lattice_max": 96,
           "text_surface_max": 3072
         },
+        "camera_input": {
+          "zoom_3d_max": 140.0,
+          "zoom_3d_min": 18.0,
+          "zoom_3d_step": 3.0,
+          "zoom_4d_factor": 1.08,
+          "zoom_4d_max": 2.6,
+          "zoom_4d_min": 0.45
+        },
+        "endgame_overlay": {
+          "grid_shadow_alpha": 210,
+          "grid_stroke_alpha": 250,
+          "shell_alpha": 245
+        },
         "layout": {
           "help": {
             "compact_height_threshold": 460,
@@ -8299,6 +8476,17 @@
             "value_min_width": 96
           }
         },
+        "menu_adjustment": {
+          "flash_frames": 12,
+          "volume_step": 0.05,
+          "window_step_px": 40
+        },
+        "projected_cells": {
+          "clear_fill_alpha": 160,
+          "clear_outline_alpha": 220,
+          "outline_alpha_min": 70,
+          "outline_opacity_boost": 0.12
+        },
         "rendering": {
           "2d": {
             "cell_size": 30,
@@ -8316,6 +8504,7 @@
           },
           "projected_occlusion": {
             "depth_epsilon": 0.02,
+            "endpoint_tolerance": 0.01,
             "point_epsilon_px": 0.75,
             "split_epsilon_px": 0.5
           }
@@ -8334,6 +8523,14 @@
               4
             ]
           }
+        },
+        "topology_lab": {
+          "probe_trail_points": 10,
+          "trail_alpha_floor": 0.12,
+          "trail_alpha_span": 0.76,
+          "trail_fade_ms": 620.0,
+          "trail_width_floor": 0.22,
+          "trail_width_span": 0.88
         },
         "tutorial": {
           "action_delay_ms": {
@@ -8354,7 +8551,7 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "40b3fb2f1847a2be04eb0667a1162b44534af3c65984f34dc77b87fa8a7b3a22"
+      "sha256": "fd2b77778b243e4a02806cd3be02f46229328123e11b415d1115db9cbd282378"
     },
     "config/project/folder_balance_budgets.json": {
       "category": "project_governance",
@@ -9072,7 +9269,7 @@
       "format": "json",
       "payload_included": false,
       "payload_omitted_reason": "Governance policy pack is indexed by digest; source file remains the machine-readable authority.",
-      "sha256": "3a5fe8b8f54398dafb9e6d9e079aff39ded4c5ae61ea1ed54d5030c9386e7a60"
+      "sha256": "468a5820de67d9b35ff40b99c599e1c3bc94dfd7ec6c1f00a1241c6c8eb45e9e"
     },
     "config/topology/designer_presets.json": {
       "category": "topology_defaults",
@@ -13357,6 +13554,13 @@
             248
           ]
         },
+        "endgame": {
+          "rupture_flash": [
+            190,
+            225,
+            255
+          ]
+        },
         "panel": {
           "bg": [
             18,
@@ -13372,7 +13576,7 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "064415967548a3fe02c85d50ac303557fdd919c393d4ff31058c00f5e442c216"
+      "sha256": "3ac95302422db4d4aeb60aeb7b55bec5edddd953d45545e9c0245da3d62653e1"
     },
     "pieces/config/debug_blocks.json": {
       "category": "piece_module",
@@ -14900,10 +15104,494 @@
             "name": "BRIDGE8"
           }
         ],
+        "pieces_4d_balanced": [
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "color_id": 3,
+            "name": "L4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "color_id": 4,
+            "name": "T4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                2,
+                0,
+                1,
+                0
+              ]
+            ],
+            "color_id": 5,
+            "name": "S4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ]
+            ],
+            "color_id": 7,
+            "name": "SCREW4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ]
+            ],
+            "color_id": 6,
+            "name": "BRANCH4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 2,
+            "name": "SKEW4_A"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ]
+            ],
+            "color_id": 1,
+            "name": "SKEW4_B"
+          }
+        ],
+        "pieces_4d_five_cell": [
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "color_id": 3,
+            "name": "SLAB4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ]
+            ],
+            "color_id": 4,
+            "name": "BUMP4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "color_id": 5,
+            "name": "PRONG4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                2,
+                0,
+                1,
+                0
+              ]
+            ],
+            "color_id": 7,
+            "name": "HOOK4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ]
+            ],
+            "color_id": 6,
+            "name": "BRANCH4"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "color_id": 2,
+            "name": "SKEW4_A"
+          },
+          {
+            "blocks": [
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ]
+            ],
+            "color_id": 1,
+            "name": "SKEW4_B"
+          }
+        ],
         "version": 1
       },
       "payload_included": true,
-      "sha256": "f92033f5b00b45f06d46c29a15cb9699e148faf6d11a1eb40e4219119af08242"
+      "sha256": "6aca9396aff9f974e1e70f41ede3c27421f5ab1359b9d4e62fa865883207a2bb"
     }
   },
   "trace_index": {

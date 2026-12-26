@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 — 2026-12-26
+
+A new default 4D set for the game, a harder one, and a catalogue export. No existing piece
+changed: the fixtures only gain entries.
+
+- New sets in both runtimes: `balanced_4d` (`pieces_4d_balanced`) and
+  `five_cell_4d` (`pieces_4d_five_cell`). The game deals
+  `balanced_4d` by default. The Python default stays `standard_4d_5`, which golden
+  traces and tutorials use.
+- New check in `tests/test_validate.py`: every piece is one connected shape and
+  no set repeats a shape. It lists the shipped exceptions: `TEE4`, `CORK4`,
+  `FORK4` and `FORK6` are in separate parts, and `STAIR4` repeats `SKEW4_B`.
+- New `bench/`: a bot plays 4D sets under the game's rules and records how much
+  each player model clears.
+
 ## 0.1.0 — 2026-12-16
 
 Extracted from the game as an independent module (PR 0 of the debug-block plan,
