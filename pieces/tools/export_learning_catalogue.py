@@ -3,10 +3,10 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "python"), str(ROOT / "bench")]
@@ -63,7 +63,7 @@ def export(output):
         sets[key] = {
             "label": tet4d_pieces.piece_set_label(key),
             "pieces": [
-                dict(name=n, blocks=c, color_id=i)
+                {"name": n, "blocks": c, "color_id": i}
                 for (n, c), i in zip(shape.items(), colours, strict=True)
             ],
         }
@@ -86,12 +86,12 @@ def export(output):
         content = (json.dumps(value, separators=(",", ":")) + "\n").encode()
         (output / filename).write_bytes(content)
         hashes[filename] = hashlib.sha256(content).hexdigest()
-    provenance = dict(
-        schema="tet4d.learning.v1",
-        source_commit=revision,
-        module_version=tet4d_pieces.__version__,
-        sha256=hashes,
-    )
+    provenance = {
+        "schema": "tet4d.learning.v1",
+        "source_commit": revision,
+        "module_version": tet4d_pieces.__version__,
+        "sha256": hashes,
+    }
     (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
 
 
