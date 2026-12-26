@@ -365,7 +365,7 @@ function draw(canvas,c,thumb=false,opt={}){
  let centers=[];for(let k=0;k<n;k++){
  let ox=(k%cols+.5)*cw,oy=(Math.floor(k/cols)+.5)*ch+(thumb?0:34);
  let xy=v=>{let [x,y]=proj(v);return [ox+unit*x,oy+unit*y]};
- function path(points,stroke,fill,width=1){ctx.beginPath();points.forEach((v,i)=>ctx[i?'lineTo':'moveTo'](...xy(v)));if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke()}
+ function path(points,stroke,fill,width=1){ctx.beginPath();points.forEach((v,i)=>(i ? ctx.lineTo(...xy(v)) : ctx.moveTo(...xy(v))));if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke()}
  if(!thumb){
  ctx.textAlign='center';ctx.font='bold 12px monospace';ctx.fillStyle='rgb('+palette[k]+')';ctx.fillText(opt.projection?'XYZ · 2 cells here':overlay?'W · offset overlay':('W'+k+' · '+c.filter(v=>v[3]===k).length),ox,Math.floor(k/cols+1)*ch+29);
  if(!overlay){let y=game?Y/2+.06:-Y/2-.06;for(let i=0;i<=X;i++)path([[i-X/2,y,-Z/2],[i-X/2,y,Z/2]],'#53688188');for(let i=0;i<=Z;i++)path([[-X/2,y,i-Z/2],[X/2,y,i-Z/2]],'#53688188')}
