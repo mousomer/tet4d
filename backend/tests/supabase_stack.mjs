@@ -6,9 +6,12 @@ import {supabaseAuth} from "../src/adapters/supabase_auth.js";
 import {sqlOperator, v1Driver} from "./v1_driver.mjs";
 
 // The suites write accounts and history, so refuse a database that holds anybody's.
+// Auth is asked too: an account that never confirmed its address exists only there.
+// The backend creates every login as <id>@accounts.invalid, without a phone number.
 export async function onlySynthetic(client) {
   const {rows: [found]} = await client.query(`select
     (select count(*) from public.history)+(select count(*) from public.short_totals) earlier,
+    (select count(*) from auth.users where email is distinct from id::text||'@accounts.invalid' or phone is not null) logins,
     (select count(*) from tet4d.people where email not like '%.test') addresses,
     (select count(*) from tet4d.domains where domain not like '%.test') schools`);
   if (Object.values(found).some(Number)) throw Error("this database holds more than synthetic data: " + JSON.stringify(found));

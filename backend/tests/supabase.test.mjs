@@ -15,14 +15,23 @@ test("a database that holds anybody's data is refused", async () => {
   const client = await db.connect();
   try {
     await onlySynthetic(client);
-    for (const real of ["insert into tet4d.domains values('school.example')",
-      "update tet4d.people set email='a@real.example' where id=(select id from tet4d.people where email is not null limit 1)"]) {
+    // Auth logins need no Tet4D account. The guard admits one that the backend announced.
+    const login = values => ["insert into tet4d.credential_work values('test',$1,now()+interval '1 minute')",
+      `insert into auth.users(id,email,phone) values($1::uuid,${values})`];
+    for (const statements of [["insert into tet4d.domains values('school.example')"],
+      ["update tet4d.people set email='a@real.example' where id=(select id from tet4d.people where email is not null limit 1)"],
+      login("'a@real.example',null"), login("null,'441110000000'"), login("$1||'@accounts.invalid','441110000000'")]) {
+      const id = uuid();
       await client.query("begin");
-      const {rowCount} = await client.query(real);
-      assert.equal(rowCount, 1);
-      await assert.rejects(onlySynthetic(client), /more than synthetic/);
+      for (const text of statements) assert.equal((await client.query(text, text.includes("$1") ? [id] : [])).rowCount, 1);
+      await assert.rejects(onlySynthetic(client), /more than synthetic/, statements.at(-1));
       await client.query("rollback");
     }
+    // The form that the backend creates stays allowed.
+    const id = uuid();
+    await client.query("begin");
+    for (const text of login("$1||'@accounts.invalid',null")) await client.query(text, [id]);
+    await onlySynthetic(client);
   } finally { await client.query("rollback"); client.release(); }
 });
 
