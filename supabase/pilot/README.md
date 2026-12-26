@@ -117,6 +117,15 @@ that is not on the list, or an obvious stranger. A run adds the accounts it
 registers and leaves them there. A run that stops early may leave some unlisted.
 Then look at them, and approve again. It does not measure sign-in limits.
 
+### Accept new piece sets
+
+The project checks a game in two places, and each has its own list of sets. Apply
+new files in supabase/migrations for the ordinary path. Then run the output of
+`node tools/install.mjs --update --print` for the backend. The migrations alone
+leave the backend refusing those games. Both were rehearsed on a local stack in
+the state of the hosted project. Neither is applied there, and each needs the
+owner's approval.
+
 ## Finish
 
 Discard the stack to finish. rollback.sql restores the ordinary direct path on

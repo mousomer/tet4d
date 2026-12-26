@@ -1,6 +1,9 @@
 // Creates the tet4d schema in one transaction. Usage, with TET4D_OWNER_DB set:
 //   node tools/install.mjs [--provider FILE.sql --issuer ISSUER]
-// With --print it connects to nothing and prints one statement that does the same,
+//   node tools/install.mjs --update
+// --update gives an existing installation the current schema 6 document. It stops,
+// changing nothing, if a stored record would no longer be accepted.
+// With --print either one connects to nothing and prints one statement that does the same,
 // for a database that is reached only through its provider's own query command.
 import {readFileSync, readdirSync} from "node:fs";
 import {parseArgs} from "node:util";
@@ -23,9 +26,14 @@ export function checkKeywords(schema) {
   }
 }
 
-export async function install(client, {provider, issuer} = {}) {
+function currentDocument() {
   const document = JSON.parse(readFileSync(payloadSchema, "utf8"));
   checkKeywords(document);
+  return document;
+}
+
+export async function install(client, {provider, issuer} = {}) {
+  const document = currentDocument();
   await client.query("begin");
   try {
     for (const name of readdirSync(here).filter(n => n.endsWith(".sql")).sort())
@@ -40,9 +48,31 @@ export async function install(client, {provider, issuer} = {}) {
   } catch (error) { await client.query("rollback"); throw error; }
 }
 
-export async function statement(options) {
+// Writes wait while the stored records are checked against both documents.
+const replaceDocument = `do $$ declare
+ old jsonb; new jsonb := current_setting('tet4d.document')::jsonb;
+begin
+ lock table tet4d.history in share mode;
+ select document into strict old from tet4d.payload_schemas where version=6 for update;
+ if exists(select from tet4d.history where payload is not null
+  and tet4d.matches(payload,old) and tet4d.matches(payload,new) is not true) then
+  raise exception 'the new document would refuse a stored record'; end if;
+ update tet4d.payload_schemas set document=new where version=6;
+end $$`;
+
+export async function update(client, {document = currentDocument()} = {}) {
+  checkKeywords(document);
+  await client.query("begin");
+  try {
+    await client.query("select set_config('tet4d.document',$1,true)", [JSON.stringify(document)]);
+    await client.query(replaceDocument);
+    await client.query("commit");
+  } catch (error) { await client.query("rollback"); throw error; }
+}
+
+export async function statement(options, work = install) {
   const parts = [], literal = v => pg.escapeLiteral(typeof v === "string" ? v : JSON.stringify(v));
-  await install({async query(text, values) {
+  await work({async query(text, values) {
     parts.push(values ? text.replace(/\$(\d+)/g, (_, n) => literal(values[n - 1])) : text);
   }}, options);
   // One block succeeds or fails as a whole, so begin and commit are left out.
@@ -52,13 +82,16 @@ export async function statement(options) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const {values} = parseArgs({options: {provider: {type: "string"}, issuer: {type: "string"}, print: {type: "boolean"}}});
+  const {values} = parseArgs({options: {provider: {type: "string"}, issuer: {type: "string"},
+    print: {type: "boolean"}, update: {type: "boolean"}}});
+  if (values.update && (values.provider || values.issuer)) throw Error("--update takes no provider or issuer");
+  const work = values.update ? update : install;
   // Exiting here by force would cut off what a slow reader has not taken yet.
-  if (values.print) console.log(await statement(values));
+  if (values.print) console.log(await statement(values, work));
   else {
     const client = new pg.Client({connectionString: process.env.TET4D_OWNER_DB});
     await client.connect();
-    try { await install(client, values); console.log("Installed tet4d schema version 1"); }
+    try { await work(client, values); console.log(values.update ? "Updated the schema 6 document" : "Installed tet4d schema version 1"); }
     finally { await client.end(); }
   }
 }

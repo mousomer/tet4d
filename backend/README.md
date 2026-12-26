@@ -11,7 +11,7 @@ Synthetic accounts only. Nothing here is deployed.
 | src/app.js | Operations, order of external steps, error codes. No provider |
 | src/adapters/ | Identity, store and mail ports for a provider |
 | sql/ | Players, rules and history for any PostgreSQL 16 or later |
-| tools/ | Install, export, import and credential provisioning |
+| tools/ | Install, update, export, import and credential provisioning |
 | tests/ | Shared behaviour, failure cases, host, backfill, migration, the real game |
 
 ## Tests
@@ -57,3 +57,13 @@ document from config/schema. Create a database login, grant it `tet4d_backend`
 and give the application only that login. A host builds the application with
 `createApp({identity, store, mail})`, passes requests to `app.fetch` and calls
 `app.maintain()` from any scheduler, every few minutes. Repeats are harmless.
+
+An installation keeps the schema 6 document it was installed with. When that file
+gains a value, such as a new piece set, give the installation the current one:
+
+    TET4D_OWNER_DB=<owner connection> node tools/install.mjs --update
+
+`--print` prints the same as one statement for a provider's query command. The
+update waits for running writes, and changes nothing if a stored record would no
+longer be accepted. Repeats are harmless. Update both sides before a transfer,
+because an import refuses a different document.
