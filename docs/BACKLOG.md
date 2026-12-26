@@ -45,7 +45,10 @@ Update both when dependencies or evidence change.
 - [x] Deal a new piece order every game, add a short lock delay, slim the guide
   so the first screen shows a bigger board, and replace developer wording.
 - [x] Move the engine baseline to Godot 4.8 ([audit](plans/audits/godot_4_8_upgrade_2026-12-25.md)).
-- [ ] Rerun the Windows, Android and iPadOS exports on the 4.8 templates.
+- [x] Rerun the Windows export on the 4.8 templates and package the game, not
+  only the Designer, as one test folder (`build_windows.sh --product godot_game`).
+- [ ] Run that folder on a Windows PC and record the result.
+- [ ] Rerun the Android and iPadOS exports on the 4.8 templates.
 
 ## Numeric governance
 

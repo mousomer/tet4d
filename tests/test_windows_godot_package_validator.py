@@ -199,3 +199,64 @@ def test_host_path_failure_names_the_offending_archive_member(tmp_path: Path) ->
         match=rf"{member}.*absolute path marker.*byte.*before-context.*after-context",
     ):
         validator.validate(archive_path, ROOT)
+
+
+def _game_archive(
+    tmp_path: Path, *, omit: str = "", executable: bytes | None = None
+) -> Path:
+    validator = _module()
+    package = validator.PACKAGES["godot_game"]
+    files = {
+        package.member("Tet4D.exe"): executable
+        or b"MZstandalone" + validator.GAME_PRODUCT_NAME,
+        package.member(validator.NATIVE_DLL): b"MZnative",
+        package.member("Tet4D.pck"): _godot_pck({*package.resources, package.marker}),
+        **{package.member(name): b"text" for name in package.extra_files},
+    }
+    archive_path = tmp_path / "Tet4D-0.10.0-windows-x86_64.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        for name, payload in files.items():
+            if name != omit:
+                archive.writestr(name, payload)
+    return archive_path
+
+
+def test_game_folder_validates_as_the_game_only(tmp_path: Path) -> None:
+    validator = _module()
+    archive_path = _game_archive(tmp_path)
+    assert validator.validate(archive_path, ROOT, "godot_game")["file_count"] == 5
+    with pytest.raises(ValueError, match="missing required Windows files"):
+        validator.validate(archive_path, ROOT)
+
+
+@pytest.mark.parametrize("name", ["READ ME FIRST.txt", "Start with log.bat"])
+def test_game_folder_needs_its_test_files(tmp_path: Path, name: str) -> None:
+    validator = _module()
+    member = validator.PACKAGES["godot_game"].member(name)
+    with pytest.raises(ValueError, match="missing required Windows files"):
+        validator.validate(_game_archive(tmp_path, omit=member), ROOT, "godot_game")
+
+
+def test_designer_executable_cannot_pass_as_the_game(tmp_path: Path) -> None:
+    validator = _module()
+    archive_path = _game_archive(
+        tmp_path, executable=b"MZ" + validator.DESIGNER_PRODUCT_NAME
+    )
+    with pytest.raises(ValueError, match="Game product name"):
+        validator.validate(archive_path, ROOT, "godot_game")
+
+
+def test_test_files_name_the_build_and_use_windows_line_endings(
+    tmp_path: Path,
+) -> None:
+    _module()
+    import stage_windows_test_files as test_files
+
+    test_files.stage(tmp_path, "Tet4D 0.10.0, abcd1234")
+    for name in test_files.TEST_FILES:
+        payload = (tmp_path / name).read_bytes()
+        assert payload.count(b"\n") == payload.count(b"\r\n") > 0
+        assert test_files.BUILD_TOKEN.encode() not in payload
+    assert b"abcd1234" in (tmp_path / "READ ME FIRST.txt").read_bytes()
+    launcher = (tmp_path / "Start with log.bat").read_text(encoding="ascii")
+    assert _module().PACKAGES["godot_game"].executable in launcher

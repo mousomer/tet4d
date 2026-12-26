@@ -1,12 +1,30 @@
 #!/usr/bin/env bash
+# Build one portable Windows package:
+#
+#   packaging/godot/build_windows.sh                       Tet4D Designer
+#   packaging/godot/build_windows.sh --product godot_game  the game, as one
+#                                    folder to copy to a Windows PC and test
 set -euo pipefail
+
+product="godot_designer"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --product) product="${2:-}"; shift 2 ;;
+    *) echo "build_windows.sh: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+case "$product" in
+  godot_designer) app_name="Tet4D Designer"; exe_name="Tet4DDesigner.exe"; zip_stem="Tet4D-Designer" ;;
+  godot_game) app_name="Tet4D Windows Test"; exe_name="Tet4D.exe"; zip_stem="Tet4D" ;;
+  *) echo "build_windows.sh: --product must be godot_designer or godot_game" >&2; exit 2 ;;
+esac
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/packaging/require_python.sh"
 require_packaging_python "$ROOT_DIR"
 PROJECT_DIR="$ROOT_DIR/godot/Tet4D.Godot"
 ARTIFACT_DIR="$ROOT_DIR/artifacts/godot/windows"
-APP_DIR="$ARTIFACT_DIR/Tet4D Designer"
+APP_DIR="$ARTIFACT_DIR/$app_name"
 
 if [[ -z "${GODOT_BIN:-}" || ! -x "$GODOT_BIN" ]]; then
   echo "GODOT_BIN must name the exact pinned Godot editor executable" >&2
@@ -109,18 +127,24 @@ fi
 staged_project_root="$(mktemp -d "${TMPDIR:-/tmp}/tet4d-godot-project.XXXXXX")"
 cp -R "$PROJECT_DIR/." "$staged_project_root/"
 rm -rf "$staged_project_root/.godot"
-python3 "$ROOT_DIR/packaging/godot/stage_product_profile.py" \
-  --repository-root "$ROOT_DIR" --staged-root "$staged_project_root" --product godot_designer
-python3 "$ROOT_DIR/packaging/godot/stage_product_profile.py" \
-  --repository-root "$ROOT_DIR" --staged-root "$staged_project_root" --product godot_designer --validate
+"$PYTHON_BIN" "$ROOT_DIR/packaging/godot/stage_product_profile.py" \
+  --repository-root "$ROOT_DIR" --staged-root "$staged_project_root" --product "$product"
+"$PYTHON_BIN" "$ROOT_DIR/packaging/godot/stage_product_profile.py" \
+  --repository-root "$ROOT_DIR" --staged-root "$staged_project_root" --product "$product" --validate
 
-rm -rf "$ARTIFACT_DIR"
+# Replace only this product's output: the other package may still be under test.
+zip_path="$ARTIFACT_DIR/$zip_stem-$version-windows-x86_64.zip"
+rm -rf "$APP_DIR" "$zip_path"
 mkdir -p "$APP_DIR"
 "$export_godot_bin" --headless --path "$staged_project_root" \
-  --export-release "Windows x86_64" "$APP_DIR/Tet4DDesigner.exe"
+  --export-release "Windows x86_64" "$APP_DIR/$exe_name"
 
-zip_path="$ARTIFACT_DIR/Tet4D-Designer-$version-windows-x86_64.zip"
-python3 - "$APP_DIR" "$zip_path" <<'PY'
+if [[ "$product" == "godot_game" ]]; then
+  "$PYTHON_BIN" "$ROOT_DIR/packaging/godot/stage_windows_test_files.py" \
+    --repository-root "$ROOT_DIR" --folder "$APP_DIR" --version "$version" --engine "$actual_version"
+fi
+
+"$PYTHON_BIN" - "$APP_DIR" "$zip_path" <<'PY'
 from pathlib import Path
 import sys
 import zipfile
@@ -133,5 +157,6 @@ with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compressle
             archive.write(path, Path(app_dir.name) / path.relative_to(app_dir))
 PY
 
-python3 "$ROOT_DIR/packaging/godot/validate_windows_package.py" "$zip_path"
+"$PYTHON_BIN" "$ROOT_DIR/packaging/godot/validate_windows_package.py" "$zip_path" --product "$product"
+echo "Windows Godot folder: $APP_DIR"
 echo "Windows Godot package: $zip_path"

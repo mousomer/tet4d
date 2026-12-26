@@ -8,16 +8,13 @@ import sys
 import tomllib
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from godot_pack import PackFormatError, read_pack_paths_from_bytes
+from stage_windows_test_files import TEST_FILES
 
-REQUIRED = {
-    "Tet4D Designer/Tet4DDesigner.exe",
-    "Tet4D Designer/Tet4DDesigner.pck",
-    "Tet4D Designer/libtet4d_core.windows.template_release.x86_64.dll",
-}
 REQUIRED_PCK_RESOURCES = (
     "config/built_in_style_catalog.json",
     "config/design_scenario_catalog.json",
@@ -28,6 +25,62 @@ REQUIRED_PCK_RESOURCES = (
 DESIGNER_IDENTITY_MARKER = "config/tet4d_product_identity/godot_designer.tres.remap"
 GAME_IDENTITY_MARKER = "config/tet4d_product_identity/godot_game.tres.remap"
 DESIGNER_PRODUCT_NAME = "Tet4D Designer".encode("utf-16-le")
+GAME_PRODUCT_NAME = "Tet4D".encode("utf-16-le")
+REQUIRED_GAME_PCK_RESOURCES = (
+    "assets/tet4d_bundle/manifest.json",
+    "assets/icons/tet4d_game.svg",
+    "config/graphical_language.json",
+    "scenes/game_bootstrap.tscn.remap",
+)
+NATIVE_DLL = "libtet4d_core.windows.template_release.x86_64.dll"
+
+
+class Package(NamedTuple):
+    label: str
+    folder: str
+    executable: str
+    resources: tuple[str, ...]
+    marker: str
+    foreign_marker: str
+    product_name: bytes
+    foreign_product_name: bytes = b""
+    extra_files: tuple[str, ...] = ()
+
+    def member(self, name: str) -> str:
+        return f"{self.folder}/{name}"
+
+    @property
+    def binaries(self) -> tuple[str, str, str]:
+        pck = Path(self.executable).with_suffix(".pck").name
+        return (
+            self.member(self.executable),
+            self.member(NATIVE_DLL),
+            self.member(pck),
+        )
+
+
+PACKAGES = {
+    "godot_designer": Package(
+        label="Designer",
+        folder="Tet4D Designer",
+        executable="Tet4DDesigner.exe",
+        resources=REQUIRED_PCK_RESOURCES,
+        marker=DESIGNER_IDENTITY_MARKER,
+        foreign_marker=GAME_IDENTITY_MARKER,
+        product_name=DESIGNER_PRODUCT_NAME,
+    ),
+    "godot_game": Package(
+        label="Game",
+        folder="Tet4D Windows Test",
+        executable="Tet4D.exe",
+        resources=REQUIRED_GAME_PCK_RESOURCES,
+        marker=GAME_IDENTITY_MARKER,
+        foreign_marker=DESIGNER_IDENTITY_MARKER,
+        product_name=GAME_PRODUCT_NAME,
+        foreign_product_name=DESIGNER_PRODUCT_NAME,
+        extra_files=tuple(TEST_FILES),
+    ),
+}
 # Official Godot templates can contain upstream compiler source paths in their
 # own diagnostic strings. Reject host/repository coupling introduced by Tet4D,
 # not reproducible metadata already present in the pinned upstream executable.
@@ -57,20 +110,24 @@ def _reject_forbidden_path_markers(payloads: dict[str, bytes]) -> None:
                 )
 
 
-def _validate_pck_resources(pck: bytes) -> None:
+def _validate_pck_resources(
+    pck: bytes, package: Package = PACKAGES["godot_designer"]
+) -> None:
     try:
         resources = set(read_pack_paths_from_bytes(pck))
     except (PackFormatError, UnicodeDecodeError) as exc:
         raise ValueError(f"PCK resource table is invalid: {exc}") from exc
     missing_resources = [
-        resource for resource in REQUIRED_PCK_RESOURCES if resource not in resources
+        resource for resource in package.resources if resource not in resources
     ]
     if missing_resources:
         raise ValueError(f"PCK resource table is missing: {missing_resources}")
-    if DESIGNER_IDENTITY_MARKER not in resources:
-        raise ValueError("PCK resource table is missing the Designer identity marker")
-    if GAME_IDENTITY_MARKER in resources:
-        raise ValueError("PCK resource table carries the Game identity marker")
+    if package.marker not in resources:
+        raise ValueError(
+            f"PCK resource table is missing the {package.label} identity marker"
+        )
+    if package.foreign_marker in resources:
+        raise ValueError("PCK resource table carries another product's identity marker")
 
 
 def _validate_source_version_contract(
@@ -88,7 +145,11 @@ def _validate_source_version_contract(
         raise ValueError("export preset version metadata disagrees with pyproject.toml")
 
 
-def validate(archive_path: Path, repository_root: Path) -> dict[str, object]:
+def validate(
+    archive_path: Path, repository_root: Path, product: str = "godot_designer"
+) -> dict[str, object]:
+    package = PACKAGES[product]
+    required = {*package.binaries, *map(package.member, package.extra_files)}
     expected_version = tomllib.loads(
         (repository_root / "pyproject.toml").read_text(encoding="utf-8")
     )["project"]["version"]
@@ -96,7 +157,7 @@ def validate(archive_path: Path, repository_root: Path) -> dict[str, object]:
         raise ValueError("archive filename does not match pyproject.toml version")
     with zipfile.ZipFile(archive_path) as archive:
         names = set(archive.namelist())
-        missing = REQUIRED - names
+        missing = required - names
         if missing:
             raise ValueError(f"missing required Windows files: {sorted(missing)}")
         forbidden = sorted(
@@ -108,27 +169,17 @@ def validate(archive_path: Path, repository_root: Path) -> dict[str, object]:
         )
         if forbidden:
             raise ValueError(f"development-only files entered package: {forbidden[:5]}")
-        payloads = {
-            "Tet4D Designer/Tet4DDesigner.exe": archive.read(
-                "Tet4D Designer/Tet4DDesigner.exe"
-            ),
-            "Tet4D Designer/libtet4d_core.windows.template_release.x86_64.dll": archive.read(
-                "Tet4D Designer/libtet4d_core.windows.template_release.x86_64.dll"
-            ),
-            "Tet4D Designer/Tet4DDesigner.pck": archive.read(
-                "Tet4D Designer/Tet4DDesigner.pck"
-            ),
-        }
-    executable = payloads["Tet4D Designer/Tet4DDesigner.exe"]
-    native_dll = payloads[
-        "Tet4D Designer/libtet4d_core.windows.template_release.x86_64.dll"
-    ]
-    pck = payloads["Tet4D Designer/Tet4DDesigner.pck"]
+        payloads = {name: archive.read(name) for name in package.binaries}
+    executable, native_dll, pck = (payloads[name] for name in package.binaries)
     if executable[:2] != b"MZ" or native_dll[:2] != b"MZ":
         raise ValueError("Windows executable or GDExtension does not have a PE header")
-    if DESIGNER_PRODUCT_NAME not in executable:
-        raise ValueError("Windows executable does not carry the Designer product name")
-    _validate_pck_resources(pck)
+    if package.product_name not in executable or (
+        package.foreign_product_name and package.foreign_product_name in executable
+    ):
+        raise ValueError(
+            f"Windows executable does not carry the {package.label} product name"
+        )
+    _validate_pck_resources(pck, package)
     _reject_forbidden_path_markers(payloads)
     _validate_source_version_contract(repository_root, expected_version)
     return {
@@ -146,15 +197,18 @@ def main() -> int:
     parser.add_argument(
         "--repository-root", type=Path, default=Path(__file__).resolve().parents[2]
     )
+    parser.add_argument("--product", choices=sorted(PACKAGES), default="godot_designer")
     args = parser.parse_args()
     try:
-        result = validate(args.archive.resolve(), args.repository_root.resolve())
+        result = validate(
+            args.archive.resolve(), args.repository_root.resolve(), args.product
+        )
     except (OSError, ValueError, zipfile.BadZipFile) as exc:
         print(f"Windows package INVALID: {exc}")
         return 1
     print(
         "Windows package VALID: "
-        f"Tet4D Designer {result['version']} · {result['file_count']} files · "
+        f"{PACKAGES[args.product].folder} {result['version']} · {result['file_count']} files · "
         f"{result['archive_bytes']} bytes"
     )
     return 0
