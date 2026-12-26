@@ -179,6 +179,11 @@ def _apply_preset_profile(presets_path: Path, profile: dict[str, str]) -> None:
             )
         elif platform == "Windows Desktop" and "application/product_name" in options:
             options["application/product_name"] = f'"{profile["display_name"]}"'
+            for icon_key in ("application/icon", "application/console_wrapper_icon"):
+                options[icon_key] = f'"{profile["icon"]}"'
+            # Windows shows this name in Task Manager and its warnings.
+            if profile["permitted_package_role"] == "playable_game":
+                options["application/file_description"] = f'"{profile["display_name"]}"'
         elif platform == "Android" and "package/unique_name" in options:
             options["package/unique_name"] = f'"{profile["application_identity"]}"'
             options["package/name"] = f'"{profile["display_name"]}"'

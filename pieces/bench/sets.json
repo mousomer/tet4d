@@ -29,6 +29,8 @@
     "embedded_3d": {"list": "pieces_3d"},
     "balanced_4d": {"list": "pieces_4d_balanced"},
     "five_cell_4d": {"list": "pieces_4d_five_cell"},
+    "standard_4d_6": {"list": "pieces_4d_6"},
+    "standard_4d_7": {"list": "pieces_4d_7"},
     "balanced_with_slab": {"pieces": ["L4", "T4", "SCREW4", "SLAB4", "BRANCH4", "SKEW4_A", "SKEW4_B"]},
     "mix_of_eleven": {"pieces": ["I4", "O4", "L4", "T4", "S4", "TRIPOD4", "SCREW4", "CROSS4", "BRANCH4", "SKEW4_A", "SKEW4_B"]},
     "mended_five": {"pieces": ["CROSS4", "SKEW4_A", "SKEW4_B", "BRANCH4", "TEE4_MENDED", "BUMP4", "FORK4_MENDED"]},

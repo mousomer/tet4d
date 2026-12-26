@@ -19,7 +19,7 @@ made in the lab. No slice below is built yet.
 | Turning, normalizing and legality | `geometry_rotate_blocks`, `geometry_normalize_blocks`, `native_piece_pose_diagnostic` |
 | Drawing one piece with its W groups | `PieceThumbnailModel` and `PieceThumbnail` |
 | Trying one piece with the game's keys and camera | `practice_explorer.gd`: `piece_names`, `replace_piece` |
-| Connected, distinct 4D sets | `balanced_4d`, `five_cell_4d` in `pieces/config` and Game Setup |
+| Connected, distinct 4D sets | `balanced_4d`, `five_cell_4d`, `standard_4d_6`, `standard_4d_7` in `pieces/config` and Game Setup |
 | A file that carries a set | `tet4d.piece-set.v1`, saved by the lab's Sets tab |
 
 The lab already uses the game's frame, turn directions and keys, so a pose seen
@@ -65,6 +65,7 @@ standalone lab. They are design tools and would crowd a player's menu.
 ## Before a release
 
 `balanced_4d` is the default 4D set (owner, 2026-12-26). Apply
-`supabase/migrations/20261226040000_history_piece_sets.sql` before releasing a
-build that deals it. The hosted database rejects a game whose set it does not
+`20261226040000_history_piece_sets.sql` and
+`20261226190000_history_large_piece_sets.sql` from `supabase/migrations` before
+releasing a build that deals it or offers the six-cell and seven-cell sets. The hosted database rejects a game whose set it does not
 know, so without it every default 4D game would fail to sync.

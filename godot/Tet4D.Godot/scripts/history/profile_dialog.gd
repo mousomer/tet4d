@@ -213,9 +213,14 @@ This cannot be undone."
 	add_child(previous_files)
 	previous_files.dialog_text = "Upload existing local history too?"
 	previous_files.ok_button_text = "Include existing"
-	previous_files.cancel_button_text = "Future only"
+	previous_files.add_button("Future only",false,"future")
 	previous_files.confirmed.connect(func(): sync.enable(true); refresh())
-	previous_files.canceled.connect(func(): sync.enable(false); refresh())
+	previous_files.custom_action.connect(func(_action):
+		previous_files.hide()
+		sync.enable(false)
+		refresh())
+	# Cancel, Esc and the close button all leave sync off.
+	previous_files.canceled.connect(refresh)
 	sync_toggle.toggled.connect(func(on):
 		if on: previous_files.popup_centered()
 		else: sync.disable(); refresh())

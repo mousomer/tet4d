@@ -44,7 +44,7 @@ func run() -> Array:
 			failures.append("debug catalogue must not replace default")
 		if not model.select_piece_set("large_debug_%dd" % dimension) or not model.is_current_valid():
 			failures.append("large debug blocks must be selectable and admitted in " + mode)
-	for other in ["five_cell_4d", "standard_4d_5"]:
+	for other in ["five_cell_4d", "standard_4d_6", "standard_4d_7", "standard_4d_5"]:
 		if not model.select_piece_set(other) or not model.is_current_valid():
 			failures.append("4D set must stay selectable and admitted: " + other)
 

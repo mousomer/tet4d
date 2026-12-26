@@ -21,7 +21,7 @@ var rebuild_required := {}
 func setup(model, session: Session) -> void:
 	auth = session
 	store = model
-	var path: String = store.root.path_join(QUEUE_INDEX)
+	var path: String = Safe.readable_path(store.root.path_join(QUEUE_INDEX))
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary and valid_index(parsed):
@@ -106,7 +106,9 @@ func enqueue(player: String, path: String) -> void:
 	if previous.get("state") == "local" and path.get_file().begins_with(Store.DAILY_PREFIX): return
 	if previous.get("state","").begins_with("delete") or previous.get("digest") == digest:
 		return
-	index[id] = entry(id,digest,"pending",profile.owner)
+	# A day restarted after its file was damaged counts fewer games than the server may hold.
+	var restarted: bool = not previous.is_empty() and FileAccess.file_exists(path+Store.DAMAGED_SUFFIX)
+	index[id] = entry(id,digest,"local" if restarted else "pending",profile.owner)
 	persist()
 
 
@@ -239,10 +241,18 @@ func handle_result(session: int,item: Dictionary,result: Dictionary,expected: St
 			next_scan = Time.get_ticks_msec()+int(policy.cooldown_ms)
 		item.retry += 1
 		item.next = Time.get_unix_time_from_system()+minf(policy.backoff_seconds,pow(2,item.retry))
-	elif not deleting and result.code in [400,409,413,422]:
+	elif result.code in [400,409,413,422]:
 		# A rejected record must not stall unrelated offline work or erase the session.
-		item.state = "attention"
-		message = "Storage limit reached · kept locally" if result.code == 413 else "Upload rejected · kept locally"
+		if not deleting:
+			item.state = "attention"
+			message = "Storage limit reached · kept locally" if result.code == 413 else "Upload rejected · kept locally"
+		elif result.code == 413 and item.state == "delete_record":
+			# Deleting a stored record never grows the account, so the server never had this one.
+			index.erase(item.id)
+		else:
+			item.retry += 1
+			item.next = Time.get_unix_time_from_system()+policy.backoff_seconds
+			message = "Deletion rejected · will retry"
 	else:
 		if not deleting: item.state = "attention"
 		else: item.await_login = true

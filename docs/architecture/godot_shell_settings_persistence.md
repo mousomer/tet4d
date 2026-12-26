@@ -98,7 +98,10 @@ persistence, reset, focus, and semantic whitelist coverage.
   existing settings file remains, preserve it as a sibling backup before
   retrying installation. A failed retry restores the previous file by rename or
   copy fallback. Clean temporary/backup files where safe; retain the backup and
-  report its path only if restoration itself cannot complete. Sharing these
+  report its path only if restoration itself cannot complete. On Windows the
+  backup is made first, because Godot's rename there deletes the existing file
+  before it moves the new one. If a save was cut short and only the backup is
+  left, the next start reads the backup. Sharing these
   mechanics does not merge paths, schemas, diagnostics, or semantic ownership.
   Sibling backup cleanup is limited to backup state owned by a destination that
   existed before the replacement attempt. This filesystem-state rule is neutral
@@ -108,7 +111,9 @@ persistence, reset, focus, and semantic whitelist coverage.
   `SettingsStore` diagnostics while the successful save count increments once.
 - Reset API: the store can restore registry defaults atomically. The Stage 51
   Settings action scopes reset to Display, Theme, and Camera categories so
-  replay, keyboard-hint, and onboarding preferences remain unchanged.
+  replay, keyboard-hint, and onboarding preferences remain unchanged. A window
+  size put back by a reset is in points, like a fresh profile's, and is scaled
+  to the display once; a remembered size is already in pixels.
 
 The former Stage 29 `user://tet4d_shell_settings.cfg` path is superseded rather
 than maintained as a second persistence source. No Python or repository file

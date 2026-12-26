@@ -4,6 +4,9 @@ const Designer = preload("res://scripts/ui/presentation_designer.gd")
 const Registry = preload("res://scripts/ui/settings/settings_registry.gd")
 const Profile = preload("res://scripts/presentation/presentation_profile.gd")
 const Library = preload("res://scripts/presentation/presentation_profile_library.gd")
+const Presets = preload("res://scripts/design_lab/configuration_presets.gd")
+const SetupModel = preload("res://scripts/ui/game_setup/game_setup_model.gd")
+const LATER_SETTING := "camera.keep_upright"
 
 
 func run() -> Array:
@@ -80,4 +83,39 @@ func run() -> Array:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://current_design_%s" % OS.get_process_id()))
 	designer.queue_free()
 	await tree.process_frame
+	failures.append_array(_check_older_presets(registry))
+	return failures
+
+
+# A preset saved before a setting existed still opens, with that setting at its
+# default. Anything it did save must be known, valid and unchanged.
+func _check_older_presets(registry) -> Array:
+	var failures: Array = []
+	var presets := Presets.new()
+	presets.directory = "user://older_presets_%s" % OS.get_process_id()
+	var model := SetupModel.new()
+	model.set_mode("live_3d")
+	var setup: Dictionary = model.last_valid_entries()["live_3d"]
+	var full: Dictionary = Profile.canonical_defaults().with_overrides({"display.grid_mode": "border"}).snapshot()
+	var older := full.duplicate(true)
+	older.values.erase(LATER_SETTING)
+	var unknown := older.duplicate(true)
+	unknown.values["no.such.setting"] = 1
+	var invalid := older.duplicate(true)
+	invalid.values["display.grid_mode"] = "no such grid"
+	var no_values := full.duplicate(true)
+	no_values.erase("values")
+	for case in [["Full", full, true], ["Older", older, true], ["Unknown", unknown, false], ["Invalid", invalid, false], ["No values", no_values, false]]:
+		if presets.save_new(case[0], {"mode": "live_3d", "setup": setup, "profile": case[1]}) != OK:
+			failures.append("%s preset fixture could not be saved" % case[0])
+			continue
+		var loaded: Dictionary = presets.load_validated("live_3d", case[0], registry)
+		if loaded.is_empty() == case[2]:
+			failures.append("%s preset must %s" % [case[0], "load" if case[2] else "be refused"])
+		elif case[2] and loaded.profile != full:
+			failures.append("%s preset must load complete, with its own values kept" % case[0])
+	var folder := ProjectSettings.globalize_path(presets.directory)
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
 	return failures

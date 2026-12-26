@@ -50,6 +50,8 @@ const PIECE_SETS := {
 	MODE_4D: [
 		{"id": "balanced_4d", "label": "Balanced 4D", "description": "Four familiar four-cell pieces and three five-cell pieces that need the fourth axis."},
 		{"id": "five_cell_4d", "label": "Five-cell 4D", "description": "Harder. Seven five-cell pieces, four of which can lie flat."},
+		{"id": "standard_4d_6", "label": "Six-cell 4D", "description": "Expert. Seven six-cell pieces that all need the fourth axis. Best on the Standard board or larger."},
+		{"id": "standard_4d_7", "label": "Seven-cell 4D", "description": "Extreme. Seven seven-cell pieces that fill the board fast. Clearing even one layer is rare."},
 		{"id": "standard_4d_5", "label": "True 4D (5-cell)", "description": "Five-cell pieces that can extend through the fourth axis."},
 		{"id": "embedded_3d", "label": "Embedded 3D", "description": "Three-dimensional pieces placed into 4D space."},
 		{"id": "embedded_2d", "label": "Embedded 2D", "description": "Familiar flat pieces placed into 4D space."},

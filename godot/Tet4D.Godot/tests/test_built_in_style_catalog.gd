@@ -447,6 +447,7 @@ func _test_designer_integration(registry) -> Array:
 			failures.append("a copied built-in style must be an ordinary editable user profile")
 		if not bool(library.delete_profile(copy_id).get("ok", false)):
 			failures.append("a copied built-in style must be deletable like any user profile")
+	failures.append_array(_check_copies_name_themselves(designer, library))
 	if catalog.deterministic_snapshot() != catalog_before:
 		failures.append("copying a built-in style must not change the shipped catalog")
 
@@ -668,3 +669,28 @@ func _cleanup_all() -> void:
 	for path in [MALFORMED_CATALOG_PATH, UNSUPPORTED_CATALOG_PATH, REJECTED_CATALOG_PATH]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+# The name field shows the selected profile's name; only a new name typed over
+# it names the copy.
+func _check_copies_name_themselves(designer, library) -> Array:
+	var failures: Array = []
+	var records: Array = designer.built_in_style_records()
+	var copies: Array = []
+	for index in 3:
+		designer._built_in_list.select(index)
+		if index == 2:
+			designer._profile_name_input.text = "My own name"
+		var before: Array = library.list_profiles().map(func(record): return record.profile_id)
+		designer._copy_built_in_from_ui()
+		var added: Array = library.list_profiles().filter(func(record): return record.profile_id not in before)
+		if added.size() != 1:
+			failures.append("copying built-in style %d from the Designer must add one profile, added %d" % [index + 1, added.size()])
+			continue
+		copies.append(added[0].profile_id)
+		var expected: String = "My own name" if index == 2 else str(records[index].display_name)
+		if added[0].display_name != expected:
+			failures.append("a copied style must be named %s, got %s" % [expected, added[0].display_name])
+	for profile_id in copies:
+		library.delete_profile(profile_id)
+	return failures

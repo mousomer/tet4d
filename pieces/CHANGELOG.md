@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-12-26
+
+The six-cell and seven-cell 4D sets reach the game.
+
+- `standard_4d_6` and `standard_4d_7` are now in the native runtime too.
+- `FORK6` was in two separate parts. One cell moved, from `(0, 1, 1, 1)` to
+  `(0, 0, 1, 0)`, and it is now one shape. This changes fixed-seed Python games
+  that use `standard_4d_6`. No recorded trace uses that set.
+- `bench/` scores both sets.
+
 ## 0.2.0 — 2026-12-26
 
 A new default 4D set for the game, a harder one, and a catalogue export. No existing piece

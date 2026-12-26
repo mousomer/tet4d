@@ -925,11 +925,15 @@ func _duplicate_selected_from_ui() -> void:
 	if profile_id.is_empty():
 		_refresh_all_text("Select a saved profile to duplicate.")
 		return
-	var requested_name := _profile_name_input.text.strip_edges() if _profile_name_input != null else ""
-	var selected := _selected_library_record()
-	if requested_name.to_lower() == str(selected.get("display_name", "")).to_lower():
-		requested_name = ""
-	duplicate_saved_profile(profile_id, requested_name)
+	duplicate_saved_profile(profile_id, _requested_copy_name())
+
+
+# The name field doubles as the selected profile's name. Only a name the player
+# typed over it names a copy; otherwise the copy names itself.
+func _requested_copy_name() -> String:
+	var requested := _profile_name_input.text.strip_edges() if _profile_name_input != null else ""
+	var selected_name := str(_selected_library_record().get("display_name", ""))
+	return "" if requested.to_lower() == selected_name.to_lower() else requested
 
 
 func _rename_selected_from_ui() -> void:
@@ -999,8 +1003,7 @@ func _copy_built_in_from_ui() -> void:
 	if style_id.is_empty():
 		_refresh_all_text("Select a built-in style to copy.")
 		return
-	var requested := _profile_name_input.text.strip_edges() if _profile_name_input != null else ""
-	copy_built_in_style_to_library(style_id, requested)
+	copy_built_in_style_to_library(style_id, _requested_copy_name())
 
 
 func _on_built_in_item_selected(_index: int) -> void:

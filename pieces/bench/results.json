@@ -370,6 +370,190 @@
     }
    }
   },
+  "standard_4d_6": {
+   "smallest": {
+    "expert": {
+     "cleared": 0.023,
+     "standard_error": 0.002,
+     "survived": 0,
+     "median_pieces": 15.0,
+     "holes": 3.3
+    },
+    "careful_2_turns": {
+     "cleared": 0.004,
+     "standard_error": 0.001,
+     "survived": 0,
+     "median_pieces": 12.0,
+     "holes": 4.2
+    },
+    "casual_3_turns": {
+     "cleared": 0.001,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 11.0,
+     "holes": 6.2
+    },
+    "casual_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 10.0,
+     "holes": 8.5
+    }
+   },
+   "compact": {
+    "expert": {
+     "cleared": 0.029,
+     "standard_error": 0.002,
+     "survived": 0,
+     "median_pieces": 49.0,
+     "holes": 5.1
+    },
+    "careful_2_turns": {
+     "cleared": 0.001,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 40.0,
+     "holes": 10.4
+    },
+    "casual_3_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 38.0,
+     "holes": 14.4
+    },
+    "casual_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 34.0,
+     "holes": 18.0
+    }
+   },
+   "standard": {
+    "expert": {
+     "cleared": 0.761,
+     "standard_error": 0.019,
+     "survived": 0.805,
+     "median_pieces": 334.0,
+     "holes": 1.2
+    },
+    "careful_2_turns": {
+     "cleared": 0.018,
+     "standard_error": 0.002,
+     "survived": 0,
+     "median_pieces": 121.0,
+     "holes": 7.3
+    },
+    "casual_3_turns": {
+     "cleared": 0.002,
+     "standard_error": 0.001,
+     "survived": 0,
+     "median_pieces": 118.0,
+     "holes": 14.5
+    },
+    "casual_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 111.0,
+     "holes": 31.0
+    }
+   }
+  },
+  "standard_4d_7": {
+   "smallest": {
+    "expert": {
+     "cleared": 0.002,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 8.0,
+     "holes": 8.0
+    },
+    "careful_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 8.0,
+     "holes": 8.8
+    },
+    "casual_3_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 7.0,
+     "holes": 8.6
+    },
+    "casual_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 6.0,
+     "holes": 9.3
+    }
+   },
+   "compact": {
+    "expert": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 30.0,
+     "holes": 19.1
+    },
+    "careful_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 28.0,
+     "holes": 22.7
+    },
+    "casual_3_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 26.0,
+     "holes": 25.3
+    },
+    "casual_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 24.0,
+     "holes": 27.0
+    }
+   },
+   "standard": {
+    "expert": {
+     "cleared": 0.003,
+     "standard_error": 0.001,
+     "survived": 0,
+     "median_pieces": 99.0,
+     "holes": 21.8
+    },
+    "careful_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 94.0,
+     "holes": 31.3
+    },
+    "casual_3_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 90.0,
+     "holes": 40.6
+    },
+    "casual_2_turns": {
+     "cleared": 0.0,
+     "standard_error": 0.0,
+     "survived": 0,
+     "median_pieces": 84.0,
+     "holes": 49.7
+    }
+   }
+  },
   "balanced_with_slab": {
    "smallest": {
     "expert": {

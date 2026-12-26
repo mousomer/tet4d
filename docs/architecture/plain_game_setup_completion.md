@@ -148,7 +148,7 @@ so future catalogs can narrow compatibility without changing the API.
 | --- | --- | --- | --- |
 | Live 2D | Compact, Standard, Large | `classic` | `classic` |
 | Live 3D | Compact, Standard, Large | `native_3d`, `embedded_2d` | `native_3d` |
-| Live 4D | Compact, Standard, Wide W | `balanced_4d`, `five_cell_4d`, `standard_4d_5`, `embedded_3d`, `embedded_2d` | `balanced_4d` |
+| Live 4D | Compact, Standard, Wide W | `balanced_4d`, `five_cell_4d`, `standard_4d_6`, `standard_4d_7`, `standard_4d_5`, `embedded_3d`, `embedded_2d` | `balanced_4d` |
 
 ## Canonical construction and lifecycle
 
@@ -271,6 +271,10 @@ per piece; blocked commands and held soft drop earn none, and hard drop still
 locks at once. Pause, focus loss and the guide freeze the delay with gravity.
 Both values live in `godot/Tet4D.Godot/config/live_timing.json`, and
 `test_live_lock_delay.gd` covers them in 2D, 3D and 4D.
+
+Gravity and held-key repeats carry the time past a due step into the next one,
+so the pace does not depend on the frame rate. Steps missed in one long frame
+are dropped, not played in a burst. `test_live_timing.gd` covers 24 to 144 fps.
 
 ## Changing dimension keeps the game (owner, 2026-12-25)
 
