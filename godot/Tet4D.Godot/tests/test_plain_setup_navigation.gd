@@ -24,7 +24,7 @@ func run() -> Array:
 	var offered: Array = []
 	for index in panel._piece_selector.item_count:
 		offered.append(panel._piece_selector.get_item_metadata(index))
-	if offered != ["balanced_4d", "five_cell_4d", "standard_4d_5", "embedded_3d", "embedded_2d", "large_debug_4d"]:
+	if offered != ["balanced_4d", "five_cell_4d", "standard_4d_6", "standard_4d_7", "standard_4d_5", "embedded_3d", "embedded_2d", "large_debug_4d"]:
 		failures.append("4D setup should list the default, the other 4D sets, the embedded sets and Large Debug Blocks: %s" % str(offered))
 	if not panel._seed_row.visible:
 		failures.append("fixed-seed setup should show the seed field")

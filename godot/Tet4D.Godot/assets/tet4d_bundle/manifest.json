@@ -10,7 +10,7 @@
   "bundle_version": 1,
   "config": {
     "bundle_path": "config/tet4d_config_bundle.json",
-    "combined_digest": "24aaa302fd386c1b496cb9c168006a378a36c25a79f7329c3f960fbee470289c",
+    "combined_digest": "2f24f0ef9eeafca05c9fce8ea83719dfe44fb5531d53613b0dc8c780f515477b",
     "files": [
       {
         "category": "audio_defaults",
@@ -185,7 +185,7 @@
       {
         "category": "piece_module",
         "path": "pieces/config/piece_sets.json",
-        "sha256": "6aca9396aff9f974e1e70f41ede3c27421f5ab1359b9d4e62fa865883207a2bb"
+        "sha256": "a9520f116f16c65ff6622ef335f5a74036d468939a7efd7e6599668d35727779"
       }
     ]
   },
@@ -200,7 +200,7 @@
       {
         "purpose": "Active migration follow-up tracker.",
         "role": "backlog",
-        "sha256": "d6e923662c6fa194b0ad2a2dd29421d9fcc2e2d28654c66eb39216ef38ec4aed",
+        "sha256": "b5762420b4854ed330c42330745a45b13eb85d75df2eb1d5ee184cc3280e642c",
         "source_path": "docs/BACKLOG.md"
       },
       {
@@ -315,7 +315,7 @@
       },
       {
         "purpose": "game history v6.schema JSON schema",
-        "sha256": "0c3ad4666c921e0065091d31ea111106a6eeb4aaefe8ec177d60d9a3d66b09ac",
+        "sha256": "6112a2a94bc6f5745bcffa321001688d2998c8c1b6df4c429ea6d8486952f0f0",
         "source_path": "config/schema/game_history_v6.schema.json"
       },
       {

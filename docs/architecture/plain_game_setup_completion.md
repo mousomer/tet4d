@@ -148,7 +148,7 @@ so future catalogs can narrow compatibility without changing the API.
 | --- | --- | --- | --- |
 | Live 2D | Compact, Standard, Large | `classic` | `classic` |
 | Live 3D | Compact, Standard, Large | `native_3d`, `embedded_2d` | `native_3d` |
-| Live 4D | Compact, Standard, Wide W | `balanced_4d`, `five_cell_4d`, `standard_4d_5`, `embedded_3d`, `embedded_2d` | `balanced_4d` |
+| Live 4D | Compact, Standard, Wide W | `balanced_4d`, `five_cell_4d`, `standard_4d_6`, `standard_4d_7`, `standard_4d_5`, `embedded_3d`, `embedded_2d` | `balanced_4d` |
 
 ## Canonical construction and lifecycle
 

@@ -21,7 +21,8 @@ Update both when dependencies or evidence change.
 - [x] Play 3D XZ turns on `1`/`2`, one VIEW option per row, and games kept when `Tab` changes dimension (owner playtest, 2026-12-25).
 - [ ] Controls after K5: pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
 - [x] `balanced_4d` is the default 4D piece set (owner, 2026-12-26; measured in `pieces/bench/README.md`). `five_cell_4d` and `standard_4d_5` stay selectable, and a saved `standard_4d_5` moves to the new default once.
-- [ ] Apply `supabase/migrations/20261226040000_history_piece_sets.sql` to the hosted database before releasing a build with those sets.
+- [x] `standard_4d_6` and `standard_4d_7` are selectable in 4D (owner, 2026-12-26). The bench rates both far harder than the other sets.
+- [ ] Apply `20261226040000_history_piece_sets.sql` and `20261226190000_history_large_piece_sets.sql` in `supabase/migrations` to the hosted database before releasing a build with those sets.
 - [ ] Piece Lab in the game: a pieces screen, then playing a set file from the lab ([plan](plans/piece_lab_in_godot.md)).
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.

@@ -67,7 +67,7 @@
       "config/ui/theme.json"
     ]
   },
-  "combined_digest": "24aaa302fd386c1b496cb9c168006a378a36c25a79f7329c3f960fbee470289c",
+  "combined_digest": "2f24f0ef9eeafca05c9fce8ea83719dfe44fb5531d53613b0dc8c780f515477b",
   "schema_files": [
     {
       "purpose": "board extent contract.schema JSON schema",
@@ -91,7 +91,7 @@
     },
     {
       "purpose": "game history v6.schema JSON schema",
-      "sha256": "0c3ad4666c921e0065091d31ea111106a6eeb4aaefe8ec177d60d9a3d66b09ac",
+      "sha256": "6112a2a94bc6f5745bcffa321001688d2998c8c1b6df4c429ea6d8486952f0f0",
       "source_path": "config/schema/game_history_v6.schema.json"
     },
     {
@@ -175,7 +175,7 @@
     "config/ui/theme.json": "3ac95302422db4d4aeb60aeb7b55bec5edddd953d45545e9c0245da3d62653e1",
     "pieces/config/debug_blocks.json": "8fa26ef85bcd8b8d985b371c6c698b631d8228ec6fd5beb3442021bd8714a29c",
     "pieces/config/generators.json": "04c550302be7887f6ec93b50aa7b0cda95af105167bf0572dad88e6a64e89ab3",
-    "pieces/config/piece_sets.json": "6aca9396aff9f974e1e70f41ede3c27421f5ab1359b9d4e62fa865883207a2bb"
+    "pieces/config/piece_sets.json": "a9520f116f16c65ff6622ef335f5a74036d468939a7efd7e6599668d35727779"
   },
   "source_files": {
     "config/audio/sfx.json": {
@@ -14293,9 +14293,9 @@
               ],
               [
                 0,
+                0,
                 1,
-                1,
-                1
+                0
               ]
             ],
             "color_id": 5,
@@ -15591,7 +15591,7 @@
         "version": 1
       },
       "payload_included": true,
-      "sha256": "6aca9396aff9f974e1e70f41ede3c27421f5ab1359b9d4e62fa865883207a2bb"
+      "sha256": "a9520f116f16c65ff6622ef335f5a74036d468939a7efd7e6599668d35727779"
     }
   },
   "trace_index": {

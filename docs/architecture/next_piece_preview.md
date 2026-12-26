@@ -125,8 +125,9 @@ independent-W-recentering cases supplement, but do not replace, that registry
 coverage.
 
 Current registry coverage is 14 Live-3D definitions (`embedded_2d` and
-`native_3d`) and 35 Live-4D definitions (`embedded_2d`, `embedded_3d`,
-`standard_4d_5`, `balanced_4d` and `five_cell_4d`). This count is descriptive rather than a test allow-list: the
+`native_3d`) and 49 Live-4D definitions (`embedded_2d`, `embedded_3d`,
+`standard_4d_5`, `standard_4d_6`, `standard_4d_7`, `balanced_4d` and
+`five_cell_4d`). This count is descriptive rather than a test allow-list: the
 oracle iterates the registry and therefore automatically covers future
 production additions.
 

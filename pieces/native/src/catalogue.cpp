@@ -16,6 +16,8 @@ constexpr std::string_view kEmbedded2d = "embedded_2d";
 constexpr std::string_view kNative3d = "native_3d";
 constexpr std::string_view kEmbedded3d = "embedded_3d";
 constexpr std::string_view kStandard4d5 = "standard_4d_5";
+constexpr std::string_view kStandard4d6 = "standard_4d_6";
+constexpr std::string_view kStandard4d7 = "standard_4d_7";
 constexpr std::string_view kBalanced4d = "balanced_4d";
 constexpr std::string_view kFiveCell4d = "five_cell_4d";
 constexpr std::string_view kLargeDebug3d = "large_debug_3d";
@@ -93,6 +95,16 @@ std::vector<Shape> pieces_4d_5() {
                             generated::PIECES_4D_5_DIMENSION);
 }
 
+std::vector<Shape> pieces_4d_6() {
+    return generated_shapes(generated::PIECES_4D_6, generated::PIECES_4D_6_VALUES,
+                            generated::PIECES_4D_6_DIMENSION);
+}
+
+std::vector<Shape> pieces_4d_7() {
+    return generated_shapes(generated::PIECES_4D_7, generated::PIECES_4D_7_VALUES,
+                            generated::PIECES_4D_7_DIMENSION);
+}
+
 std::vector<Shape> pieces_4d_balanced() {
     return generated_shapes(generated::PIECES_4D_BALANCED, generated::PIECES_4D_BALANCED_VALUES,
                             generated::PIECES_4D_BALANCED_DIMENSION);
@@ -158,6 +170,8 @@ const std::vector<PieceSet>& production_sets_nd() {
             {4, std::string(kStandard4d5), pieces_4d_5()},
             {4, std::string(kBalanced4d), pieces_4d_balanced()},
             {4, std::string(kFiveCell4d), pieces_4d_five_cell()},
+            {4, std::string(kStandard4d6), pieces_4d_6()},
+            {4, std::string(kStandard4d7), pieces_4d_7()},
         };
     }();
     return sets;

@@ -41,8 +41,8 @@ Define requirements for `(x, y, z, w)` gameplay mode implemented by:
 
 1. Default set in the Godot game: `balanced_4d`, four four-cell and three five-cell pieces, all connected and distinct (owner, 2026-12-26).
    The Python reference engine, golden traces and tutorials keep the original five-cell bag, `standard_4d_5`, which stays selectable in the game.
-2. Optional set: dedicated true 4D six-cell piece bag.
-3. Optional set: dedicated true 4D seven-cell piece bag.
+2. Optional set: dedicated true 4D six-cell piece bag, `standard_4d_6`. Also in the Godot game, for experts.
+3. Optional set: dedicated true 4D seven-cell piece bag, `standard_4d_7`. Also in the Godot game, where clearing a layer is rare.
 4. Optional set: dedicated true 4D eight-cell piece bag.
 5. Optional set: embedded 3D pieces (`3D->4D` lift).
 6. Optional set: embedded 2D pieces (`2D->4D` lift).

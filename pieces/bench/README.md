@@ -32,6 +32,8 @@ player uses on a piece.
 | `embedded_3d` | 96% | 96% | 96% | 99% | 89% | 69% | 98% |
 | `balanced_4d` | 96% | 94% | 92% | 99% | 72% | 11% | 88% |
 | `five_cell_4d` | 96% | 95% | 48% | 97% | 47% | 4% | 22% |
+| `standard_4d_6` | 2% | 0% | 0% | 0% | 0% | 0% | 0% |
+| `standard_4d_7` | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
 | `balanced_with_slab` | 96% | 96% | 91% | 99% | 79% | 11% | 86% |
 | `mix_of_eleven` | 95% | 94% | 85% | 99% | 14% | 4% | 65% |
 | `mended_five` | 86% | 43% | 2% | 12% | 3% | 0% | 5% |
@@ -41,6 +43,9 @@ player uses on a piece.
   `embedded_3d` on the standard board, and three of its seven pieces span all four
   axes. No `embedded_3d` piece does.
 - `five_cell_4d` is the harder option: it falls behind when a player uses few turns.
+- `standard_4d_6` and `standard_4d_7` are in the game because the owner asked for them
+  (2026-12-26). All their pieces need all four axes. On the standard board a bot that
+  considers every pose clears 76% with six cells and under 1% with seven.
 - `mended_five` rejoins the broken pieces of the old default, `standard_4d_5`, and replaces the
   repeat. That is not enough on Compact or Smallest.
 - `balanced_with_slab` is slightly ahead of `balanced_4d` for one Compact player

@@ -35,7 +35,6 @@ def test_shipped_config_is_valid():
 # Shipped before this check existed; kept so fixed-seed games replay unchanged.
 KNOWN_SPLIT = {
     "pieces_4d_5": {"TEE4", "CORK4", "FORK4"},
-    "pieces_4d_6": {"FORK6"},
 }
 KNOWN_REPEATS = {"pieces_4d_5": {("SKEW4_B", "STAIR4")}}
 

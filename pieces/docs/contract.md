@@ -1,6 +1,6 @@
 # tet4d_pieces contract
 
-Normative contract for the piece module, version 0.2.0 (`pieces/VERSION`).
+Normative contract for the piece module, version 0.3.0 (`pieces/VERSION`).
 Authority: transfer record AT-0001 in
 `docs/architecture/authority_transfer_protocol.md`.
 

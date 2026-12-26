@@ -62,7 +62,7 @@ native, Godot and deterministic lanes for any change under `pieces/`.
 
 ## Add a piece set
 
-Version 0.2.0 still lists set ids, labels and factories in code. Adding a set
+Version 0.3.0 still lists set ids, labels and factories in code. Adding a set
 means a new shape list in `config/piece_sets.json`, its key in
 `python/tet4d_pieces/_config.py` (`SHAPE_LISTS`), an id, label and factory in
 `python/tet4d_pieces/_catalogue_nd.py`, and, for the native runtime, an entry in
