@@ -93,7 +93,7 @@ describe this project.
 
 The contextual guide counts as help. It is not a standalone lesson.
 The decoder supports Tutorial records for a future dedicated activity.
-Menu exit, restart, profile switch and quit share one finalizer. A profile
+Restart, profile switch and quit share one finalizer. A profile
 can show the selected record's date, set, duration, score, layers and
 two-minute rows. Pointer selections in Explorer count as replacements
 without retaining the selected piece.
@@ -209,9 +209,26 @@ relations. It does not measure object storage or WAL.
 ## Recording boundaries
 A successful transition to Explorer ends the previous activity with switch.
 A setup board used only to enter Explorer has no independent play exposure.
-Reconfiguration and restart end the prior activity. Menu, close and shutdown
-finish once. Profile changes finish under the old identity and do not assign
+Reconfiguration and restart end the prior activity. Close and shutdown finish
+once. A visit to the Main Menu sets the record aside: returning to the same
+game continues it, and starting another game or closing ends it with quit. If a
+handheld system pauses the app at the menu, the record is saved at once and a
+game that is returned to continues in a new one. Profile changes finish under the old identity and do not assign
 the remainder to the new player. Explicit recording opt-out discards the buffer.
+
+## Damaged days and refused deletions
+A daily totals file that cannot be read is moved to `<file>.damaged` and the
+day starts again, so later short games are still saved. If that day was already
+queued or uploaded it stays local, because its smaller count must not replace
+the server total. Removing the profile also removes the set-aside file.
+
+A refused deletion (400, 409, 413 or 422) never signs the player out. It stays
+queued and is retried after `backoff_seconds`. The exception is 413 for one
+record: deleting a stored record cannot increase usage, so the server never
+held it and the request is dropped.
+
+The prompt about existing files turns sync on only for `Include existing` or
+`Future only`. Cancel, Esc and the close button leave it off.
 
 ## Schema 6 conformance
 config/schema/game_history_v6.schema.json owns the interchange format. Its

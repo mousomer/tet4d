@@ -1,17 +1,20 @@
 {
  "known": {
   "": false,
+  "balanced_4d": true,
   "bogus": false,
   "classic": true,
   "debug_rectangles_3d": false,
   "embedded_2d": true,
   "embedded_3d": true,
+  "five_cell_4d": true,
   "large_debug_3d": true,
   "large_debug_4d": true,
   "native_3d": true,
   "random_cells_3d": false,
   "standard_4d_5": true,
-  "standard_4d_6": false
+  "standard_4d_6": true,
+  "standard_4d_7": true
  },
  "sets": [
   {
@@ -96,6 +99,62 @@
     {"cells":[[0,0,0,0],[1,0,0,0],[0,1,0,0],[1,1,1,0],[1,1,1,1]],"color_id":5,"name":"CORK4"},
     {"cells":[[0,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1]],"color_id":6,"name":"STAIR4"},
     {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,1,0,1],[0,0,1,1]],"color_id":7,"name":"FORK4"}
+   ]
+  },
+  {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "balanced_4d",
+   "pieces": [
+    {"cells":[[0,0,0,0],[0,0,1,0],[1,0,0,0],[2,0,0,0]],"color_id":3,"name":"L4"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,0,1,0],[2,0,0,0]],"color_id":4,"name":"T4"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,0,1,0],[2,0,1,0]],"color_id":5,"name":"S4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,1,0]],"color_id":7,"name":"SCREW4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,0,1],[0,1,1,0],[1,1,1,0]],"color_id":6,"name":"BRANCH4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,1,0],[1,1,1,0],[1,1,1,1]],"color_id":2,"name":"SKEW4_A"},
+    {"cells":[[0,1,1,0],[0,1,1,1],[1,0,0,0],[1,1,0,0],[1,1,1,0]],"color_id":1,"name":"SKEW4_B"}
+   ]
+  },
+  {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "five_cell_4d",
+   "pieces": [
+    {"cells":[[0,0,0,0],[0,0,1,0],[1,0,0,0],[1,0,1,0],[2,0,0,0]],"color_id":3,"name":"SLAB4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,0,0],[1,0,1,0]],"color_id":4,"name":"BUMP4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,0,0],[2,0,0,0]],"color_id":5,"name":"PRONG4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,1,0],[2,0,1,0]],"color_id":7,"name":"HOOK4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,0,1],[0,1,1,0],[1,1,1,0]],"color_id":6,"name":"BRANCH4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,1,0],[1,1,1,0],[1,1,1,1]],"color_id":2,"name":"SKEW4_A"},
+    {"cells":[[0,1,1,0],[0,1,1,1],[1,0,0,0],[1,1,0,0],[1,1,1,0]],"color_id":1,"name":"SKEW4_B"}
+   ]
+  },
+  {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "standard_4d_6",
+   "pieces": [
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],"color_id":1,"name":"CROSS6"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1]],"color_id":2,"name":"RIBBON6_A"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[-1,1,0,0],[-1,1,1,0],[-1,1,1,1],[0,1,1,1]],"color_id":3,"name":"RIBBON6_B"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[2,1,1,1]],"color_id":4,"name":"STAIR6"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,1],[0,0,1,0]],"color_id":5,"name":"FORK6"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[2,1,1,0],[2,1,1,1]],"color_id":6,"name":"TWIST6"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1]],"color_id":7,"name":"PLANE6"}
+   ]
+  },
+  {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "standard_4d_7",
+   "pieces": [
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,-1,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],"color_id":1,"name":"CROSS7"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1],[-1,1,1,1]],"color_id":2,"name":"RIBBON7_A"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[-1,1,0,0],[-1,1,1,0],[-1,1,1,1],[0,1,1,1],[1,1,1,1]],"color_id":3,"name":"RIBBON7_B"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[2,1,1,1],[2,2,1,1]],"color_id":4,"name":"STAIR7"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,1,1],[0,1,1,1]],"color_id":5,"name":"FORK7"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1]],"color_id":6,"name":"PLANE7"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[2,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1]],"color_id":7,"name":"BRIDGE7"}
    ]
   },
   {
@@ -264,6 +323,30 @@
   },
   {
    "board": [],
+   "dimension": 3,
+   "piece_set_id": "lookup:balanced_4d",
+   "pieces": []
+  },
+  {
+   "board": [],
+   "dimension": 3,
+   "piece_set_id": "lookup:five_cell_4d",
+   "pieces": []
+  },
+  {
+   "board": [],
+   "dimension": 3,
+   "piece_set_id": "lookup:standard_4d_6",
+   "pieces": []
+  },
+  {
+   "board": [],
+   "dimension": 3,
+   "piece_set_id": "lookup:standard_4d_7",
+   "pieces": []
+  },
+  {
+   "board": [],
    "dimension": 4,
    "piece_set_id": "lookup:embedded_2d",
    "pieces": [
@@ -311,6 +394,62 @@
    ]
   },
   {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "lookup:balanced_4d",
+   "pieces": [
+    {"cells":[[0,0,0,0],[0,0,1,0],[1,0,0,0],[2,0,0,0]],"color_id":3,"name":"L4"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,0,1,0],[2,0,0,0]],"color_id":4,"name":"T4"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,0,1,0],[2,0,1,0]],"color_id":5,"name":"S4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,1,0]],"color_id":7,"name":"SCREW4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,0,1],[0,1,1,0],[1,1,1,0]],"color_id":6,"name":"BRANCH4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,1,0],[1,1,1,0],[1,1,1,1]],"color_id":2,"name":"SKEW4_A"},
+    {"cells":[[0,1,1,0],[0,1,1,1],[1,0,0,0],[1,1,0,0],[1,1,1,0]],"color_id":1,"name":"SKEW4_B"}
+   ]
+  },
+  {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "lookup:five_cell_4d",
+   "pieces": [
+    {"cells":[[0,0,0,0],[0,0,1,0],[1,0,0,0],[1,0,1,0],[2,0,0,0]],"color_id":3,"name":"SLAB4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,0,0],[1,0,1,0]],"color_id":4,"name":"BUMP4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,0,0],[2,0,0,0]],"color_id":5,"name":"PRONG4"},
+    {"cells":[[0,0,0,0],[0,0,0,1],[0,0,1,0],[1,0,1,0],[2,0,1,0]],"color_id":7,"name":"HOOK4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,0,1],[0,1,1,0],[1,1,1,0]],"color_id":6,"name":"BRANCH4"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[0,1,1,0],[1,1,1,0],[1,1,1,1]],"color_id":2,"name":"SKEW4_A"},
+    {"cells":[[0,1,1,0],[0,1,1,1],[1,0,0,0],[1,1,0,0],[1,1,1,0]],"color_id":1,"name":"SKEW4_B"}
+   ]
+  },
+  {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "lookup:standard_4d_6",
+   "pieces": [
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],"color_id":1,"name":"CROSS6"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1]],"color_id":2,"name":"RIBBON6_A"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[-1,1,0,0],[-1,1,1,0],[-1,1,1,1],[0,1,1,1]],"color_id":3,"name":"RIBBON6_B"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[2,1,1,1]],"color_id":4,"name":"STAIR6"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,1],[0,0,1,0]],"color_id":5,"name":"FORK6"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[2,1,1,0],[2,1,1,1]],"color_id":6,"name":"TWIST6"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1]],"color_id":7,"name":"PLANE6"}
+   ]
+  },
+  {
+   "board": [],
+   "dimension": 4,
+   "piece_set_id": "lookup:standard_4d_7",
+   "pieces": [
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,-1,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],"color_id":1,"name":"CROSS7"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1],[-1,1,1,1]],"color_id":2,"name":"RIBBON7_A"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[-1,1,0,0],[-1,1,1,0],[-1,1,1,1],[0,1,1,1],[1,1,1,1]],"color_id":3,"name":"RIBBON7_B"},
+    {"cells":[[0,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[2,1,1,1],[2,2,1,1]],"color_id":4,"name":"STAIR7"},
+    {"cells":[[0,0,0,0],[-1,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,1,1],[0,1,1,1]],"color_id":5,"name":"FORK7"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[0,1,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1]],"color_id":6,"name":"PLANE7"},
+    {"cells":[[0,0,0,0],[1,0,0,0],[2,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[0,1,1,1]],"color_id":7,"name":"BRIDGE7"}
+   ]
+  },
+  {
    "board": [
     6,
     12
@@ -343,52 +482,64 @@
  ],
  "supported": {
   "2:": false,
+  "2:balanced_4d": false,
   "2:bogus": false,
   "2:classic": true,
   "2:debug_rectangles_3d": false,
   "2:embedded_2d": false,
   "2:embedded_3d": false,
+  "2:five_cell_4d": false,
   "2:large_debug_3d": false,
   "2:large_debug_4d": false,
   "2:native_3d": false,
   "2:random_cells_3d": false,
   "2:standard_4d_5": false,
   "2:standard_4d_6": false,
+  "2:standard_4d_7": false,
   "3:": false,
+  "3:balanced_4d": false,
   "3:bogus": false,
   "3:classic": false,
   "3:debug_rectangles_3d": false,
   "3:embedded_2d": true,
   "3:embedded_3d": false,
+  "3:five_cell_4d": false,
   "3:large_debug_3d": true,
   "3:large_debug_4d": false,
   "3:native_3d": true,
   "3:random_cells_3d": false,
   "3:standard_4d_5": false,
   "3:standard_4d_6": false,
+  "3:standard_4d_7": false,
   "4:": false,
+  "4:balanced_4d": true,
   "4:bogus": false,
   "4:classic": false,
   "4:debug_rectangles_3d": false,
   "4:embedded_2d": true,
   "4:embedded_3d": true,
+  "4:five_cell_4d": true,
   "4:large_debug_3d": false,
   "4:large_debug_4d": true,
   "4:native_3d": false,
   "4:random_cells_3d": false,
   "4:standard_4d_5": true,
-  "4:standard_4d_6": false,
+  "4:standard_4d_6": true,
+  "4:standard_4d_7": true,
   "5:": false,
+  "5:balanced_4d": false,
   "5:bogus": false,
   "5:classic": false,
   "5:debug_rectangles_3d": false,
   "5:embedded_2d": false,
   "5:embedded_3d": false,
+  "5:five_cell_4d": false,
   "5:large_debug_3d": false,
   "5:large_debug_4d": false,
   "5:native_3d": false,
   "5:random_cells_3d": false,
   "5:standard_4d_5": false,
-  "5:standard_4d_6": false
+  "5:standard_4d_6": false,
+  "5:standard_4d_7": false
  }
 }

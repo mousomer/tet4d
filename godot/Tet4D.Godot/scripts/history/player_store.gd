@@ -2,6 +2,8 @@ extends RefCounted
 
 const DAILY_PREFIX := "short-"
 const PROFILE_INDEX := "profiles.json"
+# An unreadable daily file is set aside under this suffix, and its day restarts.
+const DAMAGED_SUFFIX := ".damaged"
 const Safe = preload("res://scripts/persistence/persistent_file_replacement.gd")
 const MAX_ALIAS_LENGTH := 40
 signal changing(previous: Dictionary, discard: bool)
@@ -36,7 +38,7 @@ static func valid_record(stem: String) -> bool:
 
 func _init(path := "user://players") -> void:
 	root = path
-	var index := root.path_join(PROFILE_INDEX)
+	var index := Safe.readable_path(root.path_join(PROFILE_INDEX))
 	if not FileAccess.file_exists(index):
 		return
 	var parsed := JSON.new()
@@ -146,8 +148,11 @@ func _remove_history(id: String) -> bool:
 	var path := root.path_join(id)
 	# A user:// path given to DirAccess can list the project root instead; globalize it.
 	for file in DirAccess.get_files_at(ProjectSettings.globalize_path(path)) if DirAccess.dir_exists_absolute(path) else []:
-		var stem: String = file.get_basename()
-		if not file.ends_with(".json") or not valid_record(stem):
+		var record: String = file
+		# Copies left by an interrupted save or a damaged day hold history too.
+		for suffix in [DAMAGED_SUFFIX, Safe.TEMPORARY_SUFFIX, Safe.BACKUP_SUFFIX]:
+			record = record.trim_suffix(suffix)
+		if not record.ends_with(".json") or not valid_record(record.get_basename()):
 			continue
 		if DirAccess.remove_absolute(path.path_join(file)) != OK:
 			error = "Could not remove all local files."

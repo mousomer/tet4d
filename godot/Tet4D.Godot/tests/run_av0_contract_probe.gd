@@ -3,6 +3,8 @@ extends SceneTree
 # AV0 executable contract fixtures, not a production point mapper or receipt API.
 const Bridge = preload("res://scripts/native/tet4d_core_bridge.gd")
 const Spec = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
+# The reviewed recording was made with these sets, whatever the default is now.
+const RECORDED_PIECE_SETS := {2: "classic", 3: "native_3d", 4: "standard_4d_5"}
 const Basis4D = preload("res://scripts/presentation/slice_basis_4d.gd")
 var _failures: Array = []
 
@@ -98,7 +100,7 @@ func _setup(dimension: int, config: Dictionary) -> Dictionary:
 	for extent in config.shapes[str(dimension)]:
 		shape.append(int(extent))
 	return {"schema_version": Spec.SCHEMA_VERSION, "contract_version": 1, "mode": "live_%dd" % dimension,
-		"board_preset_id": "custom", "board_shape": shape, "piece_set_id": Spec.default_piece_set_id("live_%dd" % dimension),
+		"board_preset_id": "custom", "board_shape": shape, "piece_set_id": RECORDED_PIECE_SETS[dimension],
 		"random_mode": "fixed_seed", "seed": int(config.seed), "initial_speed_level": int(config.initial_speed_level),
 		"topology_profile": Spec.bounded_topology_profile(shape)}
 

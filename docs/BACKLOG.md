@@ -20,6 +20,10 @@ Update both when dependencies or evidence change.
 - [ ] Controls K7: repository, Godot, native, guide and macOS package checks passed with bounded Play tilt, before free tilt became the default ([evidence](plans/controls_release_evidence.md)). Still open: Windows and Linux, and real-keyboard checks.
 - [x] Play 3D XZ turns on `1`/`2`, one VIEW option per row, and games kept when `Tab` changes dimension (owner playtest, 2026-12-25).
 - [ ] Controls after K5: pan keys in Play 3D/4D (these change the locked cockpit, so ask the owner first), and room for pan in Explore 4D's VIEW panel.
+- [x] `balanced_4d` is the default 4D piece set (owner, 2026-12-26; measured in `pieces/bench/README.md`). `five_cell_4d` and `standard_4d_5` stay selectable, and a saved `standard_4d_5` moves to the new default once.
+- [x] `standard_4d_6` and `standard_4d_7` are selectable in 4D (owner, 2026-12-26). The bench rates both far harder than the other sets.
+- [ ] Apply `20261226040000_history_piece_sets.sql` and `20261226190000_history_large_piece_sets.sql` in `supabase/migrations` to the hosted database before releasing a build with those sets.
+- [ ] Piece Lab in the game: a pieces screen, then playing a set file from the lab ([plan](plans/piece_lab_in_godot.md)).
 - [x] K1 (#283) Check Play and Explorer defaults independently across all six contexts and correct Explorer soft-drop rejection metadata. Retire duplicate Z/X registrations while preserving the cockpit snapshot.
 - [x] TD-A baseline merged in #268.
 - [x] P0 Integrate #269, #270 and #271.
@@ -42,7 +46,13 @@ Update both when dependencies or evidence change.
 - [x] Deal a new piece order every game, add a short lock delay, slim the guide
   so the first screen shows a bigger board, and replace developer wording.
 - [x] Move the engine baseline to Godot 4.8 ([audit](plans/audits/godot_4_8_upgrade_2026-12-25.md)).
-- [ ] Rerun the Windows, Android and iPadOS exports on the 4.8 templates.
+- [x] Rerun the Windows export on the 4.8 templates and package the game, not
+  only the Designer, as one test folder (`build_windows.sh --product godot_game`).
+- [ ] Run that folder on a Windows PC and record the result.
+- [ ] Rerun the Android and iPadOS exports on the 4.8 templates.
+- [ ] On those three builds, check by hand that Android Share writes the picked
+  archive and that a Windows save blocked by another program keeps the old
+  file. Headless tests cover both with stand-ins only.
 
 ## Numeric governance
 

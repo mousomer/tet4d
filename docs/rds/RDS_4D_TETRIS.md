@@ -39,17 +39,19 @@ Define requirements for `(x, y, z, w)` gameplay mode implemented by:
 
 ## 4. Piece Set
 
-1. Default set: dedicated true 4D five-cell piece bag.
-2. Optional set: dedicated true 4D six-cell piece bag.
-3. Optional set: dedicated true 4D seven-cell piece bag.
+1. Default set in the Godot game: `balanced_4d`, four four-cell and three five-cell pieces, all connected and distinct (owner, 2026-12-26).
+   The Python reference engine, golden traces and tutorials keep the original five-cell bag, `standard_4d_5`, which stays selectable in the game.
+2. Optional set: dedicated true 4D six-cell piece bag, `standard_4d_6`. Also in the Godot game, for experts.
+3. Optional set: dedicated true 4D seven-cell piece bag, `standard_4d_7`. Also in the Godot game, where clearing a layer is rare.
 4. Optional set: dedicated true 4D eight-cell piece bag.
 5. Optional set: embedded 3D pieces (`3D->4D` lift).
 6. Optional set: embedded 2D pieces (`2D->4D` lift).
 7. Optional set: `random_cells_4d` (connected random cells).
 8. Optional set: `debug_rectangles_4d` (simple hyper-rectangles for progression testing).
+   Optional set `five_cell_4d`: seven connected, distinct five-cell pieces. It is harder than the default.
 9. Native 4D piece definitions currently cover 5-cell, 6-cell, 7-cell, and 8-cell bags with variation on all axes (`x,y,z,w`).
-10. Definitions are in `src/tet4d/engine/gameplay/pieces_nd.py`.
-11. Setup menu must expose piece set source selection (`standard_4d_5`,`standard_4d_6`,`standard_4d_7`,`standard_4d_8`,`embedded_3d`,`embedded_2d`,`random_cells_4d`,`debug_rectangles_4d`).
+10. Definitions are in `pieces/config/piece_sets.json`.
+11. Setup menu must expose piece set source selection (`standard_4d_5`,`standard_4d_6`,`standard_4d_7`,`standard_4d_8`,`embedded_3d`,`embedded_2d`,`random_cells_4d`,`debug_rectangles_4d`,`balanced_4d`,`five_cell_4d`).
 12. Setup menu must expose bot planner algorithm (`AUTO/HEURISTIC/GREEDY_LAYER`), planner profile (`FAST/BALANCED/DEEP/ULTRA`), and planner budget (ms).
 
 ## 4.1 Lower-dimensional set embedding requirements (4D)

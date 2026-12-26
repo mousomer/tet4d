@@ -97,6 +97,7 @@ func run() -> Array:
 	_test_schema_representations(failures, registry)
 	_test_retired_theme_migration(failures, registry)
 	_test_failure_safe_replacement(failures, registry)
+	_test_interrupted_save_recovers(failures, registry)
 	_write_file(JSON.stringify({"schema_version": 1, "settings": {"theme.name": "diagnostic", "interface.show_onboarding": false, "controls_help.show_keyboard_hints": false}}))
 	var migrated = StoreScript.new(registry, TEST_PATH)
 	if migrated.deterministic_snapshot().get("load_state") != "migrated_v1" or migrated.value("theme.name") != "diagnostic":
@@ -197,6 +198,20 @@ func _test_schema_representations(failures: Array, registry) -> void:
 			failures.append("%s should be rejected" % case.get("label"))
 		if _read_file() != original:
 			failures.append("%s rejection should not rewrite input" % case.get("label"))
+
+
+# The app was killed after the old file moved to .bak and before the new one arrived.
+func _test_interrupted_save_recovers(failures: Array, registry) -> void:
+	_cleanup()
+	StoreScript.new(registry, TEST_PATH).set_value("theme.name", "diagnostic")
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(TEST_PATH), ProjectSettings.globalize_path("%s.bak" % TEST_PATH))
+	var store = StoreScript.new(registry, TEST_PATH)
+	if store.value("theme.name") != "diagnostic" or store.uses_unstored_defaults():
+		failures.append("settings must be recovered from the backup of an interrupted save")
+	store.set_value("board.grid_opacity", 0.55)
+	if StoreScript.new(registry, TEST_PATH).value("theme.name") != "diagnostic":
+		failures.append("the next save must keep the recovered settings")
+	_cleanup()
 
 
 func _test_failure_safe_replacement(failures: Array, registry) -> void:

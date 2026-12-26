@@ -3036,7 +3036,7 @@ Parameters:
 - `version`: `1` (`int`)
 
 ### `pieces/config/piece_sets.json`
-Top-level keys: `pieces_3d`, `pieces_4d_5`, `pieces_4d_6`, `pieces_4d_7`, `pieces_4d_8`, `version`
+Top-level keys: `pieces_3d`, `pieces_4d_5`, `pieces_4d_6`, `pieces_4d_7`, `pieces_4d_8`, `pieces_4d_balanced`, `pieces_4d_five_cell`, `version`
 Parameters:
 - `pieces_3d[]`: array[`object`]
 - `pieces_3d[].blocks[]`: array[`array`]
@@ -3063,6 +3063,16 @@ Parameters:
 - `pieces_4d_8[].blocks[][]`: array[`int`]; examples: `0`, `-1`, `1`
 - `pieces_4d_8[].color_id`: varies (`int`); examples: `1`, `2`, `3`
 - `pieces_4d_8[].name`: varies (`string`); examples: `"CROSS8"`, `"RIBBON8_A"`, `"RIBBON8_B"`
+- `pieces_4d_balanced[]`: array[`object`]
+- `pieces_4d_balanced[].blocks[]`: array[`array`]
+- `pieces_4d_balanced[].blocks[][]`: array[`int`]; examples: `0`, `1`, `2`
+- `pieces_4d_balanced[].color_id`: varies (`int`); examples: `3`, `4`, `5`
+- `pieces_4d_balanced[].name`: varies (`string`); examples: `"L4"`, `"T4"`, `"S4"`
+- `pieces_4d_five_cell[]`: array[`object`]
+- `pieces_4d_five_cell[].blocks[]`: array[`array`]
+- `pieces_4d_five_cell[].blocks[][]`: array[`int`]; examples: `0`, `1`, `2`
+- `pieces_4d_five_cell[].color_id`: varies (`int`); examples: `3`, `4`, `5`
+- `pieces_4d_five_cell[].name`: varies (`string`); examples: `"SLAB4"`, `"BUMP4"`, `"PRONG4"`
 - `version`: `1` (`int`)
 
 ### `godot/Tet4D.Godot/config/graphical_language.json`

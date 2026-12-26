@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import json
 import shutil
 import subprocess
@@ -12,6 +13,8 @@ from pathlib import Path
 import pytest
 from tet4d_pieces import PieceConfigError, validate_config_dir
 from tet4d_pieces._config import (
+    SHAPE_LISTS,
+    piece_sets,
     validate_debug_blocks,
     validate_generators,
     validate_piece_sets,
@@ -27,6 +30,72 @@ def _load(name: str) -> dict:
 
 def test_shipped_config_is_valid():
     validate_config_dir(CONFIG)
+
+
+# Shipped before this check existed; kept so fixed-seed games replay unchanged.
+KNOWN_SPLIT = {
+    "pieces_4d_5": {"TEE4", "CORK4", "FORK4"},
+}
+KNOWN_REPEATS = {"pieces_4d_5": {("SKEW4_B", "STAIR4")}}
+
+
+def _is_connected(cells) -> bool:
+    remaining = set(cells)
+    queue = [remaining.pop()]
+    while queue:
+        cell = queue.pop()
+        touching = {
+            other
+            for other in remaining
+            if sum(abs(a - b) for a, b in zip(cell, other)) == 1
+        }
+        remaining -= touching
+        queue.extend(touching)
+    return not remaining
+
+
+def _turned_forms(cells) -> set:
+    """Every form the shape takes under quarter-turns, moved to the origin."""
+
+    def settled(form):
+        low = [min(axis) for axis in zip(*form)]
+        return tuple(sorted(tuple(v - m for v, m in zip(c, low)) for c in form))
+
+    forms = {settled(cells)}
+    queue = list(forms)
+    while queue:
+        form = queue.pop()
+        for a, b in itertools.combinations(range(len(form[0])), 2):
+            turned = []
+            for cell in form:
+                moved = list(cell)
+                moved[a], moved[b] = cell[b], -cell[a]
+                turned.append(tuple(moved))
+            result = settled(turned)
+            if result not in forms:
+                forms.add(result)
+                queue.append(result)
+    return forms
+
+
+@pytest.mark.parametrize("key", SHAPE_LISTS)
+def test_pieces_are_connected_and_distinct(key):
+    records = piece_sets()[key]
+    split = {record.name for record in records if not _is_connected(record.cells)}
+    assert split == KNOWN_SPLIT.get(key, set())
+    forms = {record.name: _turned_forms(record.cells) for record in records}
+    repeats = {
+        (first, second)
+        for first, second in itertools.combinations(forms, 2)
+        if forms[first] == forms[second]
+    }
+    assert repeats == KNOWN_REPEATS.get(key, set())
+
+
+def test_piece_colours_are_unique_within_the_candidate_sets():
+    for key in ("pieces_4d_balanced", "pieces_4d_five_cell"):
+        colours = [record.color_id for record in piece_sets()[key]]
+        assert len(set(colours)) == len(colours), key
 
 
 def _broken_piece_sets():

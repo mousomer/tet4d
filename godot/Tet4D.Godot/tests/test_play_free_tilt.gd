@@ -44,6 +44,7 @@ func run() -> Array:
 	_check_saved_play_views(app, hud)
 	_check_locking(app, hud)
 	_check_lock_under_settings(app, hud)
+	_check_lock_while_parked(app, hud)
 	_set_lock(hud, true)
 	_check_play_stays_bounded(app, hud)
 	_set_lock(hud, false)
@@ -251,8 +252,25 @@ func _check_lock_under_settings(app, hud) -> void:
 	_set_lock(hud, false)
 
 
+# The lock is chosen while the tilted game waits in another dimension.
+func _check_lock_while_parked(app, hud) -> void:
+	for dimension in [3, 4]:
+		for view in ["view_plan", "quarter_pitch_up"]:
+			_start(app, hud, dimension)
+			_run(app, [view, "quarter_pitch_up"] if view == "quarter_pitch_up" else [view])
+			_check(not _is_bounded(app), "%dD %s must start outside the lock's limits" % [dimension, view])
+			var game := str(app._live_bridge.live_state_hash(dimension))
+			app._select_play_dimension("live_2d")
+			_set_lock(hud, true)
+			app._select_play_dimension("live_%dd" % dimension)
+			_check(str(app._live_bridge.live_state_hash(dimension)) == game, "%dD must be the game that was left" % dimension)
+			_check(_is_bounded(app) and absf(app._camera_rig._current_pitch) <= CameraConfig.outer_pitch_limit_rad(), "%dD left at %s must come back within the lock's limits" % [dimension, view])
+			_set_lock(hud, false)
+
+
 func _is_bounded(app) -> bool:
-	return absf(app._camera_rig._target_pitch) <= CameraConfig.outer_pitch_limit_rad() and app._live_4d_local_orientation.local_pitch <= Orientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
+	var slice_pitch: float = app._live_4d_local_orientation.local_pitch
+	return absf(app._camera_rig._target_pitch) <= CameraConfig.outer_pitch_limit_rad() and slice_pitch >= Orientation.NORMAL_GAMEPLAY_MIN_PITCH_RAD and slice_pitch <= Orientation.NORMAL_GAMEPLAY_MAX_PITCH_RAD
 
 
 func _check(condition: bool, message: String) -> void:

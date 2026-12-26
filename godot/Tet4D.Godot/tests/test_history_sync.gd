@@ -89,7 +89,20 @@ func run() -> Array:
 	activity.advance(200)
 	Store.Safe.write_text(root.path_join(id+".json"),"{}",true)
 	activity.finish("quit")
-	if activity.error.is_empty() or sync.index[id].state != "synced": failures.append("failed persistence enqueued")
+	# The damaged day is set aside and restarts. Its smaller count must not replace the server's.
+	var restarted = JSON.parse_string(FileAccess.get_file_as_string(root.path_join(id+".json")))
+	if not activity.error.is_empty() or not restarted is Dictionary or restarted.get("count") != 1 or restarted.get("active_ms") != 200 or restarted.size() != 4:
+		failures.append("damaged day must restart and keep the game")
+	if FileAccess.get_file_as_string(root.path_join(id+".json"+Store.DAMAGED_SUFFIX)) != "{}": failures.append("damaged day must be set aside")
+	if sync.index[id].state != "local": failures.append("restarted day must not replace the server total")
+	activity.begin("play",{}, {})
+	activity.advance(300)
+	activity.finish("quit")
+	restarted = JSON.parse_string(FileAccess.get_file_as_string(root.path_join(id+".json")))
+	if not restarted is Dictionary or restarted.get("count") != 2 or sync.index[id].state != "local":
+		failures.append("later games of a restarted day must still be saved")
+	failures.append_array(_rejected_deletions(sync,auth))
+	failures.append_array(await _sync_prompt(store,activity,auth,sync))
 	sync.disable()
 	if sync.status() != "Local only": failures.append("disabled")
 	auth.sign_out()
@@ -100,8 +113,72 @@ func run() -> Array:
 	store.remove_current()
 	sync.forget_removed_profiles()
 	if not sync.index.is_empty(): failures.append("explicit forget")
+	Store.Safe.write_text(root.path_join(Sync.QUEUE_INDEX+Store.Safe.BACKUP_SUFFIX),JSON.stringify({id:sync.entry(id,"","pending",Store.uuid())}))
+	DirAccess.remove_absolute(root.path_join(Sync.QUEUE_INDEX))
+	var recovered := Sync.new()
+	recovered.setup(store,auth)
+	if not recovered.index.has(id): failures.append("interrupted queue save recovery")
+	recovered.free()
 	auth.free()
 	sync.free()
 	for file in DirAccess.get_files_at(ProjectSettings.globalize_path(root)): DirAccess.remove_absolute(root.path_join(file))
 	DirAccess.remove_absolute(root)
+	return failures
+
+
+# The server refusing a deletion says nothing about the player's sign-in.
+func _rejected_deletions(sync, auth) -> Array:
+	var failures := []
+	var session: int = auth.generation
+	var profile: String = sync.store.active
+	for state in ["delete_record","delete_profile"]:
+		for code in [400,409,413,422]:
+			var id: String = profile+"/"+(Store.uuid() if state == "delete_record" else "")
+			var item: Dictionary = sync.entry(id,"",state,auth.account_id)
+			sync.index[id] = item
+			sync.handle_result(session,item,{"code":code},"deleted",true)
+			var label := "%s %d" % [state,code]
+			if not auth.bound() or auth.generation != session: failures.append(label+" signed the player out")
+			# Only a record the server never stored can fail to fit when deleted.
+			var dropped: bool = state == "delete_record" and code == 413
+			if sync.index.has(id) == dropped: failures.append(label+(" must be dropped" if dropped else " must stay queued"))
+			if not dropped and (item.next <= Time.get_unix_time_from_system() or item.has("await_login")): failures.append(label+" must retry later")
+			sync.index.erase(id)
+	var refused: Dictionary = sync.entry(profile+"/"+Store.uuid(),"","delete_record",auth.account_id)
+	sync.index[refused.id] = refused
+	var account: String = auth.account_id
+	sync.handle_result(session,refused,{"code":401},"deleted",true)
+	if auth.token != "" or not refused.get("await_login",false): failures.append("a rejected sign-in must still ask for a new one")
+	sync.index.erase(refused.id)
+	auth.account_id = account
+	auth.token = "synthetic"
+	return failures
+
+
+# Only an explicit answer to the upload prompt may turn sync on.
+func _sync_prompt(store, activity, auth, sync) -> Array:
+	var failures := []
+	var tree := Engine.get_main_loop() as SceneTree
+	auth.key = "sb_publishable_synthetic"
+	var dialog = preload("res://scripts/history/profile_dialog.gd").new(store,activity,auth,sync)
+	tree.root.add_child(dialog)
+	sync.disable()
+	dialog.refresh()
+	for answer in ["dismiss","future","existing"]:
+		dialog.sync_toggle.button_pressed = true
+		await tree.process_frame
+		if store.current().sync: failures.append("sync was on before the prompt was answered")
+		match answer:
+			"dismiss": dialog.previous_files.canceled.emit()
+			"future": dialog.previous_files.custom_action.emit("future")
+			"existing": dialog.previous_files.confirmed.emit()
+		if store.current().sync != (answer != "dismiss"): failures.append("prompt answer "+answer)
+		if dialog.sync_toggle.button_pressed != store.current().sync: failures.append("toggle after "+answer)
+		if answer == "future" and dialog.previous_files.visible: failures.append("the prompt must close after Future only")
+		dialog.previous_files.hide()
+		sync.disable()
+		dialog.refresh()
+	dialog.queue_free()
+	auth.key = ""
+	await tree.process_frame
 	return failures

@@ -24,6 +24,8 @@ SHAPE_LISTS = {
     "pieces_4d_6": 4,
     "pieces_4d_7": 4,
     "pieces_4d_8": 4,
+    "pieces_4d_balanced": 4,
+    "pieces_4d_five_cell": 4,
 }
 DEBUG_RECIPE_FIELDS = ("color_id", "height", "transverse_divisor")
 GENERATOR_DIMENSIONS = (2, 3, 4)

@@ -39,11 +39,14 @@ func run() -> Array:
 	for dimension in [3, 4]:
 		var mode := "live_%dd" % dimension
 		model.set_mode(mode)
-		var original := "native_3d" if dimension == 3 else "standard_4d_5"
+		var original := "native_3d" if dimension == 3 else "balanced_4d"
 		if GameSetupSpecScript.default_piece_set_id(mode) != original:
 			failures.append("debug catalogue must not replace default")
 		if not model.select_piece_set("large_debug_%dd" % dimension) or not model.is_current_valid():
 			failures.append("large debug blocks must be selectable and admitted in " + mode)
+	for other in ["five_cell_4d", "standard_4d_6", "standard_4d_7", "standard_4d_5"]:
+		if not model.select_piece_set(other) or not model.is_current_valid():
+			failures.append("4D set must stay selectable and admitted: " + other)
 
 	model = GameSetupModelScript.new()
 	model.set_mode(GameSetupSpecScript.MODE_4D)
@@ -55,9 +58,9 @@ func run() -> Array:
 		failures.append("an edited preset shape must derive Custom/no-preset identity")
 	model.select_preset("standard")
 	if not model.set_axis_text(3, "1") or model.is_current_valid():
-		failures.append("W=1 + standard_4d_5 must remain an invalid visible draft")
+		failures.append("W=1 + balanced_4d must remain an invalid visible draft")
 	elif str((model.validation_errors()[0] as Dictionary).get("code", "")) != "spawn_not_viable":
-		failures.append("W=1 standard_4d_5 must fail via spawn viability")
+		failures.append("W=1 balanced_4d must fail via spawn viability")
 	if model.last_valid_shape() != [5, 10, 4, 4]:
 		failures.append("invalid drafts must not replace the last valid dimensions")
 	if not model.select_piece_set("embedded_3d") or not model.is_current_valid():
@@ -79,7 +82,7 @@ func run() -> Array:
 	if model.selected_shape() != [5, 10, 4, 4] or model.selected_piece_set_id() != "embedded_3d":
 		failures.append("Reset Sizes must leave non-size setup fields unchanged")
 	model.reset_to_standard()
-	if model.selected_piece_set_id() != "standard_4d_5" or model.selected_shape() != [5, 10, 4, 4]:
+	if model.selected_piece_set_id() != "balanced_4d" or model.selected_shape() != [5, 10, 4, 4]:
 		failures.append("Reset Setup must restore all canonical setup fields")
 
 	model.set_mode(GameSetupSpecScript.MODE_2D)
@@ -189,6 +192,8 @@ func run() -> Array:
 		failures.append("the untouched old fixed-seed default must migrate to a new order every game")
 	if loaded.get(GameSetupSpecScript.MODE_4D, {}).get("translation_frame", "") != "relative" or loaded.get(GameSetupSpecScript.MODE_4D, {}).get("rotation_frame", "") != "relative":
 		failures.append("schema 3 setup persistence must migrate control frames to relative defaults")
+	if loaded[GameSetupSpecScript.MODE_4D]["piece_set_id"] != "balanced_4d":
+		failures.append("the old default 4D set must migrate to the new default")
 	model.apply_last_selected(store.load_last_selected(path))
 	if model.selected_shape(GameSetupSpecScript.MODE_4D) != [5, 10, 4, 4] or not model.is_valid(GameSetupSpecScript.MODE_4D):
 		failures.append("stale invalid persisted tuples must recover through native validation to canonical defaults")
@@ -205,5 +210,17 @@ func run() -> Array:
 	store.save_last_validated(chosen, path)
 	if store.load_last_selected(path)[GameSetupSpecScript.MODE_2D]["random_mode"] != "fixed_seed":
 		failures.append("choosing the fixed seed in the current schema must stick, even with the default seed")
+	for version_and_sets in [[6, "standard_4d_5", "balanced_4d"], [6, "embedded_3d", "embedded_3d"], [7, "standard_4d_5", "standard_4d_5"]]:
+		file = FileAccess.open(path, FileAccess.WRITE)
+		file.store_string(JSON.stringify({"schema_version": version_and_sets[0], "last_selected": {"live_4d": {"board_shape": [5, 14, 6, 4], "piece_set_id": version_and_sets[1]}}}))
+		file.close()
+		var migrated: Dictionary = store.load_last_selected(path)[GameSetupSpecScript.MODE_4D]
+		if migrated["piece_set_id"] != version_and_sets[2] or migrated["board_shape"] != [5, 14, 6, 4]:
+			failures.append("schema %d must load %s as %s and keep the board" % version_and_sets)
+	chosen.set_mode(GameSetupSpecScript.MODE_4D)
+	chosen.select_piece_set("standard_4d_5")
+	store.save_last_validated(chosen, path)
+	if store.load_last_selected(path)[GameSetupSpecScript.MODE_4D]["piece_set_id"] != "standard_4d_5":
+		failures.append("choosing the old 4D set again must stick")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return failures

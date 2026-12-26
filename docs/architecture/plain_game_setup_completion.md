@@ -148,7 +148,7 @@ so future catalogs can narrow compatibility without changing the API.
 | --- | --- | --- | --- |
 | Live 2D | Compact, Standard, Large | `classic` | `classic` |
 | Live 3D | Compact, Standard, Large | `native_3d`, `embedded_2d` | `native_3d` |
-| Live 4D | Compact, Standard, Wide W | `standard_4d_5`, `embedded_3d`, `embedded_2d` | `standard_4d_5` |
+| Live 4D | Compact, Standard, Wide W | `balanced_4d`, `five_cell_4d`, `standard_4d_6`, `standard_4d_7`, `standard_4d_5`, `embedded_3d`, `embedded_2d` | `balanced_4d` |
 
 ## Canonical construction and lifecycle
 
@@ -220,7 +220,7 @@ topology setup, bots, kicks, challenge/progression editors, and all later Stage
 ## Configurable automatic progression
 
 Game Setup → Advanced Game persists automatic progression and clears per level independently for
-each dimension in user://game_setup.json (schema 6, migrating schemas 1–5).
+each dimension in user://game_setup.json (schema 7, migrating schemas 1–6).
 Canonical config/menu/defaults.json supplies defaults: enabled, 20 clears.
 These wall-clock scheduling preferences travel in a separate progression envelope;
 they are frozen at Start and retained on Restart. They are excluded from native
@@ -245,6 +245,14 @@ config/menu/defaults.json: progression_limits.lines_per_level defaults to
 preference, not earned levels. The validated cached menu loader and bundle
 exporter check bounds and per-mode defaults before consumers use them.
 
+## Default 4D set (owner, 2026-12-26)
+
+New 4D setups use `balanced_4d`. Starting any game saves the setup of every mode,
+so older files hold `standard_4d_5` even when nobody chose it. Schema 7 moves that
+saved value to `balanced_4d` once. Any other saved set is kept, and choosing
+`standard_4d_5` again is kept too. The P4 overlap drill, golden traces and
+tutorials still use `standard_4d_5` because their positions depend on it.
+
 ## Piece order default and lock delay (owner, 2026-12-25)
 
 New setups use `true_random`, so every game deals a new order. Schema 6 moves a
@@ -263,6 +271,10 @@ per piece; blocked commands and held soft drop earn none, and hard drop still
 locks at once. Pause, focus loss and the guide freeze the delay with gravity.
 Both values live in `godot/Tet4D.Godot/config/live_timing.json`, and
 `test_live_lock_delay.gd` covers them in 2D, 3D and 4D.
+
+Gravity and held-key repeats carry the time past a due step into the next one,
+so the pace does not depend on the frame rate. Steps missed in one long frame
+are dropped, not played in a burst. `test_live_timing.gd` covers 24 to 144 fps.
 
 ## Changing dimension keeps the game (owner, 2026-12-25)
 

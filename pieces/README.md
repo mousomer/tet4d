@@ -16,6 +16,7 @@ pieces/
   python/tet4d_pieces/ the Python runtime (standard library only)
   native/              the C++ runtime: include/, src/, tests/
   tests/               Python tests, parity, independence, golden fixtures
+  bench/               a bot that plays 4D sets, and its recorded results
 ```
 
 ## Who uses it
@@ -61,13 +62,30 @@ native, Godot and deterministic lanes for any change under `pieces/`.
 
 ## Add a piece set
 
-Version 0.1.0 still lists set ids, labels and factories in code. Adding a set
+Version 0.3.0 still lists set ids, labels and factories in code. Adding a set
 means a new shape list in `config/piece_sets.json`, its key in
 `python/tet4d_pieces/_config.py` (`SHAPE_LISTS`), an id, label and factory in
 `python/tet4d_pieces/_catalogue_nd.py`, and, for the native runtime, an entry in
 `production_sets_nd()` in `native/src/catalogue.cpp`. Godot's Game Setup lists
-sets in `game_setup_spec.gd` (`PIECE_SETS`).
+sets in `game_setup_spec.gd` (`PIECE_SETS`). A set the game offers also needs its
+id in `config/schema/game_history_v6.schema.json` and a forward migration.
 
 PR 1 of the debug-block plan makes this config-only: set records with labels
 and per-mode defaults move into `piece_sets.json`, both runtimes read them, and
 Game Setup asks native for its lists.
+
+## Compare sets
+
+```bash
+"$PYTHON_BIN" pieces/bench/compare_sets.py
+```
+
+`bench/sets.json` names the boards, player models and sets; `bench/results.json`
+holds the last full run, and [`bench/README.md`](bench/README.md) reads it.
+
+## Learning snapshot
+
+Run `"$PYTHON_BIN" pieces/tools/export_learning_catalogue.py /tmp/catalogue`
+from a clean production commit with a C++ compiler. Copy the three JSON files
+to the learning branch under `learning/piece-lab/data/`. Rebuild the standalone
+page there. Production never reads that snapshot.

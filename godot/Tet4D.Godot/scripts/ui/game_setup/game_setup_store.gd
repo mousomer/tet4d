@@ -4,19 +4,20 @@ class_name GameSetupStore
 
 const PersistentFileReplacementScript = preload("res://scripts/persistence/persistent_file_replacement.gd")
 
-const SCHEMA_VERSION := 6
-const LEGACY_SCHEMA_VERSIONS := [1, 2, 3, 4, 5]
+const SCHEMA_VERSION := 7
+const LEGACY_SCHEMA_VERSIONS := [1, 2, 3, 4, 5, 6]
 # Files before this schema saved the old fixed default for every player.
 const RANDOM_DEFAULT_SCHEMA_VERSION := 6
+# Files before this schema saved the old default 4D set whenever any game started.
+const BALANCED_4D_DEFAULT_SCHEMA_VERSION := 7
+const OLD_DEFAULT_4D_PIECE_SET := "standard_4d_5"
 const DEFAULT_PATH := "user://game_setup.json"
 const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec.gd")
 
 
 func load_last_selected(path: String = DEFAULT_PATH) -> Dictionary:
 	var defaults := _defaults()
-	if not FileAccess.file_exists(path):
-		path += PersistentFileReplacementScript.BACKUP_SUFFIX
-	var file := FileAccess.open(path, FileAccess.READ)
+	var file := FileAccess.open(PersistentFileReplacementScript.readable_path(path), FileAccess.READ)
 	if file == null:
 		return defaults
 	var json := JSON.new()
@@ -96,6 +97,8 @@ func _migrate_entry(mode: String, raw, schema_version: int) -> Dictionary:
 	# by the player, so that fixed game stays as it is.
 	if schema_version < RANDOM_DEFAULT_SCHEMA_VERSION and result["random_mode"] == GameSetupSpecScript.RANDOM_MODE_FIXED_SEED and result["seed"] == GameSetupSpecScript.DEFAULT_SEED:
 		result["random_mode"] = GameSetupSpecScript.DEFAULT_RANDOM_MODE
+	if schema_version < BALANCED_4D_DEFAULT_SCHEMA_VERSION and mode == GameSetupSpecScript.MODE_4D and str(result["piece_set_id"]) == OLD_DEFAULT_4D_PIECE_SET:
+		result["piece_set_id"] = GameSetupSpecScript.default_piece_set_id(mode)
 	var shape = result.get("board_shape", [])
 	result["board_preset_id"] = GameSetupSpecScript.preset_id_for_shape(mode, shape) if shape is Array else ""
 	return result

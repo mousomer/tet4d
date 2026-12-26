@@ -29,6 +29,21 @@ const PLATFORM_CASES := [
 ]
 
 
+# Stands in for the system document picker, which answers after the call returns.
+class PickerTransport:
+	extends ExportTransportScript
+
+	var answer: Callable
+	var open_error := OK
+
+	func _has_document_picker() -> bool:
+		return true
+
+	func _show_document_picker(_target: String, on_answer: Callable) -> Error:
+		answer = on_answer
+		return open_error
+
+
 func run() -> Array:
 	_cleanup()
 	var failures: Array = []
@@ -37,6 +52,7 @@ func run() -> Array:
 	failures.append_array(_test_physical_key_fallback())
 	failures.append_array(_test_identical_nomination_semantics())
 	failures.append_array(_test_portable_archive())
+	failures.append_array(_test_document_picker_share())
 	_cleanup()
 	return failures
 
@@ -246,6 +262,35 @@ func _test_portable_archive() -> Array:
 			failures.append("%s must expose the nominated bundle without repository access" % platform_case[0])
 		if str(plan.get("hint", "")).is_empty():
 			failures.append("%s share plan should explain the mechanism to the designer" % platform_case[0])
+	return failures
+
+
+# On Android the player picks the file after Share returns; the archive must
+# reach that file, and the outcome must be reported when it is known.
+func _test_document_picker_share() -> Array:
+	var failures: Array = []
+	var archive := ProjectSettings.globalize_path("%s/portable.zip" % ROOT)
+	var picked := ProjectSettings.globalize_path("%s/picked.zip" % ROOT)
+	var transport := PickerTransport.new(PlatformProfileScript.for_os_name("Android"))
+	var outcomes: Array = []
+	var shared: Dictionary = transport.execute_share(archive, "%s/portable" % ROOT, outcomes.append)
+	if not bool(shared.get("ok", false)) or not bool(shared.get("pending", false)) or not outcomes.is_empty():
+		failures.append("Share must wait for the picker instead of reporting success: %s" % shared)
+	transport.answer.call(true, PackedStringArray([picked]), 0)
+	if outcomes.size() != 1 or not bool(outcomes[0].get("ok", false)):
+		failures.append("a picked file must be reported as saved: %s" % [outcomes])
+	if FileAccess.get_file_as_bytes(picked) != FileAccess.get_file_as_bytes(archive) or FileAccess.get_file_as_bytes(picked).is_empty():
+		failures.append("the picked file must hold the whole archive")
+	for refused in [[false, PackedStringArray()], [true, PackedStringArray()], [true, PackedStringArray([ROOT + "/no such folder/picked.zip"])]]:
+		outcomes.clear()
+		transport.execute_share(archive, "%s/portable" % ROOT, outcomes.append)
+		transport.answer.call(refused[0], refused[1], 0)
+		if outcomes.size() != 1 or bool(outcomes[0].get("ok", true)) or str(outcomes[0].get("error", "")).is_empty():
+			failures.append("a cancelled or failed save must be reported as such: %s" % [outcomes])
+	transport.open_error = ERR_UNAVAILABLE
+	if bool(transport.execute_share(archive, "%s/portable" % ROOT, outcomes.append).get("ok", true)):
+		failures.append("a picker that cannot open must be reported at once")
+	DirAccess.remove_absolute(picked)
 	return failures
 
 

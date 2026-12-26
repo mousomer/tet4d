@@ -139,7 +139,8 @@ The current canonical files are:
 1. `godot/Tet4D.Godot/export_presets.cfg`;
 2. `packaging/godot/build_macos.sh`;
 3. `packaging/godot/smoke_macos.sh`;
-4. `packaging/godot/build_windows.sh`;
+4. `packaging/godot/build_windows.sh` (Designer by default; `--product godot_game`
+   makes a local game test folder);
 5. `packaging/godot/validate_windows_package.py`;
 6. `scripts/build_godot_tet4d_core.sh`;
 7. `godot/Tet4D.Godot/addons/tet4d_core/tet4d_core.gdextension`;

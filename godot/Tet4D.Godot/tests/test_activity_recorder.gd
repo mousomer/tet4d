@@ -51,6 +51,13 @@ func run() -> Array:
 	var short := root.path_join(store.active).path_join("short-"+Time.get_date_string_from_system(true)+".json")
 	var totals = JSON.parse_string(FileAccess.get_file_as_string(short))
 	if totals.count != 1 or totals.active_ms != 40000 or totals.size()!=4: return ["short"]
+	# A save cut short on Windows leaves only the backup, and the day continues from it.
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(short),ProjectSettings.globalize_path(short+Store.Safe.BACKUP_SUFFIX))
+	r.begin("play",{}, {})
+	r.advance(1000)
+	r.finish("quit")
+	totals = JSON.parse_string(FileAccess.get_file_as_string(short))
+	if totals.count != 2 or totals.revision != 2 or totals.active_ms != 41000: return ["short backup"]
 	r.begin("play",{}, {})
 	r.advance(600)
 	store.edit({"record":false})
@@ -83,7 +90,7 @@ func run() -> Array:
 		r.observe("tick","gravity",receipt,{"score":2},false)
 	var old_id := store.active
 	store.create("B")
-	if not r.doc.is_empty() or JSON.parse_string(FileAccess.get_file_as_string(short)).count != 2:
+	if not r.doc.is_empty() or JSON.parse_string(FileAccess.get_file_as_string(short)).count != 3:
 		return ["profile switch threshold"]
 	store.remove_current()
 	store.select(old_id)

@@ -137,6 +137,7 @@ state. The completion gate includes generated-contract freshness, native build
 and tests, Godot 4.7 verification, governance/documentation checks, sanitation,
 and the full repository verification command.
 
+Schema 7 moves a saved `standard_4d_5` to the new default 4D set, `balanced_4d`, once.
 Schema 6 makes true random the default piece order and migrates the untouched
 1337 fixed seed to it. Progression preferences, added in schema 5: enabled and positive clears-per-level are
 per-mode last-valid values. Schemas 1–4 inherit canonical menu defaults. Invalid
