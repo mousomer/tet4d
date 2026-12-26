@@ -4,40 +4,17 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {scenarios, uuid, aggregate} from "./suite.mjs";
 import {accessChecks} from "./supabase_access.mjs";
-import {connect, onlySynthetic} from "./supabase_stack.mjs";
+import {connect} from "./supabase_stack.mjs";
+import {admit} from "./synthetic.mjs";
 import {localTarget} from "./target.mjs";
 
 const stack = await connect(localTarget(process.env)), {db} = stack;
 scenarios(stack.driver);
 accessChecks(stack);
 
-test("a database that holds anybody's data is refused", async () => {
-  const client = await db.connect();
-  try {
-    await onlySynthetic(client);
-    // Auth logins need no Tet4D account. The guard admits one that the backend announced.
-    const login = values => ["insert into tet4d.credential_work values('test',$1,now()+interval '1 minute')",
-      `insert into auth.users(id,email,phone) values($1::uuid,${values})`];
-    for (const statements of [["insert into tet4d.domains values('school.example')"],
-      ["update tet4d.people set email='a@real.example' where id=(select id from tet4d.people where email is not null limit 1)"],
-      login("'a@real.example',null"), login("null,'441110000000'"), login("$1||'@accounts.invalid','441110000000'"),
-      login("'a@notexample.com',null"), ["alter table public.history drop constraint history_auth_owner", "insert into public.history(owner,record_id) values($1,$1)"]]) {
-      const id = uuid();
-      await client.query("begin");
-      for (const text of statements) assert.notEqual((await client.query(text, text.includes("$1") ? [id] : [])).rowCount, 0);
-      await assert.rejects(onlySynthetic(client), /more than synthetic/, statements.at(-1));
-      await client.query("rollback");
-    }
-    // The form that the backend creates and the reserved domain of earlier tests stay allowed.
-    for (const allowed of ["$1||'@accounts.invalid',null", "'a@example.com',null"]) {
-      const id = uuid();
-      await client.query("begin");
-      for (const text of login(allowed)) await client.query(text, [id]);
-      await client.query("insert into public.history(owner,record_id) values($1,$1)", [id]);
-      await onlySynthetic(client);
-      await client.query("rollback");
-    }
-  } finally { await client.query("rollback"); client.release(); }
+test("this stack was approved while it was empty, and only as a local one", async () => {
+  await admit(db);
+  await assert.rejects(admit(db, "abcdefghijklmnopqrst"), /another name/);
 });
 
 test("the portable validator agrees with pg_jsonschema", async () => {

@@ -13,7 +13,8 @@ export function v1Driver(base, operator) {
       if (token) headers.Authorization = "Bearer " + token;
       if (operation["x-tet4d-retry"] === "idempotency-key") headers["Idempotency-Key"] = key;
       const query = method === "get" && input ? "?" + new URLSearchParams(input) : "";
-      const response = await fetch(base + "/v1" + path + query, {method: method.toUpperCase(), headers, signal: AbortSignal.timeout(20000), // A stopped service must fail, not hang.
+      const response = await fetch(base + "/v1" + path + query, {method: method.toUpperCase(), headers, redirect: "error", // A redirect would carry the token elsewhere.
+        signal: AbortSignal.timeout(20000), // A stopped service must fail, not hang.
         body: method === "get" ? undefined : JSON.stringify(input ?? {})});
       const data = await response.json();
       let declared = operation.responses[response.status];

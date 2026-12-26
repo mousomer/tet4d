@@ -2,32 +2,13 @@
 // the ordinary path can be restored. Runs on plain PostgreSQL with an Auth stub.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync, readdirSync} from "node:fs";
+import {readFileSync} from "node:fs";
 import {randomUUID as uuid} from "node:crypto";
-import pg from "pg";
 import {install, statement} from "../tools/install.mjs";
+import {legacy} from "./legacy_stack.mjs";
 
-const server = process.env.TET4D_PG;
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const issuer = "https://auth.test/auth/v1";
-const migrations = new URL("../../supabase/migrations/", import.meta.url);
-
-async function legacy(name, pilot) {
-  const url = new URL(server);
-  const admin = new pg.Client({connectionString: url.href});
-  await admin.connect();
-  await admin.query(`drop database if exists ${name} with (force)`);
-  await admin.query(`create database ${name}`);
-  await admin.end();
-  url.pathname = name;
-  const db = new pg.Client({connectionString: url.href});
-  await db.connect();
-  await db.query(read("auth_stub.sql"));
-  for (const file of readdirSync(migrations).filter(f => f.endsWith(".sql")).sort())
-    await db.query(readFileSync(new URL(file, migrations), "utf8").replace(/create extension[^;]*;/, ""));
-  if (pilot) await db.query(read("first_pilot.sql"));
-  return db;
-}
 const adapter = new URL("../../supabase/pilot/adapter.sql", import.meta.url);
 
 test("ordinary and pilot accounts keep their UUID, records, markers and settings", async () => {

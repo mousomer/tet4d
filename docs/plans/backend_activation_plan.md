@@ -225,6 +225,17 @@ Observed on the project on 2026-12-26:
   differences above. Access was refused in both.
 - The provider's request log records the prefix.
 
+Codex reviewed the hosted runner on 2026-12-26. Corrected locally the same day, not
+yet run on the project:
+
+- Addresses decided which accounts were synthetic, but a real class pupil has none.
+  The project now needs the owner's recorded approval and a list of its accounts.
+  **Before the next hosted run the owner approves the project again**, with
+  `npm run approve:hosted` as `supabase/pilot/README.md` describes.
+- A failed registration counted as signed in. The results below stand only where
+  every registration was confirmed.
+- Test calls followed redirects, and a long printed install statement could be cut.
+
 One class can sign in together. Measured once from one computer, without the game:
 
 | Test | Result |

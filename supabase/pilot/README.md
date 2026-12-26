@@ -102,10 +102,20 @@ reached through the signed-in CLI, so neither a key nor a password is needed:
 | TET4D_PATH_PREFIX | As above |
 | TET4D_SUPABASE_CLI | The path of the signed-in Supabase CLI |
 
-The reference fixes the address, the keys and the database. It refuses a database
-that holds logins other than the backend's own and the reserved example.com, or
-addresses other than `.test` and example.com. It creates
-synthetic accounts and leaves them there. It does not measure sign-in limits.
+The reference fixes the address, the keys and the database, but it is no approval.
+The owner approves the project once, before the first run:
+
+    npm run approve:hosted                       # prints every account and a digest
+    npm run approve:hosted -- --digest <digest>  # records exactly those accounts
+
+A digest stands for one exact set, so an account that is added or swapped after the
+review is refused. Approve only when every one of those accounts is known to be
+disposable. Their addresses cannot show it: a real pupil in a class has none. The
+approval creates the schema `tet4d_test`, which names the project and lists the
+accounts. Each run is refused, before it writes, if the project holds an account
+that is not on the list, or an obvious stranger. A run adds the accounts it
+registers and leaves them there. A run that stops early may leave some unlisted.
+Then look at them, and approve again. It does not measure sign-in limits.
 
 ## Finish
 

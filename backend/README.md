@@ -30,16 +30,19 @@ Use Node 22 or later. Every server below is disposable and local.
 TET4D_TEST_SERVICE (service role) and TET4D_TEST_DB. TET4D_TEST_PREFIX is the
 stack's TET4D_PATH_PREFIX, so the tests use the path that a hosted project has.
 The stack's mail service must run. The suite also uses TET4D_PG and
-moves all accounts of the stack to it and back.
+moves all accounts of the stack to it and back. It accepts a stack only if its
+first run found no accounts there. Reset an older stack.
 `npm run test:godot` needs both backends, GODOT_BIN and TET4D_GODOT_PROJECT, an
 imported copy of the Godot project or a pack exported from it.
 
 `npm run accept:hosted` repeats only the direct-access checks, against one hosted
-project. It needs that project's own approval and the settings in the pilot guide.
+project. It needs that project's own approval, recorded with `npm run approve:hosted`,
+and the settings in the pilot guide.
 Every refusal must name who refused, and a health check follows, because the guard
 on Auth answers 500 and an outage does too. `npm run measure:hosted` takes the same
 settings and about twenty minutes. It reports how a class signs in together, and
-asserts nothing.
+asserts nothing. Only a confirmed reply counts as signed in, and a group that is
+smaller than planned is reported as incomplete.
 
 Delete backend/node_modules before running the repository verifier. Its secret
 scan also reads ignored files and refuses sample addresses in package readmes.

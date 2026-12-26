@@ -53,9 +53,12 @@ export async function statement(options) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const {values} = parseArgs({options: {provider: {type: "string"}, issuer: {type: "string"}, print: {type: "boolean"}}});
-  if (values.print) { console.log(await statement(values)); process.exit(); }
-  const client = new pg.Client({connectionString: process.env.TET4D_OWNER_DB});
-  await client.connect();
-  try { await install(client, values); console.log("Installed tet4d schema version 1"); }
-  finally { await client.end(); }
+  // Exiting here by force would cut off what a slow reader has not taken yet.
+  if (values.print) console.log(await statement(values));
+  else {
+    const client = new pg.Client({connectionString: process.env.TET4D_OWNER_DB});
+    await client.connect();
+    try { await install(client, values); console.log("Installed tet4d schema version 1"); }
+    finally { await client.end(); }
+  }
 }
