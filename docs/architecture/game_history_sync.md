@@ -64,6 +64,10 @@ In the school pilot, signing out, the idle limit and closing the game first end 
 current game and send what is queued, for up to `leave_seconds` in policy.json. What
 could not be sent stays queued under that pupil, and the sign-in window says how much.
 
+Switching upload off is a choice and cancels what was waiting. Those results stay on
+the computer for good, also after upload is switched on again, which applies to later
+games only. The account window says so while upload is off.
+
 For disposable local integration use a new directory containing copies of
 supabase/config.jsonc, migrations and functions only. Use a unique local
 project ID. Enable local email confirmations for mailbox tests. Start

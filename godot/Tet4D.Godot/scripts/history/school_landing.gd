@@ -23,6 +23,7 @@ const LABELS := {"code":"Class code","username":"Username","password":"Password 
 const REFUSALS := {"rate_limited":"Too many attempts. Wait a few minutes or play as guest.",
 	"unavailable":"Service unavailable. Try again or play as guest.",
 	"unauthenticated":"Session ended. Sign in again."}
+const UPLOAD_OFF := "Previously unsubmitted results will remain on this computer. Only future games will be uploaded."
 var store
 var auth
 var sync
@@ -166,6 +167,8 @@ func rebuild() -> void:
 	else:
 		if account.state == "active":
 			info.text = "Saved games: %d · Highest level: %d" % [account.progress.games,account.progress.level]
+			# Shown for the pupil's own choice only. After a lost connection results stay queued.
+			if not account.uploads: info.text += "\nUpload is off. If you enable it again:\n"+UPLOAD_OFF
 			action("Disable upload" if account.uploads else "Enable upload",toggle_sync)
 			action("Back to game",hide)
 		elif account.state == "grace":

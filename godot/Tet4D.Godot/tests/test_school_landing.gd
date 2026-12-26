@@ -101,6 +101,9 @@ class LeavingApi extends "res://scripts/history/api_transport.gd":
 	var log := []
 	func available() -> bool: return true
 	func sign_out(_token: String) -> void: log.append("signed out")
+	func run(_operation: String, data: Dictionary, _token: String, _attempt: String) -> Dictionary:
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		return reply(200,{"state":"active","uploads":data.enabled,"recovery":"teacher","progress":{"games":0,"level":0}})
 	func change_history(_operation: String, args: Dictionary, _token: String) -> Dictionary:
 		await (Engine.get_main_loop() as SceneTree).process_frame
 		while hangs: await (Engine.get_main_loop() as SceneTree).process_frame
@@ -156,9 +159,39 @@ func check_leaving(store, auth, screen) -> Array:
 		api.hangs = false
 		while sync.busy: await tree.process_frame
 		sync.policy.leave_seconds = limit
+	failures.append_array(await check_upload_choice(store,auth,page,sync,recorder))
 	page.queue_free()
 	sync.queue_free()
 	auth.api = real
+	return failures
+
+
+# Switching upload off cancels what was waiting, for good. A lost connection does not.
+func check_upload_choice(store, auth, page, sync, recorder) -> Array:
+	var failures := []
+	var pupil := Store.uuid()
+	store.open_for_owner(pupil)
+	var profile: String = store.active
+	auth.accept_session({"player":pupil,"token":"synthetic","renewal":"synthetic","expires_in":3600})
+	sync.enable(false)
+	page.account = {"state":"active","uploads":true,"recovery":"teacher","progress":{"games":0,"level":0}}
+	page.started = true
+	for id in ["waiting","after"]:
+		var path: String = store.root.path_join(profile).path_join(Store.uuid()+".json")
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		Store.Safe.write_text(path,JSON.stringify({"result":id}))
+		recorder.completed.emit(profile,path)
+		if sync.waiting(profile) != 1: failures.append(id+": a new result must wait for upload")
+		if id == "after": break
+		auth.token = ""
+		page.open()
+		if page.UPLOAD_OFF in page.info.text or sync.waiting(profile) != 1: failures.append("a lost connection must not look like upload switched off")
+		auth.token = "synthetic"
+		await page.toggle_sync()
+		if not page.info.text.ends_with(page.UPLOAD_OFF) or sync.waiting(profile) != 0: failures.append("switching off must cancel what waits and say so: "+page.info.text)
+		await page.toggle_sync()
+		if page.UPLOAD_OFF in page.info.text or sync.waiting(profile) != 0: failures.append("switching on must not bring back what was cancelled")
+	page.leave(true)
 	return failures
 
 
