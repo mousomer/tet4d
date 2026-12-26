@@ -8,17 +8,20 @@ import {sqlOperator, v1Driver} from "./v1_driver.mjs";
 // The suites write accounts and history, so refuse a database that holds anybody's.
 // Auth is asked too: an account that never confirmed its address exists only there.
 // The backend creates every login as <id>@accounts.invalid, without a phone number.
+// Earlier tests used example.com. It is reserved, so nobody can own such an address.
 export async function onlySynthetic(client) {
-  const {rows: [found]} = await client.query(`select
-    (select count(*) from public.history)+(select count(*) from public.short_totals) earlier,
-    (select count(*) from auth.users where email is distinct from id::text||'@accounts.invalid' or phone is not null) logins,
-    (select count(*) from tet4d.people where email not like '%.test') addresses,
+  const {rows: [found]} = await client.query(`with synthetic as (select id from auth.users where phone is null
+      and (email=id::text||'@accounts.invalid' or email like '%@example.com'))
+    select (select count(*) from (select owner from public.history union all select owner from public.short_totals) h
+      where owner not in (select id from synthetic)) earlier,
+    (select count(*) from auth.users where id not in (select id from synthetic)) logins,
+    (select count(*) from tet4d.people where email not like '%.test' and email not like '%@example.com') addresses,
     (select count(*) from tet4d.domains where domain not like '%.test') schools`);
   if (Object.values(found).some(Number)) throw Error("this database holds more than synthetic data: " + JSON.stringify(found));
 }
 
-export async function connect({url, key, service, database, prefix}) {
-  const db = new pg.Pool({connectionString: database, max: 4, allowExitOnIdle: true});
+export async function connect({url, key, service, database, prefix,
+  db = new pg.Pool({connectionString: database, max: 4, allowExitOnIdle: true})}) {
   await onlySynthetic(db);
   await db.query("insert into tet4d.domains values('school.test') on conflict do nothing");
 

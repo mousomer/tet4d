@@ -21,9 +21,10 @@ export const answer = {
   closed: {status: 404, code: "not_found"},  // our function
   signup: {status: 422, code: "signup_disabled"},
   guard: message => ({status: 500, code: "P0001", message}),
+  address: {status: 400, code: "email_address_invalid"}, // hosted Auth checks the address first
 };
 
-export function accessChecks({direct, driver, operator, service, root, unprefixed}) {
+export function accessChecks({direct, driver, operator, service, root, unprefixed, ownEmail = answer.guard("login names never change")}) {
   const steps = scenarioSteps(driver);
   const users = async () => Number((await operator.row("select count(*) n from auth.users")).n);
   // One call through the function, Auth, PostgREST and PostgreSQL, then Auth directly.
@@ -80,7 +81,9 @@ export function accessChecks({direct, driver, operator, service, root, unprefixe
     answers("admin create", await direct("POST", admin, {apikey: service, body: {email: email(), password: secret(), email_confirm: true}}), create);
     answers("own password", await direct("PUT", own, {token, body: {password: secret()}}), password);
     // Auth sends mail before it saves the change, so this one needs a working mail service.
-    answers("own email", await direct("PUT", own, {token, body: {email: email()}}), rename);
+    // Hosted Auth refuses a .test address before that, so the rule is also asked directly.
+    answers("own email", await direct("PUT", own, {token, body: {email: email()}}), ownEmail);
+    await assert.rejects(operator.row("update auth.users set email_change=$2 where id=$1", subject, email()), /login names never change/);
     answers("admin email", await direct("PUT", `${admin}/${subject}`, {apikey: service, body: {email: email(), email_confirm: true}}), rename);
     answers("admin password", await direct("PUT", `${admin}/${subject}`, {apikey: service, body: {password: secret()}}), password);
     answers("admin delete", await direct("DELETE", `${admin}/${subject}`, {apikey: service}), remove);

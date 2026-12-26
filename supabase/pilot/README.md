@@ -2,7 +2,8 @@
 
 Use only a fresh disposable local Supabase stack. adapter.sql closes the direct
 client path to all history. It is intentionally outside migrations. Do not link,
-push, deploy or apply it to a populated hosted project. The regular game is
+push, deploy or apply it to a populated hosted project. The one exception is
+named under the hosted demonstration below. The regular game is
 unchanged without both pilot variables. No emails are delivered.
 
 The rules, the API and their tests live in [backend](../../backend/README.md).
@@ -71,8 +72,11 @@ This needs SSH access to the first computer. Then launch as in step 4.
 
 ## Settings for one hosted demonstration
 
-Hosting needs the owner's approval and an empty project that holds synthetic
-data only. The function answers there only with both settings.
+Hosting needs the owner's approval and a project that holds synthetic data only.
+On 2026-12-26 the owner approved reusing the development project
+lkuyquydxbrqndmvxvsc, without a backup. Its 5 accounts and 7 records are synthetic
+and stay. Accounts in builds of the ordinary game stop working there meanwhile.
+Do not delete that project afterwards. The function answers there only with both settings.
 
 | Setting | Value |
 | --- | --- |
@@ -89,17 +93,18 @@ tickets and recorded evidence, and change it after any doubt. Never use it to
 protect real accounts.
 
 Check direct access with `npm run accept:hosted` in backend/. Its operator sets
-these in their own shell and never records them:
+these in their own shell and never records them. The keys and the database are
+reached through the signed-in CLI, so neither a key nor a password is needed:
 
 | Setting | Value |
 | --- | --- |
 | TET4D_HOSTED_PROJECT | The approved project's reference |
-| TET4D_HOSTED_URL, TET4D_PATH_PREFIX | As above |
-| TET4D_HOSTED_KEY, TET4D_HOSTED_SERVICE | Its publishable key and service role key |
-| TET4D_HOSTED_DB | Its database address with `?sslmode=verify-full&sslrootcert=<file>`. The file is the project's own certificate |
+| TET4D_PATH_PREFIX | As above |
+| TET4D_SUPABASE_CLI | The path of the signed-in Supabase CLI |
 
-It refuses the existing development project, an address or database of another
-project, and a database that holds other than `.test` accounts. It creates
+The reference fixes the address, the keys and the database. It refuses a database
+that holds logins other than the backend's own and the reserved example.com, or
+addresses other than `.test` and example.com. It creates
 synthetic accounts and leaves them there. It does not measure sign-in limits.
 
 ## Finish

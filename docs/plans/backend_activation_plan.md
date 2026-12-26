@@ -162,14 +162,22 @@ opens centred at 480 × 540.
 
 **Session 2, after the owner approves a project**
 
-Use a new, empty project that holds only synthetic data. Never use the existing
-development project. `supabase/pilot/adapter.sql` closes the history path that
-ordinary builds use there. The adapter may be installed on this disposable
-project and stays forbidden on any populated one. Never deploy the test issuer
-or a test mail reader.
+The owner decided on 2026-12-26 to reuse the existing development project
+lkuyquydxbrqndmvxvsc in London, without a backup. This replaces the earlier rule
+against it. A read-only inspection had found 5 accounts, all on the reserved
+example.com, 7 records, no sign-in since 2026-12-21 and no game traffic in a day
+of logs. Both free places are in use, so a new project was not possible.
+
+`supabase/pilot/adapter.sql` closes the history path that ordinary builds use
+there. Accounts in every build from master stop working until those builds use
+this backend or the project is rolled back. The adapter stays forbidden on any
+project that holds real data. Never deploy the test issuer or a test mail reader.
 
 - Disable public signup and require eight password characters in the project.
   Do not push the repository's `supabase/config.jsonc`, which enables signup.
+  Push a file that declares only these two settings, and preview it first.
+- Install with `tools/install.mjs --print` and the CLI's query command. It is one
+  statement that succeeds or fails as a whole, and needs no database password.
 - Deploy, then run `npm run accept:hosted`. It repeats the local suite's
   direct-access checks on the one named project and refuses every other. Each
   refusal must come from the expected layer, followed by a health check, so an
@@ -189,9 +197,8 @@ or a test mail reader.
   - Also register 30 accounts at once. That uses a different provider call.
   If a class of 30 cannot get in within two minutes, choose a remedy before
   session 4: raise the project's limit, retry automatically, or stagger sign-in.
-- Run Supabase commands from this branch's worktree and name the new project each
-  time. The main checkout is linked to the existing development project, so a
-  command there could change that one.
+- Name the project in every Supabase command. The account has a second, empty
+  project, mtuqrklomjwrhasxgqem in Ireland, which this work does not use.
 
 Supabase's documentation, read on 2026-12-25. Not yet confirmed on a project:
 
@@ -200,17 +207,41 @@ Supabase's documentation, read on 2026-12-25. Not yet confirmed on a project:
   of 30 can use the whole burst. After that, one request is allowed every two seconds.
 - The calling address is our function's, so every school may share that limit.
   Supabase can count by the player's address instead, but only with a newer secret
-  key. The function uses the older service key. This would separate schools, but
+  key. The hosted function has that newer key, see below. This would separate schools, but
   not pupils who share one school address.
 - An owner may have two active free projects across all their organisations.
 - A free project with little activity for seven days may be paused.
 - Free projects have no automatic daily backups. Deleting a project is permanent.
-- Functions receive the project address and server keys as environment variables,
-  the older service key included.
+- Functions receive the project address and server keys as environment variables.
 
-Still unknown: whether the owner has a free slot, whether a new project still
-issues the older service key, and whether deployment includes the files that the
-function imports from outside `supabase/functions`.
+Observed on the project on 2026-12-26:
+
+- The function runs with the files that it imports from outside `supabase/functions`.
+- `SUPABASE_SERVICE_ROLE_KEY` holds the newer secret key there, not the older service
+  key that a local stack gives. The schedule must call maintenance with the same one.
+- Hosted Auth refuses a `.test` address with `email_address_invalid` before it reaches
+  our guard. The hosted run therefore also asks the guard in the database.
+- `npm run accept:hosted` passes 6 of 6. A first run failed twice, on the two
+  differences above. Access was refused in both.
+- The provider's request log records the prefix.
+
+One class can sign in together. Measured once from one computer, without the game:
+
+| Test | Result |
+| --- | --- |
+| 30 registrations at once | All in, 2.0 seconds |
+| 30 sign-ins together, after two idle minutes | All in at the first attempt, 2.5 seconds |
+| 35 together | All in at the first attempt, 3.2 seconds |
+| 30 together, three with a wrong password first | All in, 3.1 seconds |
+| One sign-in or renewal every two seconds, ten minutes | 300 of 300 accepted |
+| Two a second, one minute | 90 of 120 accepted, 30 refused as `rate_limited` |
+
+So no remedy is needed for one class before session 4. The limit exists and is
+shared, so two classes that start together are not covered by this measurement.
+
+Not proven yet: the off switch on the hosted project. The function answered 404
+before the switch was first set. Turning it off again was attempted on 2026-12-26,
+but the CLI had lost its connection to the provider.
 
 **Session 3**
 
@@ -221,9 +252,10 @@ driver compares the full records, because the game cannot download them. Then
 convert both, and check the unchanged player, refused old recovery, isolation
 from the other pupil and guest play offline.
 
-Roll back by unsetting the switch, then delete the project. Do not run
-`supabase/pilot/rollback.sql` there. It reopens direct access and removes the
-signup guard.
+Roll back by unsetting the switch. Do not delete the project: the ordinary game
+uses it. `supabase/pilot/rollback.sql` returns it to the ordinary game. It reopens
+direct access and removes the signup guard, and records that the backend accepted
+do not return with it. Turn public signup on again only after it.
 
 ### Sessions 4 to 9: one real class
 
@@ -341,7 +373,7 @@ research database lives when that work starts.
 | --- | --- | --- |
 | Demonstration | Both pupils keep their player UUID, records and receipts | Engineering |
 | Demonstration | Every direct-access check is refused on the hosted project | Engineering |
-| Demonstration | The switch gives 404 within a minute. The project is deleted by the agreed date | Operator |
+| Demonstration | The switch gives 404 within a minute. The project returns to the ordinary game or stays with this backend, as the owner decides | Operator |
 | Pilot | A ticket without the pupil's code never changes a password | Engineering |
 | Pilot | An old password fails on every sign-in route after a reset | Engineering |
 | Pilot | School email and conversion are refused with the flags off, and their suites pass with them on | Engineering |
@@ -361,7 +393,7 @@ check that was not run has not passed. Evidence contains no secrets or real peop
 
 | Needed | From | Before |
 | --- | --- | --- |
-| Hosted project, region, exposure dates, deletion date and any cost | Owner | Session 2 |
+| Hosted project, given on 2026-12-26. What happens to it after session 3 | Owner | Session 2 |
 | Whether uploads start on or off for pupils | School and owner | Session 6 |
 | DPIA screening, recorded | Owner, with the school | Session 4 |
 | Full DPIA, if the screening requires it | School and its advisers | Real pupils |

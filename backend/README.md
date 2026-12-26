@@ -37,7 +37,9 @@ imported copy of the Godot project or a pack exported from it.
 `npm run accept:hosted` repeats only the direct-access checks, against one hosted
 project. It needs that project's own approval and the settings in the pilot guide.
 Every refusal must name who refused, and a health check follows, because the guard
-on Auth answers 500 and an outage does too.
+on Auth answers 500 and an outage does too. `npm run measure:hosted` takes the same
+settings and about twenty minutes. It reports how a class signs in together, and
+asserts nothing.
 
 Delete backend/node_modules before running the repository verifier. Its secret
 scan also reads ignored files and refuses sample addresses in package readmes.

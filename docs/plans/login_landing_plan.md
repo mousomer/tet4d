@@ -211,7 +211,8 @@ old teacher ticket rejection, expiry at both boundaries, loss of connectivity,
 one class of 30 simultaneous registrations and a second class sharing its IP.
 Run the repository verifier and Godot tests separately. Roll back by disabling
 the pilot on client and server and discarding the disposable stack. Do not
-apply the overlay to a populated project.
+apply the overlay to a populated project, except the one that the owner approved
+in `docs/plans/backend_activation_plan.md`.
 
 ## 6. Gate before real players
 

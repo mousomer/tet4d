@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import {randomUUID as uuid} from "node:crypto";
 import pg from "pg";
-import {install} from "../tools/install.mjs";
+import {install, statement} from "../tools/install.mjs";
 
 const server = process.env.TET4D_PG;
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -96,7 +96,11 @@ test("a project that never ran the pilot is migrated too, and a failure changes 
     await db.query("insert into auth.users(id,email) values($1,'a@example.com')", [owner]);
     await assert.rejects(install(db, {provider: adapter}), /issuer/);
     assert.equal((await db.query("select to_regnamespace('tet4d') n")).rows[0].n, null);
-    await install(db, {provider: adapter, issuer});
+    // The printed form installs the same and is as complete a unit.
+    const printed = await statement({provider: adapter, issuer});
+    await assert.rejects(db.query(printed.replace(/\nend \$tet4d_install\$;$/, "\nraise exception 'late failure';$&")), /late failure/);
+    assert.equal((await db.query("select to_regnamespace('tet4d') n")).rows[0].n, null);
+    await db.query(printed);
     assert.deepEqual((await db.query("select id from tet4d.players")).rows, [{id: owner}]);
     await assert.rejects(install(db), /already exists/);
   } finally { await db.end(); }

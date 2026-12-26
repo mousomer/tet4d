@@ -1,5 +1,7 @@
 // Creates the tet4d schema in one transaction. Usage, with TET4D_OWNER_DB set:
 //   node tools/install.mjs [--provider FILE.sql --issuer ISSUER]
+// With --print it connects to nothing and prints one statement that does the same,
+// for a database that is reached only through its provider's own query command.
 import {readFileSync, readdirSync} from "node:fs";
 import {parseArgs} from "node:util";
 import {pathToFileURL} from "node:url";
@@ -38,8 +40,20 @@ export async function install(client, {provider, issuer} = {}) {
   } catch (error) { await client.query("rollback"); throw error; }
 }
 
+export async function statement(options) {
+  const parts = [], literal = v => pg.escapeLiteral(typeof v === "string" ? v : JSON.stringify(v));
+  await install({async query(text, values) {
+    parts.push(values ? text.replace(/\$(\d+)/g, (_, n) => literal(values[n - 1])) : text);
+  }}, options);
+  // One block succeeds or fails as a whole, so begin and commit are left out.
+  const body = parts.slice(1, -1).map(part => `execute ${pg.escapeLiteral(part)};`).join("\n");
+  if (body.includes("$tet4d_install$")) throw Error("the SQL contains the quote of its own block");
+  return `do $tet4d_install$ begin\n${body}\nend $tet4d_install$;`;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const {values} = parseArgs({options: {provider: {type: "string"}, issuer: {type: "string"}}});
+  const {values} = parseArgs({options: {provider: {type: "string"}, issuer: {type: "string"}, print: {type: "boolean"}}});
+  if (values.print) { console.log(await statement(values)); process.exit(); }
   const client = new pg.Client({connectionString: process.env.TET4D_OWNER_DB});
   await client.connect();
   try { await install(client, values); console.log("Installed tet4d schema version 1"); }

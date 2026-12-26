@@ -20,18 +20,23 @@ test("a database that holds anybody's data is refused", async () => {
       `insert into auth.users(id,email,phone) values($1::uuid,${values})`];
     for (const statements of [["insert into tet4d.domains values('school.example')"],
       ["update tet4d.people set email='a@real.example' where id=(select id from tet4d.people where email is not null limit 1)"],
-      login("'a@real.example',null"), login("null,'441110000000'"), login("$1||'@accounts.invalid','441110000000'")]) {
+      login("'a@real.example',null"), login("null,'441110000000'"), login("$1||'@accounts.invalid','441110000000'"),
+      login("'a@notexample.com',null"), ["alter table public.history drop constraint history_auth_owner", "insert into public.history(owner,record_id) values($1,$1)"]]) {
       const id = uuid();
       await client.query("begin");
-      for (const text of statements) assert.equal((await client.query(text, text.includes("$1") ? [id] : [])).rowCount, 1);
+      for (const text of statements) assert.notEqual((await client.query(text, text.includes("$1") ? [id] : [])).rowCount, 0);
       await assert.rejects(onlySynthetic(client), /more than synthetic/, statements.at(-1));
       await client.query("rollback");
     }
-    // The form that the backend creates stays allowed.
-    const id = uuid();
-    await client.query("begin");
-    for (const text of login("$1||'@accounts.invalid',null")) await client.query(text, [id]);
-    await onlySynthetic(client);
+    // The form that the backend creates and the reserved domain of earlier tests stay allowed.
+    for (const allowed of ["$1||'@accounts.invalid',null", "'a@example.com',null"]) {
+      const id = uuid();
+      await client.query("begin");
+      for (const text of login(allowed)) await client.query(text, [id]);
+      await client.query("insert into public.history(owner,record_id) values($1,$1)", [id]);
+      await onlySynthetic(client);
+      await client.query("rollback");
+    }
   } finally { await client.query("rollback"); client.release(); }
 });
 
