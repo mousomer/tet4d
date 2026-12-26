@@ -31,6 +31,7 @@ tools need Playwright with Chromium (or a `--chrome` binary).
 | [From a square to Boy's surface (sequence)](#projective-plane-sequence) | sequence | [README.md](projective-plane-sequence/README.md) | PR #205 (closed, superseded by this branch) |
 | [Gluing a square into closed surfaces (sequences)](#surface-sequences) | sequence | [README.md](surface-sequences/README.md) | PR #206 (closed, superseded by this branch) |
 | [Blog material: Boy's Surface and Three Rings](#blog) | blog | [README.md](blog/README.md) | made in the Boy's surface viewer sessions, 2026-11-25 (viewer v7/v8 era); added to learning-surfaces 2026-11-27 |
+| [Piece Lab](#piece-lab) | viewer | [index.html](piece-lab/index.html) | Tet4D standalone Piece Lab |
 | [Offline browser edition](#release) | release | [index.html](released/index.html) | builder moved here from PRs #208 and #209 (removed there in 38896fad, 2696be2a); extended on this branch |
 
 ## Tutorials
@@ -145,6 +146,24 @@ python3 learning/boys-surface-viewer/tools/check_viewer.py
 python3 learning/boys-surface-viewer/tools/render_gluing.py --help
 ```
 
+<a id="piece-lab"></a>
+
+### Piece Lab
+
+Explore 4D geometry through 43 lessons, compare sets and export a custom set.
+
+- **Folder:** [`piece-lab/`](piece-lab)
+- **Entry:** [index.html](piece-lab/index.html)
+- **Generators:** [`build.py`](piece-lab/build.py)
+- **Docs:** [`README.md`](piece-lab/README.md)
+- **Checks:** [`lab.test.mjs`](piece-lab/tests/lab.test.mjs)
+- **Origin:** Tet4D standalone Piece Lab
+
+```sh
+"$PY" learning/piece-lab/build.py
+node --test learning/piece-lab/tests/lab.test.mjs
+```
+
 ## Illustrated sequences
 
 <a id="projective-plane-sequence"></a>
@@ -227,8 +246,8 @@ python3 learning/check_manifest.py
 ## Keeping it consistent
 
 - [`manifest.json`](manifest.json) is the source of this index; `python3 learning/build_index.py` rewrites it.
-- The offline edition (`released/`) covers `tutorials/`, `boys-surface-viewer/`, `surface-sequences/`, `projective-plane-sequence/`, `sphere-sequence/`, `torus-sequence/`, `klein-bottle-sequence/` and links
-  files it does not copy to GitHub at commit `3e098dd4`.
+- The offline edition (`released/`) covers `tutorials/`, `boys-surface-viewer/`, `surface-sequences/`, `projective-plane-sequence/`, `sphere-sequence/`, `torus-sequence/`, `klein-bottle-sequence/`, `piece-lab/` and links
+  files it does not copy to GitHub at commit `bb1ef64c`.
 - `python3 learning/check_manifest.py` checks the branch lock, every listed file, the links in every doc,
   that this index is current, and that the offline edition matches its sources.
 - [`SECURITY.md`](SECURITY.md) records the security review of this material and how to repeat it.

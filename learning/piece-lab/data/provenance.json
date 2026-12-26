@@ -1,0 +1,9 @@
+{
+  "schema": "tet4d.learning.v1",
+  "source_commit": "87a12ebe78e004403e39801f9fef79483f318d99",
+  "module_version": "0.2.0",
+  "sha256": {
+    "production_sets.json": "b398c0fd419803fa7348b5a311ad372f64f7bd6dafe36f481745f7535abeb433",
+    "benchmark_results.json": "92ed7dcda731f35f827e20e1bf4e47dff227e6779b22475c5e245e467aa84834"
+  }
+}

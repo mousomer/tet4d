@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sets": [
+    {"id": "balanced_4d", "role": "default", "note": "The default in 4D games. Four pieces a 3D player already knows, in the same colours, and three that need the fourth dimension."},
+    {"id": "five_cell_4d", "role": "game", "note": "The harder choice. Every piece has five cells, and each one is whole and different. Four of them lie flat."},
+    {"id": "standard_4d_5", "role": "game", "note": "The default before Balanced 4D. Three pieces are in separate parts and one repeats another."},
+    {"id": "embedded_3d", "role": "game", "note": "Every four-cell shape that exists in 4D. The easiest set: no piece spans all four axes."},
+    {"id": "mix_of_eleven", "role": "reference", "label": "Mix of eleven", "note": "Every four-cell shape and every five-cell shape that spans all four axes. Weak on the compact board, and eleven pieces need more colours than the game has."},
+    {"id": "mended_five", "role": "reference", "label": "True 4D, mended", "note": "The True 4D names with the broken pieces rejoined and the repeat replaced. Careful players do much better with it on the standard board, but it stays close to unplayable on smaller ones."},
+    {"id": "four_axis_only", "role": "reference", "label": "Four-axis pieces only", "note": "Only the five-cell shapes that span all four axes. Nothing ever lies flat, so gaps cannot be avoided."},
+    {"id": "balanced_with_slab", "role": "reference", "label": "Balanced, with a slab", "note": "Balanced 4D with a five-cell slab instead of the S piece. It plays about as well."}
+  ]
+}
