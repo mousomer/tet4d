@@ -244,6 +244,7 @@ func _deferred_ready() -> void:
 	_players = preload("res://scripts/history/player_store.gd").new("user://school-pilot" if school else "user://players")
 	if school:
 		_players.active = ""
+		get_tree().auto_accept_quit = false
 	_account = preload("res://scripts/history/account_session.gd").new()
 	_sync = preload("res://scripts/history/history_sync.gd").new()
 	add_child(_account)
@@ -1196,6 +1197,7 @@ var _history
 var _players
 var _account
 var _sync
+var _quitting := false
 
 
 func _history_start(kind := "play") -> void:
@@ -1301,6 +1303,7 @@ func _configure_product_tools() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_finish_all_history()
+		if _account != null and _account.school_mode: _quit_application()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_save_history_left_at_menu()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -1332,8 +1335,12 @@ func _handle_system_back_request() -> bool:
 	return false
 
 
+# In the school pilot the last results are sent first. A second request does not wait.
 func _quit_application() -> void:
 	_finish_all_history()
+	if _account != null and _account.school_mode and not _quitting:
+		_quitting = true
+		await _sync.flush()
 	get_tree().quit(0)
 
 

@@ -11,7 +11,7 @@ Synthetic accounts only. Nothing here is deployed.
 | src/app.js | Operations, order of external steps, error codes. No provider |
 | src/adapters/ | Identity, store and mail ports for a provider |
 | sql/ | Players, rules and history for any PostgreSQL 16 or later |
-| tools/ | Install, update, export, import and credential provisioning |
+| tools/ | Install, update, statistics, export, import and credential provisioning |
 | tests/ | Shared behaviour, failure cases, host, backfill, migration, the real game |
 
 ## Tests
@@ -33,7 +33,9 @@ The stack's mail service must run. The suite also uses TET4D_PG and
 moves all accounts of the stack to it and back. It accepts a stack only if its
 first run found no accounts there. Reset an older stack.
 `npm run test:godot` needs both backends, GODOT_BIN and TET4D_GODOT_PROJECT, an
-imported copy of the Godot project or a pack exported from it.
+imported copy of the Godot project or a pack exported from it. PYTHON_BIN names a
+Python with jsonschema. Two pupils share one computer there, play real games and lose
+the connection, and the exported figures must be the ones that they played.
 
 `npm run accept:hosted` repeats only the direct-access checks, against one hosted
 project. It needs that project's own approval, recorded with `npm run approve:hosted`,
@@ -46,6 +48,30 @@ smaller than planned is reported as incomplete.
 
 Delete backend/node_modules before running the repository verifier. Its secret
 scan also reads ignored files and refuses sample addresses in package readmes.
+
+## Statistics for analysis
+
+From the repository root, into an empty directory:
+
+    TET4D_OWNER_DB=<owner connection> node backend/tools/statistics.mjs |
+      "$PYTHON_BIN" tools/history/export_server.py --key KEY_FILE OUTPUT_DIRECTORY
+
+It changes nothing in the database and writes the CSV files that
+[the history record](../docs/architecture/game_history_sync.md) describes, for all
+players. A pupil with two computers is one player. Codes replace the ids, and names,
+emails, classes and dates are left out. The first export adds `--new-key`. Keep that
+key file private and outside the repository, and use it again, so that a pupil has the
+same code in every export. With a new key, old and new exports cannot be joined.
+Without `pipefail` a failed query shows as "Incomplete input", and nothing is written.
+
+A hosted project needs no database password. Replace the first command with the query
+command of its signed-in CLI, which reads the statement from `statistics.mjs --print`:
+
+    supabase db query --remote=<project> --read-only --output-format json \
+      "$(node backend/tools/statistics.mjs --print)" | ...
+
+A game of fewer than ten pieces counts only in the daily totals of `short_totals.csv`.
+A pupil with two computers can have two rows there for one day. Add them.
 
 ## Install
 

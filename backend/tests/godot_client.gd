@@ -44,8 +44,13 @@ func run() -> void:
 	match OS.get_environment("TET4D_E2E"):
 		"outage": await outage()
 		"second": await second()
+		"shared": await shared()
 		_: await journey()
 	print("RESULT ",JSON.stringify({"failures":failures}))
+	if OS.get_environment("TET4D_E2E") == "shared":
+		# Quitting must send the last results by itself.
+		root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+		return
 	scene.queue_free()
 	await process_frame
 	quit(0 if failures.is_empty() else 1)
@@ -145,3 +150,81 @@ func journey() -> void:
 	expect(page.account.get("recovery") == "personal" and int(page.account.get("progress",{}).get("games",0)) == 1,"progress")
 	summary()
 	guest()
+
+
+# Two pupils take turns on one computer. Every game is really played, and the
+# connection is cut while the second pupil plays.
+func shared() -> void:
+	for pupil in ["pupil-a","pupil-b"]:
+		await submit("Join a class",class_login(pupil))
+		expect(page.info.text.begins_with("Sign in to continue"),"join "+pupil)
+	await enter("pupil-a")
+	await play("pupil-a","live_2d",10)
+	await sign_out("Results sent.")
+	await enter("pupil-b")
+	var second_profile: String = page.store.active
+	await play("pupil-b","live_3d",11)
+	# The next game ends the one before it, which is sent during play.
+	await play("pupil-b","live_4d",12)
+	expect(await until(func(): return page.sync.index.size() == 2 and page.sync.waiting(second_profile) == 0),"upload during play")
+	await link("down")
+	await play("pupil-b","live_2d",10)
+	await sign_out("2 not sent yet.")
+	await submit("Class sign-in",class_login("pupil-a"))
+	expect(page.info.text.begins_with("Service unavailable") and page.store.active == "","no sign-in without a connection")
+	await link("up")
+	await enter("pupil-a")
+	expect(page.store.active != second_profile,"own local profile")
+	await play("pupil-a","live_2d",3)
+	await sign_out("Results sent.")
+	expect(page.sync.waiting(second_profile) == 2,"results of another pupil must wait for that pupil")
+	await enter("pupil-b")
+	expect(await until(func(): return page.sync.waiting(second_profile) == 0),"recovery after the interruption")
+	await sign_out("Signed out.")
+	await enter("pupil-a")
+	await play("pupil-a","live_3d",11)
+
+
+func class_login(pupil: String) -> Dictionary:
+	return {"code":OS.get_environment("TET4D_E2E_CODE"),"username":pupil,"password":OS.get_environment("TET4D_E2E_PASSWORD")}
+
+
+func enter(pupil: String) -> void:
+	await submit("Class sign-in",class_login(pupil))
+	expect(page.account.get("state") == "active" and not page.visible,"sign in "+pupil)
+
+
+# Presses the button that a pupil presses.
+func sign_out(notice: String) -> void:
+	page.open()
+	for button in page.form.get_children():
+		if button is Button and button.text == "Sign out": button.pressed.emit()
+	expect(await until(func(): return not page.leaving and page.auth.account_id == ""),"sign out")
+	expect(page.store.active == "" and page.visible and page.info.text.contains(notice),"sign-out notice "+notice)
+
+
+# The count and the score come from the game itself and not from its recorder.
+func play(pupil: String, mode: String, drops: int) -> void:
+	app._start_ordinary_live_mode(mode)
+	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	app._hud._set_onboarding_visible(false)
+	app._hud._live_interaction_owns_input = false
+	var locks := 0
+	# A piece that ends the game does not land, so every game here must still be running.
+	while locks < drops and not app._live_snapshot_game_over():
+		# Spread over the board, so that the game is still running at the end.
+		for axis in (["x"] if mode == "live_2d" else ["x","z"]):
+			var column := locks % 3 if axis == "x" else locks / 3 % 3
+			for step in 9: app._live_command(mode,"move_%s_neg" % axis)
+			for step in column*(3 if mode == "live_2d" else 2): app._live_command(mode,"move_%s_pos" % axis)
+		app._live_command(mode,"hard_drop")
+		locks += 1
+		await process_frame
+	expect(locks == drops and not app._live_snapshot_game_over(),"%s ended after %d pieces" % [mode,locks])
+	print("PLAYED ",JSON.stringify({"pupil":pupil,"dimension":int(mode[5]),"locks":locks,"score":int(app._current_snapshot.score)}))
+
+
+func link(state: String) -> void:
+	print("LINK ",state)
+	var done := OS.get_environment("TET4D_E2E_INBOX").path_join(state)
+	expect(await until(func(): return FileAccess.file_exists(done)),"link "+state)

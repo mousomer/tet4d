@@ -35,6 +35,9 @@ var fields := {}
 var epoch := 0
 var busy := false
 var started := false
+var recorder
+# True while the last results of a pupil who signed out are being sent.
+var leaving := false
 var last_action := 0
 var attempt := {"form":0,"key":""}
 
@@ -50,11 +53,11 @@ func _input(_event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if account.is_empty(): return
 	if Time.get_ticks_msec() - last_action > int(auth.policy.school_idle_seconds) * 1000:
-		leave(false)
-		info.text = "Signed out after inactivity."
+		leave(false,"Signed out after inactivity.")
 
 
-func _init(model,session,queue) -> void:
+func _init(model,session,queue,activity=null) -> void:
+	recorder = activity
 	store = model
 	auth = session
 	sync = queue
@@ -87,8 +90,7 @@ func _init(model,session,queue) -> void:
 # While only the connection is lost, account_id stays and the pupil keeps playing.
 func _session_changed() -> void:
 	if account.is_empty() or auth.account_id != "": return
-	leave(false)
-	info.text = REFUSALS.unauthenticated
+	leave(false,REFUSALS.unauthenticated)
 
 
 # Finishes the pupil's own game and plays as nobody from here on.
@@ -109,6 +111,7 @@ func open_account() -> void:
 
 
 func open() -> void:
+	if leaving: return
 	if auth.account_id == "": release()
 	choice.clear()
 	var names: Array = []
@@ -170,9 +173,23 @@ func rebuild() -> void:
 		action("Sign out",leave.bind(false))
 
 
-func leave(guest: bool) -> void:
+# The last game ends and its results are sent while the pupil is still signed in.
+# Without a connection they stay queued here under that pupil.
+func leave(guest: bool, reason := "Signed out.") -> void:
+	if leaving: return
 	epoch += 1
 	account.clear()
+	var note := ""
+	if sync != null and store.current().get("sync",false):
+		if recorder != null: recorder.finish_all("switch")
+		var unsent: int = sync.waiting(store.active)
+		if unsent > 0:
+			if auth.bound():
+				show_sending()
+				unsent = await sync.flush()
+				leaving = false
+				busy = false
+			note = " Results sent." if unsent == 0 else " %d not sent yet. Sign in here again to send the rest." % unsent
 	auth.sign_out()
 	release()
 	clear_fields()
@@ -182,6 +199,21 @@ func leave(guest: bool) -> void:
 		launch.emit()
 	else:
 		open()
+		info.text = reason+note
+
+
+# Nobody can play or sign in until this ends, so the window offers nothing.
+func show_sending() -> void:
+	leaving = true
+	busy = true
+	clear_fields()
+	fields.clear()
+	choice.visible = false
+	for child in form.get_children():
+		form.remove_child(child)
+		child.queue_free()
+	info.text = "Sending your results…"
+	if not visible: popup_centered_clamped(OPEN_SIZE,VIEWPORT_RATIO)
 
 
 func toggle_sync() -> void:

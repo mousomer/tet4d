@@ -338,9 +338,9 @@ sign-out. The ordinary build and the Designer do not change.
 
 **Session 6: shared computers**
 
-- Finish and upload the current game before sign-out. Today the session closes
-  first, so the last game appears to wait until the same pupil returns to that
-  computer. Confirm this with a test before changing it.
+- Finish and upload the current game before sign-out. Done locally on 2026-12-26,
+  also for the idle limit and for closing the game. A test with real games confirmed
+  the fault first. The operator can also export statistics, see `backend/README.md`.
 - Remove synced local files at sign-out. Keep unsent ones and say so.
 - Test idle sign-out, a crash, a restart, late replies and two pupils in turn.
 

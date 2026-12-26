@@ -46,6 +46,7 @@ func run() -> Array:
 	page.leave(true)
 	if store.active != "" or auth.bound() or page.visible: failures.append("guest isolation")
 	failures.append_array(check_lost_session(store,auth,page))
+	failures.append_array(await check_leaving(store,auth,screen))
 	screen.queue_free()
 	auth.queue_free()
 	await tree.process_frame
@@ -91,6 +92,73 @@ func check_lost_session(store, auth, page) -> Array:
 		recorder.finish("quit")
 		if _saved(store.root) != before: failures.append(loss+": the next game must not be saved for the pupil")
 		page.leave(true)
+	return failures
+
+
+class LeavingApi extends "res://scripts/history/api_transport.gd":
+	var code := 200
+	var hangs := false
+	var log := []
+	func available() -> bool: return true
+	func sign_out(_token: String) -> void: log.append("signed out")
+	func change_history(_operation: String, args: Dictionary, _token: String) -> Dictionary:
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		while hangs: await (Engine.get_main_loop() as SceneTree).process_frame
+		log.append("sent")
+		return reply(code,args.body.sha256_text() if args.has("body") else str(args.revision))
+
+
+# A pupil's last results go out while the pupil is still signed in, or stay queued.
+func check_leaving(store, auth, screen) -> Array:
+	var failures := []
+	var tree := Engine.get_main_loop() as SceneTree
+	var real = auth.api
+	var api := LeavingApi.new()
+	auth.add_child(api)
+	auth.api = api
+	var sync := preload("res://scripts/history/history_sync.gd").new()
+	sync.setup(store,auth)
+	tree.root.add_child(sync)
+	sync.set_process(false)
+	var recorder := preload("res://scripts/history/activity_recorder.gd").new(store)
+	recorder.completed.connect(sync.enqueue)
+	var page := Landing.new(store,auth,sync,recorder)
+	screen.add_child(page)
+	var limit: float = sync.policy.leave_seconds
+	for case in ["online","refused","slow","offline"]:
+		var pupil := Store.uuid()
+		store.open_for_owner(pupil)
+		var profile: String = store.active
+		auth.accept_session({"player":pupil,"token":"synthetic","renewal":"synthetic","expires_in":3600})
+		sync.enable(false)
+		page.account = {"state":"active","uploads":true,"recovery":"teacher","progress":{"games":0,"level":0}}
+		page.started = true
+		api.log.clear()
+		api.code = 503 if case == "refused" else 200
+		api.hangs = case == "slow"
+		if case == "slow": sync.policy.leave_seconds = 0.1
+		if case == "offline": auth.token = ""
+		recorder.begin("play",{},{})
+		recorder.advance(500)
+		page.leave(false)
+		if case != "offline":
+			if not page.leaving or not page.visible or not page.fields.is_empty() or page.choice.visible: failures.append(case+": the window must wait and offer nothing")
+			page.leave(true)
+			page.open()
+			page.close_requested.emit()
+			if not page.leaving or not page.visible: failures.append(case+": nothing may interrupt the sending")
+			while page.leaving: await tree.process_frame
+		if store.active != "" or auth.account_id != "" or not page.choice.visible: failures.append(case+": must end signed out at the sign-in window")
+		var left: int = sync.waiting(profile)
+		if left != (0 if case == "online" else 1): failures.append("%s: %d results left" % [case,left])
+		if case == "online" and api.log != ["sent","signed out"]: failures.append("results must go before the session: "+str(api.log))
+		if ("not sent yet" in page.info.text) != (case != "online"): failures.append(case+": notice: "+page.info.text)
+		api.hangs = false
+		while sync.busy: await tree.process_frame
+		sync.policy.leave_seconds = limit
+	page.queue_free()
+	sync.queue_free()
+	auth.api = real
 	return failures
 
 

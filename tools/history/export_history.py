@@ -28,7 +28,11 @@ COLUMNS = {
 
 
 def decode(path, player):
-    data = json.loads(path.read_text())
+    return decode_text(path.read_text(encoding="utf-8"), player)
+
+
+def decode_text(text, player):
+    data = json.loads(text)
     if not isinstance(data, dict):
         raise TypeError("Expected one aggregate per file")
     if set(data) == {"count", "revision", "active_ms", "day"}:
@@ -84,8 +88,7 @@ def check_counters(data, windows):
         raise ValueError("Inconsistent score")
 
 
-def append_record(rows, doc, player, day, ordinal):
-    record = secrets.token_hex(12)
+def append_record(rows, doc, player, record, day, ordinal):
     config = doc["config"]
     common = [
         record,
@@ -173,32 +176,28 @@ def read_profile(source):
     return records, daily
 
 
-def export(source, output):
-    records, daily = read_profile(source)
-    dates = list(daily) + [d["started"][:10] for d in records.values()]
-    if not dates:
-        raise ValueError("No completed results")
+def append_player(rows, player, records, daily, code):
+    """Add one player's results. Days count from that player's first result."""
+    dates = [d["day"] for d in daily] + [d["started"][:10] for d in records]
     first = date.fromisoformat(min(dates))
-    rows = {name: [] for name in COLUMNS}
-    pseudonym = secrets.token_hex(12)
-    for i, doc in enumerate(sorted(records.values(), key=lambda d: d["started"])):
-        append_record(
-            rows,
-            doc,
-            pseudonym,
-            (date.fromisoformat(doc["started"][:10]) - first).days,
-            i,
-        )
-    for day, totals in sorted(daily.items()):
+    for i, doc in enumerate(
+        sorted(records, key=lambda d: (d["started"], d["record_id"]))
+    ):
+        day = (date.fromisoformat(doc["started"][:10]) - first).days
+        append_record(rows, doc, player, code(doc["record_id"]), day, i)
+    for totals in sorted(daily, key=lambda d: d["day"]):
         rows["short_totals"].append(
             [
-                pseudonym,
-                (date.fromisoformat(day) - first).days,
+                player,
+                (date.fromisoformat(totals["day"]) - first).days,
                 totals["revision"],
                 totals["count"],
                 totals["active_ms"],
             ]
         )
+
+
+def write(rows, output):
     output.mkdir(parents=True, exist_ok=True)
     if any(output.iterdir()):
         raise ValueError("Choose an empty export directory")
@@ -207,6 +206,21 @@ def export(source, output):
             writer = csv.writer(file)
             writer.writerow(columns.split())
             writer.writerows(rows[name])
+
+
+def export(source, output):
+    records, daily = read_profile(source)
+    if not records and not daily:
+        raise ValueError("No completed results")
+    rows = {name: [] for name in COLUMNS}
+    append_player(
+        rows,
+        secrets.token_hex(12),
+        list(records.values()),
+        list(daily.values()),
+        lambda _record: secrets.token_hex(12),
+    )
+    write(rows, output)
     return rows
 
 

@@ -60,6 +60,10 @@ server may accept it by then. In the school pilot an ended session also finishes
 the pupil's game and selects nobody, so the next player starts from the sign-in
 window. A lost connection alone changes neither.
 
+In the school pilot, signing out, the idle limit and closing the game first end the
+current game and send what is queued, for up to `leave_seconds` in policy.json. What
+could not be sent stays queued under that pupil, and the sign-in window says how much.
+
 For disposable local integration use a new directory containing copies of
 supabase/config.jsonc, migrations and functions only. Use a unique local
 project ID. Enable local email confirmations for mailbox tests. Start
@@ -78,7 +82,9 @@ Use Python with jsonschema and Jupyter installed. Run
 for one UUID-named folder. The same decoder accepts the downloaded payloads
 of one profile saved individually under its source UUID. Copy
 `tools/history/history.ipynb` beside the CSVs and open it in Jupyter.
-Identifiers are random within each export. Exact dates and display names
+`tools/history/export_server.py` writes the same files for all players of a backend, see
+`backend/README.md`. Its codes repeat with the same key.
+Here identifiers are random within each export. Exact dates and display names
 are omitted. The notebook uses the native 0.10.0 production catalogue and
 flags unknown versions. Run `"$PYTHON_BIN" -m pytest tests/unit/history`
 for the exporter checks.

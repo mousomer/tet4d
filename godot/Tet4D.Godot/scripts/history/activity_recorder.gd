@@ -38,8 +38,7 @@ func _changing(_owner: Dictionary, discard: bool) -> void:
 		doc.clear()
 		_parked.clear()
 	else:
-		finish("switch")
-		finish_parked("switch")
+		finish_all("switch")
 
 
 func begin(kind: String, config: Dictionary, snapshot: Dictionary) -> void:
@@ -82,6 +81,11 @@ func resume(key: String) -> void:
 	running = true
 	help_window = {}
 	interrupt()
+
+
+func finish_all(reason: String) -> void:
+	finish(reason)
+	finish_parked(reason)
 
 
 # Ends one parked record, or all of them, leaving the current one alone.

@@ -154,7 +154,7 @@ From `python scripts/arch_metrics.py`:
 
 Dominant remaining pressure:
 
-1. `delivery_size_pressure = 3.20`
+1. `delivery_size_pressure = 3.21`
 2. `code_balance = 1.79`
 <!-- END GENERATED:current_state_metric_snapshot -->
 

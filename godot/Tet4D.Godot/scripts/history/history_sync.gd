@@ -198,6 +198,33 @@ func _process(_delta: float) -> void:
 			return
 
 
+func waiting(player: String) -> int:
+	var count := 0
+	for id in index:
+		if id.begins_with(player+"/") and index[id].state in ["pending","attention"]: count += 1
+	return count
+
+
+# Sends what the player who is about to leave still has queued, and returns how
+# much stays on this computer. It ends at the first failure or at the time limit.
+func flush() -> int:
+	var player: String = store.active
+	var deadline := Time.get_ticks_msec()+int(policy.leave_seconds*1000)
+	var last := {}
+	while upload_enabled() and store.active == player and Time.get_ticks_msec() < deadline:
+		if not busy:
+			if last.get("state") == "pending": break
+			last = {}
+			for id in index:
+				if id.begins_with(player+"/") and index[id].state == "pending":
+					last = index[id]
+					break
+			if last.is_empty(): break
+			send(last)
+		if busy: await get_tree().process_frame
+	return waiting(player)
+
+
 func send(item: Dictionary) -> void:
 	var session := auth.generation
 	var profile: String = item.id.get_slice("/",0)
