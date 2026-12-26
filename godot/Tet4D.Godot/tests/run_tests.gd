@@ -23,6 +23,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_play_free_tilt.gd",
 	"res://tests/test_tilt_direction.gd",
 	"res://tests/test_live_lock_delay.gd",
+	"res://tests/test_live_timing.gd",
 	"res://tests/test_play_dimension_switch.gd",
 	"res://tests/test_explore_frame.gd",
 	"res://tests/test_shell_theme_palettes.gd",

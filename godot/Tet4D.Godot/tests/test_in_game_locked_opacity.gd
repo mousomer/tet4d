@@ -129,6 +129,13 @@ func _test_mode(failures: Array, tree: SceneTree, app, hud, mode_name: String) -
 		_press(app, KEY_8)
 	await _frames(tree, 2)
 	_expect_everywhere(failures, app, hud, mode_name + " key 8 held", controls.maximum)
+	# French layout: the 7 and 8 keys type characters the game does not bind.
+	_press(app, "è".unicode_at(0) as Key, KEY_7)
+	await _frames(tree, 2)
+	_expect_everywhere(failures, app, hud, mode_name + " physical key 7", controls.maximum - controls.step)
+	_press(app, KEY_UNDERSCORE, KEY_8)
+	await _frames(tree, 2)
+	_expect_everywhere(failures, app, hud, mode_name + " physical key 8", controls.maximum)
 	if str(app._current_snapshot.get("state_hash", "")) != hash_before:
 		failures.append("%s: changing opacity must not change gameplay state" % mode_name)
 
@@ -145,9 +152,10 @@ func _expect_everywhere(failures: Array, app, hud, context: String, expected: fl
 		failures.append("%s: VIEW must read %s and preview it, got %s at %s" % [context, percent, strip._locked_cell_label.text, strip._locked_cell_glyph.fill_color().a])
 
 
-func _press(app, keycode: Key) -> void:
+func _press(app, keycode: Key, physical_keycode: Key = KEY_NONE) -> void:
 	var event := InputEventKey.new()
 	event.keycode = keycode
+	event.physical_keycode = physical_keycode
 	event.pressed = true
 	app._handle_live_input(event)
 

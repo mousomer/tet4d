@@ -25,6 +25,8 @@ var _persistent_values: Dictionary = {}
 var _diagnostics: Array = []
 var _load_state := "not_loaded"
 var _save_count := 0
+# Settings a reset put back to their default and nothing has set since.
+var _reset_ids: Dictionary = {}
 
 
 func _init(registry = null, storage_path: String = DEFAULT_PATH, replacement_ops = null) -> void:
@@ -42,11 +44,12 @@ func load_settings() -> void:
 		_load_state = "registry_missing"
 		_diagnostics.append("Settings registry unavailable; defaults used.")
 		return
-	if not FileAccess.file_exists(_storage_path):
+	var readable_path := PersistentFileReplacementScript.readable_path(_storage_path)
+	if not FileAccess.file_exists(readable_path):
 		_load_state = "defaults_missing_file"
 		_diagnostics.append("Settings file missing; defaults used.")
 		return
-	var file := FileAccess.open(_storage_path, FileAccess.READ)
+	var file := FileAccess.open(readable_path, FileAccess.READ)
 	if file == null:
 		_recover_all("Settings file could not be read; defaults used.")
 		return
@@ -115,6 +118,7 @@ func set_value(setting_id: String, new_value) -> bool:
 	if not bool(validated.get("ok", false)):
 		_diagnostics.append("Invalid setting %s was not saved." % setting_id)
 		return false
+	_reset_ids.erase(setting_id)
 	var canonical_value = _safe_copy(validated.get("value"))
 	if value(setting_id) == canonical_value:
 		return false
@@ -133,6 +137,8 @@ func reset_to_defaults() -> bool:
 		return false
 	_session_values.clear()
 	_persistent_values = _registry.persistent_default_values()
+	for setting_id in _persistent_values:
+		_reset_ids[setting_id] = true
 	var saved := _save_persistent_values()
 	if saved:
 		_diagnostics.append("Shell settings reset to defaults.")
@@ -148,6 +154,7 @@ func reset_categories_to_defaults(category_ids: Array, reset_label: String = "Se
 				_session_values.erase(spec.id())
 			elif spec.is_persistent():
 				_persistent_values[spec.id()] = _safe_copy(spec.default_value())
+				_reset_ids[spec.id()] = true
 	var saved := _save_persistent_values()
 	if saved:
 		_diagnostics.append("%s reset to defaults." % reset_label)
@@ -182,6 +189,12 @@ func status_text() -> String:
 
 func uses_unstored_defaults() -> bool:
 	return _load_state in ["defaults_missing_file", "recovered_defaults"]
+
+
+# Whether this value is the registry's own default rather than one that was
+# measured or chosen: before the first save, or straight after a reset.
+func holds_untouched_default(setting_id: String) -> bool:
+	return uses_unstored_defaults() or _reset_ids.has(setting_id)
 
 
 func deterministic_snapshot() -> Dictionary:

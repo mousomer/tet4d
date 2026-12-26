@@ -719,6 +719,9 @@ func capture_inspection_pose() -> Dictionary:
 func restore_inspection_pose(pose: Dictionary) -> void:
 	for field in INSPECTION_FIELDS:
 		set(field, pose[field])
+	# The view may have been saved before the tilt limits applied.
+	_current_pitch = _allowed_pitch(_current_pitch)
+	_target_pitch = _allowed_pitch(_target_pitch)
 	_camera.size = pose["size"]
 	_update_camera()
 	presented_orientation_changed.emit()

@@ -272,6 +272,10 @@ locks at once. Pause, focus loss and the guide freeze the delay with gravity.
 Both values live in `godot/Tet4D.Godot/config/live_timing.json`, and
 `test_live_lock_delay.gd` covers them in 2D, 3D and 4D.
 
+Gravity and held-key repeats carry the time past a due step into the next one,
+so the pace does not depend on the frame rate. Steps missed in one long frame
+are dropped, not played in a burst. `test_live_timing.gd` covers 24 to 144 fps.
+
 ## Changing dimension keeps the game (owner, 2026-12-25)
 
 During Play, `Tab` and the 2D/3D/4D buttons set the running game aside and pick

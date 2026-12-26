@@ -123,23 +123,26 @@ func publish(bundle_directory: String) -> Dictionary:
 # Performs the actual OS handoff. Returns a structured refusal rather than
 # failing hard when the mechanism is unavailable (headless CI, for example), so
 # nomination itself is never blocked by transport.
-func execute_share(archive_path: String, bundle_directory: String) -> Dictionary:
+#
+# A system document picker answers later: the result says `pending`, and
+# `on_saved` receives the final result once the archive is written, the player
+# cancels, or the write fails.
+func execute_share(archive_path: String, bundle_directory: String, on_saved: Callable = Callable()) -> Dictionary:
 	var plan := share_plan(archive_path, bundle_directory)
 	var transport := str(plan.get("transport", ""))
 	var target := str(plan.get("target", ""))
 	if transport == DesignPlatformProfileScript.TRANSPORT_SYSTEM_DOCUMENT_PICKER:
-		if not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
+		if not _has_document_picker():
 			return OperationResult.failure("This device has no system document picker; the archive is at %s." % target)
-		DisplayServer.file_dialog_show(
-			"Save Tet4D design nomination",
-			target.get_base_dir(),
-			target.get_file(),
-			false,
-			DisplayServer.FILE_DIALOG_MODE_SAVE_FILE,
-			["*.zip"],
-			Callable()
+		var opened := _show_document_picker(target, func(accepted: bool, paths: PackedStringArray, _filter: int) -> void:
+			var saved := _save_to_picked_path(target, paths[0]) if accepted and not paths.is_empty() \
+				else OperationResult.failure("Sharing was cancelled; the archive is still at %s." % target)
+			if on_saved.is_valid():
+				on_saved.call(saved)
 		)
-		return OperationResult.success({"mechanism": transport, "target": target})
+		if opened != OK:
+			return OperationResult.failure("The system document picker could not open (error %s); the archive is at %s." % [opened, target])
+		return OperationResult.success({"mechanism": transport, "target": target, "pending": true})
 	if transport == DesignPlatformProfileScript.TRANSPORT_FILES_APP_DOCUMENTS:
 		# The archive already lives in the file-sharing enabled Documents
 		# directory; no further OS call is needed to make it reachable.
@@ -149,6 +152,40 @@ func execute_share(archive_path: String, bundle_directory: String) -> Dictionary
 		return OperationResult.success({"mechanism": transport, "target": target})
 	OS.shell_open("file://%s" % ProjectSettings.globalize_path(target))
 	return OperationResult.success({"mechanism": transport, "target": target})
+
+
+func _has_document_picker() -> bool:
+	return DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE)
+
+
+func _show_document_picker(target: String, on_answer: Callable) -> Error:
+	return DisplayServer.file_dialog_show(
+		"Save Tet4D design nomination",
+		target.get_base_dir(),
+		target.get_file(),
+		false,
+		DisplayServer.FILE_DIALOG_MODE_SAVE_FILE,
+		["*.zip"],
+		on_answer
+	)
+
+
+# Android answers with a content URI, which FileAccess can write to but
+# DirAccess cannot copy to.
+func _save_to_picked_path(archive_path: String, picked_path: String) -> Dictionary:
+	var bytes := FileAccess.get_file_as_bytes(archive_path)
+	if bytes.is_empty():
+		return OperationResult.failure("The archive at %s could not be read." % archive_path)
+	var file := FileAccess.open(picked_path, FileAccess.WRITE)
+	if file == null:
+		return OperationResult.failure("The chosen file could not be opened (error %s); the archive is still at %s." % [FileAccess.get_open_error(), archive_path])
+	file.store_buffer(bytes)
+	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK:
+		return OperationResult.failure("The chosen file could not be written (error %s); the archive is still at %s." % [write_error, archive_path])
+	return OperationResult.success({"saved_path": picked_path})
 
 
 func _install_into_user_visible_root(archive_path: String) -> Dictionary:
