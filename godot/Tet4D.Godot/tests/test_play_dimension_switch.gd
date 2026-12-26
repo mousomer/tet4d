@@ -27,6 +27,8 @@ func run() -> Array:
 	_check_menu_starts_new_game(app)
 	await _check_3d_turn(app, tree)
 	_check_exit_saves_parked_records(app)
+	# Tests in one run share saved data, and a later one may need a guest.
+	_check(app._players.remove_current(), "the test must remove the player it created")
 	scene.queue_free()
 	await tree.process_frame
 	return failures
