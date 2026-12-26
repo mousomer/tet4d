@@ -72,3 +72,32 @@ test('the bot clears layers with the balanced set and not with the old default',
   const cleared = id => run(`(()=>{const b=botBoard([4,8,3,3]),bag=GAME_DATA.sets.find(s=>s.id==='${id}').pieces.map(p=>({poses:botPoses(b,p.blocks,2)}));return [1,2,3,4].map(seed=>botGame(b,bag,{maxCells:600,attention:1,seed}).cleared).reduce((a,b)=>a+b)/4})()`);
   assert.ok(cleared('balanced_4d') > cleared('standard_4d_5') + 0.1);
 });
+
+test('named shapes and exported game sets agree with production records', () => {
+  const {lists} = JSON.parse(read('data/production_sets.json'));
+  const named = new Set(run('catalogue.flatMap(p=>p.catalogue_names)'));
+  const keys = ['pieces_3d', 'pieces_4d_5', 'pieces_4d_6', 'pieces_4d_7',
+    'pieces_4d_balanced', 'pieces_4d_five_cell'];
+  const missing = keys.flatMap(k => lists[k].map(p => p.name)).filter(n => !named.has(n));
+  assert.deepEqual([...new Set(missing)].sort(), ['CORK4', 'FORK4', 'FORK6', 'TEE4']);
+  for (const [id, key] of Object.entries({
+    balanced_4d: 'pieces_4d_balanced', five_cell_4d: 'pieces_4d_five_cell',
+    standard_4d_5: 'pieces_4d_5', embedded_3d: 'pieces_3d'
+  })) {
+    const file = run(`gameExport(GAME_DATA.sets.find(s=>s.id==='${id}'))`);
+    assert.equal(file.format, 'tet4d.piece-set.v1');
+    assert.deepEqual(file.pieces, lists[key]);
+  }
+});
+
+test('benchmark covers every reference and production set, board and player', () => {
+  const {sets} = JSON.parse(read('data/production_sets.json'));
+  const {results, boards, players} = run('GAME_DATA.bench');
+  assert.deepEqual(Object.keys(results).sort(), Object.keys(sets).sort());
+  for (const rows of Object.values(results)) {
+    assert.deepEqual(Object.keys(rows).sort(), boards.map(b => b.id).sort());
+    for (const row of Object.values(rows)) {
+      assert.deepEqual(Object.keys(row).sort(), players.map(p => p.id).sort());
+    }
+  }
+});
