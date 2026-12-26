@@ -2,69 +2,28 @@
 // direct path that a learner's own token opens at the provider.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {scenarios, ok, refused, secret, uuid, aggregate} from "./suite.mjs";
-import {db, direct, driver, operator, service, url, key} from "./supabase_stack.mjs";
+import {scenarios, uuid, aggregate} from "./suite.mjs";
+import {accessChecks} from "./supabase_access.mjs";
+import {connect, onlySynthetic} from "./supabase_stack.mjs";
+import {localTarget} from "./target.mjs";
 
-const steps = scenarios(driver);
-const users = async () => Number((await operator.row("select count(*) n from auth.users")).n);
-const closed = (reply, what) => assert.ok(reply.status >= 400 && reply.status < 600, `${what} answered ${reply.status}`);
+const stack = await connect(localTarget(process.env)), {db} = stack;
+scenarios(stack.driver);
+accessChecks(stack);
 
-test("a learner's token reaches no data and no rule outside the backend", async () => {
-  const login = await steps.enrol("school");
-  const {session: {token}, account} = ok(await driver.signIn(login));
-  await steps.store({token});
-  for (const path of ["history", "short_totals", "people", "players"])
-    closed(await direct("GET", "/rest/v1/" + path, {token}), path);
-  const schema = await fetch(url + "/rest/v1/people", {headers: {apikey: key, Authorization: "Bearer " + token, "Accept-Profile": "tet4d"}});
-  assert.ok(schema.status >= 400);
-  const profile = uuid(), record = uuid();
-  closed(await direct("POST", "/rest/v1/rpc/history_sync", {token, body: {operation: "upload", profile_id: profile, item_id: record, body: aggregate(profile, record)}}), "history_sync");
-  const forged = {op: "account", args: {}, identity: {issuer: "x", subject: account.player_id, session: "x"}};
-  closed(await direct("POST", "/rest/v1/rpc/tet4d_command", {token, body: forged}), "command as learner");
-  closed(await direct("POST", "/rest/v1/rpc/tet4d_command", {body: forged}), "command as anonymous");
-  closed(await direct("POST", "/functions/v1/tet4d/maintenance", {token, body: {}}), "maintenance");
-});
-
-test("Auth refuses changes that the backend did not ask for", async () => {
-  const login = await steps.enrol("school");
-  const {session: {token}, account} = ok(await driver.signIn(login));
-  const {subject} = await operator.row("select subject from tet4d.identities where player=$1", account.player_id);
-  const before = await users();
-  closed(await direct("POST", "/auth/v1/signup", {body: {email: uuid() + "@example.com", password: secret()}}), "signup");
-  closed(await direct("POST", "/auth/v1/admin/users", {apikey: service, body: {email: uuid() + "@example.com", password: secret(), email_confirm: true}}), "admin create");
-  closed(await direct("PUT", "/auth/v1/user", {token, body: {password: secret()}}), "own password");
-  closed(await direct("PUT", "/auth/v1/user", {token, body: {email: uuid() + "@example.com"}}), "own email");
-  closed(await direct("PUT", "/auth/v1/admin/users/" + subject, {apikey: service, body: {password: secret()}}), "admin password");
-  closed(await direct("DELETE", "/auth/v1/admin/users/" + subject, {apikey: service}), "admin delete");
-  assert.equal(await users(), before);
-  ok(await driver.signIn(login), "nothing changed");
-});
-
-test("signing in at Auth directly gives no Tet4D access", async () => {
-  const login = await steps.enrol("school");
-  const {account} = ok(await driver.signIn(login));
-  const {email} = await operator.row("select u.email from auth.users u join tet4d.identities i on i.subject=u.id::text where i.player=$1", account.player_id);
-  const grant = await direct("POST", "/auth/v1/token?grant_type=password", {body: {email, password: login.password}});
-  assert.equal(grant.status, 200);
-  refused(await driver.getAccount(grant.data.access_token), "unauthenticated");
-  refused(await driver.listHistory({}, grant.data.access_token), "unauthenticated");
-});
-
-test("ending the provider session ends access at once", async () => {
-  const {session} = ok(await driver.signIn(await steps.enrol("school")));
-  await direct("POST", "/auth/v1/logout?scope=local", {token: session.token, body: {}});
-  refused(await driver.getAccount(session.token), "unauthenticated");
-});
-
-test("deletion and refused registrations leave no Auth user", async () => {
-  const code = await steps.room(await steps.teacher(), 1);
-  const student = await steps.join(code);
-  const before = await users();
-  refused(await driver.register({kind: "class", code, username: "late", password: secret()}), "denied");
-  assert.equal(await users(), before);
-  ok(await driver.deleteAccount({confirmation: "DELETE"}, student.session.token));
-  assert.equal(await users(), before - 1);
-  assert.equal(Number((await operator.row("select count(*) n from tet4d.credential_work where due<=now()")).n), 0);
+test("a database that holds anybody's data is refused", async () => {
+  const client = await db.connect();
+  try {
+    await onlySynthetic(client);
+    for (const real of ["insert into tet4d.domains values('school.example')",
+      "update tet4d.people set email='a@real.example' where id=(select id from tet4d.people where email is not null limit 1)"]) {
+      await client.query("begin");
+      const {rowCount} = await client.query(real);
+      assert.equal(rowCount, 1);
+      await assert.rejects(onlySynthetic(client), /more than synthetic/);
+      await client.query("rollback");
+    }
+  } finally { await client.query("rollback"); client.release(); }
 });
 
 test("the portable validator agrees with pg_jsonschema", async () => {

@@ -170,8 +170,10 @@ or a test mail reader.
 
 - Disable public signup and require eight password characters in the project.
   Do not push the repository's `supabase/config.jsonc`, which enables signup.
-- Deploy, then run the direct-access checks of `backend/tests/supabase.test.mjs`
-  against it. That suite accepts only a local stack today, so allow this one project.
+- Deploy, then run `npm run accept:hosted`. It repeats the local suite's
+  direct-access checks on the one named project and refuses every other. Each
+  refusal must come from the expected layer, followed by a health check, so an
+  outage cannot pass. Prepared and tested locally on 2026-12-26, not yet hosted.
 - Generate a new prefix, keep it out of recorded evidence, and check who can read
   the project's request logs and for how long. Change it if it may have leaked.
 - Confirm that the function sees its path as `/tet4d/…`, as it does locally. If it

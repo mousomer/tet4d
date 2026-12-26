@@ -20,6 +20,9 @@ the guards on Auth, the backfill of existing accounts and the way back.
        TET4D_SYNTHETIC_SCHOOL=1
        TET4D_IDENTITY_ISSUER=http://127.0.0.1:54321/auth/v1
 
+   The test suites also need TET4D_PATH_PREFIX there, as for a hosted project.
+   The addresses in steps 4 and 7 then end in `/tet4d/<prefix>`.
+
 2. Start the stack and install the backend as the project's postgres user.
 
        supabase start
@@ -84,6 +87,20 @@ The prefix only keeps strangers away. Request logs record it, and anyone who has
 the address can pass it on. Send it privately, keep it out of screenshots,
 tickets and recorded evidence, and change it after any doubt. Never use it to
 protect real accounts.
+
+Check direct access with `npm run accept:hosted` in backend/. Its operator sets
+these in their own shell and never records them:
+
+| Setting | Value |
+| --- | --- |
+| TET4D_HOSTED_PROJECT | The approved project's reference |
+| TET4D_HOSTED_URL, TET4D_PATH_PREFIX | As above |
+| TET4D_HOSTED_KEY, TET4D_HOSTED_SERVICE | Its publishable key and service role key |
+| TET4D_HOSTED_DB | Its database address with `?sslmode=verify-full&sslrootcert=<file>`. The file is the project's own certificate |
+
+It refuses the existing development project, an address or database of another
+project, and a database that holds other than `.test` accounts. It creates
+synthetic accounts and leaves them there. It does not measure sign-in limits.
 
 ## Finish
 

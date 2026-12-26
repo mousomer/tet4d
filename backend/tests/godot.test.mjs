@@ -12,9 +12,10 @@ import pg from "pg";
 import {ok, refused, secret, mailbox} from "./suite.mjs";
 import {scenarioSteps} from "./steps.mjs";
 import {stack} from "./portable_stack.mjs";
+import {localTarget} from "./target.mjs";
 import {sqlOperator, v1Driver} from "./v1_driver.mjs";
 
-const {GODOT_BIN, TET4D_GODOT_PROJECT, TET4D_PG, TET4D_TEST_URL, TET4D_TEST_DB} = process.env;
+const {GODOT_BIN, TET4D_GODOT_PROJECT, TET4D_PG, TET4D_TEST_URL} = process.env;
 const source = [TET4D_GODOT_PROJECT.endsWith(".pck") ? "--main-pack" : "--path", TET4D_GODOT_PROJECT];
 const local = path => fileURLToPath(new URL(path, import.meta.url));
 
@@ -76,8 +77,9 @@ for (const route of ["class", "school"]) {
   });
 
   test(`the game completes the ${route} journey on Supabase`, {skip: !TET4D_TEST_URL}, async () => {
-    const db = new pg.Pool({connectionString: TET4D_TEST_DB, max: 2, allowExitOnIdle: true});
-    await journey(TET4D_TEST_URL + "/functions/v1/tet4d", sqlOperator(db), route);
+    const {url, prefix, database} = localTarget(process.env);
+    const db = new pg.Pool({connectionString: database, max: 2, allowExitOnIdle: true});
+    await journey(url + "/functions/v1/tet4d/" + prefix, sqlOperator(db), route);
     await db.end();
   });
 }
