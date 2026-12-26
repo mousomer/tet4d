@@ -260,3 +260,5 @@ def test_test_files_name_the_build_and_use_windows_line_endings(
     assert b"abcd1234" in (tmp_path / "READ ME FIRST.txt").read_bytes()
     launcher = (tmp_path / "Start with log.bat").read_text(encoding="ascii")
     assert _module().PACKAGES["godot_game"].executable in launcher
+    # A crash gives a negative code, which must keep the window open too.
+    assert 'if not "%errorlevel%"=="0" (' in launcher
