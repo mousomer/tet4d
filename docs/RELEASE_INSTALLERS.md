@@ -64,6 +64,21 @@ step, and pass `PYTHON_BIN` to the initial native build as well as the package
 builder. They must not depend on PowerShell interpreting Bash environment-file
 syntax or on a runner-local governance overlay.
 
+## Build the Windows game test folder
+
+The same script packages the game for a hands-on test on a Windows PC:
+
+```bash
+GODOT_BIN=/path/to/Godot packaging/godot/build_windows.sh --product godot_game
+```
+
+It writes `artifacts/godot/windows/Tet4D Windows Test/` and a ZIP of it. Copy
+the folder to a USB stick: it holds the game, a launcher that writes a log
+beside it, and a checklist that names the exact build. Nothing is installed and
+nothing is signed. This is a local test build: the release workflow does not
+produce it, and it is not Windows support evidence until someone has run it on
+Windows and recorded the result.
+
 ## Build the Windows Design Laboratory candidate
 
 Requirements are the exact pinned Godot 4.8 editor and matching export

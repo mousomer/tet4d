@@ -220,7 +220,6 @@ def test_disposable_platform_projects_drop_copied_editor_cache() -> None:
 def test_each_existing_godot_builder_selects_an_explicit_product_profile() -> None:
     expected = {
         "build_macos.sh": "godot_game",
-        "build_windows.sh": "godot_designer",
         "build_android.sh": "godot_designer",
         "build_ipados.sh": "godot_designer",
     }
@@ -228,6 +227,12 @@ def test_each_existing_godot_builder_selects_an_explicit_product_profile() -> No
         builder = (ROOT / "packaging/godot" / filename).read_text(encoding="utf-8")
         assert "stage_product_profile.py" in builder
         assert f"--product {product_id}" in builder
+    windows = (ROOT / "packaging/godot/build_windows.sh").read_text(encoding="utf-8")
+    assert "stage_product_profile.py" in windows
+    assert '\nproduct="godot_designer"\n' in windows
+    assert windows.count('--product "$product"') == 3
+    # Building one product must leave the other's package in place.
+    assert 'rm -rf "$ARTIFACT_DIR"' not in windows
 
 
 def test_android_release_installs_the_binding_owned_ndk_pin() -> None:
