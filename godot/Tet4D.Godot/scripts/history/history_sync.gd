@@ -34,14 +34,17 @@ func setup(model, session: Session) -> void:
 		for id in store.players:
 			if store.players[id].sync:
 				rebuild_required[id] = true
-	auth.signed_in.connect(_resume_deletions)
+	auth.signed_in.connect(_resume_queue)
 
 
-func _resume_deletions() -> void:
+# Each sign-in tries everything once more. A game refused earlier may be accepted
+# by now, for example after the server learned its piece set.
+func _resume_queue() -> void:
 	for item in index.values():
-		if item.owner == auth.account_id and item.state.begins_with("delete"):
-			item.erase("await_login")
-			item.next = 0
+		if item.owner != auth.account_id or item.state in ["synced","local"]: continue
+		if item.state == "attention": item.state = "pending"
+		item.erase("await_login")
+		item.next = 0
 
 
 func erase_local_account(subject: String) -> bool:
@@ -254,9 +257,14 @@ func handle_result(session: int,item: Dictionary,result: Dictionary,expected: St
 			item.retry += 1
 			item.next = Time.get_unix_time_from_system()+policy.backoff_seconds
 			message = "Deletion rejected · will retry"
+	elif not deleting and result.code != 401:
+		# Refused for now, or the service is off. The session is not the reason.
+		item.retry += 1
+		item.next = Time.get_unix_time_from_system()+policy.backoff_seconds
+		message = "Upload refused · will retry"
 	else:
-		if not deleting: item.state = "attention"
-		else: item.await_login = true
+		# An upload stays pending and continues after the next sign-in.
+		if deleting: item.await_login = true
 		auth.sign_out()
 		message = "Needs attention · sign in again"
 	persist()

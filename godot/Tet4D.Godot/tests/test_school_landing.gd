@@ -45,6 +45,7 @@ func run() -> Array:
 	if not page.account.is_empty(): failures.append("idle sign out")
 	page.leave(true)
 	if store.active != "" or auth.bound() or page.visible: failures.append("guest isolation")
+	failures.append_array(check_lost_session(store,auth,page))
 	screen.queue_free()
 	auth.queue_free()
 	await tree.process_frame
@@ -56,6 +57,48 @@ func run() -> Array:
 	failures.append_array(check_address())
 	failures.append_array(await check_startup(tree))
 	return failures
+
+
+# Whoever plays after a lost session must not play as the pupil before them.
+func check_lost_session(store, auth, page) -> Array:
+	var failures := []
+	var recorder := preload("res://scripts/history/activity_recorder.gd").new(store)
+	var pupil := Store.uuid()
+	for loss in ["session ended","account window reopened","restart"]:
+		store.open_for_owner(pupil)
+		var folder: String = store.root.path_join(store.active)
+		if loss != "restart":
+			auth.accept_session({"player":pupil,"token":"synthetic","renewal":"synthetic","expires_in":3600})
+			page.account = {"state":"active","uploads":true,"recovery":"teacher","progress":{"games":0,"level":0}}
+			page.started = true
+			recorder.begin("play",{},{})
+			recorder.advance(500)
+			# Offline, the pupil keeps playing as themselves.
+			auth.token = ""
+			page.open()
+			if store.active == "" or page.account.is_empty(): failures.append("a dropped connection must keep the pupil")
+			page.hide()
+			auth.sign_out()
+		if loss != "session ended": page.open()
+		if store.active != "" or not page.account.is_empty(): failures.append(loss+" must release the pupil")
+		page.close_requested.emit()
+		if loss != "restart":
+			if not page.visible: failures.append(loss+": the next player must choose an account or guest first")
+			if not DirAccess.dir_exists_absolute(folder): failures.append(loss+" must keep the pupil's own game")
+		var before := _saved(store.root)
+		recorder.begin("play",{},{})
+		recorder.advance(500)
+		recorder.finish("quit")
+		if _saved(store.root) != before: failures.append(loss+": the next game must not be saved for the pupil")
+		page.leave(true)
+	return failures
+
+
+func _saved(root: String) -> String:
+	var texts := ""
+	for folder in DirAccess.get_directories_at(root):
+		for file in DirAccess.get_files_at(root.path_join(folder)): texts += FileAccess.get_file_as_string(root.path_join(folder).path_join(file))
+	return texts
 
 
 func check_address() -> Array:

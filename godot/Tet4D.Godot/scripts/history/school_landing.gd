@@ -80,6 +80,24 @@ func _init(model,session,queue) -> void:
 		if started and not busy:
 			clear_fields()
 			hide())
+	if auth != null: auth.updated.connect(_session_changed)
+
+
+# A session that ends by itself must not leave its pupil selected for the next player.
+# While only the connection is lost, account_id stays and the pupil keeps playing.
+func _session_changed() -> void:
+	if account.is_empty() or auth.account_id != "": return
+	leave(false)
+	info.text = REFUSALS.unauthenticated
+
+
+# Finishes the pupil's own game and plays as nobody from here on.
+func release() -> void:
+	account.clear()
+	if store.active != "" and not store.select(""):
+		store.changing.emit(store.current(),false)
+		store.active = ""
+		store.changed.emit()
 
 
 func account_summary() -> String:
@@ -91,8 +109,7 @@ func open_account() -> void:
 
 
 func open() -> void:
-	if auth.token == "":
-		account.clear()
+	if auth.account_id == "": release()
 	choice.clear()
 	var names: Array = []
 	match account.get("state",""):
@@ -155,12 +172,9 @@ func rebuild() -> void:
 
 func leave(guest: bool) -> void:
 	epoch += 1
-	auth.sign_out()
-	if store.active != "" and not store.select(""):
-		store.changing.emit(store.current(),false)
-		store.active = ""
-		store.changed.emit()
 	account.clear()
+	auth.sign_out()
+	release()
 	clear_fields()
 	started = guest
 	if guest:

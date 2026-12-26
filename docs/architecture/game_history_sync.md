@@ -52,6 +52,14 @@ owner signs in again. With no remaining profiles, use Guest to sign in
 for pending deletion. The sync index contains file references and digests,
 never passwords, access tokens or duplicate payloads.
 
+A refused upload keeps its local file and is tried again. An ended session
+signs the player out and the queue continues after the next sign-in. A denied
+request or an unavailable service is retried with a delay, without signing out.
+A rejected record is tried once more at each sign-in or renewal, because the
+server may accept it by then. In the school pilot an ended session also finishes
+the pupil's game and selects nobody, so the next player starts from the sign-in
+window. A lost connection alone changes neither.
+
 For disposable local integration use a new directory containing copies of
 supabase/config.jsonc, migrations and functions only. Use a unique local
 project ID. Enable local email confirmations for mailbox tests. Start

@@ -101,6 +101,7 @@ func run() -> Array:
 	restarted = JSON.parse_string(FileAccess.get_file_as_string(root.path_join(id+".json")))
 	if not restarted is Dictionary or restarted.get("count") != 2 or sync.index[id].state != "local":
 		failures.append("later games of a restarted day must still be saved")
+	failures.append_array(_refused_uploads(sync,auth))
 	failures.append_array(_rejected_deletions(sync,auth))
 	failures.append_array(await _sync_prompt(store,activity,auth,sync))
 	sync.disable()
@@ -123,6 +124,31 @@ func run() -> Array:
 	sync.free()
 	for file in DirAccess.get_files_at(ProjectSettings.globalize_path(root)): DirAccess.remove_absolute(root.path_join(file))
 	DirAccess.remove_absolute(root)
+	return failures
+
+
+# No refusal may keep a finished game from the server for good.
+func _refused_uploads(sync, auth) -> Array:
+	var failures := []
+	var account: String = auth.account_id
+	for code in [400,401,403,404,409,413,422]:
+		var item: Dictionary = sync.entry(sync.store.active+"/"+Store.uuid(),"","pending",account)
+		sync.index[item.id] = item
+		sync.handle_result(auth.generation,item,{"code":code},"ack",false)
+		var label := "upload refused with %d" % code
+		if auth.bound() == (code == 401): failures.append(label+": only an ended session may sign the player out")
+		if code in [403,404] and (item.state != "pending" or item.next <= Time.get_unix_time_from_system()): failures.append(label+" must retry later")
+		auth.account_id = account
+		auth.token = "synthetic"
+		auth.signed_in.emit()
+		if item.state != "pending" or item.next > Time.get_unix_time_from_system(): failures.append(label+" must be retried after sign-in")
+		sync.index.erase(item.id)
+	var other: Dictionary = sync.entry(sync.store.active+"/"+Store.uuid(),"","attention",Store.uuid())
+	var kept: Dictionary = sync.entry(sync.store.active+"/"+Store.uuid(),"","local",account)
+	for item in [other,kept]: sync.index[item.id] = item
+	auth.signed_in.emit()
+	if other.state != "attention" or kept.state != "local": failures.append("sign-in must not queue another account's games or games kept local")
+	for item in [other,kept]: sync.index.erase(item.id)
 	return failures
 
 
@@ -159,7 +185,7 @@ func _rejected_deletions(sync, auth) -> Array:
 func _sync_prompt(store, activity, auth, sync) -> Array:
 	var failures := []
 	var tree := Engine.get_main_loop() as SceneTree
-	auth.key = "sb_publishable_synthetic"
+	auth.api.key = "sb_publishable_synthetic"
 	var dialog = preload("res://scripts/history/profile_dialog.gd").new(store,activity,auth,sync)
 	tree.root.add_child(dialog)
 	sync.disable()
@@ -179,6 +205,6 @@ func _sync_prompt(store, activity, auth, sync) -> Array:
 		sync.disable()
 		dialog.refresh()
 	dialog.queue_free()
-	auth.key = ""
+	auth.api.key = ""
 	await tree.process_frame
 	return failures
