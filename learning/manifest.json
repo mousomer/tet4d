@@ -64,7 +64,8 @@
       "projective-plane-sequence",
       "sphere-sequence",
       "torus-sequence",
-      "klein-bottle-sequence"
+      "klein-bottle-sequence",
+      "piece-lab"
     ]
   },
   "components": [
@@ -275,6 +276,28 @@
       ],
       "origin": "made in the Boy's surface viewer sessions, 2026-11-25 (viewer v7/v8 era); added to learning-surfaces 2026-11-27",
       "in_release": false
+    },
+    {
+      "id": "piece-lab",
+      "title": "Piece Lab",
+      "kind": "viewer",
+      "summary": "Explore 4D geometry through 43 lessons, compare sets and export a custom set.",
+      "path": "piece-lab",
+      "entry": "piece-lab/index.html",
+      "generators": [
+        "piece-lab/build.py"
+      ],
+      "docs": [
+        "piece-lab/README.md"
+      ],
+      "checks": [
+        "piece-lab/tests/lab.test.mjs"
+      ],
+      "origin": "Tet4D standalone Piece Lab",
+      "run": [
+        "\"$PY\" learning/piece-lab/build.py",
+        "node --test learning/piece-lab/tests/lab.test.mjs"
+      ]
     },
     {
       "id": "release",

@@ -119,6 +119,7 @@ def release_paths():
         for source in sorted((LEARNING / folder).rglob("*"))
         if source.is_file()
         and source.suffix in ASSET_TYPES
+        and (folder != "piece-lab" or source == LEARNING / folder / "index.html")
         and "__pycache__" not in source.parts
     }
     paths.update(

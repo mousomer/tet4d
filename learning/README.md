@@ -9,6 +9,10 @@ component with its entry page, generator scripts, docs and checks; [INDEX.md](IN
 generated from it. `python3 learning/check_manifest.py` checks the manifest, the index, the links in the docs
 and the offline edition. [SECURITY.md](SECURITY.md) records the security review and how to repeat it.
 
+## Piece Lab
+
+[Explore four-dimensional pieces](piece-lab/index.html) in 43 lessons, compare sets and export your own.
+
 ## Tutorials
 
 - [Tutorials](tutorials/README.md) — guided mathematical and computational lessons (chapters 1–3; see each
