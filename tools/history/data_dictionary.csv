@@ -1,0 +1,94 @@
+table,column,type,unit,description
+games,record,code,,The game or activity. Joins every table with a record column
+games,player,code,,The pupil. The same key file gives the same code in every export
+games,schema,integer,,Version of the record format
+games,day,integer,days,"Days since this player's first exported result, by UTC date"
+games,ordinal,integer,,"Position among this player's games and activities, from 0, by start time"
+games,build,text,,Version of the game
+games,dimension,integer,,"Dimensions of the board: 2, 3 or 4"
+games,piece_set,text,,Set of pieces that the game drew from
+games,shape,text,cells,"Board size, axis by axis, such as 10x20"
+games,topology,text,,"bounded, or custom when edges are joined"
+games,initial_level,integer,,Speed level at the start
+games,gravity_ms,integer,ms,Time between automatic steps down at the start. 0 in activities
+games,binding,text,,Movement keys follow the view (relative) or the board axes (absolute)
+games,view,text,,"Game screen: live_2d, live_3d or live_4d"
+games,actor,text,,Who played. Always human
+games,assistance,text,,Help from the game. Always none
+games,rules,integer,,Version of the rules
+games,active_ms,integer,ms,"Time in play, without pauses, menus and help"
+games,locks,integer,pieces,Pieces that landed. A piece that ends the game does not count
+games,start_score,integer,points,Score at the start
+games,score,integer,points,Score at the end
+games,layers,integer,layers,Layers cleared. Rows in 2D
+games,max_level,integer,,Highest speed level reached
+games,occupied,integer,cells,Filled cells at the end. Empty when unknown
+games,end,text,,"Why it ended: top_out (board full), restart, switch (another player, dimension or activity) or quit"
+games,clears,json,,"Number of clears by size, such as {""1"": 3, ""2"": 1} for three single layers and one double"
+activities,record,code,,The game or activity. Joins every table with a record column
+activities,player,code,,The pupil. The same key file gives the same code in every export
+activities,schema,integer,,Version of the record format
+activities,day,integer,days,"Days since this player's first exported result, by UTC date"
+activities,ordinal,integer,,"Position among this player's games and activities, from 0, by start time"
+activities,build,text,,Version of the game
+activities,dimension,integer,,"Dimensions of the board: 2, 3 or 4"
+activities,piece_set,text,,Set of pieces that the game drew from
+activities,shape,text,cells,"Board size, axis by axis, such as 10x20"
+activities,topology,text,,"bounded, or custom when edges are joined"
+activities,initial_level,integer,,Speed level at the start
+activities,gravity_ms,integer,ms,Time between automatic steps down at the start. 0 in activities
+activities,binding,text,,Movement keys follow the view (relative) or the board axes (absolute)
+activities,view,text,,"Game screen: live_2d, live_3d or live_4d"
+activities,actor,text,,Who played. Always human
+activities,assistance,text,,Help from the game. Always none
+activities,rules,integer,,Version of the rules
+activities,active_ms,integer,ms,"Time in play, without pauses, menus and help"
+activities,kind,text,,explorer or tutorial
+activities,completed,boolean,,Whether it was finished
+activities,end,text,,"Why it ended, as in games"
+activities,lesson,integer,,Lesson number. Empty without a lesson
+windows,record,code,,The game or activity
+windows,window,integer,,"Position of this stretch in the record, from 0"
+windows,start_ms,integer,ms,Active time before this stretch
+windows,duration_ms,integer,ms,Active time in it. 120000 except in the last one
+windows,complete,boolean,,"False when the game could not confirm every event, so counts may be low"
+windows,help_count,integer,,Times that help was opened
+windows,help_ms,integer,ms,Time in help. Not part of duration_ms
+windows,planning_count,integer,,First actions on a new piece or after an interruption
+windows,planning_ms,integer,ms,Sum of the times before those first actions. Divide by planning_count for the mean
+windows,planning_squared_ms2,integer,ms2,"Sum of the squares of those times, for the variance"
+windows,locks,integer,pieces,"Pieces that landed. Empty in activities, like the next six columns"
+windows,layers,integer,layers,Layers cleared
+windows,score_delta,integer,points,Score gained
+windows,occupied,integer,cells,Filled cells at the end of the stretch
+windows,peak,integer,cells,"Highest number of filled cells. Empty when not measured, as in this version"
+windows,start_level,integer,,Speed level at the start of the stretch
+windows,level,integer,,Speed level at its end
+windows,orbit_degrees,number,degrees,"Total turning of the view, in either direction. Empty without any"
+windows,pan_fraction,number,windows,Total shift of the view as a share of the window. Empty without any
+windows,zoom_log,number,ln ratio,Total zoom as the sum of absolute natural logarithms of each ratio. Empty without any
+actions,record,code,,The game or activity
+actions,window,integer,,"The stretch, as in windows"
+actions,action,text,,"The command, such as move_x_neg or hard_drop. auto_ marks repeats from a held key"
+actions,attempts,integer,,"Times it was used, refused ones included"
+actions,rejected,integer,,"Times that the game refused it, for example at a wall"
+actions,reversals,integer,,"Times it undid the last accepted action within one second. 0 for auto_ actions, like the next columns"
+actions,repeats,integer,,Times it followed the same action on the same piece
+actions,interval_count,integer,,Times it followed another action on the same piece
+actions,interval_ms,integer,ms,Sum of the times since that earlier action
+actions,interval_squared_ms2,integer,ms2,"Sum of the squares of those times, for the variance"
+transitions,record,code,,The game or activity
+transitions,window,integer,,"The stretch, as in windows"
+transitions,source,text,,"Kind of the earlier accepted action: move, rotate, w (rotation through the W axis), camera, drop, hold or other"
+transitions,target,text,,Kind of the next accepted action on the same piece
+transitions,count,integer,,Times that this pair occurred
+changes,record,code,,The game or activity
+changes,window,integer,,"The stretch, as in windows"
+changes,offset_ms,integer,ms,Active time from the start of the record
+changes,setting,text,,What changed. Always level
+changes,value,integer,,The new value
+short_totals,player,code,,"The pupil, as in games"
+short_totals,day,integer,days,"Days since this player's first exported result, by UTC date"
+short_totals,revision,integer,,Times that this row was updated on its computer
+short_totals,count,integer,games,Games with fewer than ten landed pieces. They are not in games
+short_totals,active_ms,integer,ms,Time in play in those games. Two rows for one day come from two computers. Add them

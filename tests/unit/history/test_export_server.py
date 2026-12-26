@@ -1,11 +1,14 @@
 """Exercise the export of a whole backend without a database."""
 
+import csv
 import json
+import re
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
 
+from tools.history.export_history import COLUMNS, DICTIONARY
 from tools.history.export_server import export, read_key
 
 PLAY = Path(__file__).resolve().parents[3] / "supabase/tests/play.json"
@@ -85,3 +88,40 @@ def test_key_is_private_and_never_replaced(tmp_path):
     path.write_text("short")
     with pytest.raises(ValueError):
         read_key(path, create=False)
+
+
+def test_dictionary_describes_every_exported_column(tmp_path):
+    player, profile = str(uuid4()), str(uuid4())
+    doc = json.loads(game(player, profile)["body"])
+    doc["windows"][0]["changes"] = [[50, "level", 2]]
+    doc["windows"][0]["travel"] = {"orbit": 2.5}
+    source = [
+        {"player": player, "profile": profile, "body": json.dumps(doc)},
+        totals(player, profile, 2),
+    ]
+    export(text(source), KEY, tmp_path / "out")
+
+    def read(name):
+        with (tmp_path / "out" / name).open(newline="", encoding="utf-8") as file:
+            return list(csv.DictReader(file))
+
+    entries = read(DICTIONARY.name)
+    described = {name: [] for name in COLUMNS}
+    for entry in entries:
+        described[entry["table"]].append(entry["column"])
+        assert entry["description"]
+    assert described == {name: columns.split() for name, columns in COLUMNS.items()}
+    forms = {
+        "code": "[0-9a-f]{24}",
+        "integer": "-?[0-9]+",
+        "number": "-?[0-9.]+",
+        "boolean": "True|False",
+        "json": "[{].*[}]",
+        "text": ".+",
+    }
+    for table in COLUMNS:
+        for row in read(table + ".csv"):
+            for entry in (e for e in entries if e["table"] == table):
+                value, form = row[entry["column"]], forms[entry["type"]]
+                empty = "Empty" in entry["description"] or table == "windows"
+                assert re.fullmatch(form, value) or (value == "" and empty), entry

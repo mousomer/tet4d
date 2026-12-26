@@ -11,6 +11,7 @@ from uuid import UUID
 from jsonschema import Draft7Validator
 
 ROOT = Path(__file__).resolve().parents[2]
+DICTIONARY = Path(__file__).with_name("data_dictionary.csv")
 SCHEMA = ROOT / "config/schema/game_history_v6.schema.json"
 VALIDATE = Draft7Validator(json.loads(SCHEMA.read_text(encoding="utf-8")))
 WINDOW_MS = VALIDATE.schema["oneOf"][0]["properties"]["windows"]["items"]["properties"][
@@ -31,8 +32,14 @@ def decode(path, player):
     return decode_text(path.read_text(encoding="utf-8"), player)
 
 
+def number(text):
+    """JSON may write a whole number as 2.0. The CSV files write it as 2."""
+    value = float(text)
+    return int(value) if value.is_integer() else value
+
+
 def decode_text(text, player):
-    data = json.loads(text)
+    data = json.loads(text, parse_float=number)
     if not isinstance(data, dict):
         raise TypeError("Expected one aggregate per file")
     if set(data) == {"count", "revision", "active_ms", "day"}:
@@ -206,6 +213,7 @@ def write(rows, output):
             writer = csv.writer(file)
             writer.writerow(columns.split())
             writer.writerows(rows[name])
+    (output / DICTIONARY.name).write_bytes(DICTIONARY.read_bytes())
 
 
 def export(source, output):

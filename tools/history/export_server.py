@@ -1,5 +1,8 @@
 """Export every player's results from a Tet4D backend as CSV. Requires jsonschema.
 
+The scope is the whole database: every class, teacher and account with results.
+There is no filter, and nothing in the files says who belongs to which class.
+
 Reads the output of backend/tools/statistics.mjs from standard input. A key file
 turns each player id into a code. The same key gives the same codes, so exports of
 different dates can be compared. Whoever holds the key and the database can undo it.

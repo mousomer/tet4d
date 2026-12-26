@@ -83,7 +83,8 @@ for one UUID-named folder. The same decoder accepts the downloaded payloads
 of one profile saved individually under its source UUID. Copy
 `tools/history/history.ipynb` beside the CSVs and open it in Jupyter.
 `tools/history/export_server.py` writes the same files for all players of a backend, see
-`backend/README.md`. Its codes repeat with the same key.
+`backend/README.md`. Its scope is the whole database and its codes repeat with the same key.
+Both tools add `tools/history/data_dictionary.csv`, which describes every column.
 Here identifiers are random within each export. Exact dates and display names
 are omitted. The notebook uses the native 0.10.0 production catalogue and
 flags unknown versions. Run `"$PYTHON_BIN" -m pytest tests/unit/history`

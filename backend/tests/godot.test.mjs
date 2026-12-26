@@ -6,7 +6,8 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {createServer, request} from "node:http";
-import {mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync, rmSync} from "node:fs";
+import {createHmac} from "node:crypto";
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
@@ -93,40 +94,92 @@ async function cable(base) {
     close: () => { server.closeAllConnections(); server.close(); }};
 }
 
-// Reads the export back: one entry per pupil, whatever code the export gave them.
-function exported(database) {
-  const work = mkdtempSync(join(tmpdir(), "tet4d-export-"));
-  try {
-    const lines = execFileSync(process.execPath, [local("../tools/statistics.mjs")], {env: {...process.env, TET4D_OWNER_DB: database}});
-    if (lines.toString().trim() === '{"end" : 0}') return [];
-    execFileSync(PYTHON_BIN, [local("../../tools/history/export_server.py"), join(work, "out"), "--key", join(work, "key"), "--new-key"], {input: lines});
-    const table = name => {
-      const [head, ...rows] = readFileSync(join(work, "out", name + ".csv"), "utf8").trim().split("\r\n").map(line => line.split(","));
-      return rows.map(row => Object.fromEntries(head.map((column, i) => [column, row[i]])));
-    };
-    const players = {};
-    const of = row => players[row.player] ??= {games: [], short: 0};
-    for (const row of table("games")) of(row).games.push([row.dimension, row.locks, row.score].map(Number).join());
-    for (const row of table("short_totals")) of(row).short += Number(row.count);
-    return Object.values(players).map(p => ({...p, games: p.games.sort()}));
-  } finally { rmSync(work, {recursive: true, force: true}); }
+// Runs both export tools and reads the CSV files as an analyst would: by code.
+function exported(database, work) {
+  const out = mkdtempSync(join(work, "out-")), key = join(work, "key");
+  const lines = execFileSync(process.execPath, [local("../tools/statistics.mjs")], {env: {...process.env, TET4D_OWNER_DB: database}});
+  if (lines.toString().trim() === '{"end" : 0}') return {};
+  execFileSync(PYTHON_BIN, [local("../../tools/history/export_server.py"), out, "--key", key, ...existsSync(key) ? [] : ["--new-key"]], {input: lines});
+  const read = "import csv,json,sys;print(json.dumps([list(csv.DictReader(open(f'{sys.argv[1]}/{n}.csv',newline=''))) for n in sys.argv[2:]]))";
+  const [games, windows, actions, changes, short] = JSON.parse(execFileSync(PYTHON_BIN,
+    ["-c", read, out, "games", "windows", "actions", "changes", "short_totals"], {maxBuffer: 1e8}));
+  const players = {}, of = row => players[row.player] ??= {games: [], short: []};
+  for (const game of games) {
+    const own = table => table.filter(row => row.record === game.record), sum = (rows, field) => rows.reduce((n, row) => n + Number(row[field]), 0);
+    // The totals of a game and the sums of its parts must agree.
+    for (const [total, part] of [["active_ms", "duration_ms"], ["locks", "locks"], ["layers", "layers"]])
+      assert.equal(sum(own(windows), part), Number(game[total]), total);
+    const counts = {};
+    for (const {action, attempts, rejected} of own(actions)) {
+      const count = counts[action] ??= [0, 0];
+      count[0] += Number(attempts);
+      count[1] += Number(rejected);
+    }
+    of(game).games.push({dimension: +game.dimension, initial_level: +game.initial_level, max_level: +game.max_level,
+      level_changes: own(changes).length, locks: +game.locks, layers: +game.layers, clears: JSON.parse(game.clears),
+      score: +game.score, actions: counts, active_ms: +game.active_ms});
+  }
+  for (const row of short) of(row).short.push({count: +row.count, active_ms: +row.active_ms});
+  return players;
+}
+
+// Every code must hold the results of its own pupil. Time has two limits, measured
+// around the play. A frame may fall on either side of them.
+function verify(found, expected) {
+  const slack = 50, within = (ms, [low, high]) => assert.ok(ms >= low - slack && ms <= high + slack, `${ms} ms is not within ${low} to ${high}`);
+  const sorted = games => games.map(({active_ms, ...game}) => ({game, active_ms})).sort((a, b) => a.game.score - b.game.score);
+  assert.deepEqual(Object.keys(found).sort(), Object.keys(expected).sort());
+  for (const [code, pupil] of Object.entries(expected)) {
+    const games = sorted(found[code].games), wanted = sorted(pupil.games);
+    assert.deepEqual(games.map(g => g.game), wanted.map(g => g.game));
+    games.forEach((g, i) => within(g.active_ms, wanted[i].active_ms));
+    assert.deepEqual(found[code].short.map(s => s.count), pupil.short.map(s => s.count));
+    found[code].short.forEach((s, i) => within(s.active_ms, pupil.short[i].active_ms));
+  }
 }
 
 async function sharedComputer(base, operator, database) {
-  const before = exported(database); // Results of earlier tests must stay as they were.
-  const steps = scenarioSteps(v1Driver(base, operator)), wire = await cable(base);
+  const work = mkdtempSync(join(tmpdir(), "tet4d-export-")), wire = await cable(base);
   try {
-    const output = await play(wire.base, {TET4D_E2E: "shared", TET4D_E2E_CODE: await steps.room(await steps.teacher()),
-      TET4D_E2E_PASSWORD: secret()}, undefined, wire.set);
+    const before = exported(database, work); // Results of earlier tests must stay as they were.
+    const driver = v1Driver(base, operator), steps = scenarioSteps(driver);
+    const code = await steps.room(await steps.teacher()), password = secret(), pupils = ["pupil-a", "pupil-b"];
+    const output = await play(wire.base, {TET4D_E2E: "shared", TET4D_E2E_CODE: code, TET4D_E2E_PASSWORD: password}, undefined, wire.set);
     const played = [...output.matchAll(/PLAYED (.+)/g)].map(([, line]) => JSON.parse(line));
     assert.equal(played.length, 6);
-    // Games under ten pieces are kept as a daily count only.
-    const expected = ["pupil-a", "pupil-b"].map(name => played.filter(p => p.pupil === name)).map(own => ({
-      games: own.filter(p => p.locks >= 10).map(p => [p.dimension, p.locks, p.score].join()).sort(),
-      short: own.filter(p => p.locks < 10).length}));
-    const order = list => list.map(p => JSON.stringify(p)).sort();
-    assert.deepEqual(order(exported(database)), order([...before, ...expected]));
-  } finally { wire.close(); }
+    // The server says who each pupil is, and the key says which code that must be.
+    const ids = [];
+    for (const username of pupils) ids.push(ok(await driver.signIn({kind: "class", code, username, password})).account.player_id);
+    const after = exported(database, work), key = Buffer.from(readFileSync(join(work, "key"), "utf8").trim(), "hex");
+    const codes = ids.map(id => createHmac("sha256", key).update("player:" + id).digest("hex").slice(0, 24));
+    const expected = Object.fromEntries(pupils.map((name, i) => {
+      const own = played.filter(p => p.pupil === name).map(({pupil, ...game}) => game);
+      // Games under ten pieces are kept as a daily count and time only.
+      return [codes[i], {games: own.filter(g => g.locks >= 10), short: own.filter(g => g.locks < 10).map(g => ({count: 1, active_ms: g.active_ms}))}];
+    }));
+    for (const {games} of Object.values(expected))
+      assert.ok(games.some(g => g.layers > 0 && g.max_level > g.initial_level), "each pupil must clear a layer and gain a level");
+    assert.ok(played.some(g => Object.values(g.actions).some(([, rejected]) => rejected > 0)), "the game must refuse an action");
+    const now = () => { const all = exported(database, work); for (const id of Object.keys(before)) { assert.deepEqual(all[id], before[id]); delete all[id]; } return all; };
+    verify(now(), expected);
+    // One wrong figure in one game must be noticed.
+    for (const spoil of [g => { g.active_ms += 1000; }, g => { g.initial_level += 1; }, g => { g.max_level += 1; }, g => { g.level_changes += 1; },
+      g => { g.layers += 1; }, g => { g.clears = {}; }, g => { g.score += 1; }, g => { g.actions.hard_drop[0] += 1; }, g => { g.actions.hard_drop[1] += 1; }]) {
+      const wrong = structuredClone(after);
+      for (const id of Object.keys(before)) delete wrong[id];
+      spoil(wrong[codes[0]].games.find(g => g.layers > 0));
+      assert.throws(() => verify(wrong, expected), {name: "AssertionError"}, String(spoil));
+    }
+    // It must also notice two complete histories that changed hands.
+    const swap = async () => { for (const table of ["history", "short_totals"])
+      await operator.row(`update tet4d.${table} set owner=case owner when $1::uuid then $2::uuid else $1::uuid end where owner in ($1::uuid,$2::uuid)`, ...ids); };
+    await swap();
+    const swapped = now();
+    assert.deepEqual([swapped[codes[0]], swapped[codes[1]]], [after[codes[1]], after[codes[0]]]);
+    assert.throws(() => verify(swapped, expected), {name: "AssertionError"});
+    await swap();
+    verify(now(), expected);
+  } finally { wire.close(); rmSync(work, {recursive: true, force: true}); }
 }
 
 test("two pupils on one computer each get exactly their own statistics", {skip: !TET4D_PG}, async () => {

@@ -159,30 +159,30 @@ func shared() -> void:
 		await submit("Join a class",class_login(pupil))
 		expect(page.info.text.begins_with("Sign in to continue"),"join "+pupil)
 	await enter("pupil-a")
-	await play("pupil-a","live_2d",10)
+	await play("pupil-a","live_2d",14,2,300)
 	await sign_out("Results sent.")
 	await enter("pupil-b")
 	var second_profile: String = page.store.active
-	await play("pupil-b","live_3d",11)
+	await play("pupil-b","live_3d",11,3,600)
 	# The next game ends the one before it, which is sent during play.
-	await play("pupil-b","live_4d",12)
+	await play("pupil-b","live_4d",12,1,900)
 	expect(await until(func(): return page.sync.index.size() == 2 and page.sync.waiting(second_profile) == 0),"upload during play")
 	await link("down")
-	await play("pupil-b","live_2d",10)
+	await play("pupil-b","live_2d",18,4,1200)
 	await sign_out("2 not sent yet.")
 	await submit("Class sign-in",class_login("pupil-a"))
 	expect(page.info.text.begins_with("Service unavailable") and page.store.active == "","no sign-in without a connection")
 	await link("up")
 	await enter("pupil-a")
 	expect(page.store.active != second_profile,"own local profile")
-	await play("pupil-a","live_2d",3)
+	await play("pupil-a","live_2d",3,1,500)
 	await sign_out("Results sent.")
 	expect(page.sync.waiting(second_profile) == 2,"results of another pupil must wait for that pupil")
 	await enter("pupil-b")
 	expect(await until(func(): return page.sync.waiting(second_profile) == 0),"recovery after the interruption")
 	await sign_out("Signed out.")
 	await enter("pupil-a")
-	await play("pupil-a","live_3d",11)
+	await play("pupil-a","live_3d",11,5,1500)
 
 
 func class_login(pupil: String) -> Dictionary:
@@ -203,25 +203,95 @@ func sign_out(notice: String) -> void:
 	expect(page.store.active == "" and page.visible and page.info.text.contains(notice),"sign-out notice "+notice)
 
 
-# The count and the score come from the game itself and not from its recorder.
-func play(pupil: String, mode: String, drops: int) -> void:
-	app._start_ordinary_live_mode(mode)
+# What was played, as the game itself reports it and not as its recorder does. Each
+# game has a seed, a pace and a start level of its own, so that no two look alike.
+func play(pupil: String, mode: String, drops: int, start_level: int, hold: int) -> void:
+	var setup: Dictionary = page.get_parent().configured_live_setup(mode).duplicate(true)
+	setup.random_mode = "fixed_seed"
+	setup.seed = drops*100+hold
+	setup.initial_speed_level = start_level
+	setup.progression.lines_per_level = 1
+	if mode == "live_2d":
+		setup.board_shape = [6,20]
+		setup.board_preset_id = "custom"
+		setup.topology_profile.dimensions = [6,20]
+	var before := Time.get_ticks_msec()
+	expect(app._start_configured_live_game(setup),"start "+mode)
 	app._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
 	app._hud._set_onboarding_visible(false)
 	app._hud._live_interaction_owns_input = false
-	var locks := 0
-	# A piece that ends the game does not land, so every game here must still be running.
-	while locks < drops and not app._live_snapshot_game_over():
-		# Spread over the board, so that the game is still running at the end.
-		for axis in (["x"] if mode == "live_2d" else ["x","z"]):
-			var column := locks % 3 if axis == "x" else locks / 3 % 3
-			for step in 9: app._live_command(mode,"move_%s_neg" % axis)
-			for step in column*(3 if mode == "live_2d" else 2): app._live_command(mode,"move_%s_pos" % axis)
-		app._live_command(mode,"hard_drop")
-		locks += 1
+	app._history_tick()
+	var started := Time.get_ticks_msec()
+	var told := {"pupil":pupil,"dimension":int(mode[5]),"initial_level":start_level,"max_level":start_level,"level_changes":0,"locks":0,"layers":0,"clears":{},"actions":{}}
+	while told.locks < drops and not app._live_snapshot_game_over():
+		if mode == "live_2d": place(told,mode)
+		else: spread(told,mode)
+		var lines := int(app._current_snapshot.lines)
+		var level := int(app._current_snapshot.speed_level)
+		act(told,mode,"hard_drop")
+		told.locks += 1
+		var cleared := int(app._current_snapshot.lines)-lines
+		if cleared > 0: told.clears[str(cleared)] = told.clears.get(str(cleared),0)+1
+		if int(app._current_snapshot.speed_level) != level: told.level_changes += 1
+		told.max_level = maxi(told.max_level,int(app._current_snapshot.speed_level))
 		await process_frame
-	expect(locks == drops and not app._live_snapshot_game_over(),"%s ended after %d pieces" % [mode,locks])
-	print("PLAYED ",JSON.stringify({"pupil":pupil,"dimension":int(mode[5]),"locks":locks,"score":int(app._current_snapshot.score)}))
+	# A piece that ends the game does not land, so every game here must still be running.
+	expect(told.locks == drops and not app._live_snapshot_game_over(),"%s ended after %d pieces" % [mode,told.locks])
+	await create_timer(hold/1000.0).timeout
+	var ended := Time.get_ticks_msec()
+	app._toggle_live_pause(mode)
+	app._history_tick()
+	told.active_ms = [ended-started,Time.get_ticks_msec()-before]
+	# Time in a pause is not play.
+	await create_timer(0.4).timeout
+	told.layers = int(app._current_snapshot.lines)
+	told.score = int(app._current_snapshot.score)
+	print("PLAYED ",JSON.stringify(told))
+
+
+# Counts what was asked of the game and what the game refused.
+func act(told: Dictionary, mode: String, command: String) -> void:
+	app._live_command(mode,command)
+	var count: Array = told.actions.get(command,[0,0])
+	told.actions[command] = [count[0]+1,count[1]+int(app._live_feedback_receipt(mode).outcome != "accepted")]
+
+
+func spread(told: Dictionary, mode: String) -> void:
+	for axis in ["x","z"]:
+		for step in 6: act(told,mode,"move_%s_neg" % axis)
+		for step in (told.locks % 3 if axis == "x" else told.locks / 3 % 3)*2: act(told,mode,"move_%s_pos" % axis)
+
+
+# Tries every turn and column and keeps the one that leaves the lowest, fullest rows.
+func place(told: Dictionary, mode: String) -> void:
+	var width := int(app._current_snapshot.board_shape[0])
+	var height := int(app._current_snapshot.board_shape[1])
+	var filled := {}
+	for cell in app._current_snapshot.locked_cells: filled[Vector2i(int(cell.position[0]),int(cell.position[1]))] = true
+	var best := {"cost":INF}
+	for turn in 4:
+		var cells := []
+		for cell in app._current_snapshot.active_cells: cells.append(Vector2i(int(cell.position[0]),int(cell.position[1])))
+		for shift in range(-width,width+1):
+			if cells.any(func(c): return c.x+shift < 0 or c.x+shift >= width): continue
+			var drop := 0
+			while not cells.any(func(c): return c.y+drop+1 >= height or filled.has(Vector2i(c.x+shift,c.y+drop+1))): drop += 1
+			var after := filled.duplicate()
+			for c in cells: after[Vector2i(c.x+shift,c.y+drop)] = true
+			var cost := 0.0
+			for x in width:
+				var covered := false
+				for y in height:
+					if after.has(Vector2i(x,y)):
+						if not covered: cost += pow(height-y,2)
+						covered = true
+					elif covered: cost += 40.0
+			for y in height:
+				if range(width).all(func(x): return after.has(Vector2i(x,y))): cost -= 60.0
+			if cost < best.cost: best = {"cost":cost,"turn":turn,"shift":shift}
+		act(told,mode,"rotate_cw")
+	for turn in best.turn: act(told,mode,"rotate_cw")
+	for step in absi(best.shift): act(told,mode,"move_left" if best.shift < 0 else "move_right")
 
 
 func link(state: String) -> void:

@@ -35,7 +35,9 @@ first run found no accounts there. Reset an older stack.
 `npm run test:godot` needs both backends, GODOT_BIN and TET4D_GODOT_PROJECT, an
 imported copy of the Godot project or a pack exported from it. PYTHON_BIN names a
 Python with jsonschema. Two pupils share one computer there, play real games and lose
-the connection, and the exported figures must be the ones that they played.
+the connection. Under each pupil's own code the export must then show what the game
+itself reported: duration, levels, layers, score and actions. The test fails if one
+figure is changed or if the two pupils' histories are swapped.
 
 `npm run accept:hosted` repeats only the direct-access checks, against one hosted
 project. It needs that project's own approval, recorded with `npm run approve:hosted`,
@@ -56,9 +58,13 @@ From the repository root, into an empty directory:
     TET4D_OWNER_DB=<owner connection> node backend/tools/statistics.mjs |
       "$PYTHON_BIN" tools/history/export_server.py --key KEY_FILE OUTPUT_DIRECTORY
 
-It changes nothing in the database and writes the CSV files that
-[the history record](../docs/architecture/game_history_sync.md) describes, for all
-players. A pupil with two computers is one player. Codes replace the ids, and names,
+**The scope is the whole database.** Every account with results is exported: all
+classes, teachers who played, and test accounts. There is no filter by class, and the
+files do not say who belongs to which class. A choice of class is separate work in
+`docs/BACKLOG.md`. Export only where one person may read all of it.
+
+It changes nothing in the database. `data_dictionary.csv` comes with the files and
+gives the type, unit and meaning of every column. A pupil with two computers is one player. Codes replace the ids, and names,
 emails, classes and dates are left out. The first export adds `--new-key`. Keep that
 key file private and outside the repository, and use it again, so that a pupil has the
 same code in every export. With a new key, old and new exports cannot be joined.
