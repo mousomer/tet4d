@@ -56,11 +56,37 @@ for (const [name, apply] of [
   assert.deepEqual(await stored(), current);
 });
 
+test("a second sign-in sees all four sets without exposing another pupil's games", async () => {
+  await owner.query("delete from tet4d.history");
+  const other = await steps.join(pupil.login.code, "other");
+  for (const set of added) ok(await upload(set));
+  const resumed = ok(await driver.signIn(pupil.login)).account;
+  assert.equal(resumed.player_id, pupil.account.player_id);
+  assert.deepEqual(resumed.progress, {games: added.length, level: JSON.parse(aggregate(profile, uuid())).max_level});
+  assert.deepEqual(ok(await driver.signIn(other.login)).account.progress, {games: 0, level: 0});
+});
+
 test("a document that would refuse a stored record changes nothing", async () => {
   ok(await upload("five_cell_4d"));
   const narrower = {document: without(["five_cell_4d"])};
   await assert.rejects(run(update, narrower), /refuse a stored record/);
   await assert.rejects(statement(narrower, update).then(text => owner.query(text)), /refuse a stored record/);
+  assert.deepEqual(await stored(), current);
+});
+
+test("queued games remain valid even when history is empty", async () => {
+  await owner.query("delete from tet4d.history");
+  for (const index of [0, 1]) {
+    const document = structuredClone(current);
+    const values = document.oneOf[index].properties.config.properties.set.enum;
+    values.splice(values.indexOf("balanced_4d"), 1);
+    await assert.rejects(run(update, {document}), /queued games/);
+    await assert.rejects(statement({document}, update).then(sql => owner.query(sql)), /queued games/);
+    assert.deepEqual(await stored(), current);
+  }
+  const document = structuredClone(current);
+  document.oneOf[0].properties.config.properties.set.pattern = "^classic$";
+  await assert.rejects(run(update, {document}), /only piece-set list extensions/);
   assert.deepEqual(await stored(), current);
 });
 

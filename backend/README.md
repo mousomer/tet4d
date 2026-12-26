@@ -65,5 +65,7 @@ gains a value, such as a new piece set, give the installation the current one:
 
 `--print` prints the same as one statement for a provider's query command. The
 update waits for running writes, and changes nothing if a stored record would no
-longer be accepted. Repeats are harmless. Update both sides before a transfer,
+longer be accepted. To protect games still queued on clients, this updater only
+accepts extensions of the two piece-set lists. Any other schema change needs a
+separate migration. Repeats are harmless. Update both sides before a transfer,
 because an import refuses a different document.

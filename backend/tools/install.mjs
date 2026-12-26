@@ -50,13 +50,26 @@ export async function install(client, {provider, issuer} = {}) {
 
 // Writes wait while the stored records are checked against both documents.
 const replaceDocument = `do $$ declare
- old jsonb; new jsonb := current_setting('tet4d.document')::jsonb;
+ old jsonb; expanded jsonb; path text[]; new jsonb := current_setting('tet4d.document')::jsonb;
 begin
  lock table tet4d.history in share mode;
  select document into strict old from tet4d.payload_schemas where version=6 for update;
  if exists(select from tet4d.history where payload is not null
   and tet4d.matches(payload,old) and tet4d.matches(payload,new) is not true) then
   raise exception 'the new document would refuse a stored record'; end if;
+ -- A client may still hold records we cannot inspect. Allow only additions
+ -- to the two piece-set lists. Both alternatives retain their distinct kinds.
+ expanded := old;
+ for i in 0..1 loop
+  path := array['oneOf',i::text,'properties','config','properties','set','enum'];
+  if jsonb_typeof(old #> path) is distinct from 'array'
+   or jsonb_typeof(new #> path) is distinct from 'array'
+   or ((new #> path) @> (old #> path)) is not true then
+   raise exception 'cannot remove piece sets used by queued games'; end if;
+  expanded := jsonb_set(expanded,path,new #> path,false);
+ end loop;
+ if expanded is distinct from new then
+  raise exception 'only piece-set list extensions are supported'; end if;
  update tet4d.payload_schemas set document=new where version=6;
 end $$`;
 
