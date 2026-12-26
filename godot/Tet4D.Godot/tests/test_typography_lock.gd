@@ -36,6 +36,9 @@ func run() -> Array:
 	hud._set_onboarding_visible(false)
 	hud._apply_ui_scale("standard")
 	hud._apply_hud_density("standard")
+	# A piece in one W slice and a piece in two highlight different label counts,
+	# so Explorer must not open on a random piece.
+	hud._game_setup_model = _fixed_order_model()
 	var setups := _default_setups()
 	tree.root.min_size = Vector2i.ZERO
 	var screens := {}
@@ -105,9 +108,17 @@ func run() -> Array:
 	return failures
 
 
-func _default_setups() -> Dictionary:
+func _fixed_order_model():
 	# Factory defaults, not the shared HOME's last-selected setup.
 	var model = GameSetupModelScript.new()
+	for mode in ["live_2d", "live_3d", "live_4d"]:
+		model.set_mode(mode)
+		model.select_random_mode("fixed_seed")
+	return model
+
+
+func _default_setups() -> Dictionary:
+	var model = _fixed_order_model()
 	var result := {}
 	for mode in ["live_2d", "live_3d", "live_4d"]:
 		result[mode] = model.canonical_session_setup(mode).duplicate(true) if model.is_valid(mode) else {}

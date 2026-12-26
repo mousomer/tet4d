@@ -1,6 +1,6 @@
 # tet4d_pieces contract
 
-Normative contract for the piece module, version 0.1.0 (`pieces/VERSION`).
+Normative contract for the piece module, version 0.2.0 (`pieces/VERSION`).
 Authority: transfer record AT-0001 in
 `docs/architecture/authority_transfer_protocol.md`.
 
@@ -22,13 +22,17 @@ Those keep their owners; the module hands them shapes.
 
 | File | Holds |
 | --- | --- |
-| `config/piece_sets.json` | Fixed shape lists: `pieces_3d`, `pieces_4d_5` to `pieces_4d_8` |
+| `config/piece_sets.json` | Fixed shape lists: `pieces_3d`, `pieces_4d_5` to `pieces_4d_8`, `pieces_4d_balanced`, `pieces_4d_five_cell` |
 | `config/debug_blocks.json` | Large Debug Block recipes |
 | `config/generators.json` | Random-cell parameters per dimension and the colour cycle |
 
 `python/tet4d_pieces/_config.py` is the one validator. The runtime loaders,
 `tools/validate.py` and `tools/generate.py` all call it, so a file that loads
 also generates. Each file carries `version`; only version 1 is accepted.
+
+Every piece is one connected shape, and no set repeats a shape under rotation.
+`tests/test_validate.py` checks this and names the pieces that shipped before
+the rule. A new piece may not join that list.
 
 ## Two runtimes
 
@@ -76,3 +80,15 @@ drops in 3D and 4D. Mixed pieces must retain survivors for animation tests.
 Setup choices must reach native configuration; invalid shapes stay rejected
 before allocation. Default catalogue hashes and RNG behaviour remain unchanged.
 A recipe change needs regeneration and a native rebuild.
+
+## Catalogue interchange
+
+The one-way tet4d.learning.v1 export records the source commit, module version and
+SHA-256 of production_sets.json (named shapes, four-axis coordinates, palette IDs
+and benchmark candidates) and benchmark_results.json (scores and native pose
+counts). Reference candidates are experiments. Only the production catalogue
+defines shipped sets. Regenerate after catalogue or benchmark changes.
+
+The standalone editor writes tet4d.piece-set.v1 with format, id, label and an
+ordered pieces array. Each record contains name, blocks (integer coordinates
+in game axis order) and color_id. This describes the exported file only.

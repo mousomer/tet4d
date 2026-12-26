@@ -23,7 +23,7 @@
     },
     {
       "purpose": "game history v6.schema JSON schema",
-      "sha256": "1fd3934d550d4ffedaa0fb14761cfffc746daf492b87279656e3ab340e14f37d",
+      "sha256": "0c3ad4666c921e0065091d31ea111106a6eeb4aaefe8ec177d60d9a3d66b09ac",
       "source_path": "config/schema/game_history_v6.schema.json"
     },
     {

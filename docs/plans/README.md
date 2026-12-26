@@ -72,6 +72,11 @@ general planning redirection or repo-wide ownership notes.
 - Product/query composition contract: `docs/architecture/bounded_practice_explorer.md`.
 - Human `EXPLORER_LEARNING_READY` acceptance remains distinct from automated tests.
 
+### `piece_lab_in_godot.md`
+- Role: `spec`; status: `active`.
+- Owns the scope and order of the Piece Lab inside the Godot game.
+- Piece data and sets stay in `pieces/docs/contract.md`; the default 4D set is in `docs/architecture/plain_game_setup_completion.md`.
+
 ### `explorer_cockpit_unification.md`
 - Role: `spec`; status: `active`.
 - Owns sequencing of one Explorer cockpit (structure, keys, dispatch) across

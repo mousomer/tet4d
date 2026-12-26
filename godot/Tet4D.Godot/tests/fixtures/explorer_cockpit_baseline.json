@@ -4016,49 +4016,49 @@
 							"piece_0"
 						],
 						"disabled": false,
-						"text": "CROSS4"
+						"text": "L4"
 					},
 					"./TabContainer_0/Piece/VBoxContainer_0/PracticePieceSelector/item_1": {
 						"commands": [
 							"piece_1"
 						],
 						"disabled": false,
-						"text": "SKEW4_A"
+						"text": "T4"
 					},
 					"./TabContainer_0/Piece/VBoxContainer_0/PracticePieceSelector/item_2": {
 						"commands": [
 							"piece_2"
 						],
 						"disabled": false,
-						"text": "SKEW4_B"
+						"text": "S4"
 					},
 					"./TabContainer_0/Piece/VBoxContainer_0/PracticePieceSelector/item_3": {
 						"commands": [
 							"piece_3"
 						],
 						"disabled": false,
-						"text": "TEE4"
+						"text": "SCREW4"
 					},
 					"./TabContainer_0/Piece/VBoxContainer_0/PracticePieceSelector/item_4": {
 						"commands": [
 							"piece_4"
 						],
 						"disabled": false,
-						"text": "CORK4"
+						"text": "BRANCH4"
 					},
 					"./TabContainer_0/Piece/VBoxContainer_0/PracticePieceSelector/item_5": {
 						"commands": [
 							"piece_5"
 						],
 						"disabled": false,
-						"text": "STAIR4"
+						"text": "SKEW4_A"
 					},
 					"./TabContainer_0/Piece/VBoxContainer_0/PracticePieceSelector/item_6": {
 						"commands": [
 							"piece_6"
 						],
 						"disabled": false,
-						"text": "FORK4"
+						"text": "SKEW4_B"
 					}
 				},
 				"nodes": [

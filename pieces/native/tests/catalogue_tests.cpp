@@ -50,7 +50,7 @@ void test_classic() {
 
 void test_production_sets() {
     const std::vector<PieceSet>& sets = tet4d::pieces::production_sets_nd();
-    check(sets.size() == 5, "five fixed 3D/4D sets");
+    check(sets.size() == 7, "seven fixed 3D/4D sets");
     for (const PieceSet& set : sets) {
         for (const Shape& shape : set.pieces) {
             for (const Cell& cell : shape.cells) {
@@ -142,7 +142,8 @@ void dump() {
         print_set(4, "large_debug_4d", board, piece_set_nd(4, "large_debug_4d", board), first);
     }
     for (int dimension : {3, 4}) {
-        for (const char* id : {"embedded_2d", "native_3d", "embedded_3d", "standard_4d_5"}) {
+        for (const char* id : {"embedded_2d", "native_3d", "embedded_3d", "standard_4d_5",
+                               "balanced_4d", "five_cell_4d"}) {
             print_set(dimension, std::string("lookup:") + id, {}, piece_set_nd(dimension, id),
                       first);
         }
@@ -155,7 +156,8 @@ void dump() {
               first);
     const char* ids[] = {"classic",        "embedded_2d",    "native_3d",       "embedded_3d",
                          "standard_4d_5",  "standard_4d_6",  "large_debug_3d",  "large_debug_4d",
-                         "random_cells_3d", "debug_rectangles_3d", "",          "bogus"};
+                         "random_cells_3d", "debug_rectangles_3d", "",          "bogus",
+                         "balanced_4d",    "five_cell_4d"};
     std::printf("],\"known\":{");
     bool first_entry = true;
     for (const char* id : ids) {
