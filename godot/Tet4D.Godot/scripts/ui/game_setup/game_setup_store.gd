@@ -17,9 +17,7 @@ const GameSetupSpecScript = preload("res://scripts/ui/game_setup/game_setup_spec
 
 func load_last_selected(path: String = DEFAULT_PATH) -> Dictionary:
 	var defaults := _defaults()
-	if not FileAccess.file_exists(path):
-		path += PersistentFileReplacementScript.BACKUP_SUFFIX
-	var file := FileAccess.open(path, FileAccess.READ)
+	var file := FileAccess.open(PersistentFileReplacementScript.readable_path(path), FileAccess.READ)
 	if file == null:
 		return defaults
 	var json := JSON.new()

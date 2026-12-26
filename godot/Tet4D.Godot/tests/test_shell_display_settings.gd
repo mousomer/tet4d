@@ -174,10 +174,39 @@ func run() -> Array:
 	)
 	if standard_fresh != Vector2i(1280, 720):
 		failures.append("a scale-one fresh profile should preserve the logical default as pixels")
+	_check_reset_size_is_a_default(registry, failures)
 	await _assert_startup_does_not_remember_before_settings_apply(failures)
 	failures.append_array(await _check_window_shortcut())
 	_cleanup()
 	return failures
+
+
+# A size put back by a reset is in points again, until a real size replaces it.
+func _check_reset_size_is_a_default(registry, failures: Array) -> void:
+	const SIZE := "display.windowed_size"
+	var store = StoreScript.new(registry, TEST_PATH)
+	store.set_value(SIZE, [1440, 900])
+	if store.holds_untouched_default(SIZE):
+		failures.append("a remembered window size is not a default")
+	store.reset_categories_to_defaults(["accessibility"])
+	if store.holds_untouched_default(SIZE):
+		failures.append("resetting another category must leave the window size alone")
+	for reset in ["display", "everything"]:
+		if reset == "display":
+			store.reset_categories_to_defaults(["display", "theme", "camera"])
+		else:
+			store.reset_to_defaults()
+		var hud = preload("res://scripts/ui/replay_hud.gd").new()
+		hud._settings_store = store
+		var screen := Rect2i(0, 0, 3024, 1964)
+		if hud._windowed_size_to_restore(Vector2i(1280, 720), 2.0, screen) != Vector2i(2560, 1440):
+			failures.append("resetting %s must open the default size in points on a 2x display" % reset)
+		if hud._windowed_size_to_restore(Vector2i(1280, 720), 1.0, screen) != Vector2i(1280, 720):
+			failures.append("resetting %s must keep the default size on a 1x display" % reset)
+		store.set_value(SIZE, [2560, 1440])
+		if hud._windowed_size_to_restore(Vector2i(2560, 1440), 2.0, screen) != Vector2i(2560, 1440):
+			failures.append("a size remembered after resetting %s must not be scaled again" % reset)
+		hud.free()
 
 
 # The shell's first NOTIFICATION_RESIZED defers a window-size save that runs

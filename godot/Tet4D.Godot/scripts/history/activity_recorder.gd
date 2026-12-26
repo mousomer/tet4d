@@ -68,6 +68,10 @@ func park(key: String) -> void:
 	_parked[key] = _take()
 
 
+func is_parked(key: String) -> bool:
+	return _parked.has(key)
+
+
 func resume(key: String) -> void:
 	finish("switch")
 	if not _parked.has(key):
@@ -275,8 +279,11 @@ func finish(reason: String) -> void:
 		path = folder.path_join(Store.DAILY_PREFIX+day+".json")
 		var totals = {"day":day,"revision":0,"count":0,"active_ms":0}
 		if FileAccess.file_exists(path):
-			totals = JSON.parse_string(FileAccess.get_file_as_string(path))
-			if not totals is Dictionary or not totals.has_all(["count","revision","active_ms","day"]):
+			var stored = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if stored is Dictionary and stored.has_all(["count","revision","active_ms","day"]):
+				totals = stored
+			# Keep the damaged file for repair and count the rest of the day.
+			elif DirAccess.rename_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(path+Store.DAMAGED_SUFFIX)) != OK:
 				error = "Unable to load short totals."
 				failed.emit()
 				return

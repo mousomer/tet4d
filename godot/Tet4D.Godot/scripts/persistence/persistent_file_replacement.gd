@@ -6,6 +6,15 @@ const TEMPORARY_SUFFIX := ".tmp"
 const BACKUP_SUFFIX := ".bak"
 
 
+# The file to read: the destination, or its backup when a save was cut short
+# between moving the old file aside and installing the new one.
+static func readable_path(destination_path: String) -> String:
+	var backup_path := destination_path + BACKUP_SUFFIX
+	if not FileAccess.file_exists(destination_path) and FileAccess.file_exists(backup_path):
+		return backup_path
+	return destination_path
+
+
 static func write_text(
 	destination_path: String,
 	contents: String,
@@ -41,25 +50,39 @@ static func replace_temporary_file(
 ) -> Dictionary:
 	var backup_path := "%s%s" % [destination_path, BACKUP_SUFFIX]
 	var destination_existed := _file_exists(destination_path, operations)
-	var replace_error := _rename_absolute(temporary_path, destination_path, operations)
-	if replace_error == OK:
-		var stale_cleanup := _remove_if_present(backup_path, operations) if destination_existed else OK
-		return _result(true, "", {
-			"warning": _cleanup_warning("stale backup", stale_cleanup),
-			"replacement": "direct",
-		})
-	if not _file_exists(destination_path, operations):
-		var temporary_cleanup := _remove_if_present(temporary_path, operations)
-		return _result(false,
-			"installation failed with error %s before an existing destination was modified%s" % [
-				replace_error,
-				_cleanup_detail(temporary_cleanup),
-			],
-			{
-				"destination_untouched": true,
-				"install_error": replace_error,
-			}
-		)
+	if not destination_existed or _rename_replaces_in_one_step(operations):
+		var replace_error := _rename_absolute(temporary_path, destination_path, operations)
+		if replace_error == OK:
+			var stale_cleanup := _remove_if_present(backup_path, operations) if destination_existed else OK
+			return _result(true, "", {
+				"warning": _cleanup_warning("stale backup", stale_cleanup),
+				"replacement": "direct",
+			})
+		if not destination_existed:
+			var temporary_cleanup := _remove_if_present(temporary_path, operations)
+			return _result(false,
+				"installation failed with error %s before an existing destination was modified%s" % [
+					replace_error,
+					_cleanup_detail(temporary_cleanup),
+				],
+				{
+					"destination_untouched": true,
+					"install_error": replace_error,
+				}
+			)
+		if not _file_exists(destination_path, operations):
+			# The temporary file is now the only copy of anything: keep it.
+			return _result(false,
+				"installation failed with error %s and the previous destination is gone; the new content remains at %s" % [
+					replace_error,
+					temporary_path,
+				],
+				{
+					"destination_untouched": false,
+					"install_error": replace_error,
+					"temporary_path": temporary_path,
+				}
+			)
 	var stale_backup_cleanup := _remove_if_present(backup_path, operations)
 	if stale_backup_cleanup != OK:
 		_remove_if_present(temporary_path, operations)
@@ -152,6 +175,15 @@ static func _file_exists(path: String, operations) -> bool:
 	if operations != null and operations.has_method("file_exists"):
 		return bool(operations.file_exists(path))
 	return FileAccess.file_exists(path)
+
+
+# Godot's Windows rename deletes an existing destination and then moves the new
+# file, so a move that fails (a scanner holding the file open) would lose both.
+# There the old file is set aside first. Elsewhere the rename is one step.
+static func _rename_replaces_in_one_step(operations) -> bool:
+	if operations != null and operations.has_method("rename_replaces_in_one_step"):
+		return bool(operations.rename_replaces_in_one_step())
+	return not OS.has_feature("windows")
 
 
 static func _rename_absolute(from_path: String, to_path: String, operations) -> Error:

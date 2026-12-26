@@ -85,6 +85,18 @@ func load_validated(mode: String, title: String, registry) -> Dictionary:
 	if not model.validate_current_draft() or model.last_valid_entries()[mode] != record.setup:
 		return {}
 	var profile = Profile.from_snapshot(registry, record.profile)
-	if not profile.contract_conforms() or profile.snapshot() != record.profile:
+	if not profile.contract_conforms() or not _keeps_saved_values(record.profile, profile.snapshot()):
 		return {}
-	return {"mode": mode, "setup": record.setup, "profile": record.profile}
+	return {"mode": mode, "setup": record.setup, "profile": profile.snapshot()}
+
+
+# Settings added since the preset was saved take their defaults. Everything the
+# preset did save must come through unchanged.
+static func _keeps_saved_values(saved: Dictionary, loaded: Dictionary) -> bool:
+	if not saved.get("values") is Dictionary:
+		return false
+	var comparable := loaded.duplicate(true)
+	for setting_id in loaded.values:
+		if not saved.values.has(setting_id):
+			comparable.values.erase(setting_id)
+	return comparable == saved

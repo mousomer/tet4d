@@ -578,12 +578,23 @@ func _share_export() -> void:
 		return
 	var shared: Dictionary = _transport.execute_share(
 		str(_last_export.get("archive_path", "")),
-		str(_last_export.get("directory", ""))
+		str(_last_export.get("directory", "")),
+		_on_share_saved
 	)
 	if not bool(shared.get("ok", false)):
 		_set_status(str(shared.get("error", "Sharing is unavailable on this device.")), true)
 		return
+	if bool(shared.get("pending", false)):
+		_set_status("Choose where to save the nominated bundle.")
+		return
 	_set_status("Handed the nominated bundle to the %s transport." % str(shared.get("mechanism", "")))
+
+
+func _on_share_saved(saved: Dictionary) -> void:
+	if bool(saved.get("ok", false)):
+		_set_status("Saved the nominated bundle to the chosen file.")
+	else:
+		_set_status(str(saved.get("error", "The nominated bundle could not be saved.")), true)
 
 
 func _apply_snapshot(snapshot: Dictionary) -> bool:

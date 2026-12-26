@@ -376,10 +376,17 @@ func _process(delta: float) -> void:
 				_process_live_input_repeat(delta)
 			_live_tick_accumulator += delta
 			if _live_tick_accumulator >= _live_gravity_interval_seconds:
-				_live_tick_accumulator = 0.0
+				_live_tick_accumulator = _time_past_due(_live_tick_accumulator, _live_gravity_interval_seconds, _live_gravity_interval_seconds)
 				_live_command(_mode, "tick", "gravity")
 		return
 	_process_viewer(delta)
+
+
+# A frame rarely ends exactly when a step is due. The time past it counts toward
+# the next step, so speed does not depend on the frame rate. Whole steps missed
+# in one long frame are dropped rather than played in a burst.
+static func _time_past_due(elapsed: float, due: float, interval: float) -> float:
+	return fmod(elapsed - due, interval)
 
 
 func _begin_camera_action(event: InputEvent) -> bool:
@@ -650,7 +657,7 @@ func _process_explorer_input_repeat(delta: float) -> void:
 				continue
 			state.elapsed += delta
 			if state.elapsed < state.next: continue
-			state.elapsed = 0.0
+			state.elapsed = _time_past_due(state.elapsed, state.next, LIVE_HORIZONTAL_REPEAT_INTERVAL_SECONDS)
 			state.next = LIVE_HORIZONTAL_REPEAT_INTERVAL_SECONDS
 			_dispatch_explorer_intent({"command": axis[prefix + "command"], "kind": "move", "relative": axis.relative})
 
@@ -755,7 +762,7 @@ func _handle_live_input(event: InputEvent) -> bool:
 		return true
 	# Presentation only: allowed while paused or over, never touches gameplay.
 	if _event_action_pressed(event, ["live_locked_opacity_down", "live_locked_opacity_up"]):
-		_hud.step_locked_cell_opacity(1 if event.is_action_pressed("live_locked_opacity_up") else -1)
+		_hud.step_locked_cell_opacity(1 if _event_action_pressed(event, ["live_locked_opacity_up"]) else -1)
 		return true
 	if _event_action_pressed(event, ["live_pause", _mode + "_pause"]):
 		_toggle_live_pause(_mode)
@@ -1281,6 +1288,8 @@ func _configure_product_tools() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_finish_all_history()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		_save_history_left_at_menu()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_system_back_request()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
@@ -2077,6 +2086,8 @@ func _start_configured_live_game(
 	# The native session now holds another board, so a parked game is gone.
 	_live_modes[mode_name].parked = {}
 	if _history != null:
+		if configured:
+			_finish_history_left_at_menu()
 		_history.finish_parked("restart", mode_name)
 	if not configured:
 		_live_feedback_router.cancel("configuration_failed")
@@ -2253,11 +2264,14 @@ func _prepare_live_mode_entry(mode_name: String, preserve_current_view: bool = f
 func _return_to_main_menu() -> void:
 	_cancel_indicator()
 	_end_inspection()
-	_finish_history("quit")
 	_note_guide_action("main_menu")
 	if _is_live_mode():
 		_retained_live_navigation_mode = _mode
 		_retained_live_navigation_paused = _live_mode_paused()
+		# The same game can still come back, so its record waits with it.
+		if _history != null:
+			_history_tick()
+			_history.park(_mode)
 	else:
 		_clear_retained_live_navigation_state()
 	_pause_viewer()
@@ -2294,10 +2308,30 @@ func _return_to_viewer_from_navigation() -> void:
 	_hud.show_replay_viewer()
 	_refresh_live_snapshot(_mode)
 	_clear_live_ui_focus()
+	if _history != null:
+		_history.resume(_mode)
+		_history_tick()
 	_clear_retained_live_navigation_state()
 
 
+# A game left at the Main Menu and not returned to ended there.
+func _finish_history_left_at_menu() -> void:
+	if _history != null and not _retained_live_navigation_mode.is_empty():
+		_history.finish_parked("quit", _retained_live_navigation_mode)
+
+
+# A handheld system may end a paused app without telling it, so the record is
+# saved now. A game that is returned to continues in a record of its own.
+func _save_history_left_at_menu() -> void:
+	if _history == null or not _history.is_parked(_retained_live_navigation_mode):
+		return
+	_finish_history_left_at_menu()
+	_history_start("explorer" if _practice != null else "play")
+	_history.park(_retained_live_navigation_mode)
+
+
 func _clear_retained_live_navigation_state() -> void:
+	_finish_history_left_at_menu()
 	_retained_live_navigation_mode = ""
 	_retained_live_navigation_paused = false
 
@@ -2807,7 +2841,7 @@ func _process_live_repeat_action(
 	_live_repeat_elapsed[key] = float(_live_repeat_elapsed.get(key, 0.0)) + delta
 	if float(_live_repeat_elapsed[key]) < float(_live_repeat_next[key]):
 		return
-	_live_repeat_elapsed[key] = 0.0
+	_live_repeat_elapsed[key] = _time_past_due(_live_repeat_elapsed[key], _live_repeat_next[key], repeat_interval)
 	_live_repeat_next[key] = repeat_interval
 	if key == "soft_drop":
 		_dispatch_live_command(_mode, key, "repeat", key)
@@ -2835,7 +2869,7 @@ func _live_mode_paused() -> bool:
 
 func _refresh_live_snapshot(mode_name: String) -> void:
 	_live_feedback_snapshot_valid = false
-	if mode_name != MODE_LIVE_2D and _practice != null:
+	if _practice != null:
 		_refresh_practice_snapshot()
 		return
 	var dimension := _live_dimension(mode_name)

@@ -211,7 +211,9 @@ Everything that gives a design meaning is platform independent:
 `DesignPlatformProfile` is the single authority for platform identity. It
 resolves the platform, its export transport, whether the platform delivers a
 system Back gesture, and whether the window needs safe-area insets. Nothing else
-in the shell compares `OS.get_name()`. An unknown platform resolves to the
+in the shell compares `OS.get_name()`. The shared file-replacement helper checks
+the `windows` feature tag because Godot's rename differs there; that is file
+mechanics, not design behaviour. An unknown platform resolves to the
 desktop reference target rather than inventing a fourth behaviour.
 
 Only these concerns may differ by platform:
@@ -286,7 +288,9 @@ material is ever committed.
 Mutable data stays in Godot's per-user application-data directory. Because that
 directory is application private on Android, nomination additionally writes a
 portable archive and offers it to the system document picker, so a nominated
-design is never trapped inside the application. No broad filesystem permission
+design is never trapped inside the application. The picker answers later: the
+archive is copied to the chosen file then, and only that result is reported as
+saved, cancelled or failed. No broad filesystem permission
 is requested.
 
 Configuration and packaged resources are validated on any host through the

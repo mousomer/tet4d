@@ -46,6 +46,9 @@ Update both when dependencies or evidence change.
   so the first screen shows a bigger board, and replace developer wording.
 - [x] Move the engine baseline to Godot 4.8 ([audit](plans/audits/godot_4_8_upgrade_2026-12-25.md)).
 - [ ] Rerun the Windows, Android and iPadOS exports on the 4.8 templates.
+- [ ] On those builds, check by hand that Android Share writes the picked
+  archive and that a Windows save blocked by another program keeps the old
+  file. Headless tests cover both with stand-ins only.
 
 ## Numeric governance
 
