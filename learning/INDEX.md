@@ -247,7 +247,7 @@ python3 learning/check_manifest.py
 
 - [`manifest.json`](manifest.json) is the source of this index; `python3 learning/build_index.py` rewrites it.
 - The offline edition (`released/`) covers `tutorials/`, `boys-surface-viewer/`, `surface-sequences/`, `projective-plane-sequence/`, `sphere-sequence/`, `torus-sequence/`, `klein-bottle-sequence/`, `piece-lab/` and links
-  files it does not copy to GitHub at commit `3e098dd4`.
+  files it does not copy to GitHub at commit `bb1ef64c`.
 - `python3 learning/check_manifest.py` checks the branch lock, every listed file, the links in every doc,
   that this index is current, and that the offline edition matches its sources.
 - [`SECURITY.md`](SECURITY.md) records the security review of this material and how to repeat it.
